@@ -2,7 +2,7 @@
 
 ## À faire
 
-1. Textures de planètes, reprise. Instruction (03/12) : « on ne fera plus de nv prompt, mais reprend la où j'en aetait arreté ». Compris : plus aucun prompt nouveau écrit ; je te redonne les prompts de tools/prompts-images.md un par un, et à chaque « k » j'intègre l'image directement (img/texture/, `Planete::TEXTURES`, 102 au total). Prompts réécrits le 03/12 : début et clause sans aucun mot Terre/planète/carte, en échantillon de terrain uniforme (planete-119 accepté avec ce cadre) ; les prompts à thème côte/mer/île/continent ou à motif artificiel sont dans la section « à reformuler » du fichier. En cours : planete-121 donné (120 est dans « à reformuler »).
+1. Textures de planètes, reprise. Instruction (03/12) : « on ne fera plus de nv prompt, mais reprend la où j'en aetait arreté ». Compris : plus aucun prompt nouveau écrit ; je te redonne les prompts de tools/prompts-images.md un par un, et à chaque « k » j'intègre l'image directement (img/texture/, `Planete::TEXTURES`, 103 au total). Prompts réécrits le 03/12 : début et clause sans aucun mot Terre/planète/carte, en échantillon de terrain uniforme (planete-119 accepté avec ce cadre) ; les prompts à thème côte/mer/île/continent ou à motif artificiel sont dans la section « à reformuler » du fichier. En cours : planete-121 intégré (texture 103) ; planete-122 donné.
 2. Réponse « n ». Instruction (03/12) : « si je dit n, c que sa a generé avec les contnent de la planette Terre, donc on passe au next sans traiter, et tu ameliore tes promt ». Compris : « n » = l'image ne convient pas (Terre ou autre) ; je n'intègre rien, je donne le suivant, et j'améliore le prompt refusé.
 
 ## Questions en suspens
