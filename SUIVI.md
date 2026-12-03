@@ -6,9 +6,11 @@
 2. Réponse « n ». Instruction (03/12) : « si je dit n, c que sa a generé avec les contnent de la planette Terre, donc on passe au next sans traiter, et tu ameliore tes promt ». Compris : « n » = l'image ne convient pas (Terre ou autre) ; je n'intègre rien, je donne le suivant, et j'améliore le prompt refusé.
 3. Cadre des prompts. Instructions (03/12) : « rendu trop proche sa doit aps etre vu du ciel mais de l'espace ! » puis « tu sais pas lui aprler visiblement ». Compris : vue de l'espace sans retomber sur la vraie Terre ; fait avec le début Mars/Vénus/Europe, validé par la texture 127.
 
+4. Fin de file. Instruction (03/12) : « oublie Q1 2 oublie quand plus de prompt on reprendra ceux en pause ». Compris : les deux questions sont abandonnées (ordre des « k » et « n » de 114 à 117, nouveaux prompts ou reformulation). Quand la file sera vide, je reprends les prompts en pause (ceux de la section « à reformuler » de tools/prompts-images.md et les refusés de la liste « mis en pause »), reformulés sans côte, sans mer, sans biome terrestre ni motif artificiel.
+
 ## Questions en suspens
 
-1. Dans « n 3n, 1k », quels numéros sont le « k » et les « n » (planete-114 à 117) ? Seule la liste « à régénérer » en dépend.
+Aucune.
 
 ## Mis en pause
 
