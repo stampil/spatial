@@ -2,7 +2,7 @@
 
 ## À faire
 
-Rien.
+1. Prompt spatioport isolé. Instruction (04/12) : « fait un autre prompt spatio port mais qui fait pas toute la planete ». Compris : un prompt de plus, seulement celui-là ; terrain naturel presque intact avec cinq ou six petits spatioports isolés, loin les uns des autres. Écrit sous `planete-110b` dans tools/prompts-images.md et donné ; j'intègre l'image au « k » (img/texture/, `Planete::TEXTURES`, 157 au total).
 
 ## Questions en suspens
 
