@@ -199,7 +199,7 @@ class Tuto {
                 return array(self::niveau('listeVaisseau', 'creer-flotte enregistrer-flotte'));
             case self::ETAPE_ENVOI:
                 if(self::trajetVersLaCibleEnCours($joueur)){
-                    return array();
+                    return self::explicationEnAttente($joueur) ? array(self::niveau('carte', null)) : array();
                 }
                 $cle = self::cleDEnvoi($joueur);
                 return self::routeVersLaCarte(array(self::niveau('listeVaisseau', $cle)), $cle === self::CLE_VOYAGER_FLOTTE ? self::planeteCible($joueur) : null);
@@ -676,7 +676,7 @@ class Tuto {
                 return 'Une flotte regroupe vos vaisseaux moyens et lourds (frégate, barge, capital). Allez dans le menu Flottes : sur l\'encart de '.$planete->getNom().', '.self::action('creer_flotte', 'Créer une flotte').' (en haut à droite) vous laisse cocher la frégate et la barge, puis '.self::action('valider', 'Enregistrer').'.';
             case self::ETAPE_ENVOI:
                 if(self::explicationEnAttente($joueur)){
-                    return 'Le trajet vers '.self::planeteCible($joueur)->getNom().' est long. En attendant : sans analyse par un vaisseau de reconnaissance ('.self::action('reconnaitre', 'Reconnaître').'), on ne sait pas si une planète est protégée par un bouclier et un canon, ni si des flottes la gardent en orbite. Si elle en a, vous devrez les combattre avant de pouvoir débarquer.';
+                    return 'Le trajet vers '.self::planeteCible($joueur)->getNom().' est long. Ouvrez le menu Carte pour le suivre en direct : votre flotte avance sur un trajet en pointillés entre les deux systèmes. En attendant : sans analyse par un vaisseau de reconnaissance ('.self::action('reconnaitre', 'Reconnaître').'), on ne sait pas si une planète est protégée par un bouclier et un canon, ni si des flottes la gardent en orbite. Si elle en a, vous devrez les combattre avant de pouvoir débarquer.';
                 }
                 return 'Dans le menu Flottes, ouvrez '.self::action('embarquer', 'Embarquer').' sur la barge de votre flotte : réglez le curseur des troupes sur '.self::TROUPES_REQUISES.' '.__('troupe', 'troupes', self::TROUPES_REQUISES).' et validez ; sur la frégate, réglez celui des chasseurs sur '.self::CHASSEURS_REQUIS.' et validez. Un seul bouton valide tous les curseurs du panneau, et un curseur laissé à 0 n\'embarque rien. Ensuite '.self::action('voyager', 'Voyager').' sur votre flotte : touchez le système voisin, puis la planète '.self::planeteCible($joueur)->getNom().', et '.self::action('voyager', 'Voyager ici').'. À l\'arrivée, la défense de la planète engage votre flotte automatiquement : le combat spatial n\'est plus un choix.';
             case self::ETAPE_ASSAUT:
