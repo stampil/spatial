@@ -22,15 +22,18 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
 
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('journal') ?>Journal</h2>
-    <?php $evenements = Journal::recents($Joueur->id); ?>
+    <?php $evenements = Journal::depuisHier($Joueur->id); ?>
     <?php if(count($evenements) === 0){ ?>
-    <p class="md3-secondary">Rien à signaler pour l'instant.</p>
+    <p class="md3-secondary">Rien à signaler depuis hier.</p>
     <?php } ?>
     <ul class="journal">
         <?php foreach($evenements as $evenement){ ?>
         <li><span class="journal__date"><?= htmlspecialchars($evenement->creato) ?></span><?= htmlspecialchars($evenement->message) ?></li>
         <?php } ?>
     </ul>
+    <div class="md3-actions">
+        <a class="md3-button md3-button--tonal" href="?p=journal">Tout le journal</a>
+    </div>
 </section>
 <?php
 }

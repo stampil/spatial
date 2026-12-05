@@ -22,7 +22,7 @@ const HOME_PAGE = 'carte';
 const GUEST_HOME_PAGE = 'welcome';
 const LOGOUT_LABEL = 'Déconnexion';
 const MENU_GUEST = array('welcome' => 'Accueil', 'inscription' => 'Inscription', 'connection' => 'Connexion');
-const MENU_PLAYER = array('carte' => 'Carte', 'tableauBord' => 'Quartier général', 'listePlanete' => 'Colonies', 'listeVaisseau' => 'Flottes', 'listePerso' => 'Persos', 'classement' => 'Classement', 'listeCamp' => 'Camps');
+const MENU_PLAYER = array('carte' => 'Carte', 'tableauBord' => 'Quartier général', 'journal' => 'Journal', 'listePlanete' => 'Colonies', 'listeVaisseau' => 'Flottes', 'listePerso' => 'Persos', 'classement' => 'Classement', 'listeCamp' => 'Camps');
 const PAGES_TITRES = MENU_PLAYER + MENU_GUEST + array('afficheSysteme' => 'Système', 'affichePlanete' => 'Planète', 'affichePerso' => 'Perso', 'afficheJoueur' => 'Joueur', 'tuto_0' => 'Bienvenue');
 const MENU_BAS = array('carte' => 'carte', 'listePlanete' => 'planetes', 'listeVaisseau' => 'fusee', 'listePerso' => 'persos', 'classement' => 'classement');
 const MENU_ICON_LABEL = 'Menu';
