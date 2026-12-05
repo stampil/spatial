@@ -7,6 +7,12 @@
    b. Lambda 5 dégrisée sans y être allé : la réinitialisation de l'univers (`Installation::reinitialiser`) vide planete, systeme… par TRUNCATE, qui remet les numéros à 1, mais ne vide pas `analyse_planete`. Une analyse de l'ancien univers (26/11) retombe sur une planète neuve qui a reçu le même numéro. Même défaut pour `construction` (une construction en cours de l'ancien univers s'achèverait sur une planète neuve). À corriger : ajouter `analyse_planete` et `construction` aux tables vidées, et une migration qui nettoie la base publiée : supprimer les analyses antérieures à la création de leur planète (`analyse_le < planete.creato`) ou sans planète, et les constructions sur une planète qui n'est pas gouvernée par leur joueur.
    Attend la réponse à Q1 puis « go ».
 
+2. Menu Journal. Instruction (05/12) : « rajoute un menu journal qui log tout les evenement du joueur dont les premiere découverte de planete, par vaisseua explorateur ou par une flotte ». Existant : la table `journal` enregistre déjà chaque message et chaque info du joueur (`Tools::addMessage` / `addInfo`, Tools.class.php:34 et 57), mais seuls les 15 derniers s'affichent, dans le Quartier général. Compris et proposé :
+   a. une page « Journal » dans le menu principal (`MENU_PLAYER`, après « Quartier général » ; pas dans la barre du bas, déjà à 5 entrées), avec tous les événements du joueur, du plus récent au plus ancien, par pages de 100 avec un lien « Plus anciens » ;
+   b. une ligne dédiée à la première découverte d'une planète, écrite une seule fois, quand elle sort du gris : « Planète découverte : <planète> (système <système>), par votre vaisseau de reconnaissance » ou « …, par votre flotte » (la flotte dépend du point 1a) ;
+   c. le panneau Journal du Quartier général garde ses 15 dernières lignes, avec un lien vers la page.
+   Attend « go » (avec le point 1).
+
 ## Questions en suspens
 
 Q1. L'arrivée d'une flotte armée dégrise la planète (fiche relevée après le combat) : pour tous les joueurs, ou seulement en tutoriel ? Ma proposition : pour tous, une flotte qui combat sur place voit forcément la défense ; le vaisseau de reconnaissance reste le seul moyen de voir sans combattre.
