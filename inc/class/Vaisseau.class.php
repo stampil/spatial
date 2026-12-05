@@ -15,6 +15,7 @@ class Vaisseau {
     const RESTRICTOR = 'restrictor';
     const DESTINATION_EXPLORATION = 'explorer';
     const EXPLORATION_SECONDES = 900;
+    const EXPLORATION_TUTO_SECONDES = 15;
     const EXPLORATION_PERTE_POURCENT = 20;
     const EXPLORATION_DECOUVERTE_POURCENT = 50;
     const TRANSPORT_PERSO = 'transport_perso';
@@ -137,7 +138,10 @@ class Vaisseau {
     }
 
     public static function dureeExpedition(Joueur $joueur): int {
-        return $joueur->dureeEffective(intdiv(self::EXPLORATION_SECONDES * self::CATALOGUE[self::RECONNAISSANCE]['vitesse'], self::PERCENT));
+        if($joueur->enTuto()){
+            return self::EXPLORATION_TUTO_SECONDES;
+        }
+        return intdiv(self::EXPLORATION_SECONDES * self::CATALOGUE[self::RECONNAISSANCE]['vitesse'], self::PERCENT);
     }
 
     public static function explorer(Joueur $joueur, Planete $depart, int $nombre): ?string {
