@@ -2,6 +2,9 @@
 
 class Analyse {
 
+    const PAR_RECONNAISSANCE = 'votre vaisseau de reconnaissance';
+    const PAR_FLOTTE = 'votre flotte';
+
     public static function enregistrer(Joueur $joueur, Planete $planete): void {
         $donnees = array(
             'troupes' => $planete->troupes,
@@ -15,6 +18,14 @@ class Analyse {
         );
         $query = "REPLACE INTO " . MyPDO::DB_FLAG . "analyse_planete (id_joueur,id_planete,donnees,analyse_le) VALUES (?,?,?,?)";
         MyPDO::getInstance()->query($query,$joueur->id,$planete->id,json_encode($donnees),Tools::now());
+    }
+
+    public static function decouvrir(Joueur $joueur, Planete $planete, string $par): void {
+        $premiere = self::derniere($joueur->id, $planete->id) === null;
+        self::enregistrer($joueur, $planete);
+        if($premiere){
+            Journal::ajouter($joueur->id, 'Planète découverte : '.$planete->nom.' (système '.$planete->systeme->nom.'), par '.$par.'.');
+        }
     }
 
     public static function derniere(int $joueurId, int $planeteId): ?array {

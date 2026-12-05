@@ -486,7 +486,7 @@ class Vaisseau {
                     $planetesArmees[$planete->id] = $planete;
                 }
                 if($ligne->type === self::RECONNAISSANCE){
-                    Analyse::enregistrer($joueur, $planete);
+                    Analyse::decouvrir($joueur, $planete, Analyse::PAR_RECONNAISSANCE);
                     $analyse = $planete->nom.' : fiche complète relevée.';
                     if(Decouverte::ajouter($joueur->id, $planete->id_systeme)){
                         $analyse = $planete->nom.' : fiche complète relevée, système '.$planete->systeme->nom.' exploré, '.count($planete->systeme->planetes).' '.__('planete','planetes',count($planete->systeme->planetes)).' '.__('decouverte','decouvertes',count($planete->systeme->planetes)).'.';
@@ -496,6 +496,9 @@ class Vaisseau {
             }
         }
         foreach($planetesArmees as $planete){
+            if($planete->gouverneur !== $joueur->id){
+                Analyse::decouvrir($joueur, $planete, Analyse::PAR_FLOTTE);
+            }
             Combat::arrivee($joueur, new Planete($planete->id));
         }
     }
