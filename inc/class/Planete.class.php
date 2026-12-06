@@ -417,9 +417,9 @@ class Planete {
         return 0;
     }
 
-    // A rebel planet passes for neutral to another camp until one of its players has been there (an analysis exists).
+    // A discreet camp's planet (pirate, rebel) passes for neutral to another camp until one of its players has been there (an analysis exists).
     public static function campApparent(Joueur $observateur, int $idPlanete, ?int $idCamp): ?int {
-        if($idCamp !== Camp::REBELLION || $observateur->id_camp === Camp::REBELLION){
+        if(!in_array($idCamp, Camp::DISCRETS, true) || $observateur->id_camp === $idCamp){
             return $idCamp;
         }
         if(!isset(self::$planetesVuesParCamp[$observateur->id_camp])){
