@@ -16,11 +16,12 @@ $menace = Menace::enCours($Joueur->id);
 if($menace !== null){
     $cible = new Planete($menace->id_planete);
     $source = new Planete($menace->id_source);
+    $flottePirate = array_filter(Menace::flotte($source->slot));
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('canon') ?>Menace pirate<?= Vue::boutonRepli('menace') ?></h2>
-    <p>Une flotte pirate de <?= array_sum(Menace::flotte($source->slot)) ?> <?= __('vaisseau', 'vaisseaux', array_sum(Menace::flotte($source->slot))) ?>, venue de <?= $source->getNom() ?>, menace <?= $cible->getNom() ?>. Combattez-la avec vos vaisseaux présents sur la planète, ou laissez-la détourner une part des revenus. Sans réponse sous <?= intdiv(Menace::EXPIRATION_SECONDES, Planete::SECONDS_PER_HOUR) ?> h, elle détourne.</p>
-    <?= Vue::composition(Menace::flotte($source->slot), Camp::PIRATES, Vaisseau::viesPleines(Menace::flotte($source->slot))) ?>
+    <p>Une flotte pirate de <?= array_sum($flottePirate) ?> <?= __('vaisseau', 'vaisseaux', array_sum($flottePirate)) ?>, venue de <?= $source->getNom() ?>, menace <?= $cible->getNom() ?>. Combattez-la avec vos vaisseaux présents sur la planète, ou laissez-la détourner une part des revenus. Sans réponse sous <?= intdiv(Menace::EXPIRATION_SECONDES, Planete::SECONDS_PER_HOUR) ?> h, elle détourne.</p>
+    <?= Vue::composition($flottePirate, Camp::PIRATES, Vaisseau::viesPleines($flottePirate)) ?>
     <div class="md3-actions">
         <?php foreach(array(Menace::ACTION_COMBATTRE => 'Combattre', Menace::ACTION_LAISSER => 'Laisser') as $action => $libelle){ ?>
         <form method="POST" action="?p=repondreMenace">
