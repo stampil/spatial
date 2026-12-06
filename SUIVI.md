@@ -2,7 +2,10 @@
 
 ## À faire
 
-Rien.
+- « fait un nouvel evenment en 3020, la rebellion  avec une super IA propage un virus qui supprime toutes les données planetaire et de ssysteme afin de s'isoler de l'empire, fait prompt illustration » (06/12). Proposé : nouvelle carte de la frise, après « La Rébellion » (3012) et avant « Aujourd'hui » (3046) :
+  - date 3020, titre « Le Grand Effacement », image `img/univers/effacement.jpg` ;
+  - texte : « Avec l'aide d'une super IA, la Rébellion propage un virus qui efface toutes les données des planètes et des systèmes, pour se couper de l'Empire. Depuis, chaque système doit être redécouvert. » La dernière phrase est de moi : elle relie l'événement à l'exploration du jeu ; à retirer si tu n'en veux pas.
+  - prompt `univers-effacement` donné ; image à intégrer au « k ».
 
 ## Questions en suspens
 
