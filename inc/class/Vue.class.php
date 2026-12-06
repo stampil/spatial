@@ -14,7 +14,7 @@ class Vue {
     const ETOILE_DESSIN = 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z';
     const ETOILE_MOITIE_DESSIN = 'M12 3L9.4 8.6 3.3 9.3 7.8 13.5 6.6 19.5 12 16.5z';
     const DOSSIER_IMAGES = 'img';
-    const EXTENSION_OBJET = 'png';
+    const EXTENSION_OBJET = 'webp';
     const EXTENSION_FOND = 'jpg';
     const CURSEUR_CRANS_MARQUES_MAX = 10;
     const VIE_FAIBLE_POURCENT = 34;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Usage: detourer-magenta.py <folder of generated images> [game img folder].
-Names and prompts: tools/prompts-images.md. An icone- image is turned into a white mask whose grey tone becomes partial transparency. A name like vaisseau-pirates-chasseur goes to img/vaisseau/pirates/chasseur.png."""
+Names and prompts: tools/prompts-images.md. An icone- image is turned into a white mask whose grey tone becomes partial transparency. A name like vaisseau-pirates-chasseur goes to img/vaisseau/pirates/chasseur.webp."""
 import importlib.util
 import os
 import sys
@@ -10,7 +10,7 @@ from PIL import Image
 
 OBJETS = ('vaisseau', 'batiment', 'role', 'bonus', 'logo', 'icone')
 FONDS = {'camp-pirates': 'camp/pirates', 'camp-empire': 'camp/empire', 'camp-rebellion': 'camp/rebellion', 'carte': 'carte', 'accueil': 'accueil', 'combat': 'combat', 'combat-terrestre': 'combat-terrestre', 'evenement-rejoint': 'evenement-rejoint', 'evenement-revolte': 'evenement-revolte', 'evenement-conquise': 'evenement-conquise', 'evenement-decouverte': 'evenement-decouverte', 'evenement-rien': 'evenement-rien', 'evenement-perdu': 'evenement-perdu', 'evenement-analyse': 'evenement-analyse'}
-FONDS.update({'page-' + page: 'page/' + page for page in ('tableauBord', 'listePlanete', 'listeVaisseau', 'listePerso', 'classement', 'listeCamp', 'inscription', 'connection')})
+FONDS.update({'page-' + page: 'page/' + page for page in ('tableauBord', 'listePlanete', 'listeVaisseau', 'listePerso', 'classement', 'listeCamp', 'inscription', 'connection', 'journal')})
 EXTENSIONS = ('.png', '.jpg', '.jpeg', '.webp')
 COTE_OBJET = 512
 COTE_LOGO = 128
@@ -24,6 +24,7 @@ DIVISEUR_MARGE = 20
 LARGEUR_FOND = 1600
 RATIO_FOND = 16 / 9
 QUALITE_JPEG = 82
+QUALITE_WEBP = 85
 TAILLE_COIN = 8
 DISTANCE_TRANSPARENTE = 30.0
 DISTANCE_OPAQUE = 140.0
@@ -109,11 +110,11 @@ def traiter(chemin, nom, destination):
         if image is None:
             print('  ignoré %s : le fond n\'est pas un magenta uni dans les 4 coins' % nom)
             return False
-        sortie = os.path.join(destination, dossier, *cle.split('-', 1)) + '.png'
+        sortie = os.path.join(destination, dossier, *cle.split('-', 1)) + '.webp'
         os.makedirs(os.path.dirname(sortie), exist_ok=True)
         if dossier == 'icone':
             image = en_duotone(image)
-        cadrer(image, COTES_PETITS.get(dossier, COTE_OBJET)).save(sortie, optimize=True)
+        cadrer(image, COTES_PETITS.get(dossier, COTE_OBJET)).save(sortie, quality=QUALITE_WEBP, method=6)
         print('  %s -> %s' % (nom, sortie))
         return True
     if base in FONDS:
