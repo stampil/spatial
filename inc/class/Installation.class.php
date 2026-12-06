@@ -3,8 +3,7 @@
 class Installation {
 
     const SQL_FILE = 'database/installation.sql';
-    const TABLES_A_VIDER = array('perso', 'planete', 'systeme', 'production', 'vaisseau', 'flotte', 'decouverte', 'journal', 'menace', 'analyse_planete', 'construction');
-    const MESSAGE_REINITIALISE = "Univers réinitialisé : les comptes sont conservés, le tutoriel recommence.";
+    const TABLES_A_VIDER = array('joueur', 'jeton_connexion', 'perso', 'planete', 'systeme', 'production', 'vaisseau', 'flotte', 'decouverte', 'journal', 'menace', 'analyse_planete', 'construction');
     const MIGRATIONS_DIR = 'database/migrations';
     const LOCK_NAME = 'spatial_installation';
     const LOCK_TIMEOUT_SECONDS = 30;
@@ -33,7 +32,7 @@ class Installation {
         $bdd->query("SELECT RELEASE_LOCK(?)", self::LOCK_NAME);
     }
 
-    public static function reinitialiser(): string {
+    public static function reinitialiser(): void {
         $bdd = MyPDO::getInstance();
         self::verrouiller();
         foreach(self::TABLES_A_VIDER as $table){
@@ -42,9 +41,7 @@ class Installation {
             }
         }
         Univers::peupler();
-        Joueur::repartirDeZero();
         $bdd->query("SELECT RELEASE_LOCK(?)", self::LOCK_NAME);
-        return self::MESSAGE_REINITIALISE;
     }
 
     private static function verrouiller(): void {

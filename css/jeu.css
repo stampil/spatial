@@ -320,6 +320,91 @@
     background: var(--md-sys-color-error);
 }
 
+.combat {
+    display: grid;
+    grid-template-columns: 1fr 2px 1fr;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.combat__separation {
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-outline-variant);
+}
+
+.combat__nom {
+    margin: 0 0 8px;
+    font-weight: 500;
+}
+
+.combat__camp--droite .combat__nom {
+    text-align: right;
+}
+
+.combat__vaisseaux {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.combat__camp--droite .combat__vaisseaux {
+    justify-content: flex-end;
+}
+
+.combat__groupe .visuel {
+    width: 48px;
+    height: 48px;
+}
+
+.combat__groupe .vie__remplissage {
+    transition: width 0.9s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.combat__compteur {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+}
+
+.combat .rapport__barre {
+    grid-template-columns: auto 1fr auto;
+}
+
+.rapport__pertes {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.rapport__pertes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.rapport__perte {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.rapport__perte .visuel {
+    width: 32px;
+    height: 32px;
+}
+
 .embleme--image {
     object-fit: contain;
 }

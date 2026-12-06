@@ -59,12 +59,6 @@ class Joueur {
         Univers::creerVoisin($joueur, $systeme);
     }
 
-    public static function repartirDeZero(): void{
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0",self::$credits_depart);
-        foreach(self::liste() as $ligne){
-            self::demarrer(new Joueur($ligne->id));
-        }
-    }
     
    
     

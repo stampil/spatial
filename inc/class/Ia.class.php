@@ -64,7 +64,7 @@ class Ia {
             $flotte = Vaisseau::flotteDeCombat($planete->id, $joueur->id);
             $detruits = 0;
             $morts = array();
-            foreach(Combat::encaisser($flotte, $reste) as $identifiants){
+            foreach(Combat::encaisser($flotte, $reste, false) as $identifiants){
                 $detruits += count($identifiants);
                 $morts = array_merge($morts, $identifiants);
             }

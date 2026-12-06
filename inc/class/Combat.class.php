@@ -22,6 +22,9 @@ class Combat {
     const BOMBARDEMENT = array('fregate' => self::BOUCLIER, 'capital' => self::CANON, Vaisseau::RESTRICTOR => self::BOUCLIER);
     const RIPOSTE_CANON_MULTIPLICATEUR = 3;
     const VIE_MINIMUM = 1;
+    const LOURDS = array('fregate', 'capital', Vaisseau::RESTRICTOR);
+    const PART_PRINCIPALE_POURCENT = 75;
+    const TOUCHE_LOURD_SUR_CHASSEUR_POURCENT = 50;
 
     public static function attaquer(Joueur $joueur, Planete $planete): ?string {
         if($planete->gouverneur === $joueur->id){
@@ -71,6 +74,14 @@ class Combat {
         $bouclier = $planete->bouclier;
         $canon = $planete->canon;
         $bonus = 0;
+        $lourds = self::seulementLourds($flotte);
+        $vue = array(
+            'gauche' => self::ATTAQUANT,
+            'camps' => array(self::ATTAQUANT => array('nom' => $joueur->nom, 'visuels' => self::visuels($lourds, $joueur->id_camp))),
+            'initial' => array(self::ATTAQUANT => self::etat($lourds)),
+            'noms' => self::nomsDesTypes(),
+        );
+        $pertesBombardement = array_fill_keys(self::ESCADRE, 0);
         foreach(self::BOMBARDEMENT as $type => $cible){
             if($nombres[$type] === 0){
                 continue;
@@ -87,7 +98,8 @@ class Combat {
             $detruits = count($coup['morts']);
             $morts = array_merge($morts, $coup['morts']);
             $pertes[$type] += $detruits;
-            self::noterFrappe($etapes, $nombres[$type], $type, $degats, $bouclier, $canon, $riposte, $detruits, $scripte);
+            $pertesBombardement[$type] += $detruits;
+            self::noterFrappe($etapes, $nombres[$type], $type, $degats, $bouclier, $canon, $riposte, $detruits, $scripte, self::etat(self::seulementLourds($flotte)));
             $restant = $cible === self::BOUCLIER ? $bouclier : $canon;
             $bonus = $restant === 0 ? self::BONUS_PHASE_POURCENT : 0;
         }
@@ -125,7 +137,9 @@ class Combat {
                 array('cle' => self::BOUCLIER, 'nom' => 'Bouclier', 'maximum' => $planete->bouclier),
                 array('cle' => self::CANON, 'nom' => 'Canon', 'maximum' => $planete->canon),
             ),
+            'combat' => $vue,
             'etapes' => $etapes,
+            'pertes' => array(self::ATTAQUANT => $pertesBombardement),
             'bilan' => $message,
         ));
         return null;
@@ -135,9 +149,9 @@ class Combat {
         $bonusHeros = Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT);
         $flotteDefenseur = $planete->gouverneur === 0 ? self::flotteIA($defenseurs) : Vaisseau::flotteDeCombat($planete->id, $planete->gouverneur);
         $bataille = self::bataille('Combat aérien sur '.$planete->nom, array(
-            self::ATTAQUANT => array('nom' => $joueur->nom, 'flotte' => $flotte, 'bonus' => $bonusHeros, 'fuite' => $planete->refugePour($joueur) !== null),
-            self::DEFENSEUR => array('nom' => self::nomDefenseur($planete), 'flotte' => $flotteDefenseur, 'bonus' => self::bonusDefenseur($planete), 'fuite' => $planete->gouverneur === 0 && $planete->refugeIA() !== null, 'inoffensif' => $scripte),
-        ));
+            self::ATTAQUANT => array('nom' => $joueur->nom, 'id_camp' => $joueur->id_camp, 'flotte' => $flotte, 'bonus' => $bonusHeros, 'fuite' => $planete->refugePour($joueur) !== null),
+            self::DEFENSEUR => array('nom' => self::nomDefenseur($planete), 'id_camp' => self::campDefenseur($planete), 'flotte' => $flotteDefenseur, 'bonus' => self::bonusDefenseur($planete), 'fuite' => $planete->gouverneur === 0 && $planete->refugeIA() !== null, 'inoffensif' => $scripte),
+        ), self::ATTAQUANT);
         self::retirerDefenseurs($planete, $bataille, $joueur);
         if($bataille['fuite'][self::DEFENSEUR]){
             self::faireFuirIA($planete);
@@ -186,6 +200,13 @@ class Combat {
             return (new Camp($planete->id_camp))->nom;
         }
         return (new Joueur($planete->gouverneur))->nom;
+    }
+
+    private static function campDefenseur(Planete $planete): ?int {
+        if($planete->gouverneur === 0){
+            return $planete->id_camp;
+        }
+        return (new Joueur($planete->gouverneur))->id_camp;
     }
 
     private static function bonusDefenseur(Planete $planete): int {
@@ -279,7 +300,7 @@ class Combat {
         return null;
     }
 
-    public static function bataille(string $titre, array $camps): array {
+    public static function bataille(string $titre, array $camps, string $gauche): array {
         $flottes = array();
         $restants = array();
         $maximum = array();
@@ -294,6 +315,11 @@ class Combat {
             $morts[$camp] = array();
             $bonusDePhase[$camp] = 0;
         }
+        $vue = array('gauche' => $gauche, 'camps' => array(), 'initial' => array(), 'noms' => self::nomsDesTypes());
+        foreach(self::ADVERSAIRE as $camp => $adversaire){
+            $vue['camps'][$camp] = array('nom' => $camps[$camp]['nom'], 'visuels' => self::visuels($flottes[$camp], $camps[$camp]['id_camp']));
+            $vue['initial'][$camp] = self::etat($flottes[$camp]);
+        }
         $etapes = array();
         foreach(self::ESCADRE as $type){
             $presents = 0;
@@ -306,11 +332,10 @@ class Combat {
                 continue;
             }
             $texte = Vaisseau::CATALOGUE[$type]['nom'].' :';
-            $valeurs = array();
+            $etat = array();
             foreach(self::ADVERSAIRE as $camp => $adversaire){
                 $texte .= ' '.$camps[$camp]['nom'].' '.$restants[$camp][$type].' ('.$degats[$camp].' de dégâts),';
-                $bonusCapital = $type === Vaisseau::CHASSEUR ? self::BONUS_CHASSEUR_CAPITAL_POURCENT : 0;
-                foreach(self::encaisser($flottes[$adversaire], $degats[$camp], $bonusCapital) as $perdu => $identifiants){
+                foreach(self::encaisser($flottes[$adversaire], $degats[$camp], $type === Vaisseau::CHASSEUR) as $perdu => $identifiants){
                     $pertes[$adversaire][$perdu] += count($identifiants);
                     $morts[$adversaire] = array_merge($morts[$adversaire], array_filter($identifiants, fn($identifiant) => $identifiant !== null));
                 }
@@ -318,7 +343,7 @@ class Combat {
             }
             foreach(self::ADVERSAIRE as $camp => $adversaire){
                 $restants[$camp] = self::compter($flottes[$camp]);
-                $valeurs[$camp] = self::forceTotale($restants[$camp]);
+                $etat[$camp] = self::etat($flottes[$camp]);
             }
             if($degats[self::ATTAQUANT] > $degats[self::DEFENSEUR]){
                 $bonusDePhase[self::ATTAQUANT] = self::BONUS_PHASE_POURCENT;
@@ -326,7 +351,7 @@ class Combat {
             elseif($degats[self::DEFENSEUR] > $degats[self::ATTAQUANT]){
                 $bonusDePhase[self::DEFENSEUR] = self::BONUS_PHASE_POURCENT;
             }
-            array_push($etapes, array('texte' => rtrim($texte, ','), 'valeurs' => $valeurs));
+            array_push($etapes, array('texte' => rtrim($texte, ','), 'valeurs' => array(), 'etat' => $etat));
         }
 
         $forceAttaquant = self::forceTotale($restants[self::ATTAQUANT]);
@@ -373,11 +398,10 @@ class Combat {
             'bilan' => $bilan,
             'rapport' => array(
                 'titre' => $titre,
-                'barres' => array(
-                    array('cle' => self::ATTAQUANT, 'nom' => $camps[self::ATTAQUANT]['nom'], 'maximum' => $maximum[self::ATTAQUANT]),
-                    array('cle' => self::DEFENSEUR, 'nom' => $camps[self::DEFENSEUR]['nom'], 'maximum' => $maximum[self::DEFENSEUR]),
-                ),
+                'barres' => array(),
+                'combat' => $vue,
                 'etapes' => $etapes,
+                'pertes' => $pertes,
                 'bilan' => $bilan,
             ),
         );
@@ -398,16 +422,71 @@ class Combat {
         return $force;
     }
 
-    public static function encaisser(array &$flotte, int $degats, int $bonusCapitalPourcent = 0): array {
-        $morts = array();
-        $reste = $degats * Vaisseau::VIE_PAR_FORCE;
-        foreach(self::ESCADRE as $type){
-            $multiplicateur = $type === 'capital' ? self::PERCENT + $bonusCapitalPourcent : self::PERCENT;
-            $coup = self::encaisserType($flotte[$type], intdiv($reste * $multiplicateur, self::PERCENT), true);
-            $morts[$type] = $coup['morts'];
-            $reste = intdiv($coup['reste'] * self::PERCENT, $multiplicateur);
+    public static function encaisser(array &$flotte, int $degats, bool $tireurChasseur): array {
+        $morts = array_fill_keys(self::ESCADRE, array());
+        $total = $degats * Vaisseau::VIE_PAR_FORCE;
+        $partChasseurs = $tireurChasseur ? self::PART_PRINCIPALE_POURCENT : self::PERCENT - self::PART_PRINCIPALE_POURCENT;
+        if(self::nombreDeLourds($flotte) === 0){
+            $partChasseurs = self::PERCENT;
+        }
+        if(count($flotte[Vaisseau::CHASSEUR]) === 0){
+            $partChasseurs = 0;
+        }
+        $surChasseurs = intdiv($total * $partChasseurs, self::PERCENT);
+        $surLourds = $total - $surChasseurs;
+        $coup = self::encaisserType($flotte[Vaisseau::CHASSEUR], self::toucheSurChasseurs($surChasseurs, $tireurChasseur), true);
+        $morts[Vaisseau::CHASSEUR] = $coup['morts'];
+        $reste = self::encaisserLourds($flotte, $surLourds + $coup['reste'], $tireurChasseur, $morts);
+        if($reste > 0){
+            $coup = self::encaisserType($flotte[Vaisseau::CHASSEUR], self::toucheSurChasseurs($reste, $tireurChasseur), true);
+            $morts[Vaisseau::CHASSEUR] = array_merge($morts[Vaisseau::CHASSEUR], $coup['morts']);
         }
         return $morts;
+    }
+
+    private static function toucheSurChasseurs(int $degats, bool $tireurChasseur): int {
+        if($tireurChasseur){
+            return $degats;
+        }
+        return intdiv($degats * self::TOUCHE_LOURD_SUR_CHASSEUR_POURCENT, self::PERCENT);
+    }
+
+    private static function nombreDeLourds(array $flotte): int {
+        $nombre = 0;
+        foreach(self::LOURDS as $type){
+            $nombre += count($flotte[$type]);
+        }
+        return $nombre;
+    }
+
+    private static function encaisserLourds(array &$flotte, int $degats, bool $tireurChasseur, array &$morts): int {
+        $cibles = array();
+        foreach(self::LOURDS as $type){
+            foreach($flotte[$type] as $rang => $vaisseau){
+                $cibles[] = array('type' => $type, 'rang' => $rang, 'vie' => $vaisseau['vie']);
+            }
+        }
+        usort($cibles, fn($premiere, $seconde) => $premiere['vie'] <=> $seconde['vie']);
+        $reste = $degats;
+        foreach($cibles as $cible){
+            if($reste === 0){
+                break;
+            }
+            $multiplicateur = $tireurChasseur && $cible['type'] === 'capital' ? self::PERCENT + self::BONUS_CHASSEUR_CAPITAL_POURCENT : self::PERCENT;
+            $efficaces = intdiv($reste * $multiplicateur, self::PERCENT);
+            if($efficaces >= $cible['vie']){
+                $reste -= intdiv($cible['vie'] * self::PERCENT + $multiplicateur - 1, $multiplicateur);
+                $morts[$cible['type']][] = $flotte[$cible['type']][$cible['rang']]['id'];
+                unset($flotte[$cible['type']][$cible['rang']]);
+                continue;
+            }
+            $flotte[$cible['type']][$cible['rang']]['vie'] -= $efficaces;
+            $reste = 0;
+        }
+        foreach(self::LOURDS as $type){
+            $flotte[$type] = array_values($flotte[$type]);
+        }
+        return max(0, $reste);
     }
 
     private static function encaisserType(array &$vaisseaux, int $degats, bool $mortel): array {
@@ -439,6 +518,39 @@ class Combat {
             }
         }
         return $flotte;
+    }
+
+    public static function etat(array $flotte): array {
+        $etat = array();
+        foreach(self::ESCADRE as $type){
+            if(count($flotte[$type]) === 0){
+                continue;
+            }
+            $faible = Vaisseau::vieMax($type);
+            foreach($flotte[$type] as $vaisseau){
+                $faible = min($faible, $vaisseau['vie']);
+            }
+            $etat[$type] = array('nombre' => count($flotte[$type]), 'vie' => $faible, 'maximum' => Vaisseau::vieMax($type));
+        }
+        return $etat;
+    }
+
+    private static function nomsDesTypes(): array {
+        $noms = array();
+        foreach(self::ESCADRE as $type){
+            $noms[$type] = Vaisseau::CATALOGUE[$type]['nom'];
+        }
+        return $noms;
+    }
+
+    public static function visuels(array $flotte, ?int $idCamp): array {
+        $visuels = array();
+        foreach(self::ESCADRE as $type){
+            if(count($flotte[$type]) > 0){
+                $visuels[$type] = Vue::visuelVaisseau($type, $idCamp);
+            }
+        }
+        return $visuels;
     }
 
     public static function compter(array $flotte): array {
@@ -475,7 +587,15 @@ class Combat {
         return intdiv($puissance * self::PERCENT, self::PERCENT + $resistancePourcent);
     }
 
-    private static function noterFrappe(array &$etapes, int $nombre, string $type, int $degats, int $bouclier, int $canon, int $riposte, int $detruits, bool $scripte): void {
+    private static function seulementLourds(array $flotte): array {
+        $lourds = array_fill_keys(self::ESCADRE, array());
+        foreach(self::LOURDS as $type){
+            $lourds[$type] = $flotte[$type];
+        }
+        return $lourds;
+    }
+
+    private static function noterFrappe(array &$etapes, int $nombre, string $type, int $degats, int $bouclier, int $canon, int $riposte, int $detruits, bool $scripte, array $etat): void {
         $texte = $nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].' : '.$degats.' de dégâts';
         if($riposte > 0){
             $texte .= ' ; riposte du canon : '.$riposte.' de dégâts, '.($scripte ? 'aucun vaisseau détruit pendant le tutoriel' : 'pertes : '.$detruits.' × '.Vaisseau::CATALOGUE[$type]['nom']);
@@ -483,6 +603,7 @@ class Combat {
         array_push($etapes, array(
             'texte' => $texte,
             'valeurs' => array(self::BOUCLIER => $bouclier, self::CANON => $canon),
+            'etat' => array(self::ATTAQUANT => $etat),
         ));
     }
 
