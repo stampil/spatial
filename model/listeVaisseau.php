@@ -142,7 +142,6 @@ foreach(array_keys($posees) as $planeteId){
         </form>
         <?php } ?>
     </div>
-    <div class="hors-creation"><?= Vue::composition($types, $Joueur->id_camp, Vaisseau::viesParType(Vaisseau::libres($planete->id, $Joueur->id))) ?></div>
     <div class="actions-icones hors-creation"><?php require 'inc/reparation.php'; ?></div>
     <?php if(($types[Vaisseau::TRANSPORT_PERSO] ?? 0) > 0){ ?>
     <?php
