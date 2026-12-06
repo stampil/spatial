@@ -2,7 +2,7 @@
 
 ## À faire
 
-- « je vois tjrs pas l'illustration de la cité forteresse du vrai site sur le mie dans la time line ! » (06/12) : la nouvelle image est bien en ligne (envoyée par la publication de 11:46, « File replace: img/univers/eckume.jpg »). Le navigateur garde l'ancienne en cache, parce que son adresse n'a pas changé ; Ctrl+F5 la montre tout de suite. Le CSS et le JS ont déjà un numéro de version dans leur adresse (`Vue::ressource`, `?v=` + date du fichier), mais pas les images. Proposé : faire passer toutes les adresses d'images par `Vue::ressource` (frise, fonds, bandeaux, vaisseaux, icônes, logos, textures des planètes, logo ECKUME), pour qu'une image remplacée s'affiche chez tout le monde sans vider le cache.
+- « non c bon je la voi. par contre la time line en mobile les encart a gauche sont bouffé revoi le responsive design sur mobile » (06/12) : pas de numéro de version sur les images. Reproduit en 375 px : une carte sur deux (celles qui sont à droite sur ordinateur) reste décalée de 64 px vers la gauche, par-dessus la ligne et coupée au bord de l'écran. Cause : dans css/welcome.css, la règle mobile qui fait entrer ces cartes par la gauche vient après la règle « carte apparue » et l'écrase, donc la carte ne revient jamais à sa place. Proposé : limiter cette règle mobile aux cartes pas encore apparues (`:not(.frise__etape--visible)`), puis repasser toute la frise en 320, 375 et 414 px de large.
 
 ## Questions en suspens
 
