@@ -2,7 +2,7 @@
 
 ## À faire
 
-- « Explorez. Étendez. Exploitez. Exterminez. on retrouve pas les 4X y a pas de synonime fr ou proche avec un X ? » (06/12) : « Étendez » n'a pas de X, et « expanser » n'existe pas vraiment en français. Proposé : passer la devise de l'accueil aux noms, qui ont tous leur X en français correct : « Exploration. Expansion. Exploitation. Extermination. »
+Rien.
 
 ## Questions en suspens
 

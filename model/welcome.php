@@ -33,7 +33,7 @@ $ereCourante = null;
 <div class="accueil">
     <?= Vue::fond('accueil') ?>
     <h1><?= APP_TITLE ?></h1>
-    <p class="accueil__devise">Explorez. Étendez. Exploitez. Exterminez.</p>
+    <p class="accueil__devise">E<strong>x</strong>ploration. E<strong>x</strong>pansion. E<strong>x</strong>ploitation. E<strong>x</strong>termination.</p>
 </div>
 <section class="frise" aria-label="Chronologie de l'univers">
     <div class="frise__progression" aria-hidden="true"></div>
