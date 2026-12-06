@@ -1186,12 +1186,31 @@
     min-width: 0;
 }
 
+.vaisseaux-nommes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+}
+
 .vaisseau-nomme {
-    border-top: 1px solid var(--md-sys-color-outline-variant);
+    padding: 12px;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-high);
 }
 
 .vaisseau-nomme .ligne-jeu {
     border-top: 0;
+}
+
+.vaisseau-nomme > .ligne-jeu {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+}
+
+.vaisseau-nomme > .ligne-jeu > .actions-icones {
+    align-self: flex-end;
 }
 
 .tuto-action {

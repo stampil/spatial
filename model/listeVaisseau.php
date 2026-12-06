@@ -42,7 +42,7 @@ foreach($flottes as $ligne){
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('flotte') ?><?= htmlspecialchars($flotte->nom) ?><?= Vue::boutonRepli('flotte-'.$flotte->id) ?></h2>
-    <?= Vue::composition($flotte->composition(), $Joueur->id_camp, Vaisseau::viesParType($flotte->vaisseaux())) ?>
+    <?php if($auRepos === null){ echo Vue::composition($flotte->composition(), $Joueur->id_camp, Vaisseau::viesParType($flotte->vaisseaux())); } ?>
     <?php if($auRepos !== null){ $planete = new Planete($auRepos); $libres = Vaisseau::stockLibre($planete->id, $Joueur->id); ?>
     <p>Au repos sur <?= $planete->getNom() ?></p>
     <div data-bloc>
@@ -104,7 +104,9 @@ foreach($flottes as $ligne){
             </form>
         </div>
     </div>
+    <div class="vaisseaux-nommes">
     <?php foreach($flotte->vaisseaux() as $vaisseau){ $avecVoyage = false; $avecCase = false; require 'inc/vaisseauNomme.php'; } ?>
+    </div>
     <?php } elseif($trajet !== null){ ?>
     <?php $destination = new Planete($trajet->id_destination); ?>
     <p class="md3-secondary">De <?= (new Planete($trajet->id_planete))->getNom() ?> vers <?= $destination->systeme->estConnuDe($Joueur->id) ? $destination->getNom() : 'un secteur inconnu' ?></p>
@@ -152,7 +154,9 @@ foreach(array_keys($posees) as $planeteId){
     <p class="md3-secondary hors-creation">Persos embarqués (<?= count($embarques) ?>/<?= $types[Vaisseau::TRANSPORT_PERSO] * Vaisseau::CAPACITE_TRANSPORT_PERSO ?>) : <?= count($embarques) > 0 ? implode(', ', $embarques) : 'aucun' ?>. Ils partent avec le transport.</p>
     <?php } ?>
     <p class="hors-creation"><?= Vue::lienIcone('?p=carte&systeme='.$planete->id_systeme, 'carte', 'Voir sur la carte', false, 'md3-button--tonal') ?></p>
+    <div class="vaisseaux-nommes">
     <?php foreach($nommesPlanete as $vaisseau){ $avecVoyage = true; $avecCase = $creationPossible; require 'inc/vaisseauNomme.php'; } ?>
+    </div>
     <?php foreach($types as $type => $nombre){ if(Vaisseau::estNomme($type) || $type === Vaisseau::TROUPE){ continue; } ?>
     <div class="ligne-jeu hors-creation">
         <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?> × <?= $nombre ?></span>
