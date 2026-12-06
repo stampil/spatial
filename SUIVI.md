@@ -2,7 +2,6 @@
 
 ## À faire
 
-- « non tu reste uniforme, tu me fait retravailler se prompt c tout » (06/12) : le portrait avec décor est retiré ; prompt `role-saboteur` redonné avec le fond magenta exigé dans le texte. À intégrer détouré en `img/role/saboteur.webp` au « k ».
 - « la barre de vie quand elles est reduie, affiche en comblemen du vide une barre rouge hei j'espere » (06/12) : aujourd'hui la partie perdue de la barre prend la couleur de fond violette du thème. Proposé : la partie perdue est rouge foncé (#8C1D18, le rouge sombre du thème), la partie restante reste verte, orange ou rouge vif (#F2B8B5) selon la vie ; le rouge vif reste lisible sur le rouge foncé quand la vie est basse.
 
 ## Questions en suspens
