@@ -689,10 +689,6 @@ body.md3-dialog-ouvert {
     display: contents;
 }
 
-.reset[hidden] {
-    display: none;
-}
-
 .md3-nav-link--bouton {
     border: 0;
     background: transparent;
@@ -739,4 +735,50 @@ body.md3-dialog-ouvert {
     color: var(--md-sys-color-on-surface);
     font-size: var(--md-sys-typescale-title-medium-size);
     font-weight: 500;
+}
+
+.marque {
+    gap: 11px;
+    font-family: "Literata", Georgia, serif;
+    font-size: 19px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.marque__logo {
+    display: block;
+    width: 60px;
+    height: 60px;
+    flex: 0 0 60px;
+    object-fit: contain;
+}
+
+.marque small {
+    display: block;
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: "DM Sans", sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+@media (max-width: 768px) {
+    .marque__logo {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+}
+
+@media (max-width: 480px) {
+    .marque {
+        gap: 8px;
+        font-size: 16px;
+    }
+
+    .marque__logo {
+        width: 30px;
+        height: 30px;
+        flex-basis: 30px;
+    }
 }

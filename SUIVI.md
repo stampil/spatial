@@ -13,10 +13,12 @@
   - le joueur reste connecté et revient à l'accueil avec le message « Univers réinitialisé : les comptes sont conservés, le tutoriel recommence. » ;
   - le bouton devient « Reset 3 » et la confirmation redevient « Supprimer toutes les planètes, vaisseaux et persos, recréer l'univers et relancer le tutoriel de chaque compte ? Les comptes sont conservés. »
 
+- « pour notre accueil reprend police de caractere et logo de ECKUME 2099 · JEU DE RÔLE EN LIGNE et pour nous c ECKUME 3046 · JEU DE GESTION 4X » puis « go pour tout » (06/12) : dans la barre du haut de l'accueil (pages visiteur), le titre devient le logo du site 2099, puis « ECKUME » en Literata gras et, en dessous, « 3046 · JEU DE GESTION 4X » en petit DM Sans, aux tailles du site 2099.
+
 ## Questions en suspens
 
-- 14 prompts de textures de la section principale n'ont jamais été intégrés (planete-110b, 173, 182, 184, 189, 191, 197, 212, 226, 232, 242, 251, 256, 268) : les ajouter à la pause des textures, ou les redonner un par un ?
+Aucune.
 
 ## Mis en pause
 
-Textures à régénérer plus tard : le reste de la section « à reformuler » de tools/prompts-images.md.
+« les prompt planete tu met tout en pose arrete d'en parler » (06/12) : textures à régénérer plus tard, soit tout le reste de la section « à reformuler » de tools/prompts-images.md, plus les 14 prompts jamais intégrés (planete-110b, 173, 182, 184, 189, 191, 197, 212, 226, 232, 242, 251, 256, 268).

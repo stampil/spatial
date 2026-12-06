@@ -59,6 +59,13 @@ class Joueur {
         Univers::creerVoisin($joueur, $systeme);
     }
 
+    public static function repartirDeZero(): void{
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0, tuto_aneantie=0",self::$credits_depart);
+        foreach(self::liste() as $ligne){
+            self::demarrer(new Joueur($ligne->id));
+        }
+    }
+
     
    
     
@@ -245,6 +252,10 @@ class Joueur {
         return new Perso($ret[0]->id);
     
     }
+    public function peutReinitialiser(): bool {
+        return in_array(strtolower($this->nom), RESET_NOMS_AUTORISES, true);
+    }
+
     public function enTuto(): bool {
         return $this->etape_tuto < self::TUTO_END_STEP;
     }

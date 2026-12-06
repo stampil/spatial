@@ -15,7 +15,11 @@ $navClasse = isset($Joueur) ? ' md3-top-app-bar__nav--large' : '';
         <?php if(isset(PAGE_PARENTS[$p])){ ?>
         <a class="md3-icon-link" href="?p=<?= PAGE_PARENTS[$p] ?>" aria-label="Retour">&larr;</a>
         <?php } ?>
+        <?php if(isset($Joueur)){ ?>
         <a class="md3-top-app-bar__title" href="?p=<?= $homePage ?>"><?= APP_TITLE ?></a>
+        <?php } else { ?>
+        <a class="md3-top-app-bar__title marque" href="?p=<?= $homePage ?>"><img class="marque__logo" src="<?= MARQUE_LOGO ?>" alt="" width="60" height="60" decoding="async"><span><?= MARQUE_NOM ?><small><?= MARQUE_SOUS_TITRE ?></small></span></a>
+        <?php } ?>
         <span class="sante" id="sante" role="status" aria-live="polite" hidden><span class="sante__point" aria-hidden="true"></span><span class="sante__texte"></span></span>
         <?php if(isset($Joueur)){ ?>
         <button type="button" class="md3-icon-link musique" aria-label="<?= MUSIQUE_LABEL ?>" aria-pressed="true"><span class="musique__son"><?= Icone::html('son') ?></span><span class="musique__muet"><?= Icone::html('muet') ?></span></button>
@@ -26,7 +30,7 @@ $navClasse = isset($Joueur) ? ' md3-top-app-bar__nav--large' : '';
         <?php foreach($menuPages as $page => $label){ ?>
         <a class="md3-nav-link<?= $page === $activePage ? ' md3-nav-link--active' : '' ?>" href="?p=<?= $page ?>"<?= $page === $activePage ? ' aria-current="page"' : '' ?>><?= $label ?></a>
         <?php } ?>
-        <?php if(isset($Joueur)){ echo Vue::boutonReset(); } ?>
+        <?php if(isset($Joueur) && $Joueur->peutReinitialiser()){ echo Vue::boutonReset(); } ?>
         <?php if(isset($Joueur)){ ?>
         <a class="md3-nav-link" href="?p=<?= LOGOUT_PAGE ?>"><?= LOGOUT_LABEL ?></a>
         <?php } ?>
@@ -39,7 +43,7 @@ $navClasse = isset($Joueur) ? ' md3-top-app-bar__nav--large' : '';
                 <?php foreach(array_diff_key($menuPages, MENU_BAS) as $page => $label){ ?>
                 <a href="?p=<?= $page ?>"><?= $label ?></a>
                 <?php } ?>
-                <?php echo Vue::boutonReset(); ?>
+                <?php if($Joueur->peutReinitialiser()){ echo Vue::boutonReset(); } ?>
                 <a href="?p=<?= LOGOUT_PAGE ?>"><?= LOGOUT_LABEL ?></a>
             </div>
         </details>
