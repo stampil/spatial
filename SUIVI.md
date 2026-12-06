@@ -2,11 +2,14 @@
 
 ## À faire
 
-- « pour le favicon reprend le meme que celui de ce site https://www.eckume2099.helioho.st/univers.php » (06/12) : ce site sert son `/favicon.ico` par défaut (aucune balise, image/x-icon, 145 Ko). Proposé : le télécharger pour remplacer notre `favicon.ico`, refaire `img/favicon-180.png` à partir de sa plus grande taille, et retirer la section « Favicon » du fichier de prompts, devenue inutile.
-- « reprend la cité foress e reele https://www.eckume2099.helioho.st/Img_Univers/Eckume.png pour notr etimeline » (06/12) : compris « la cité-forteresse réelle » pour la carte « Eckume » (2099) de la frise de l'accueil. Proposé : télécharger ce PNG (2,8 Mo), le convertir en JPEG à la taille des cinq autres images de la frise, et remplacer `img/univers/eckume.jpg`. Le prompt `univers-eckume` sort du fichier de prompts.
+Rien.
 
 ## Questions en suspens
 
+- « oui converti img illustration en jpg pour tous pour gagner place et optim téléchargement » (06/12) : toutes les illustrations opaques sont déjà en JPEG. Les 103 PNG restants (vaisseaux, bâtiments, rôles, bonus, icônes) sont détourés : en JPEG ils perdraient leur transparence et auraient un carré de fond. Proposé à la place :
+  - les passer en WebP, qui garde la transparence : environ 10 Mo → 2 Mo mesurés sur vaisseaux, bâtiments, rôles et bonus ;
+  - recompresser les 165 textures JPEG (52 Mo) en qualité 82 : environ −25 % mesuré sur 20 d'entre elles.
+  Les deux, un seul, ou aucun ?
 - 14 prompts de textures de la section principale n'ont jamais été intégrés (planete-110b, 173, 182, 184, 189, 191, 197, 212, 226, 232, 242, 251, 256, 268) : les ajouter à la pause des textures, ou les redonner un par un ?
 
 ## Mis en pause

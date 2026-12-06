@@ -297,7 +297,7 @@ Minimalist duotone glyph icon, like a symbol from a duotone icon font: exactly t
 
 ## Illustrations de la frise de l'accueil : `univers-<clé>` (sans magenta, 16:9, blocs STYLE et DESIGN ORIGINAL seulement)
 
-Rangées dans `img/univers/<clé>.jpg`. Les époques spatiales de la frise reprennent des images existantes (page-connection, evenement-decouverte, camp-*, combat).
+Rangées dans `img/univers/<clé>.jpg`. Les époques spatiales de la frise reprennent des images existantes (page-connection, evenement-decouverte, camp-*, combat), et l'époque Eckume reprend la cité-forteresse du site 2099.
 
 | Fichier | Prompt |
 |---|---|
@@ -305,22 +305,7 @@ Rangées dans `img/univers/<clé>.jpg`. Les époques spatiales de la frise repre
 | `univers-fin-nucleaire` | `A night sky over a ruined near-future city, eleven bright missile contrails rising and arcing across the sky, survivors on rooftops watching in horror, red alarm glow on the clouds, smoke and searchlights, realistic and tragic. Wide 16:9 landscape framing.` |
 | `univers-portails` | `At night above a doomed city, eleven huge glowing circular magic portals of swirling violet and white light open in the sky and swallow incoming nuclear missiles in bursts of light, arcs of energy crackling around them, a few small silhouettes of ordinary survivors in practical clothes on a hill raising their hands, awe-inspiring and realistic. Wide 16:9 landscape framing.` |
 | `univers-dragons` | `Colossal dragons with leathery wings bursting out of a glowing violet portal above a burning ruined landscape, one breathing a column of fire onto broken towers, ash falling like snow, fleeing survivors far below, dark fantasy meets post-apocalypse, realistic and terrifying. Wide 16:9 landscape framing.` |
-| `univers-eckume` | `Eckume, the last fortress city of humanity: a huge walled city built from salvaged concrete, steel plates and old shipping containers, massive gates engraved with faintly glowing violet symbols, watchtowers with searchlights, many different faction banners (plain colors, no letters, no emblems), a wild overgrown magical forest pressing against the walls, twilight sky, smoke from chimneys. Wide 16:9 landscape framing.` |
 | `univers-reflux` | `Magic draining away from Earth: the last glowing violet portal collapsing into sparks above a quiet ruined landscape at dawn, a crowd of exhausted survivors watching faint motes of light leave their hands and rise into the sky, melancholy and realistic. Wide 16:9 landscape framing.` |
-
-## Favicon : `favicon`
-
-Pour cette image, remplace le bloc STYLE et le bloc DESIGN ORIGINAL par le bloc FAVICON ci-dessous, puis ajoute le bloc FOND MAGENTA et le prompt. Elle est réduite en `favicon.ico` (16, 32 et 48 px) et en `img/favicon-180.png` pour les écrans d'accueil.
-
-### Bloc FAVICON
-
-```
-Minimalist app icon, flat bold shapes in three tones only: deep violet, bright cyan and white, no gradient, no texture, no text, no letters, no logo of any existing brand. Very simple geometric silhouette with thick shapes, centered, designed to stay instantly readable when shrunk to 16 pixels. Completely original design.
-```
-
-| Fichier | Prompt |
-|---|---|
-| `favicon` | `A glowing jump-drive core: a bright cyan sphere at the center, wrapped by one thick white ring tilted diagonally, with a deep violet four-pointed star burst behind it suggesting space folding around the core.` |
 
 ## Textures de planètes telluriques : `planete-<n>` (2:1, raccord automatique)
 
