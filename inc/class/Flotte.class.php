@@ -49,6 +49,9 @@ class Flotte {
         if($nom === '' || mb_strlen($nom) > self::NOM_LONGUEUR_MAX){
             return 'Le nom de la flotte doit faire entre 1 et '.self::NOM_LONGUEUR_MAX.' caractères.';
         }
+        if(!Moderation::estAccepte($nom)){
+            return Moderation::MESSAGE_REFUSE;
+        }
         MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "flotte SET nom=? WHERE id=? AND id_joueur=?",$nom,$flotteId,$joueur->id);
         return null;
     }

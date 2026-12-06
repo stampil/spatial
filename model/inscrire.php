@@ -8,6 +8,9 @@ $erreur = '';
 if($nom === '' || $mdp === ''){
     $erreur = 'Tous les champs sont obligatoires';
 }
+elseif(!Moderation::estAccepte($nom)){
+    $erreur = Moderation::MESSAGE_REFUSE;
+}
 elseif(!Camp::estJouable($id_camp)){
     $erreur = 'Camp invalide';
 }

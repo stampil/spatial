@@ -1270,3 +1270,23 @@
         transition: none;
     }
 }
+
+.joueurs-camp {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.joueur-camp {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-high);
+}
+
+.joueur-camp .md3-secondary {
+    margin: 4px 0 0;
+}

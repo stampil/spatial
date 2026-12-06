@@ -783,3 +783,7 @@ body.md3-dialog-ouvert {
         flex-basis: 30px;
     }
 }
+
+.infobulle-porteur > :disabled {
+    pointer-events: none;
+}

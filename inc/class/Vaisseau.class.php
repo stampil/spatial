@@ -480,6 +480,9 @@ class Vaisseau {
         if($nom === '' || mb_strlen($nom) > self::NOM_LONGUEUR_MAX){
             return 'Le nom doit faire entre 1 et '.self::NOM_LONGUEUR_MAX.' caractères.';
         }
+        if(!Moderation::estAccepte($nom)){
+            return Moderation::MESSAGE_REFUSE;
+        }
         $query = "UPDATE " . MyPDO::DB_FLAG . "vaisseau SET nom=? WHERE id=? AND id_joueur=? AND nom IS NOT NULL";
         MyPDO::getInstance()->query($query,$nom,$vaisseauId,$joueur->id);
         return null;

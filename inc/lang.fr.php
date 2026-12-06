@@ -5,6 +5,8 @@ return array(
     'credits' => 'crédits',
     'planete' => 'planète',
     'planetes' => 'planètes',
+    'joueur' => 'joueur',
+    'joueurs' => 'joueurs',
     'colonie' => 'colonie',
     'colonies' => 'colonies',
     'emplacement' => 'emplacement',

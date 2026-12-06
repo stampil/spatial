@@ -29,7 +29,12 @@ $defenseurs = Combat::defenseurs($p);
         <?php if($p->detournement_fin !== null && $p->detournement_fin > Tools::now()){ echo Vue::pastille('Revenus détournés', 'alerte'); } ?>
     </div>
     <p>Gouverneur : <?= $p->gouverneur === 0 ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
-    <?php if($p->peutEtreRenommee($Joueur)){ ?>
+    <?php if($p->gouverneur === $Joueur->id){ $raisonRenommage = $p->raisonNonRenommable($Joueur); ?>
+    <?php if($raisonRenommage !== null){ ?>
+    <div class="actions-icones">
+        <span class="infobulle-porteur" data-infobulle="<?= htmlspecialchars($raisonRenommage) ?>"><?= Vue::commandeIcone('renommer', 'Renommer la planète', 'md3-button--tonal', ' disabled') ?></span>
+    </div>
+    <?php } else { ?>
     <div data-bloc>
         <div class="actions-icones">
             <?= Vue::basculeIcone('renommer', 'renommer', 'Renommer la planète', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_RENOMMER.'"') ?>
@@ -45,6 +50,7 @@ $defenseurs = Combat::defenseurs($p);
             </form>
         </div>
     </div>
+    <?php } ?>
     <?php } ?>
     <?php if($p->bonus !== null){ ?>
     <div class="ligne-jeu__info">

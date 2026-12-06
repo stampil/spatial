@@ -571,6 +571,10 @@ class Planete {
     public function apaiser(int $points): void {
         $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET perc_revolte=GREATEST(perc_revolte-?,0) WHERE id=?";
         $this->bdd->query($query,$points,$this->id);
+        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "planete SET occupee=0 WHERE id=? AND occupee=1 AND perc_revolte=0",$this->id);
+        if($this->bdd->lastRowCount === 1){
+            Tools::addMessage($this->nom.' est désormais pleinement acquise : vos troupes peuvent la quitter.');
+        }
     }
 
     public function secondesVers(Planete $autre): int {
@@ -583,11 +587,24 @@ class Planete {
     }
 
     public function peutEtreRenommee(Joueur $joueur): bool {
+        return $this->raisonNonRenommable($joueur) === null;
+    }
+
+    public function raisonNonRenommable(Joueur $joueur): ?string {
         if($this->gouverneur !== $joueur->id){
-            return false;
+            return 'Il faut gouverner la planète pour la renommer.';
+        }
+        if(!$joueur->enTuto() && $this->occupee){
+            return 'La planète doit être pleinement acquise : apaisez sa révolte jusqu\'à 0 % avec un diplomate.';
+        }
+        if(!$joueur->enTuto() && $this->perc_revolte > 0){
+            return 'La révolte doit être à 0 % pour renommer la planète.';
         }
         $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND sur_planete=? AND fin_mort IS NULL AND embarque=0 AND arrivee IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
-        return (int) $this->bdd->query($query,$joueur->id,$this->id,Tools::now())[0]->nombre > 0;
+        if((int) $this->bdd->query($query,$joueur->id,$this->id,Tools::now())[0]->nombre === 0){
+            return 'Il faut un de vos persos sur la planète pour la renommer.';
+        }
+        return null;
     }
 
     public function renommer(Joueur $joueur, string $nom): ?string {
@@ -595,8 +612,12 @@ class Planete {
         if($nom === '' || mb_strlen($nom) > self::NOM_LONGUEUR_MAX){
             return 'Le nom de la planète doit faire entre 1 et '.self::NOM_LONGUEUR_MAX.' caractères.';
         }
-        if(!$this->peutEtreRenommee($joueur)){
-            return 'Il faut gouverner la planète et y avoir un perso pour la renommer.';
+        if(!Moderation::estAccepte($nom)){
+            return Moderation::MESSAGE_REFUSE;
+        }
+        $raison = $this->raisonNonRenommable($joueur);
+        if($raison !== null){
+            return $raison;
         }
         $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "planete SET nom_origine=COALESCE(nom_origine, nom), nom=? WHERE id=? AND gouverneur=?",$nom,$this->id,$joueur->id);
         return null;
