@@ -7,6 +7,7 @@ class Camp {
     const REBELLION = 3;
     const DISCRETS = array(self::PIRATES, self::REBELLION);
     const EMPIRE_REMISE_POURCENT = 20;
+    const BONUS_INSCRIPTION = 250;
     const PERCENT = 100;
     const AVANTAGES = array(
         self::PIRATES => 'Détourne les ressources des planètes sans les conquérir.',
@@ -37,6 +38,23 @@ class Camp {
                 WHERE jouable=1 ";
         $ret = MyPDO::getInstance()->query($query);
         return $ret;
+    }
+
+    public static function moinsPeuple(): ?int {
+        $comptes = array();
+        foreach(self::listeJouables() as $ligne){
+            $comptes[(int) $ligne->id] = 0;
+        }
+        foreach(MyPDO::getInstance()->query("SELECT id_camp, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "joueur GROUP BY id_camp") as $ligne){
+            if(isset($comptes[(int) $ligne->id_camp])){
+                $comptes[(int) $ligne->id_camp] = (int) $ligne->nombre;
+            }
+        }
+        $moinsPeuples = array_keys($comptes, min($comptes), true);
+        if(count($moinsPeuples) !== 1){
+            return null;
+        }
+        return $moinsPeuples[0];
     }
 
     public static function estJouable(int $id): bool {

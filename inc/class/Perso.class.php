@@ -26,6 +26,7 @@ class Perso {
     const ROLE_HEROS = 'heros';
     const ROLE_ASSASSIN = 'assassin';
     const ROLE_SABOTEUR = 'saboteur';
+    const ILLUSTRATION_SABOTAGE = 'evenement-sabotage';
     const ROLES = array(
         self::ROLE_DIPLOMATE => array('nom' => 'Diplomate', 'icone' => 'diplomatie', 'prix' => 100),
         self::ROLE_HEROS => array('nom' => 'Héros', 'icone' => 'heros', 'prix' => 300),
@@ -310,7 +311,7 @@ class Perso {
         $retrait = max(self::SABOTAGE_BOUCLIER_MINIMUM, intdiv($planete->bouclierMax() * self::SABOTAGE_BOUCLIER_PART_POURCENT, self::MAX_PERCENT));
         $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=GREATEST(0, bouclier-?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
         $this->bdd->query($query,$retrait,Tools::now(),$planete->id);
-        Tools::addMessage($this->nom.' a saboté le bouclier de '.$planete->nom.' : −'.$retrait.' points.');
+        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté le bouclier de '.$planete->nom.' : −'.$retrait.' points.', self::ILLUSTRATION_SABOTAGE, $this->joueur->id_camp);
     }
 
     public function saboter(string $batiment): ?string {
@@ -336,7 +337,7 @@ class Perso {
         if($this->bdd->lastRowCount !== 1){
             return 'Le bâtiment a été détruit entre-temps.';
         }
-        Tools::addMessage($this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nom.'.');
+        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nom.'.', self::ILLUSTRATION_SABOTAGE, $this->joueur->id_camp);
         return null;
     }
 

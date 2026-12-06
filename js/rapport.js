@@ -4,6 +4,7 @@
     const DELAI_ETAPE = 1400;
     const POURCENT = 100;
     const VIE_FAIBLE_POURCENT = 34;
+    const VIE_MOYENNE_POURCENT = 67;
     const GROUPE_MINIMUM = 2;
     const ESPACE_INSECABLE = '\u00A0';
     const ISSUES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite'};
@@ -42,6 +43,7 @@
         const part = (etat.vie / etat.maximum) * POURCENT;
         groupe.remplissage.style.width = part + '%';
         groupe.vie.classList.toggle('vie--faible', part < VIE_FAIBLE_POURCENT);
+        groupe.vie.classList.toggle('vie--moyenne', part >= VIE_FAIBLE_POURCENT && part < VIE_MOYENNE_POURCENT);
         groupe.compteur.textContent = etat.nombre;
         groupe.compteur.hidden = etat.nombre < GROUPE_MINIMUM;
     }
