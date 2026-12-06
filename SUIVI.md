@@ -2,6 +2,8 @@
 
 ## À faire
 
+- « la barre de vie quand elles est reduie, affiche en comblemen du vide une barre rouge hei j'espere » (06/12) : aujourd'hui la partie perdue de la barre prend la couleur de fond violette du thème. Proposé : la partie perdue est rouge foncé (#8C1D18, le rouge sombre du thème), la partie restante reste verte, orange ou rouge vif (#F2B8B5) selon la vie ; le rouge vif reste lisible sur le rouge foncé quand la vie est basse.
+
 - « cré nouveua perso : sabotteur fait generer prompt… » puis « ben me faut un prompt pour generer l'image du saboteur ! et y a deja des illustration de sabotage ??? » (06/12) : le rôle Saboteur est en place ; prompts `role-saboteur` et `evenement-sabotage` donnés. À intégrer au « k » : `img/role/saboteur.webp`, puis `img/evenement-sabotage.jpg`. Prompt du saboteur redonné le 06/12.
 
 ## Questions en suspens
