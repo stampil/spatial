@@ -2,6 +2,11 @@
 
 ## À faire
 
+- « refait une passe complete sur l'affichage c mal gerer » (06/12), capture de l'encart « Joueurs » du Classement, sans croix. Constat : le bouton de repli n'existe que sur 9 encarts (Construire, Académie, usines, flottes, stocks par planète, En route, Production en cours, Joueurs du classement), et il est masqué pendant tout le tutoriel. Proposé :
+  - le bouton est présent aussi pendant le tutoriel ; seul l'encart qui contient la cible actuelle de la flèche s'ouvre tout seul et ne peut pas être replié ;
+  - il est ajouté à tous les encarts qui peuvent s'allonger : Journal, Camps du classement, fiches de la page Camps, Colonies, Persos, Quartier général (événements récents), systèmes de la carte (fiche système), menaces pirates ;
+  - les encarts courts et fixes (Défense, Emplacements, fiche du perso, statut) restent sans bouton.
+
 - « cré nouveua perso : sabotteur fait generer prompt… » puis « ben me faut un prompt pour generer l'image du saboteur ! et y a deja des illustration de sabotage ??? » (06/12) : le rôle Saboteur est en place ; prompts `role-saboteur` et `evenement-sabotage` donnés. À intégrer au « k » : `img/role/saboteur.webp`, puis `img/evenement-sabotage.jpg`.
 
 ## Questions en suspens
