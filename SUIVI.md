@@ -11,6 +11,8 @@
   - le bombardement devient une action de la fiche de la planète, dans « Opérations » : bouton « Bombarder », présent quand vous avez sur place des vaisseaux qui bombardent (frégate, capital, Restrictor pour le canon ; Bombardier pour le bouclier), qu'aucun vaisseau ennemi n'est en orbite et qu'il reste une défense ; à côté, ce que chacun frappe et l'avertissement de riposte du canon ;
   - tutoriel, étape Bombardement : la flèche conduit à la fiche de la planète puis au bouton « Bombarder », pour la flotte puis pour le Bombardier ; textes de l'étape et de la fiche mis à jour.
 
+- « dans le tuto le bombardier a detruit bouclier, j'ai pas vu d'image illustration et idem pour la fregate qui a detruit canon, sa s'illustre sa aussi ! » (06/12) : prompts `evenement-bouclier-detruit` et `evenement-canon-detruit` donnés. Proposé au « k » : quand un bombardement fait tomber le bouclier à 0, ou le canon à 0, une fenêtre d'événement illustrée l'annonce (une par défense détruite), en plus du rapport de bombardement.
+
 ## Questions en suspens
 
 - « tu m'explique cette couleur orange que j'ai jamais demandé putain de merde » (06/12) : l'orange vient de ma proposition sur les barres de vie (vert au-dessus de 66 %, orange de 34 à 66 %, rouge en dessous), validée par « go recommandé » le 06/12. Que veux-tu à la place : vert jusqu'à 34 % puis rouge, sans orange ? Recommandé : oui, vert puis rouge.
