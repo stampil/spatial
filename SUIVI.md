@@ -2,7 +2,16 @@
 
 ## À faire
 
-Rien.
+- « on est dnas le tuto mais j'ai lancer d'autre reco  eux doivent avoir leur timing du jeu ! c evident, tout les timing raccourcis c pour le step de la demo pas plus tout debord c le jeu normal » (06/12). Aujourd'hui, pendant tout le tutoriel, toutes les durées du joueur sont divisées par 5 (productions, constructions, trajets, réparations) et toutes ses expéditions durent le temps court du tutoriel. Proposé :
+  - par défaut, pendant le tutoriel, les durées normales du jeu ;
+  - durée raccourcie seulement pour ce que demande la mission en cours, et dans la limite de la quantité demandée :
+    - Usine : la première usine de vaisseaux légers ;
+    - Reconnaissance : le premier vaisseau de reconnaissance ;
+    - Exploration : la première expédition (celle qui découvre le système voisin) ;
+    - Préparation : chasseurs, troupes, frégate et barge jusqu'aux quantités demandées ;
+    - Envoi, Analyse, Orbite, Assassin, Conquête : les trajets vers les planètes du système voisin du tutoriel ;
+    - Bombardement : le bombardier demandé ; Réparation : la réparation de la flotte ; Restrictor : le Restrictor ; Fermes : les fermes demandées ;
+  - un second vaisseau de reconnaissance, une seconde expédition, un trajet ailleurs ou une construction hors mission suivent les durées normales, et l'affichage des durées (« 00:30 ») montre la durée réelle de chaque action.
 
 ## Questions en suspens
 
