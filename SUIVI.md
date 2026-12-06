@@ -11,6 +11,10 @@
    f. Images du Bombardier pour les trois camps : prompts à ajouter à tools/prompts-images.md ; en attendant, son icône.
    Attend « go ».
 
+2. Rapport de combat graphique jusqu'au bout. Instruction (06/12) : « le rapport est trop verbeux, fait le graphique, juste comme le combat mais tu l'appel perte, tu met pour chaque camps l'icone et le nombre, et tu met un victoire / defaite graphique pour les camps ». Compris et proposé : le texte du rapport (le journal phase par phase et la phrase de bilan) disparaît de la fenêtre ; pendant le combat, seule une ligne courte nomme la phase en cours (« Chasseurs », « Frégates »…) ; à la fin, un bloc « Pertes » présenté comme le combat (deux colonnes, barre verticale, votre camp à gauche) avec pour chaque camp l'icône de chaque type perdu et le nombre ; au-dessus de chaque colonne, une pastille « Victoire » (couleur primaire) ou « Défaite » (couleur d'erreur), ou « Retraite » pour un camp qui a fui ; les épaves récupérées en petite pastille « +80 cr ». La phrase de bilan reste dans le journal du joueur.
+3. Retraite des flottes. Instruction (06/12) : « prévoi aussi que sans interdictor, ce n'est pas des destruction totale a partir de 55% de perte les flottes chercheron a s'enfuir sur la planete la plus proche. les chasseur ne peuvent pa sfuir si des chasseurs ennemi sont encore present ». Compris (« interdictor » = le Restrictor du jeu, qui empêche déjà la fuite) : sauf si l'adversaire a un Restrictor encore actif, un camp qui a perdu 55 % ou plus de sa vie totale de départ bat en retraite vers la planète refuge la plus proche (la règle actuelle : moins de 30 % de force restante, et moins de 30 % de la force adverse, est remplacée). La vérification se fait après chaque phase : dès qu'elle se déclenche, ses vaisseaux lourds quittent le combat ; ses chasseurs ne peuvent fuir que s'il ne reste plus de chasseur ennemi, sinon ils restent et combattent jusqu'à la fin. Sans refuge possible, pas de retraite (comme aujourd'hui).
+   Attend « go » (points 2 et 3).
+
 ## Questions en suspens
 
 Aucune.
