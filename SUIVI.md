@@ -3,6 +3,7 @@
 ## À faire
 
 - « revoit tes illustration de portail, deja ils doivent pas etre au meme endroit, et la l'ogive est pas avalé mais en sort ! , donc tu en illustre 1 qui absorve plusieurs ogives » (06/12) : le prompt `univers-portails` est réécrit (un seul portail, quatre missiles qui y plongent, rien n'en sort). À intégrer en `img/univers/portails.jpg` au « k ».
+- « pareil reprend l'illustration ds ogive tiré et tu en illuste que 1 » puis « refait faire les prompt » (06/12) : le prompt `univers-fin-nucleaire` est réécrit avec un seul missile tiré. Les deux prompts (portail, fin nucléaire) sont redonnés ; à intégrer au « k » dans l'ordre : portails puis fin-nucleaire.
 - « pour les compte que je ti donné y a 2 reset : reset solo ( seul ce compte repart de zero ) et reset all, l'ensemble des compte » (06/12). Proposé, pour Detrios, Stampil et Lord Vartus seulement :
   - deux boutons dans le menu : « Reset solo » et « Reset all 3 » (l'actuel « Reset 3 », inchangé) ;
   - Reset solo supprime les persos, vaisseaux, flottes, productions, constructions, découvertes, analyses, menaces et le journal de ce compte, puis le relance comme une inscription neuve : crédits de départ, tutoriel au début, nouveau système de départ et nouveau voisin ;
