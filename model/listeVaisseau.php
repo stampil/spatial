@@ -202,7 +202,6 @@ $productionsEnCours = array();
 foreach($gouvernees as $ligne){
     foreach(Vaisseau::enFile($ligne->id) as $production){
         $production['planete'] = $ligne->nom;
-        $production['duree'] = (new Planete($ligne->id))->dureeProduction($Joueur, Vaisseau::CATALOGUE[$production['type']]['duree']);
         array_push($productionsEnCours, $production);
     }
 }

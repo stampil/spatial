@@ -186,15 +186,19 @@ class Vaisseau {
     }
 
     public static function dureeTrajet(Joueur $joueur, string $type, Planete $depart, Planete $destination): int {
-        return self::dureeEntre($joueur, $type, self::secondesDeBase($depart, $destination), $depart->reductionTrajet($joueur));
+        return self::dureeEntre($type, self::secondesDeBase($depart, $destination), $depart->reductionTrajet($joueur), Tuto::trajetDeDemo($joueur, $destination->id_systeme));
     }
 
-    public static function dureeEntre(Joueur $joueur, string $type, int $baseSecondes, int $reductionPourcent): int {
-        return $joueur->dureeEffective(intdiv($baseSecondes * self::CATALOGUE[$type]['vitesse'] * (self::PERCENT - $reductionPourcent), self::PERCENT * self::PERCENT));
+    public static function dureeEntre(string $type, int $baseSecondes, int $reductionPourcent, bool $demo): int {
+        $duree = intdiv($baseSecondes * self::CATALOGUE[$type]['vitesse'] * (self::PERCENT - $reductionPourcent), self::PERCENT * self::PERCENT);
+        if($demo){
+            return Tuto::accelerer($duree);
+        }
+        return $duree;
     }
 
-    public static function dureeExpedition(Joueur $joueur): int {
-        if($joueur->enTuto()){
+    public static function dureeExpedition(bool $demo): int {
+        if($demo){
             return self::EXPLORATION_TUTO_SECONDES;
         }
         return intdiv(self::EXPLORATION_SECONDES * self::CATALOGUE[self::RECONNAISSANCE]['vitesse'], self::PERCENT);
@@ -205,13 +209,24 @@ class Vaisseau {
         if($nombre < 1 || $nombre > $disponibles){
             return 'Pas assez de vaisseaux : '.self::CATALOGUE[self::RECONNAISSANCE]['nom'].' (disponibles : '.$disponibles.').';
         }
-        $db = MyPDO::getInstance();
-        $query = "UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_destination=id_planete, depart=?, arrivee=?, exploration=1 WHERE id_joueur=? AND id_planete=? AND type=? AND arrivee IS NULL AND id_flotte IS NULL ORDER BY id LIMIT " . $nombre;
-        $db->query($query,Tools::now(),Tools::nowPlus(self::dureeExpedition($joueur)),$joueur->id,$depart->id,self::RECONNAISSANCE);
-        if($db->lastRowCount !== $nombre){
-            return __('seul','seuls',$db->lastRowCount).' '.$db->lastRowCount.' '.__('vaisseau','vaisseaux',$db->lastRowCount).' '.__('disponible','disponibles',$db->lastRowCount).' : '.self::CATALOGUE[self::RECONNAISSANCE]['nom'].'.';
+        $lances = 0;
+        if(Tuto::expeditionDeDemo($joueur)){
+            $lances += self::lancerExpeditions($joueur, $depart, 1, self::dureeExpedition(true));
+        }
+        if($nombre > $lances){
+            $lances += self::lancerExpeditions($joueur, $depart, $nombre - $lances, self::dureeExpedition(false));
+        }
+        if($lances !== $nombre){
+            return __('seul','seuls',$lances).' '.$lances.' '.__('vaisseau','vaisseaux',$lances).' '.__('disponible','disponibles',$lances).' : '.self::CATALOGUE[self::RECONNAISSANCE]['nom'].'.';
         }
         return null;
+    }
+
+    private static function lancerExpeditions(Joueur $joueur, Planete $depart, int $nombre, int $duree): int {
+        $db = MyPDO::getInstance();
+        $query = "UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_destination=id_planete, depart=?, arrivee=?, exploration=1 WHERE id_joueur=? AND id_planete=? AND type=? AND arrivee IS NULL AND id_flotte IS NULL ORDER BY id LIMIT " . $nombre;
+        $db->query($query,Tools::now(),Tools::nowPlus($duree),$joueur->id,$depart->id,self::RECONNAISSANCE);
+        return $db->lastRowCount;
     }
 
     public static function resoudreExpeditions(Joueur $joueur): void {
@@ -586,9 +601,10 @@ class Vaisseau {
         if(!$joueur->payer($nombre * $joueur->prixVaisseau($type))){
             return 'Crédits insuffisants.';
         }
-        foreach(self::finsDeFile($planete, $usine, $nombre, $planete->dureeProduction($joueur, $infos['duree'])) as $fin){
-            MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin) VALUES (?,?,?,?)",$joueur->id,$planete->id,$type,$fin);
-        }
+        $duree = $planete->dureeProduction($infos['duree']);
+        $demo = min($nombre, Tuto::vaisseauxDeDemo($joueur, $type));
+        self::mettreEnFile($joueur, $planete, $type, $demo, Tuto::accelerer($duree));
+        self::mettreEnFile($joueur, $planete, $type, $nombre - $demo, $duree);
         return null;
     }
 
@@ -625,7 +641,10 @@ class Vaisseau {
         }
         foreach($reparables as $vaisseau){
             $usine = self::CATALOGUE[$vaisseau->type]['usine'];
-            $duree = max(1, intdiv($planete->dureeProduction($joueur, self::CATALOGUE[$vaisseau->type]['duree']) * (int) $vaisseau->degats, self::REPARATION_DIVISEUR * self::vieMax($vaisseau->type)));
+            $duree = max(1, intdiv($planete->dureeProduction(self::CATALOGUE[$vaisseau->type]['duree']) * (int) $vaisseau->degats, self::REPARATION_DIVISEUR * self::vieMax($vaisseau->type)));
+            if(Tuto::reparationDeDemo($joueur)){
+                $duree = max(1, Tuto::accelerer($duree));
+            }
             $fin = self::finsDeFile($planete, $usine, 1, $duree)[0];
             MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin,id_vaisseau,cout,duree) VALUES (?,?,?,?,?,?,?)",$joueur->id,$planete->id,$vaisseau->type,$fin,$vaisseau->id,self::coutReparation($joueur, $vaisseau),$duree);
         }
@@ -692,9 +711,13 @@ class Vaisseau {
         $planete = new Planete($flotte->planeteAuRepos());
         $total = 0;
         foreach($besoins as $type => $hotes){
-            $fins = self::finsDeFile($planete, self::CATALOGUE[$type]['usine'], count($hotes), $planete->dureeProduction($joueur, self::CATALOGUE[$type]['duree']));
+            $duree = $planete->dureeProduction(self::CATALOGUE[$type]['duree']);
+            if(Tuto::reparationDeDemo($joueur)){
+                $duree = Tuto::accelerer($duree);
+            }
+            $fins = self::finsDeFile($planete, self::CATALOGUE[$type]['usine'], count($hotes), $duree);
             foreach($hotes as $rang => $hoteId){
-                MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin,id_hote) VALUES (?,?,?,?,?)",$joueur->id,$planete->id,$type,$fins[$rang],$hoteId);
+                MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin,id_hote,duree) VALUES (?,?,?,?,?,?)",$joueur->id,$planete->id,$type,$fins[$rang],$hoteId,$duree);
                 $total++;
             }
         }
@@ -733,6 +756,12 @@ class Vaisseau {
         $presentes = (int) MyPDO::getInstance()->query($query,$joueurId,$planeteId,self::TROUPE)[0]->nombre;
         $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND id_planete=? AND type=?";
         return $presentes + (int) MyPDO::getInstance()->query($query,$joueurId,$planeteId,self::TROUPE)[0]->nombre;
+    }
+
+    private static function mettreEnFile(Joueur $joueur, Planete $planete, string $type, int $nombre, int $duree): void {
+        foreach(self::finsDeFile($planete, self::CATALOGUE[$type]['usine'], $nombre, $duree) as $fin){
+            MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin,duree) VALUES (?,?,?,?,?)",$joueur->id,$planete->id,$type,$fin,$duree);
+        }
     }
 
     private static function finsDeFile(Planete $planete, string $usine, int $nombre, int $duree): array {

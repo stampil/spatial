@@ -2,16 +2,9 @@
 
 ## À faire
 
-- « on est dnas le tuto mais j'ai lancer d'autre reco  eux doivent avoir leur timing du jeu ! c evident, tout les timing raccourcis c pour le step de la demo pas plus tout debord c le jeu normal » (06/12). Aujourd'hui, pendant tout le tutoriel, toutes les durées du joueur sont divisées par 5 (productions, constructions, trajets, réparations) et toutes ses expéditions durent le temps court du tutoriel. Proposé :
-  - par défaut, pendant le tutoriel, les durées normales du jeu ;
-  - durée raccourcie seulement pour ce que demande la mission en cours, et dans la limite de la quantité demandée :
-    - Usine : la première usine de vaisseaux légers ;
-    - Reconnaissance : le premier vaisseau de reconnaissance ;
-    - Exploration : la première expédition (celle qui découvre le système voisin) ;
-    - Préparation : chasseurs, troupes, frégate et barge jusqu'aux quantités demandées ;
-    - Envoi, Analyse, Orbite, Assassin, Conquête : les trajets vers les planètes du système voisin du tutoriel ;
-    - Bombardement : le bombardier demandé ; Réparation : la réparation de la flotte ; Restrictor : le Restrictor ; Fermes : les fermes demandées ;
-  - un second vaisseau de reconnaissance, une seconde expédition, un trajet ailleurs ou une construction hors mission suivent les durées normales, et l'affichage des durées (« 00:30 ») montre la durée réelle de chaque action.
+- « cré nouveua perso : sabotteur fait generer prompt, mais un assisin ne fait pas le sabottage ! » puis « go recommandé » (06/12). Retenu : un rôle Saboteur à l'académie ; les deux sabotages (bâtiment, bouclier planétaire) passent de l'assassin au saboteur, l'assassin ne garde que l'assassinat ; le tutoriel fait recruter un saboteur à l'étape du sabotage ; prompt `role-saboteur` donné, image à intégrer au « k ».
+- « ne fait pas de la redondance, on voit bien qu'il y a zero bouclier orbital et canon pas besoin de l'ecrire en dessous » puis « go recommandé » (06/12). Retenu : la ligne « N bouclier planétaire · N canon orbital » disparaît sur tes planètes, où les jauges en tiennent lieu ; elle reste sur une planète ennemie analysée, où les jauges comptent aussi la défense de base et ne disent pas combien de structures il faut abattre.
+- « tout les encart qui peuvent avoir bcp de donné doivent se réduire avec un X et s'afficher avec un + la croix et le plus s'anim par rotation » puis « go recommandé » (06/12). Retenu : un bouton dans le titre des encarts à longues listes (Construire, Académie, usines, flottes, production en cours, journal, classement des joueurs) ; ouvert il montre une croix, replié un plus, la même icône tournant de 45° ; chaque encart retient son état dans le navigateur ; pendant le tutoriel, pas de bouton, pour que la flèche trouve toujours sa cible.
 
 ## Questions en suspens
 

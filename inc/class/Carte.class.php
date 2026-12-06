@@ -114,7 +114,7 @@ class Carte {
         $secondes = array();
         foreach($destinations as $destination){
             if($destination->id !== $depart->id_systeme){
-                $secondes[$destination->id] = self::dureeMaximale($joueur, $types, $depart->systeme->distanceA($destination) * Vaisseau::TRAJET_SECONDES_PAR_UNITE, $reduction);
+                $secondes[$destination->id] = self::dureeMaximale($types, $depart->systeme->distanceA($destination) * Vaisseau::TRAJET_SECONDES_PAR_UNITE, $reduction, Tuto::trajetDeDemo($joueur, $destination->id));
             }
         }
         return $secondes;
@@ -125,16 +125,16 @@ class Carte {
         $secondes = array();
         foreach($depart->systeme->planetes as $destination){
             if($destination->id !== $depart->id){
-                $secondes[$destination->id] = self::dureeMaximale($joueur, $types, Planete::secondesEntre($depart->x, $depart->y, $destination->x, $destination->y), $reduction);
+                $secondes[$destination->id] = self::dureeMaximale($types, Planete::secondesEntre($depart->x, $depart->y, $destination->x, $destination->y), $reduction, Tuto::trajetDeDemo($joueur, $destination->id_systeme));
             }
         }
         return $secondes;
     }
 
-    private static function dureeMaximale(Joueur $joueur, array $types, int $baseSecondes, int $reduction): int {
+    private static function dureeMaximale(array $types, int $baseSecondes, int $reduction, bool $demo): int {
         $duree = 0;
         foreach($types as $type){
-            $duree = max($duree, Vaisseau::dureeEntre($joueur, $type, $baseSecondes, $reduction));
+            $duree = max($duree, Vaisseau::dureeEntre($type, $baseSecondes, $reduction, $demo));
         }
         return $duree;
     }

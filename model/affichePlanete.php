@@ -102,7 +102,7 @@ $analyse = $proprietaire ? null : Analyse::derniere($Joueur->id, $p->id);
         <input type="hidden" name="planete" value="<?= $p->id ?>" />
         <?= csrfField() ?>
         <?= Vue::boutonIcone('reparer', 'Réparer la défense', false, 'md3-button--tonal', ' data-tuto="reparer-defense"') ?>
-        <span class="md3-secondary"><?= $p->pointsDefenseManquants() ?> points · <?= $p->pointsDefenseManquants() * Planete::REPARATION_DEFENSE_CREDITS_PAR_POINT ?>&nbsp;cr · <?= gmdate('H:i:s', $p->dureeReparationDefense($Joueur)) ?></span>
+        <span class="md3-secondary"><?= $p->pointsDefenseManquants() ?> points · <?= $p->pointsDefenseManquants() * Planete::REPARATION_DEFENSE_CREDITS_PAR_POINT ?>&nbsp;cr · <?= gmdate('H:i:s', $p->dureeReparationDefense()) ?></span>
     </form>
     <?php } ?>
 </section>

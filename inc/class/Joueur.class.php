@@ -26,7 +26,6 @@ class Joueur {
     public string $IPs;
     
     const TUTO_END_STEP = 23;
-    const TUTO_DIVISEUR_DUREES = 5;
     const JETON_OCTETS = 32;
     const JETON_DUREE_SECONDES = 90 * 24 * 3600;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
@@ -275,13 +274,6 @@ class Joueur {
 
     public function enTuto(): bool {
         return $this->etape_tuto < self::TUTO_END_STEP;
-    }
-
-    public function dureeEffective(int $secondes): int {
-        if($this->enTuto()){
-            return intdiv($secondes, self::TUTO_DIVISEUR_DUREES);
-        }
-        return $secondes;
     }
 
     public function prixUnite(int $prix): int {

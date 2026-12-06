@@ -18,7 +18,7 @@ $constructions = $planete->constructionsEnCours();
         <?php } ?>
     </div>
     <?php foreach($constructions as $construction){ ?>
-    <?= Vue::progression(Batiment::CATALOGUE[$construction->batiment]['nom'].' · '.$construction->restants.' '.__('restant', 'restants', $construction->restants), strtotime($construction->fin) - time(), $planete->dureeProduction($Joueur, Batiment::CATALOGUE[$construction->batiment]['duree']), Batiment::CATALOGUE[$construction->batiment]['icone']) ?>
+    <?= Vue::progression(Batiment::CATALOGUE[$construction->batiment]['nom'].' · '.$construction->restants.' '.__('restant', 'restants', $construction->restants), strtotime($construction->fin) - time(), (int) $construction->duree, Batiment::CATALOGUE[$construction->batiment]['icone']) ?>
     <?php } ?>
     <p class="md3-secondary">Revenu net de la planète : <?= sprintf('%+d', $planete->revenuNet()) ?>&nbsp;cr/h</p>
 </section>
@@ -38,7 +38,7 @@ $constructions = $planete->constructionsEnCours();
             </dialog>
             <div>
                 <strong><?= $infos['nom'] ?></strong> × <?= $planete->nombre($batiment) ?><br>
-                <span class="md3-secondary"><?= $infos['prix'] ?>&nbsp;cr · <?= gmdate('i:s', $planete->dureeProduction($Joueur, $infos['duree'])) ?> · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h</span>
+                <span class="md3-secondary"><?= $infos['prix'] ?>&nbsp;cr · <?= gmdate('i:s', Tuto::batimentsDeDemo($Joueur, $planete, $batiment) > 0 ? Tuto::accelerer($planete->dureeProduction($infos['duree'])) : $planete->dureeProduction($infos['duree'])) ?> · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h</span>
             </div>
         </div>
         <div class="md3-actions">
@@ -93,7 +93,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html($infosUsine['icone']) ?><?= $infosUsine['nom'] ?> × <?= $planete->nombre($usine) ?> (<?= Vaisseau::nombreEnProduction($planete->id, $usine) ?> en production)</h2>
     <?php foreach($file as $ligne){ if(Vaisseau::CATALOGUE[$ligne['type']]['usine'] !== $usine){ continue; } ?>
-    <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.$ligne['restants'].' '.__('restant', 'restants', $ligne['restants']), strtotime($ligne['fin']) - time(), $planete->dureeProduction($Joueur, Vaisseau::CATALOGUE[$ligne['type']]['duree']), Vaisseau::CATALOGUE[$ligne['type']]['icone']) ?>
+    <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.$ligne['restants'].' '.__('restant', 'restants', $ligne['restants']), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone']) ?>
     <?php } ?>
     <?php foreach($types as $type){ $infos = Vaisseau::CATALOGUE[$type]; ?>
     <div class="ligne-jeu">
@@ -101,7 +101,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
             <?= Vue::visuelVaisseau($type, $Joueur->id_camp) ?>
             <div>
                 <strong><?= $infos['nom'] ?></strong> × <?= $stock[$type] ?? 0 ?> en stock<br>
-                <span class="md3-secondary"><?= $Joueur->prixVaisseau($type) ?>&nbsp;cr · <?= gmdate('i:s', $planete->dureeProduction($Joueur, $infos['duree'])) ?></span>
+                <span class="md3-secondary"><?= $Joueur->prixVaisseau($type) ?>&nbsp;cr · <?= gmdate('i:s', Tuto::vaisseauxDeDemo($Joueur, $type) > 0 ? Tuto::accelerer($planete->dureeProduction($infos['duree'])) : $planete->dureeProduction($infos['duree'])) ?></span>
             </div>
         </div>
         <form method="POST" action="?p=produire">

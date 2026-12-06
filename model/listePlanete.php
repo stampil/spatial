@@ -34,7 +34,7 @@ foreach($gouvernees as $ligne){
         <?php if($ligneFile['reparation']){ ?>
         <?= Vue::progression('Réparation : '.Vaisseau::CATALOGUE[$ligneFile['type']]['nom'].' · '.$ligneFile['restants'].' '.__('restant', 'restants', $ligneFile['restants']), strtotime($ligneFile['fin']) - time(), $ligneFile['duree'], 'reparer') ?>
         <?php } else { ?>
-        <?= Vue::progression(Vaisseau::CATALOGUE[$ligneFile['type']]['nom'].' · '.$ligneFile['restants'].' '.__('restant', 'restants', $ligneFile['restants']), strtotime($ligneFile['fin']) - time(), $Joueur->dureeEffective(Vaisseau::CATALOGUE[$ligneFile['type']]['duree']), Vaisseau::CATALOGUE[$ligneFile['type']]['icone']) ?>
+        <?= Vue::progression(Vaisseau::CATALOGUE[$ligneFile['type']]['nom'].' · '.$ligneFile['restants'].' '.__('restant', 'restants', $ligneFile['restants']), strtotime($ligneFile['fin']) - time(), $ligneFile['duree'], Vaisseau::CATALOGUE[$ligneFile['type']]['icone']) ?>
         <?php } ?>
         <?php } ?>
         <?php if(count($stock) > 0){ echo Vue::composition($stock, $Joueur->id_camp, Vaisseau::viesParType(Vaisseau::duStock($p->id, $Joueur->id))); } ?>

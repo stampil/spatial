@@ -241,8 +241,8 @@ class Planete {
         return max(0, $this->bouclierMax() - $this->bouclier) + max(0, $this->canonMax() - $this->canon);
     }
 
-    public function dureeReparationDefense(Joueur $joueur): int{
-        return $joueur->dureeEffective($this->pointsDefenseManquants() * self::REPARATION_DEFENSE_SECONDES_PAR_POINT);
+    public function dureeReparationDefense(): int{
+        return $this->pointsDefenseManquants() * self::REPARATION_DEFENSE_SECONDES_PAR_POINT;
     }
 
     public function reparerDefense(Joueur $joueur): ?string{
@@ -260,7 +260,7 @@ class Planete {
         if(!$joueur->payer($cout)){
             return 'Crédits insuffisants : la réparation coûte '.$cout.ESPACE_INSECABLE.'cr.';
         }
-        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "planete SET reparation_defense_fin=? WHERE id=? AND reparation_defense_fin IS NULL",Tools::nowPlus($this->dureeReparationDefense($joueur)),$this->id);
+        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "planete SET reparation_defense_fin=? WHERE id=? AND reparation_defense_fin IS NULL",Tools::nowPlus($this->dureeReparationDefense()),$this->id);
         Tools::addMessage('Réparation de la défense de '.$this->nom.' lancée : '.$cout.ESPACE_INSECABLE.'cr.');
         return null;
     }
@@ -457,7 +457,7 @@ class Planete {
     }
 
     public function constructionsEnCours(): array {
-        $query = "SELECT batiment, COUNT(*) AS restants, MAX(fin) AS fin FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=? GROUP BY batiment ORDER BY MAX(fin)";
+        $query = "SELECT batiment, COUNT(*) AS restants, MAX(fin) AS fin, MAX(duree) AS duree FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=? GROUP BY batiment ORDER BY MAX(fin)";
         return $this->bdd->query($query,$this->id);
     }
 
@@ -485,12 +485,14 @@ class Planete {
         if(!$joueur->payer($cout)){
             return 'Crédits insuffisants.';
         }
-        $fin = Tools::formatDate(time() + $this->dureeProduction($joueur, Batiment::CATALOGUE[$batiment]['duree']));
+        $duree = $this->dureeProduction(Batiment::CATALOGUE[$batiment]['duree']);
+        $demo = min($nombre, Tuto::batimentsDeDemo($joueur, $this, $batiment));
         $total = implode('+', array_keys(Batiment::CATALOGUE));
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "construction (id_joueur,id_planete,batiment,fin) SELECT ?,id,?,? FROM " . MyPDO::DB_FLAG . "planete WHERE id=? AND gouverneur=? AND ($total)+(SELECT COUNT(*) FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?)<slot";
+        $query = "INSERT INTO " . MyPDO::DB_FLAG . "construction (id_joueur,id_planete,batiment,fin,duree) SELECT ?,id,?,?,? FROM " . MyPDO::DB_FLAG . "planete WHERE id=? AND gouverneur=? AND ($total)+(SELECT COUNT(*) FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?)<slot";
         $lancees = array();
         for($i = 0; $i < $nombre; $i++){
-            $this->bdd->query($query,$joueur->id,$batiment,$fin,$this->id,$joueur->id,$this->id);
+            $dureeLigne = $i < $demo ? Tuto::accelerer($duree) : $duree;
+            $this->bdd->query($query,$joueur->id,$batiment,Tools::formatDate(time() + $dureeLigne),$dureeLigne,$this->id,$joueur->id,$this->id);
             if($this->bdd->lastRowCount !== 1){
                 if(count($lancees) > 0){
                     $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id IN (" . implode(',', array_fill(0, count($lancees), '?')) . ")",...$lancees);
@@ -662,12 +664,11 @@ class Planete {
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
     }
 
-    public function dureeProduction(Joueur $joueur, int $duree): int {
-        $effective = $joueur->dureeEffective($duree);
+    public function dureeProduction(int $duree): int {
         if($this->occupee){
-            return intdiv($effective * (self::PERCENT + self::MALUS_OCCUPATION_POURCENT), self::PERCENT);
+            return intdiv($duree * (self::PERCENT + self::MALUS_OCCUPATION_POURCENT), self::PERCENT);
         }
-        return $effective;
+        return $duree;
     }
 
     public function penaliteOrbite(): int {

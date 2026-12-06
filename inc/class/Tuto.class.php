@@ -24,6 +24,7 @@ class Tuto {
     const ETAPE_NOMMER = 21;
     const ETAPE_FERMES = 22;
     const ETAPES_A_VALIDER = array(self::ETAPE_BONUS, self::ETAPE_DEMOLITION);
+    const DIVISEUR_DUREES_DEMO = 5;
     const PRIME_HEROS = 350;
     const PRIME_CREDITS = 800;
     const PRIME_ASSASSIN = 400;
@@ -728,6 +729,90 @@ class Tuto {
         return false;
     }
 
+    public static function accelerer(int $secondes): int {
+        return intdiv($secondes, self::DIVISEUR_DUREES_DEMO);
+    }
+
+    public static function batimentsDeDemo(Joueur $joueur, Planete $planete, string $batiment): int {
+        if(!$joueur->enTuto()){
+            return 0;
+        }
+        if($joueur->etape_tuto === self::ETAPE_USINE && $batiment === Batiment::USINE_LEGERE){
+            return max(0, 1 - $planete->nombre($batiment) - $planete->nombreEnConstruction($batiment));
+        }
+        if($joueur->etape_tuto === self::ETAPE_FERMES && $batiment === Batiment::FERME && self::estDuSecteur($joueur, $planete)){
+            return max(0, $planete->slot - $planete->nombre($batiment) - $planete->nombreEnConstruction($batiment));
+        }
+        return 0;
+    }
+
+    public static function vaisseauxDeDemo(Joueur $joueur, string $type): int {
+        if(!$joueur->enTuto()){
+            return 0;
+        }
+        $demandes = self::vaisseauxDemandes($joueur->etape_tuto);
+        if(!isset($demandes[$type])){
+            return 0;
+        }
+        $db = MyPDO::getInstance();
+        $possedes = (int) $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND type=?",$joueur->id,$type)[0]->nombre;
+        $enProduction = (int) $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND type=? AND id_vaisseau IS NULL AND id_hote IS NULL",$joueur->id,$type)[0]->nombre;
+        return max(0, $demandes[$type] - $possedes - $enProduction);
+    }
+
+    public static function reparationDeDemo(Joueur $joueur): bool {
+        return $joueur->enTuto() && $joueur->etape_tuto === self::ETAPE_REPARATION;
+    }
+
+    public static function trajetDeDemo(Joueur $joueur, int $idSysteme): bool {
+        if(!$joueur->enTuto()){
+            return false;
+        }
+        if($idSysteme === $joueur->id_systeme_voisin){
+            return true;
+        }
+        if(!self::reparationDeDemo($joueur)){
+            return false;
+        }
+        foreach(Planete::liste($idSysteme) as $ligne){
+            if((int) $ligne->gouverneur === $joueur->id){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static function expeditionDeDemo(Joueur $joueur): bool {
+        if(!$joueur->enTuto() || $joueur->etape_tuto !== self::ETAPE_EXPLORATION || $joueur->id_systeme_voisin === null || Decouverte::existe($joueur->id, $joueur->id_systeme_voisin)){
+            return false;
+        }
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND exploration=1";
+        return (int) MyPDO::getInstance()->query($query,$joueur->id)[0]->nombre === 0;
+    }
+
+    private static function vaisseauxDemandes(int $etape): array {
+        switch($etape){
+            case self::ETAPE_RECONNAISSANCE:
+                return array(Vaisseau::RECONNAISSANCE => 1);
+            case self::ETAPE_PREPARATION:
+                return self::requis();
+            case self::ETAPE_BOMBARDEMENT:
+                return array(Vaisseau::BOMBARDIER => 1);
+            case self::ETAPE_RESTRICTOR:
+                return array(Vaisseau::RESTRICTOR => 1);
+        }
+        return array();
+    }
+
+    private static function estDuSecteur(Joueur $joueur, Planete $planete): bool {
+        foreach(self::planetesDuSecteur($joueur) as $planeteDuSecteur){
+            if($planeteDuSecteur->id === $planete->id){
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static function possedePerso(Joueur $joueur, string $role): bool {
         $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=?";
         return MyPDO::getInstance()->query($query,$joueur->id,$role)[0]->nombre > 0;
@@ -811,9 +896,9 @@ class Tuto {
         $planete = new Planete($idPlanete);
         switch($joueur->etape_tuto){
             case self::ETAPE_USINE:
-                return 'Votre planète '.$planete->getNom().' peut accueillir des bâtiments. Allez dans le menu Colonies, ouvrez sa fiche et construisez une usine de vaisseaux légers (curseur sur 1, puis Construire). Une construction prend un peu de temps : pendant le tutoriel, les durées sont divisées par '.Joueur::TUTO_DIVISEUR_DUREES.'.';
+                return 'Votre planète '.$planete->getNom().' peut accueillir des bâtiments. Allez dans le menu Colonies, ouvrez sa fiche et construisez une usine de vaisseaux légers (curseur sur 1, puis Construire). Une construction prend un peu de temps : pour cette mission, sa durée est divisée par '.self::DIVISEUR_DUREES_DEMO.'.';
             case self::ETAPE_RECONNAISSANCE:
-                return 'Sur la fiche de '.$planete->getNom().', l\'usine de vaisseaux légers peut produire un vaisseau de reconnaissance. Lancez sa production : pendant le tutoriel, les durées sont divisées par '.Joueur::TUTO_DIVISEUR_DUREES.'.';
+                return 'Sur la fiche de '.$planete->getNom().', l\'usine de vaisseaux légers peut produire un vaisseau de reconnaissance. Lancez sa production : pour cette mission, sa durée est divisée par '.self::DIVISEUR_DUREES_DEMO.'.';
             case self::ETAPE_EXPLORATION:
                 if(self::explicationEnAttente($joueur)){
                     return 'Votre vaisseau de reconnaissance est parti dans l\'inconnu : il est en transit. Le compteur « en route » en haut de l\'écran, à côté de la fusée, compte les déplacements de vaisseaux en cours. Quand le vaisseau reviendra avec ce qu\'il a trouvé, le tutoriel continuera.';
