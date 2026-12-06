@@ -343,3 +343,8 @@ main.md3-page > .mission {
         left: 80px;
     }
 }
+
+.carte__systeme--interdit {
+    opacity: 0.35;
+    cursor: not-allowed;
+}

@@ -40,6 +40,9 @@
     const CLE_ETOILE = 'etoile';
     const CLASSE_CACHEE = 'carte__monde--cache';
     const CLASSE_VOYAGE = 'carte--voyage';
+    const CLASSE_SYSTEME_INTERDIT = 'carte__systeme--interdit';
+    const TYPE_CHASSEUR = 'chasseur';
+    const MESSAGE_CHASSEURS_LOCAUX = 'Les chasseurs ne quittent pas leur système : embarquez-les sur une frégate ou un vaisseau capital.';
     const CLASSE_BANDEAU_ERREUR = 'carte__bandeau--erreur';
     const ECHELLE_SYSTEME_MAX = 3;
     const RAYON_LUEUR_ETOILE = 56;
@@ -316,7 +319,9 @@
         groupe.addEventListener('keydown', (evenement) => {
             if (evenement.key === TOUCHE_ENTREE || evenement.key === TOUCHE_ESPACE) {
                 evenement.preventDefault();
-                ouvrirSysteme(systeme.id);
+                if (!groupe.classList.contains(CLASSE_SYSTEME_INTERDIT)) {
+                    ouvrirSysteme(systeme.id);
+                }
             }
         });
         calqueSystemes.appendChild(groupe);
@@ -472,6 +477,23 @@
         confirmerOrdre(planete.id);
     }
 
+    function ordreLimiteAuSysteme() {
+        return ordre !== null && (ordre.nombres[TYPE_CHASSEUR] || 0) > 0;
+    }
+
+    function marquerSystemesInterdits() {
+        const limite = ordreLimiteAuSysteme();
+        Object.keys(noeuds).forEach((identifiant) => {
+            const interdit = limite && Number(identifiant) !== ordre.systeme;
+            noeuds[identifiant].classList.toggle(CLASSE_SYSTEME_INTERDIT, interdit);
+            if (interdit) {
+                noeuds[identifiant].setAttribute('data-infobulle', MESSAGE_CHASSEURS_LOCAUX);
+            } else {
+                noeuds[identifiant].removeAttribute('data-infobulle');
+            }
+        });
+    }
+
     function commencerOrdre(nouvelOrdre) {
         ordre = nouvelOrdre;
         racine.classList.add(CLASSE_VOYAGE);
@@ -480,6 +502,10 @@
         bandeauSuite.hidden = false;
         bandeau.classList.remove(CLASSE_BANDEAU_ERREUR);
         bandeau.hidden = false;
+        marquerSystemesInterdits();
+        if (ordreLimiteAuSysteme()) {
+            ouvrirSysteme(ordre.systeme);
+        }
     }
 
     function annulerOrdre() {
@@ -487,6 +513,7 @@
         racine.classList.remove(CLASSE_VOYAGE);
         bandeau.hidden = true;
         fermerFeuille();
+        marquerSystemesInterdits();
     }
 
     function reprendreOrdre(demande) {
@@ -749,6 +776,9 @@
                 const cible = document.elementFromPoint(evenement.clientX, evenement.clientY);
                 const noeudSysteme = cible ? cible.closest('[data-systeme]') : null;
                 const noeudPlanete = cible ? cible.closest('[data-planete]') : null;
+                if (noeudSysteme && noeudSysteme.classList.contains(CLASSE_SYSTEME_INTERDIT)) {
+                    return;
+                }
                 if (noeudSysteme) {
                     ouvrirSysteme(Number(noeudSysteme.getAttribute('data-systeme')));
                 } else if (noeudPlanete) {

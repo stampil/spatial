@@ -27,12 +27,28 @@
         return Number(noeud.value) >= Math.min(Number(page.dataset.tutoRequis), Number(noeud.max));
     }
 
+    function champAvantLeBouton(bouton) {
+        if (!bouton.form) {
+            return null;
+        }
+        const champs = [].slice.call(bouton.form.querySelectorAll('.curseur__valeur')).filter((champ) => visible(champ) && !champ.disabled);
+        return champs.find((champ) => Number(champ.value) === 0) || champs[0] || null;
+    }
+
     function premierVisible(selecteurs) {
         for (const selecteur of selecteurs) {
             const trouve = [].slice.call(document.querySelectorAll(selecteur)).find((noeud) => visible(noeud) && !nombreAtteint(noeud));
-            if (trouve) {
-                return trouve;
+            if (!trouve) {
+                continue;
             }
+            if (trouve.disabled) {
+                const champ = champAvantLeBouton(trouve);
+                if (champ) {
+                    return champ;
+                }
+                continue;
+            }
+            return trouve;
         }
         return null;
     }
