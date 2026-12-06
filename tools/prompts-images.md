@@ -162,6 +162,12 @@ Chaque bâtiment est posé sur une petite plateforme plate, sans décor autour.
 | `accueil` | `Wide 16:9 epic cinematic key art: three fleets of different styles converging over a ringed planet, dramatic lighting and vast scale, the central area calmer and darker to leave room for a title written on top.` |
 | `combat` | `Wide 16:9 cinematic space battle: spacecraft exchanging tracer rounds and missile trails in front of a burning planet, explosions and debris, dramatic orange and blue lighting, the action in the horizontal middle band.` |
 
+## Cadre des bandeaux : `cadre-datapad` (fond magenta, blocs STYLE et FOND MAGENTA seulement)
+
+| Fichier | Prompt |
+|---|---|
+| `cadre-datapad` | `A rugged handheld military datapad seen perfectly front-on in landscape orientation: a thick worn gunmetal and dark olive bezel with rubberized corner bumpers, four corner bolts, a thin row of small amber and green status lights along the bottom edge, three small physical buttons on the right side, a short antenna stub on the top left, scuffs and scratches, realistic engineering. The screen is one single perfectly flat uniform pure magenta (#FF00FF) rectangle with exact 16:9 proportions, filling most of the device, with no reflection, no glare, no icons and no content. The whole background around the device is the same pure magenta. Perfectly straight front view, centered, nothing cropped.` |
+
 ## Bandeaux de pages (sans magenta, 16:9, blocs STYLE et DESIGN ORIGINAL seulement)
 
 Ces images sont affichées en bandeau large et bas (environ 3:1) en haut de chaque page : le sujet doit être dans la bande horizontale du milieu, le haut et le bas restent calmes.
