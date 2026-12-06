@@ -128,7 +128,7 @@
     }
 
     function montrerExplication() {
-        const bloc = document.querySelector('details.mission[data-explication]');
+        const bloc = document.querySelector('.mission[data-explication]');
         if (!bloc) {
             explicationMontree = false;
             return;
@@ -137,7 +137,6 @@
             return;
         }
         explicationMontree = true;
-        bloc.open = true;
         window.scrollTo({top: 0, behavior: DEFILEMENT_IMMEDIAT});
     }
 

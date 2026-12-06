@@ -75,17 +75,22 @@
     color: var(--md-sys-color-on-primary-container);
 }
 
-.mission summary {
+.mission summary,
+.mission__titre {
     display: flex;
     align-items: center;
     gap: 8px;
     min-height: 48px;
     padding: 0 16px;
     font-weight: 500;
+}
+
+.mission summary {
     cursor: pointer;
 }
 
-.mission summary .icone {
+.mission summary .icone,
+.mission__titre .icone {
     flex: none;
 }
 

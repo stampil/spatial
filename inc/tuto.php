@@ -1,6 +1,6 @@
 <?php $explication = Tuto::explicationEnAttente($Joueur); ?>
-<details class="mission"<?= $p === 'tableauBord' || $explication ? ' open' : '' ?><?= $explication ? ' data-explication' : '' ?>>
-    <summary><?= Icone::html('mission') ?>Mission <?= $Joueur->etape_tuto - Tuto::ETAPE_USINE + 1 ?>/<?= Joueur::TUTO_END_STEP - Tuto::ETAPE_USINE ?> : <?= htmlspecialchars(Tuto::titre($Joueur)) ?></summary>
+<section class="mission"<?= $explication ? ' data-explication' : '' ?>>
+    <div class="mission__titre"><?= Icone::html('mission') ?>Mission <?= $Joueur->etape_tuto - Tuto::ETAPE_USINE + 1 ?>/<?= Joueur::TUTO_END_STEP - Tuto::ETAPE_USINE ?> : <?= htmlspecialchars(Tuto::titre($Joueur)) ?></div>
     <p class="mission__texte"><?= Tuto::texte($Joueur) ?></p>
     <?php if($explication){ ?>
     <form class="mission__actions" method="POST" action="?p=tutoExplicationLue">
@@ -14,7 +14,7 @@
         <input type="submit" class="md3-button" value="J'ai compris" data-tuto="<?= Tuto::CLE_COMPRENDRE ?>" />
     </form>
     <?php } ?>
-</details>
+</section>
 <?php if(!$Joueur->aide_icones_masquee){ ?>
 <details class="mission">
     <summary><?= Icone::html('info') ?>Les icônes du haut</summary>
