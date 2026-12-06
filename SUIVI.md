@@ -2,7 +2,7 @@
 
 ## À faire
 
-Rien.
+- « soit pas avare en illustration, fait un prompt de sabotage de canon orbital » (06/12) : prompt `evenement-sabotage-canon` donné. Proposé au « k » : l'image devient `img/evenement-sabotage-canon.jpg` ; un sabotage réussi d'un canon orbital l'affiche dans sa fenêtre, les autres sabotages (bouclier, autres bâtiments) gardent `evenement-sabotage`.
 
 ## Questions en suspens
 
