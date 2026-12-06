@@ -6,6 +6,12 @@
 
 - « pkoi je vois renommer planete alors qu'il y a de la revolte, j'ai dit 100% acquise mere ! » (06/12), capture de Lambda 1 à 15 % de révolte, pendant le tutoriel. Cause : sur ma recommandation validée, les conditions de renommage sont levées pendant tout le tutoriel. Proposé, comme pour les durées : elles ne sont levées qu'à l'étape « Nommer », et seulement pour la planète que la mission fait renommer ; partout ailleurs, il faut une planète pleinement acquise et à 0 % de révolte.
 
+- « si aucun joueur de l'empire n'est aller sur une planete rebel n'affiche aucune info, ils usurpe le camps "neutre" jusqu'a la découverte » (06/12), capture de la carte où Rho-3953 est vert. Aujourd'hui, un système découvert par exploration montre tout de suite le camp de ses planètes. Proposé :
+  - pour un joueur de l'Empire, une planète rebelle se montre neutre (gris, « Neutre », aucune info) tant qu'aucun joueur de l'Empire n'y est allé : arrivée d'une flotte ou d'un vaisseau de reconnaissance, ce qui enregistre déjà une analyse de la planète ;
+  - dès qu'un joueur de l'Empire y est allé, elle apparaît rebelle pour tous les joueurs de l'Empire ;
+  - la couleur d'un système sur la carte se calcule sur ces camps apparents ; les joueurs rebelles voient toujours leurs planètes rebelles ;
+  - partout où le camp d'une planète s'affiche (carte, système, fiche planète, listes, rapports), le camp apparent remplace le vrai.
+
 ## Questions en suspens
 
 - « je comprend pa a chaque reset ma planete de depart est different, je t'avais donner qqch de simple on incremente les planete avec un modulo, pkoi je vois pas toujours la 1.jpg ? » (06/12) : le modulo est bien là (texture = numéro de la planète modulo 165, plus 1), mais il porte sur le numéro de la planète dans tout l'univers. À chaque reset, les 16 systèmes de l'univers sont créés avant le tien, avec un nombre de planètes tiré au hasard ; ta planète de départ reçoit donc un numéro différent à chaque fois (et un reset solo lui en donne un nouveau, plus loin). Veux-tu que la planète de départ de chaque joueur ait toujours la texture 1.jpg (et les autres planètes gardent le modulo) ?
