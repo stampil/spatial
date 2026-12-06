@@ -59,5 +59,4 @@ $ereCourante = null;
         </div>
     </article>
     <?php } ?>
-    <p class="frise__fin">Certains disent qu'à chaque saut, le cœur entrouvre un instant les mêmes passages que la Nuit des Portails. Personne n'a encore vu ce qui attend de l'autre côté.</p>
 </section>

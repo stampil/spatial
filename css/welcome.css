@@ -150,19 +150,6 @@
     box-shadow: 0 0 32px color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
 }
 
-.frise__fin {
-    position: relative;
-    z-index: 1;
-    max-width: 560px;
-    margin: 16px auto 0;
-    padding: 16px 20px;
-    border-radius: var(--md-sys-shape-corner-large, 16px);
-    background: var(--md-sys-color-surface);
-    color: var(--md-sys-color-on-surface-variant);
-    font-style: italic;
-    text-align: center;
-}
-
 .frise--animee .frise__etape {
     opacity: 0;
     filter: blur(8px);
@@ -281,7 +268,7 @@
         left: 9px;
     }
 
-    .frise--animee .frise__etape--droite {
+    .frise--animee .frise__etape--droite:not(.frise__etape--visible) {
         transform: translateX(-64px) scale(0.96);
     }
 }
