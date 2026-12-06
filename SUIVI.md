@@ -13,6 +13,11 @@
 
 - « dans le tuto le bombardier a detruit bouclier, j'ai pas vu d'image illustration et idem pour la fregate qui a detruit canon, sa s'illustre sa aussi ! » (06/12) : prompts `evenement-bouclier-detruit` et `evenement-canon-detruit` donnés. Proposé au « k » : quand un bombardement fait tomber le bouclier à 0, ou le canon à 0, une fenêtre d'événement illustrée l'annonce (une par défense détruite), en plus du rapport de bombardement.
 
+- « no propre bouclier et canon de nos planete seront illustrer si detruit par ia ou joueur » (06/12). Proposé, avec les deux mêmes images :
+  - raid de l'IA sur une de vos planètes : quand il fait tomber votre bouclier ou votre canon à 0, la fenêtre illustrée s'ouvre chez vous (« Bouclier détruit sur X ») ;
+  - attaque d'un autre joueur : le défenseur n'est pas forcément connecté ; la fenêtre lui est gardée en attente (nouvelle table `info_attente`, migration 040) et s'ouvre à sa prochaine visite ; elle reste aussi dans son journal ;
+  - ce même mécanisme d'attente servira aux autres événements qui touchent un joueur absent.
+
 ## Questions en suspens
 
 - « tu m'explique cette couleur orange que j'ai jamais demandé putain de merde » (06/12) : l'orange vient de ma proposition sur les barres de vie (vert au-dessus de 66 %, orange de 34 à 66 %, rouge en dessous), validée par « go recommandé » le 06/12. Que veux-tu à la place : vert jusqu'à 34 % puis rouge, sans orange ? Recommandé : oui, vert puis rouge.
