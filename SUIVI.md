@@ -2,7 +2,6 @@
 
 ## À faire
 
-- « Oui, page-journal » (06/12) : prompt `page-journal` donné ; à intégrer en `img/page/journal.jpg` au « k ».
 - « pour le favicon reprend le meme que celui de ce site https://www.eckume2099.helioho.st/univers.php » (06/12) : ce site sert son `/favicon.ico` par défaut (aucune balise, image/x-icon, 145 Ko). Proposé : le télécharger pour remplacer notre `favicon.ico`, refaire `img/favicon-180.png` à partir de sa plus grande taille, et retirer la section « Favicon » du fichier de prompts, devenue inutile.
 - « reprend la cité foress e reele https://www.eckume2099.helioho.st/Img_Univers/Eckume.png pour notr etimeline » (06/12) : compris « la cité-forteresse réelle » pour la carte « Eckume » (2099) de la frise de l'accueil. Proposé : télécharger ce PNG (2,8 Mo), le convertir en JPEG à la taille des cinq autres images de la frise, et remplacer `img/univers/eckume.jpg`. Le prompt `univers-eckume` sort du fichier de prompts.
 
