@@ -57,8 +57,8 @@ class Carte {
             $ordre['libelle'] = $flotte->nom;
         }
         elseif(isset($requete['type']) && is_string($requete['type']) && isset(Vaisseau::CATALOGUE[$requete['type']])){
-            $ordre['nombres'][$requete['type']] = 1;
-            $ordre['libelle'] = Vaisseau::CATALOGUE[$requete['type']]['nom'];
+            $ordre['nombres'][$requete['type']] = max(1, (int) ($requete['nombre'] ?? 1));
+            $ordre['libelle'] = $ordre['nombres'][$requete['type']].' × '.Vaisseau::CATALOGUE[$requete['type']]['nom'];
         }
         else{
             return null;

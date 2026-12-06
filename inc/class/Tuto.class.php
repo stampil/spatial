@@ -43,6 +43,7 @@ class Tuto {
     const CLE_PRODUIRE = 'produire-';
     const CLE_RECRUTER = 'recruter-';
     const CLE_VOYAGER = 'voyager-';
+    const CLE_VOYAGER_VALIDER = 'voyager-valider-';
     const CLE_PLANETE = 'planete-';
     const CLE_FICHE = 'planete-fiche';
     const CLE_VOYAGER_FLOTTE = 'voyager-flotte';
@@ -258,7 +259,7 @@ class Tuto {
                     return array(self::niveau('listeVaisseau', 'debarquer-valider decharger', 'Débarquer les chasseurs de la frégate'));
                 }
                 $deux = self::planeteDeux($joueur);
-                return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::CHASSEUR, 'Envoyer les chasseurs sur '.$deux->nom)), $deux);
+                return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_VALIDER.Vaisseau::CHASSEUR.' '.self::CLE_VOYAGER.Vaisseau::CHASSEUR, 'Envoyer les chasseurs sur '.$deux->nom)), $deux);
             case self::ETAPE_BOMBARDEMENT:
                 return self::routeDeBombardement($joueur, $mere);
             case self::ETAPE_REPARATION:
@@ -781,6 +782,13 @@ class Tuto {
             }
         }
         return false;
+    }
+
+    public static function voyageImpose(Joueur $joueur, string $type): ?int {
+        if($joueur->enTuto() && $joueur->etape_tuto === self::ETAPE_ORBITE && $type === Vaisseau::CHASSEUR){
+            return self::CHASSEURS_REQUIS;
+        }
+        return null;
     }
 
     public static function renommageDeDemo(Joueur $joueur, Planete $planete): bool {

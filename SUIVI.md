@@ -2,16 +2,11 @@
 
 ## À faire
 
-- « dans la vue flotte pour chaque flotte si il y a plusieurs vaisseau de meme type, tu met un multiplicateur a coté integré a l'image et du fait le ratio des caacité, tu fait une icone loupe pour afficher la totalité des vaisseau de se type avec leur nom pour les renomer » (06/12). Proposé, dans chaque flotte :
-  - une seule carte par type de vaisseau ; si la flotte en a plusieurs, l'image porte une pastille « ×3 » dans son coin, et les capacités s'additionnent (« Troupe d'assaut 4/30 », « Chasseur 2/9 ») ;
-  - la barre de vie de la carte est celle du vaisseau le plus abîmé du groupe, comme dans le rapport de combat ;
-  - Embarquer et Débarquer agissent sur le groupe : le curseur va jusqu'à la place libre totale, et les vaisseaux sont remplis dans l'ordre ;
-  - un bouton loupe déplie, dans la carte, la liste des vaisseaux du groupe avec leur nom, leur barre de vie et leurs chargements, chacun avec son bouton Renommer ;
-  - un type présent en un seul exemplaire garde sa carte actuelle, sans pastille ni loupe.
+Rien.
 
 ## Questions en suspens
 
-- Groupes de vaisseaux : même regroupement dans le stock d'une planète (vaisseaux hors flotte), ou seulement dans les flottes comme tu l'as écrit ? Recommandé : les deux, pour un affichage uniforme.
+Aucune.
 
 ## Mis en pause
 

@@ -104,8 +104,16 @@ foreach($flottes as $ligne){
             </form>
         </div>
     </div>
+    <?php
+    $groupes = array();
+    foreach($flotte->vaisseaux() as $ligneVaisseau){
+        $groupes[$ligneVaisseau->type][] = $ligneVaisseau;
+    }
+    ?>
     <div class="vaisseaux-nommes">
-    <?php foreach($flotte->vaisseaux() as $vaisseau){ $avecVoyage = false; $avecCase = false; require 'inc/vaisseauNomme.php'; } ?>
+    <?php foreach($groupes as $type => $membres){ ?>
+    <?php if(count($membres) === 1){ $vaisseau = $membres[0]; $avecVoyage = false; $avecCase = false; require 'inc/vaisseauNomme.php'; } else { require 'inc/groupeVaisseaux.php'; } ?>
+    <?php } ?>
     </div>
     <?php } elseif($trajet !== null){ ?>
     <?php $destination = new Planete($trajet->id_destination); ?>
@@ -157,7 +165,8 @@ foreach(array_keys($posees) as $planeteId){
     <?php foreach($nommesPlanete as $vaisseau){ $avecVoyage = true; $avecCase = $creationPossible; require 'inc/vaisseauNomme.php'; } ?>
     </div>
     <?php foreach($types as $type => $nombre){ if(Vaisseau::estNomme($type) || $type === Vaisseau::TROUPE){ continue; } ?>
-    <div class="ligne-jeu hors-creation">
+    <div class="hors-creation" data-bloc>
+    <div class="ligne-jeu">
         <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?> × <?= $nombre ?></span>
         <div class="actions-icones">
             <?php if($type === Vaisseau::RECONNAISSANCE){ ?>
@@ -170,9 +179,26 @@ foreach(array_keys($posees) as $planeteId){
             </form>
             <?= Vue::lienIcone('?p=carte&ordre='.$planete->id.'&type='.$type, 'reconnaitre', 'Reconnaître', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER.$type.'"') ?>
             <?php } else { ?>
-            <?= Vue::lienIcone('?p=carte&ordre='.$planete->id.'&type='.$type, 'voyager', 'Voyager', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER.$type.'"') ?>
+            <?= Vue::basculeIcone('voyager', 'voyager', 'Voyager', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER.$type.'"') ?>
             <?php } ?>
         </div>
+    </div>
+    <?php if($type !== Vaisseau::RECONNAISSANCE){ $minimumVoyage = min($nombre, Tuto::voyageImpose($Joueur, $type) ?? 1); ?>
+    <div class="panneau-action" data-panneau="voyager" hidden>
+        <form class="systeme-details__corps" method="GET" action="index.php">
+            <input type="hidden" name="p" value="carte" />
+            <input type="hidden" name="ordre" value="<?= $planete->id ?>" />
+            <input type="hidden" name="type" value="<?= $type ?>" />
+            <div class="ligne-jeu">
+                <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?></span>
+                <?= Vue::curseur('nombre', $minimumVoyage, $nombre, $minimumVoyage, 'Nombre à faire voyager : '.Vaisseau::CATALOGUE[$type]['nom']) ?>
+            </div>
+            <div class="ligne-jeu">
+                <?= Vue::boutonIcone('voyager', 'Choisir la destination', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_VOYAGER_VALIDER.$type.'"') ?>
+            </div>
+        </form>
+    </div>
+    <?php } ?>
     </div>
     <?php } ?>
     <?php if(($types[Vaisseau::TROUPE] ?? 0) > 0){ ?>

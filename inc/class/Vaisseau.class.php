@@ -476,6 +476,67 @@ class Vaisseau {
         return null;
     }
 
+    public static function embarquerGroupe(Joueur $joueur, array $hoteIds, array $nombres): ?string {
+        $restants = $nombres;
+        $parHote = array();
+        foreach($hoteIds as $hoteId){
+            $hote = self::auRepos($joueur, $hoteId);
+            if($hote === null || !self::estNomme($hote->type)){
+                return 'Ce groupe ne peut pas embarquer maintenant.';
+            }
+            $deja = self::embarques($hote->id);
+            $part = array();
+            foreach(self::CAPACITES_EMBARQUABLES as $type => $cle){
+                $part[$type] = min($restants[$type], max(0, self::CATALOGUE[$hote->type][$cle] - ($deja[$type] ?? 0)));
+                $restants[$type] -= $part[$type];
+            }
+            $parHote[$hote->id] = $part;
+        }
+        if(array_sum($restants) > 0){
+            return 'Le groupe n\'a pas assez de place pour cet embarquement.';
+        }
+        return self::appliquerAuGroupe($parHote, function (int $hoteId, array $part) use ($joueur): ?string {
+            return self::embarquer($joueur, $hoteId, $part);
+        });
+    }
+
+    public static function debarquerGroupe(Joueur $joueur, array $hoteIds, array $nombres): ?string {
+        $restants = $nombres;
+        $parHote = array();
+        foreach($hoteIds as $hoteId){
+            $hote = self::auRepos($joueur, $hoteId);
+            if($hote === null || !self::estNomme($hote->type)){
+                return 'Ce groupe ne peut pas débarquer maintenant.';
+            }
+            $embarques = self::embarques($hote->id);
+            $part = array();
+            foreach(self::CAPACITES_EMBARQUABLES as $type => $cle){
+                $part[$type] = min($restants[$type], $embarques[$type] ?? 0);
+                $restants[$type] -= $part[$type];
+            }
+            $parHote[$hote->id] = $part;
+        }
+        if(array_sum($restants) > 0){
+            return 'Le groupe ne porte pas autant de vaisseaux.';
+        }
+        return self::appliquerAuGroupe($parHote, function (int $hoteId, array $part) use ($joueur): ?string {
+            return self::debarquer($joueur, $hoteId, $part);
+        });
+    }
+
+    private static function appliquerAuGroupe(array $parHote, callable $action): ?string {
+        foreach($parHote as $hoteId => $part){
+            if(array_sum($part) === 0){
+                continue;
+            }
+            $erreur = $action($hoteId, $part);
+            if($erreur !== null){
+                return $erreur;
+            }
+        }
+        return null;
+    }
+
     public static function resume(array $nombres): string {
         $morceaux = array();
         foreach($nombres as $type => $nombre){
