@@ -27,7 +27,6 @@ class Joueur {
     
     const TUTO_END_STEP = 23;
     const JETON_OCTETS = 32;
-    const JETON_DUREE_SECONDES = 90 * 24 * 3600;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
     const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete');
     const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
@@ -96,7 +95,6 @@ class Joueur {
     }
         
     public function creerJeton(): string{
-        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "jeton_connexion WHERE creato<=?",Tools::formatDate(time() - self::JETON_DUREE_SECONDES));
         $jeton = bin2hex(random_bytes(self::JETON_OCTETS));
         $query = "INSERT INTO " . MyPDO::DB_FLAG . "jeton_connexion (empreinte,id_joueur,creato) VALUES (?,?,?)";
         $this->bdd->query($query,hash('sha256', $jeton),$this->id,Tools::now());
@@ -104,13 +102,9 @@ class Joueur {
     }
 
     public static function connecterParJeton(string $jeton): ?object{
-        $query = "SELECT j.* FROM " . MyPDO::DB_FLAG . "jeton_connexion t JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=t.id_joueur WHERE t.empreinte=? AND t.creato>?";
-        $ret = MyPDO::getInstance()->query($query,hash('sha256', $jeton),Tools::formatDate(time() - self::JETON_DUREE_SECONDES));
+        $query = "SELECT j.* FROM " . MyPDO::DB_FLAG . "jeton_connexion t JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=t.id_joueur WHERE t.empreinte=?";
+        $ret = MyPDO::getInstance()->query($query,hash('sha256', $jeton));
         return $ret[0] ?? null;
-    }
-
-    public function oublierJetons(): void{
-        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "jeton_connexion WHERE id_joueur=?",$this->id);
     }
 
     public static function liste(): array{

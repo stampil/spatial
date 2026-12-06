@@ -31,9 +31,6 @@ $navClasse = isset($Joueur) ? ' md3-top-app-bar__nav--large' : '';
         <a class="md3-nav-link<?= $page === $activePage ? ' md3-nav-link--active' : '' ?>" href="?p=<?= $page ?>"<?= $page === $activePage ? ' aria-current="page"' : '' ?>><?= $label ?></a>
         <?php } ?>
         <?php if(isset($Joueur) && $Joueur->peutReinitialiser()){ echo Vue::boutonsReset(); } ?>
-        <?php if(isset($Joueur)){ ?>
-        <a class="md3-nav-link" href="?p=<?= LOGOUT_PAGE ?>"><?= LOGOUT_LABEL ?></a>
-        <?php } ?>
     </nav>
     <?php if(isset($Joueur)){ ?>
     <div class="md3-top-app-bar__compact">
@@ -44,7 +41,6 @@ $navClasse = isset($Joueur) ? ' md3-top-app-bar__nav--large' : '';
                 <a href="?p=<?= $page ?>"><?= $label ?></a>
                 <?php } ?>
                 <?php if($Joueur->peutReinitialiser()){ echo Vue::boutonsReset(); } ?>
-                <a href="?p=<?= LOGOUT_PAGE ?>"><?= LOGOUT_LABEL ?></a>
             </div>
         </details>
     </div>

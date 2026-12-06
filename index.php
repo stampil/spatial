@@ -38,7 +38,7 @@ if(!empty($_SESSION['Sid'])){
             $Joueur->etape_tuto=$etape_tuto;
             $Joueur->save();
         }
-        elseif($etape_tuto==0 && $p!=LOGOUT_PAGE){
+        elseif($etape_tuto==0){
             $p = 'tuto_'.$Joueur->etape_tuto;
             $Perso = $Joueur->giveMainPerso();
         }

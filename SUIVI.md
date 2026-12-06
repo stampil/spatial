@@ -2,12 +2,9 @@
 
 ## À faire
 
-- « ne propose pas de déconnexion, c un compte c tout, stocké a vie en local storage a chaqu connexion de device, pas possible de se deco apres ( sauf si on vide le localstorage ) » (06/12). Aujourd'hui : lien « Déconnexion » dans le menu, page `deconnection` qui oublie le jeton, et jeton de connexion valable 90 jours. Proposé :
-  - le lien « Déconnexion » disparaît des deux menus, et la page `deconnection` n'existe plus ;
-  - le jeton enregistré dans le navigateur à chaque connexion n'expire plus : il reste valable tant qu'il est dans le stockage local de l'appareil ; vider ce stockage est la seule façon de se déconnecter ;
-  - le reset solo et le Reset all gardent le joueur connecté, comme aujourd'hui.
+- « les pirates non decouvert sont eux aussi representé comme neutre tant qu'on n'est pas sur leur planete » (06/12). Proposé : même règle que pour les rebelles ; une planète pirate se montre neutre (gris, « Neutre », sans gouverneur) à un joueur de l'Empire ou de la Rébellion tant qu'aucun joueur de son camp n'y est allé ; ensuite elle apparaît pirate pour tout ce camp.
 
-- « cré nouveua perso : sabotteur fait generer prompt… » puis « ben me faut un prompt pour generer l'image du saboteur ! et y a deja des illustration de sabotage ??? » (06/12) : le rôle Saboteur est en place ; prompts `role-saboteur` et `evenement-sabotage` donnés. À intégrer au « k » : `img/role/saboteur.webp`, puis `img/evenement-sabotage.jpg`.
+- « cré nouveua perso : sabotteur fait generer prompt… » puis « ben me faut un prompt pour generer l'image du saboteur ! et y a deja des illustration de sabotage ??? » (06/12) : le rôle Saboteur est en place ; prompts `role-saboteur` et `evenement-sabotage` donnés. À intégrer au « k » : `img/role/saboteur.webp`, puis `img/evenement-sabotage.jpg`. Prompt du saboteur redonné le 06/12.
 
 ## Questions en suspens
 
