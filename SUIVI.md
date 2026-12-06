@@ -2,7 +2,7 @@
 
 ## À faire
 
-- « revoit tes illustration de portail […] » puis « k k mais tu respecte mes instruction, c 1 gros portail qui aborbe 1 ogive  ! » (06/12) : le prompt `univers-portails` est réécrit avec un seul gros portail qui avale une seule ogive (nez dedans, traînée dehors). À intégrer en `img/univers/portails.jpg` au « k ».
+Rien.
 
 ## Questions en suspens
 
