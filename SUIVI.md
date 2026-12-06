@@ -2,7 +2,7 @@
 
 ## À faire
 
-- « javais pas vu la diff d'affichage des trouve par faction uniformise, tous s'arrete au genoux, agrandi donc l'imerial » (06/12) : seule la troupe rebelle est cadrée aux genoux ; l'impériale, la pirate et celle par défaut sont en pied, donc plus petites. Proposé : recadrer ces trois images juste sous les genoux (lignes relevées à 385, 372 et 382 px sur 512) puis les agrandir pour remplir la même hauteur que la rebelle (25 à 487 px), centrées. Aperçu fait (impériale, pirate, rebelle inchangée, par défaut) : même taille et même coupe pour les quatre.
+Rien.
 
 ## Questions en suspens
 
