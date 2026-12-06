@@ -21,7 +21,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
 </div>
 
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('journal') ?>Journal</h2>
+    <h2 class="panneau__titre"><?= Icone::html('journal') ?>Journal<?= Vue::boutonRepli('tableau-journal') ?></h2>
     <?php $evenements = Journal::depuisHier($Joueur->id); ?>
     <?php if(count($evenements) === 0){ ?>
     <p class="md3-secondary">Rien à signaler depuis hier.</p>

@@ -125,8 +125,23 @@ $(function(){
         bouton.setAttribute('aria-label', replie ? REPLI_AFFICHER : REPLI_REDUIRE);
     }
 
+    function contientLaCibleDuTuto(panneau) {
+        var cles = ($('main.md3-page').attr('data-tuto-cible') || '').split(' ');
+        for (var i = 0; i < cles.length; i++) {
+            if (cles[i] !== '' && panneau.find('[data-tuto~="' + cles[i] + '"]').length > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     function restaurerReplis() {
         $('[data-repli]').each(function() {
+            if (contientLaCibleDuTuto($(this).closest('.panneau'))) {
+                appliquerRepli(this, false);
+                this.hidden = true;
+                return;
+            }
             var replie = false;
             try {
                 replie = localStorage.getItem(CLE_REPLI + this.getAttribute('data-repli')) === REPLI_FERME;

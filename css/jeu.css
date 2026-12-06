@@ -1351,6 +1351,8 @@
 }
 
 .repli {
+    position: relative;
+    z-index: 2;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1379,7 +1381,7 @@
     transform: none;
 }
 
-.panneau--replie > :not(.panneau__titre):not(.panneau__tete),
+.panneau--replie > :not(.panneau__titre):not(.panneau__tete):not(.fiche__tete),
 .panneau--replie > .panneau__tete > :not(.panneau__titre) {
     display: none;
 }

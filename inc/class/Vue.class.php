@@ -121,10 +121,7 @@ class Vue {
             .'<button type="submit" class="md3-nav-link md3-nav-link--bouton">'.$libelle.'</button></form>';
     }
 
-    public static function boutonRepli(string $cle, Joueur $joueur): string {
-        if($joueur->enTuto()){
-            return '';
-        }
+    public static function boutonRepli(string $cle): string {
         return '<button type="button" class="repli" data-repli="'.htmlspecialchars($cle).'" aria-expanded="true" aria-label="'.self::REPLI_REDUIRE.'">'.Icone::html('ajouter').'</button>';
     }
 

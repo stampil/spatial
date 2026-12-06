@@ -18,7 +18,7 @@ if($menace !== null){
     $source = new Planete($menace->id_source);
 ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('canon') ?>Menace pirate</h2>
+    <h2 class="panneau__titre"><?= Icone::html('canon') ?>Menace pirate<?= Vue::boutonRepli('menace') ?></h2>
     <p>Une flotte pirate de <?= array_sum(Menace::flotte($source->slot)) ?> <?= __('vaisseau', 'vaisseaux', array_sum(Menace::flotte($source->slot))) ?>, venue de <?= $source->getNom() ?>, menace <?= $cible->getNom() ?>. Combattez-la avec vos vaisseaux présents sur la planète, ou laissez-la détourner une part des revenus. Sans réponse sous <?= intdiv(Menace::EXPIRATION_SECONDES, Planete::SECONDS_PER_HOUR) ?> h, elle détourne.</p>
     <?= Vue::composition(Menace::flotte($source->slot), Camp::PIRATES, Vaisseau::viesPleines(Menace::flotte($source->slot))) ?>
     <div class="md3-actions">
@@ -41,7 +41,7 @@ foreach($flottes as $ligne){
     $trajet = $flotte->enRoute();
 ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('flotte') ?><?= htmlspecialchars($flotte->nom) ?><?= Vue::boutonRepli('flotte-'.$flotte->id, $Joueur) ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html('flotte') ?><?= htmlspecialchars($flotte->nom) ?><?= Vue::boutonRepli('flotte-'.$flotte->id) ?></h2>
     <?= Vue::composition($flotte->composition(), $Joueur->id_camp, Vaisseau::viesParType($flotte->vaisseaux())) ?>
     <?php if($auRepos !== null){ $planete = new Planete($auRepos); $libres = Vaisseau::stockLibre($planete->id, $Joueur->id); ?>
     <p>Au repos sur <?= $planete->getNom() ?></p>
@@ -127,7 +127,7 @@ foreach(array_keys($posees) as $planeteId){
 ?>
 <section class="panneau" id="planete-<?= $planete->id ?>" data-minimum="<?= Flotte::VAISSEAUX_MINIMUM ?>">
     <div class="panneau__tete">
-        <h2 class="panneau__titre"><?= Icone::html('flotte') ?><?= $planete->getNom() ?><?= Vue::boutonRepli('stock-'.$planete->id, $Joueur) ?></h2>
+        <h2 class="panneau__titre"><?= Icone::html('flotte') ?><?= $planete->getNom() ?><?= Vue::boutonRepli('stock-'.$planete->id) ?></h2>
         <?php if($creationPossible){ ?>
         <div class="panneau__outils">
             <?= Vue::commandeIcone('creer_flotte', 'Créer une flotte', 'md3-button--tonal', ' data-flotte-creer data-tuto="creer-flotte"') ?>
@@ -180,7 +180,7 @@ foreach(array_keys($posees) as $planeteId){
 
 <?php if(count($enRoute) > 0){ ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('route') ?>En route<?= Vue::boutonRepli('en-route', $Joueur) ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html('route') ?>En route<?= Vue::boutonRepli('en-route') ?></h2>
     <?php foreach($enRoute as $ligne){ $destination = new Planete($ligne->id_destination); ?>
     <div class="ligne-jeu">
         <div>
@@ -208,7 +208,7 @@ foreach($gouvernees as $ligne){
 if(count($productionsEnCours) > 0){
 ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('usine_legere') ?>Production en cours<?= Vue::boutonRepli('production', $Joueur) ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html('usine_legere') ?>Production en cours<?= Vue::boutonRepli('production') ?></h2>
     <?php foreach($productionsEnCours as $production){ ?>
     <?= Vue::progression(Vaisseau::CATALOGUE[$production['type']]['nom'].' · '.$production['restants'].' '.__('restant', 'restants', $production['restants']).' · '.$production['planete'], strtotime($production['fin']) - time(), $production['duree'], Vaisseau::CATALOGUE[$production['type']]['icone']) ?>
     <?php } ?>

@@ -43,6 +43,7 @@ foreach($systeme->planetes as $ligne){
                 <h2 class="fiche__nom"><a href="?p=affichePlanete&id_planete=<?= $p->id ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
                 <p class="md3-secondary"><?= Camp::libelle($campPlanete) ?> · <?= $p->gouverneur === $Joueur->id ? 'Votre colonie' : ($p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'Libre' : $p->getGouverneurNom()) ?></p>
             </div>
+            <?= Vue::boutonRepli('systeme-planete-'.$p->id) ?>
         </div>
         <div class="pastilles">
             <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>

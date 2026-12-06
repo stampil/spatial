@@ -22,9 +22,10 @@ foreach($gouvernees as $ligne){
                 <h2 class="fiche__nom"><a href="?p=affichePlanete&id_planete=<?= $p->id ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
                 <p class="md3-secondary">Système <?= $p->systeme->getNom() ?></p>
             </div>
+            <?= Vue::boutonRepli('colonie-'.$p->id) ?>
         </div>
         <div class="pastilles">
-            <?= Vue::pastille(sprintf('%+d cr/h', $p->revenuNet())) ?>
+            <?= Vue::pastille(sprintf('%+d', $p->revenuNet()).ESPACE_INSECABLE.'cr/h') ?>
             <?= Vue::pastille($p->batimentsTotal().ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
             <?php if($p->bonus !== null){ echo Vue::pastille(Bonus::libelle($p->bonus), 'ok'); } ?>
             <?php if($p->perc_revolte >= Planete::REVOLTE_ALERTE){ echo Vue::pastille('Révolte élevée', 'alerte'); } ?>

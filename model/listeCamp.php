@@ -29,6 +29,7 @@ foreach(Camp::liste() as $ligne){
             <h2 class="fiche__nom"><?= htmlspecialchars($camp->nom) ?></h2>
             <?= Vue::pastille($camp->jouable ? 'Jouable' : 'Piloté par l\'IA', $camp->jouable ? 'ok' : '') ?>
         </div>
+        <?= Vue::boutonRepli('camp-'.$camp->id) ?>
     </div>
     <p class="md3-secondary"><?= htmlspecialchars($camp->histoire) ?></p>
     <p><strong>Avantage :</strong> <?= htmlspecialchars($camp->avantage()) ?></p>
