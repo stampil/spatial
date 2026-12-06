@@ -124,15 +124,15 @@ class Combat {
         Vaisseau::enregistrerCombat($joueur->id, $flotte, $morts);
         $message = $bataille['bilan'].' Bombardement de '.$planete->nom.' : défense restante, bouclier '.$bouclier.' et canon '.$canon.'. Pertes : '.(count($rapport) > 0 ? implode(', ', $rapport) : 'aucune').'.';
         if($resistance > 0){
-            $message .= ' Citadelle : défense +'.$resistance.' %.';
+            $message .= ' Citadelle : défense +'.$resistance.ESPACE_INSECABLE.'%.';
         }
         if($bonusHeros > 0){
-            $message .= ' Héros présent : +'.$bonusHeros.' % de puissance.';
+            $message .= ' Héros présent : +'.$bonusHeros.ESPACE_INSECABLE.'% de puissance.';
         }
         if($bouclier + $canon === 0){
             $epaves = ($planete->bouclier + $planete->canon) * self::EPAVE_CREDITS_PAR_POINT;
             $joueur->crediter($epaves);
-            $message .= ' Défense détruite : épaves récupérées, +'.$epaves.' cr.';
+            $message .= ' Défense détruite : épaves récupérées, +'.$epaves.ESPACE_INSECABLE.'cr.';
         }
         Tools::addMessage($message);
         if($bouclier + $canon === 0){
@@ -281,7 +281,7 @@ class Combat {
                 return 'La planète a changé de main : les troupes sont perdues.';
             }
             $conquete = true;
-            $message = 'Débarquement réussi : vous gouvernez maintenant '.$planete->nom.' ('.$survivants.' '.__('troupe','troupes',$survivants).' en garnison). La planète est révoltée à '.Planete::CAPTURE_REVOLTE.' %.';
+            $message = 'Débarquement réussi : vous gouvernez maintenant '.$planete->nom.' ('.$survivants.' '.__('troupe','troupes',$survivants).' en garnison). La planète est révoltée à '.Planete::CAPTURE_REVOLTE.ESPACE_INSECABLE.'%.';
             $garnison = 0;
         }
         else{
@@ -399,7 +399,7 @@ class Combat {
             $bilan = 'Aucun vaisseau de '.$camps[self::DEFENSEUR]['nom'].' en orbite : '.$camps[self::ATTAQUANT]['nom'].' domine l\'espace aérien.';
         }
         elseif($vainqueur !== null){
-            $bilan = 'Victoire de '.$camps[$vainqueur]['nom'].' : '.$camps[self::ATTAQUANT]['nom'].' perd '.array_sum($pertes[self::ATTAQUANT]).' '.__('vaisseau','vaisseaux',array_sum($pertes[self::ATTAQUANT])).', '.$camps[self::DEFENSEUR]['nom'].' perd '.array_sum($pertes[self::DEFENSEUR]).' '.__('vaisseau','vaisseaux',array_sum($pertes[self::DEFENSEUR])).'. Épaves récupérées : +'.$epaves.' cr.';
+            $bilan = 'Victoire de '.$camps[$vainqueur]['nom'].' : '.$camps[self::ATTAQUANT]['nom'].' perd '.array_sum($pertes[self::ATTAQUANT]).' '.__('vaisseau','vaisseaux',array_sum($pertes[self::ATTAQUANT])).', '.$camps[self::DEFENSEUR]['nom'].' perd '.array_sum($pertes[self::DEFENSEUR]).' '.__('vaisseau','vaisseaux',array_sum($pertes[self::DEFENSEUR])).'. Épaves récupérées : +'.$epaves.ESPACE_INSECABLE.'cr.';
         }
         foreach(self::ADVERSAIRE as $camp => $adversaire){
             if($retraite[$camp]){

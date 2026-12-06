@@ -142,11 +142,19 @@ class Planete {
     }
 
     public function bouclierMax(): int{
-        return self::bouclierDeBase($this->slot) + $this->nb_bouclier_planetaire * self::BOUCLIER_PAR_STRUCTURE;
+        $structures = $this->nb_bouclier_planetaire * self::BOUCLIER_PAR_STRUCTURE;
+        if($this->gouverneur !== 0){
+            return $structures;
+        }
+        return self::bouclierDeBase($this->slot) + $structures;
     }
 
     public function canonMax(): int{
-        return self::canonDeBase($this->slot) + $this->nb_canon_orbital * self::CANON_PAR_STRUCTURE;
+        $structures = $this->nb_canon_orbital * self::CANON_PAR_STRUCTURE;
+        if($this->gouverneur !== 0){
+            return $structures;
+        }
+        return self::canonDeBase($this->slot) + $structures;
     }
 
     public static function bouclierDeBase(int $slot): int{
@@ -250,10 +258,10 @@ class Planete {
         }
         $cout = $manquants * self::REPARATION_DEFENSE_CREDITS_PAR_POINT;
         if(!$joueur->payer($cout)){
-            return 'Crédits insuffisants : la réparation coûte '.$cout.' cr.';
+            return 'Crédits insuffisants : la réparation coûte '.$cout.ESPACE_INSECABLE.'cr.';
         }
         $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "planete SET reparation_defense_fin=? WHERE id=? AND reparation_defense_fin IS NULL",Tools::nowPlus($this->dureeReparationDefense($joueur)),$this->id);
-        Tools::addMessage('Réparation de la défense de '.$this->nom.' lancée : '.$cout.' cr.');
+        Tools::addMessage('Réparation de la défense de '.$this->nom.' lancée : '.$cout.ESPACE_INSECABLE.'cr.');
         return null;
     }
 
@@ -699,7 +707,7 @@ class Planete {
         }
         $camp = $this->id_camp;
         $this->redevenirNeutre();
-        Tools::addInfo('Une planète se révolte', $this->nom.', sans troupes pour la tenir, a atteint '.$revolte.' % de révolte : elle devient indépendante.', self::ILLUSTRATION_REVOLTE, $camp);
+        Tools::addInfo('Une planète se révolte', $this->nom.', sans troupes pour la tenir, a atteint '.$revolte.ESPACE_INSECABLE.'% de révolte : elle devient indépendante.', self::ILLUSTRATION_REVOLTE, $camp);
     }
 
 public function getNom(): string {

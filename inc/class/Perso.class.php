@@ -295,7 +295,7 @@ class Perso {
         if($this->bdd->lastRowCount !== 1){
             return 'Ce perso est déjà occupé.';
         }
-        Tools::addMessage($this->nom.' commence le sabotage du bouclier de '.$planete->nom.' : '.intdiv(self::SABOTAGE_BOUCLIER_SECONDS, self::SECONDS_PER_MINUTE).' minutes, réussite '.$this->chanceSabotageBouclier($planete).' %.');
+        Tools::addMessage($this->nom.' commence le sabotage du bouclier de '.$planete->nom.' : '.intdiv(self::SABOTAGE_BOUCLIER_SECONDS, self::SECONDS_PER_MINUTE).ESPACE_INSECABLE.'minutes, réussite '.$this->chanceSabotageBouclier($planete).ESPACE_INSECABLE.'%.');
         return null;
     }
 

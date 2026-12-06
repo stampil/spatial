@@ -101,7 +101,7 @@
 
 .frise__image {
     position: relative;
-    aspect-ratio: 16 / 7;
+    aspect-ratio: 16 / 9;
     background:
         radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--ere) 55%, transparent), transparent 60%),
         linear-gradient(135deg, color-mix(in srgb, var(--ere) 30%, #141218), #141218);

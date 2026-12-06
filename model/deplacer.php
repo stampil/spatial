@@ -8,7 +8,7 @@ $nombres = is_array($_POST['nombre'] ?? null) ? $_POST['nombre'] : array();
 if(giveInputString($_POST, 'destination') === Vaisseau::DESTINATION_EXPLORATION){
     $nombre = (int) giveInputString($nombres, Vaisseau::RECONNAISSANCE);
     $erreur = Vaisseau::explorer($Joueur, $depart, $nombre);
-    Tools::addMessage($erreur ?? $nombre.' × '.Vaisseau::CATALOGUE[Vaisseau::RECONNAISSANCE]['nom'].' : départ vers l\'inconnu, retour dans '.gmdate('i:s', Vaisseau::dureeExpedition($Joueur)).' (risque de ne pas revenir : '.Vaisseau::EXPLORATION_PERTE_POURCENT.' %).');
+    Tools::addMessage($erreur ?? $nombre.' × '.Vaisseau::CATALOGUE[Vaisseau::RECONNAISSANCE]['nom'].' : départ vers l\'inconnu, retour dans '.gmdate('i:s', Vaisseau::dureeExpedition($Joueur)).' (risque de ne pas revenir : '.Vaisseau::EXPLORATION_PERTE_POURCENT.ESPACE_INSECABLE.'%).');
 }
 else{
     $choix = array();

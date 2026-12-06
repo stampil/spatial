@@ -54,7 +54,7 @@ foreach($flottes as $ligne){
                 <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
                 <input type="hidden" name="action" value="renflouer" />
                 <?= csrfField() ?>
-                <?= Vue::boutonIcone('renflouer', 'Renflouer la flotte ('.Vaisseau::coutRenflouement($Joueur, $besoins).' cr)', true, 'md3-button--tonal', ' data-tuto="renflouer"') ?>
+                <?= Vue::boutonIcone('renflouer', 'Renflouer la flotte ('.Vaisseau::coutRenflouement($Joueur, $besoins).ESPACE_INSECABLE.'cr)', true, 'md3-button--tonal', ' data-tuto="renflouer"') ?>
             </form>
             <?php } ?>
             <?= Vue::lienIcone('?p=carte&systeme='.$planete->id_systeme, 'carte', 'Carte', true, 'md3-button--tonal') ?>

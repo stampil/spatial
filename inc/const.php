@@ -29,6 +29,7 @@ const MARQUE_LOGO = 'img/logo-eckume.webp';
 const MARQUE_NOM = 'ECKUME';
 const APP_TITLE = MARQUE_NOM.' '.UNIVERS_ANNEE_JEU;
 const CAMP_TOP_JOUEURS = 5;
+const ESPACE_INSECABLE = "\u{00A0}";
 const MARQUE_SOUS_TITRE = UNIVERS_ANNEE_JEU.' · JEU DE GESTION 4X';
 const MENU_PLAYER = array('carte' => 'Carte', 'tableauBord' => 'Quartier général', 'journal' => 'Journal', 'listePlanete' => 'Colonies', 'listeVaisseau' => 'Flottes', 'listePerso' => 'Persos', 'classement' => 'Classement', 'listeCamp' => 'Camps');
 const PAGES_TITRES = MENU_PLAYER + MENU_GUEST + array('afficheSysteme' => 'Système', 'affichePlanete' => 'Planète', 'affichePerso' => 'Perso', 'afficheJoueur' => 'Joueur', 'tuto_0' => 'Bienvenue');

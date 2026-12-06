@@ -60,7 +60,7 @@ class Vue {
     public static function barreVie(int $vie, int $maximum): string {
         $part = intdiv($vie * self::PERCENT, $maximum);
         $classe = $part < self::VIE_FAIBLE_POURCENT ? ' vie--faible' : '';
-        return '<span class="vie'.$classe.'" role="meter" aria-label="Vie" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$vie.'" data-infobulle-titre="Vie" data-infobulle="'.$vie.' / '.$maximum.'">'
+        return '<span class="vie'.$classe.'" role="meter" aria-label="Vie" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$vie.'" data-infobulle-titre="Vie" data-infobulle="'.$vie.ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum.'">'
             .'<span class="vie__remplissage" style="width:'.$part.'%"></span>'
             .'</span>';
     }
@@ -137,7 +137,7 @@ class Vue {
         return '<div class="jauge'.($variante === '' ? '' : ' jauge--'.$variante).'" role="meter" aria-label="'.htmlspecialchars($nom).'" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$valeur.'">'
             .'<span class="jauge__nom">'.Icone::html($icone).' '.htmlspecialchars($nom).'</span>'
             .'<span class="jauge__piste"><span class="jauge__remplissage" style="width:'.$part.'%"></span></span>'
-            .'<span class="jauge__valeur">'.$valeur.' / '.$maximum.'</span>'
+            .'<span class="jauge__valeur">'.$valeur.ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum.'</span>'
             .'</div>';
     }
 
@@ -149,7 +149,7 @@ class Vue {
             $moitie = $demiEtoiles === $demisDuRang - 1 ? '<path class="etoile__moitie" d="'.self::ETOILE_MOITIE_DESSIN.'"/>' : '';
             $rangee .= '<svg class="etoile'.$classe.'" width="'.self::ETOILE_VUE.'" height="'.self::ETOILE_VUE.'" viewBox="0 0 '.self::ETOILE_VUE.' '.self::ETOILE_VUE.'" aria-hidden="true"><path d="'.self::ETOILE_DESSIN.'"/>'.$moitie.'</svg>';
         }
-        return '<div class="etoiles" role="img" aria-label="'.htmlspecialchars($nom).' : '.Perso::etoilesTexte($demiEtoiles).' / '.$maximum.'">'
+        return '<div class="etoiles" role="img" aria-label="'.htmlspecialchars($nom).' : '.Perso::etoilesTexte($demiEtoiles).ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum.'">'
             .'<span class="jauge__nom">'.Icone::html($icone).' '.htmlspecialchars($nom).'</span>'
             .'<span class="etoiles__rangee">'.$rangee.'</span>'
             .'</div>';
@@ -182,7 +182,7 @@ class Vue {
         }
         return '<span class="curseur" style="--crans:'.$crans.'">'
             .'<input type="range" class="curseur__piste" name="'.htmlspecialchars($nom).'"'.$bornes.$liste.' aria-label="'.htmlspecialchars($libelle).'" />'.$marques
-            .'<input type="number" class="md3-number curseur__valeur"'.$bornes.' inputmode="numeric" aria-label="'.htmlspecialchars($libelle).'"'.$attributs.' /><span class="curseur__maximum">/ '.$maximum.'</span>'
+            .'<input type="number" class="md3-number curseur__valeur"'.$bornes.' inputmode="numeric" aria-label="'.htmlspecialchars($libelle).'"'.$attributs.' /><span class="curseur__maximum">/'.ESPACE_INSECABLE.$maximum.'</span>'
             .'</span>';
     }
 

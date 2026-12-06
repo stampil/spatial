@@ -5,7 +5,7 @@ $libres = $planete->emplacementsLibres();
 $constructions = $planete->constructionsEnCours();
 ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('emplacements') ?>Emplacements <?= $planete->batimentsTotal() ?> / <?= $planete->slot ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html('emplacements') ?>Emplacements <?= $planete->batimentsTotal() ?>&nbsp;/&nbsp;<?= $planete->slot ?></h2>
     <div class="emplacements">
         <?php foreach(Batiment::CATALOGUE as $batiment => $infos){ for($i = 0; $i < $planete->nombre($batiment); $i++){ ?>
         <a class="emplacement" href="#bat-<?= $batiment ?>"><?= Icone::html($infos['icone']) ?><?= $infos['court'] ?></a>
@@ -20,7 +20,7 @@ $constructions = $planete->constructionsEnCours();
     <?php foreach($constructions as $construction){ ?>
     <?= Vue::progression(Batiment::CATALOGUE[$construction->batiment]['nom'].' · '.$construction->restants.' '.__('restant', 'restants', $construction->restants), strtotime($construction->fin) - time(), $planete->dureeProduction($Joueur, Batiment::CATALOGUE[$construction->batiment]['duree']), Batiment::CATALOGUE[$construction->batiment]['icone']) ?>
     <?php } ?>
-    <p class="md3-secondary">Revenu net de la planète : <?= sprintf('%+d', $planete->revenuNet()) ?> cr/h</p>
+    <p class="md3-secondary">Revenu net de la planète : <?= sprintf('%+d', $planete->revenuNet()) ?>&nbsp;cr/h</p>
 </section>
 
 <section class="panneau" id="construire">
@@ -33,12 +33,12 @@ $constructions = $planete->constructionsEnCours();
                 <div class="popin__image"><?= Vue::visuel('batiment', $infos['icone'], $infos['icone']) ?></div>
                 <h3><?= $infos['nom'] ?></h3>
                 <p><?= htmlspecialchars(Batiment::description($batiment)) ?></p>
-                <p class="md3-secondary"><?= $infos['prix'] ?> cr · maintenance <?= $infos['maintenance'] ?> cr/h</p>
+                <p class="md3-secondary"><?= $infos['prix'] ?>&nbsp;cr · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h</p>
                 <form method="dialog"><?= Vue::boutonIcone('fermer', 'Fermer', false, 'md3-button--tonal') ?></form>
             </dialog>
             <div>
                 <strong><?= $infos['nom'] ?></strong> × <?= $planete->nombre($batiment) ?><br>
-                <span class="md3-secondary"><?= $infos['prix'] ?> cr · <?= gmdate('i:s', $planete->dureeProduction($Joueur, $infos['duree'])) ?> · maintenance <?= $infos['maintenance'] ?> cr/h</span>
+                <span class="md3-secondary"><?= $infos['prix'] ?>&nbsp;cr · <?= gmdate('i:s', $planete->dureeProduction($Joueur, $infos['duree'])) ?> · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h</span>
             </div>
         </div>
         <div class="md3-actions">
@@ -57,7 +57,7 @@ $constructions = $planete->constructionsEnCours();
                 <input type="hidden" name="operation" value="<?= Planete::OPERATION_DEMOLIR ?>" />
                 <?= csrfField() ?>
                 <?= Vue::boutonIcone('demolir', 'Démolir', false, 'md3-button--tonal', $planete->nombre($batiment) > 0 ? '' : ' disabled') ?>
-                <span class="md3-secondary action__valeur">+<?= Batiment::remboursement($batiment) ?> cr</span>
+                <span class="md3-secondary action__valeur">+<?= Batiment::remboursement($batiment) ?>&nbsp;cr</span>
             </form>
         </div>
     </div>
@@ -76,7 +76,7 @@ $constructions = $planete->constructionsEnCours();
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
             <input type="hidden" name="role" value="<?= $role ?>" />
             <?= csrfField() ?>
-            <span class="md3-secondary action__valeur"><?= $Joueur->prixUnite($infosRole['prix']) ?> cr</span>
+            <span class="md3-secondary action__valeur"><?= $Joueur->prixUnite($infosRole['prix']) ?>&nbsp;cr</span>
             <?= Vue::boutonIcone('recruter', 'Recruter : '.$infosRole['nom'], false, '', ' data-tuto="'.Tuto::CLE_RECRUTER.$role.'"') ?>
         </form>
     </div>
@@ -101,7 +101,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
             <?= Vue::visuelVaisseau($type, $Joueur->id_camp) ?>
             <div>
                 <strong><?= $infos['nom'] ?></strong> × <?= $stock[$type] ?? 0 ?> en stock<br>
-                <span class="md3-secondary"><?= $Joueur->prixVaisseau($type) ?> cr · <?= gmdate('i:s', $planete->dureeProduction($Joueur, $infos['duree'])) ?></span>
+                <span class="md3-secondary"><?= $Joueur->prixVaisseau($type) ?>&nbsp;cr · <?= gmdate('i:s', $planete->dureeProduction($Joueur, $infos['duree'])) ?></span>
             </div>
         </div>
         <form method="POST" action="?p=produire">

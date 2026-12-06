@@ -5,6 +5,7 @@
     const POURCENT = 100;
     const VIE_FAIBLE_POURCENT = 34;
     const GROUPE_MINIMUM = 2;
+    const ESPACE_INSECABLE = '\u00A0';
     const ISSUES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite'};
     const TOUCHE_ECHAP = 'Escape';
     let dialogues = [];
@@ -148,7 +149,7 @@
             }
             colonne.appendChild(vaisseaux);
             if (issue === 'victoire' && rapport.combat.epaves > 0) {
-                colonne.appendChild(creer('span', 'combat__epaves', '+' + rapport.combat.epaves + ' cr'));
+                colonne.appendChild(creer('span', 'combat__epaves', '+' + rapport.combat.epaves + ESPACE_INSECABLE + 'cr'));
             }
             return colonne;
         }
@@ -173,7 +174,7 @@
             const barre = barres[cle];
             const part = barre.maximum === 0 ? 0 : (valeur / barre.maximum) * POURCENT;
             barre.remplissage.style.width = part + '%';
-            barre.valeur.textContent = valeur + ' / ' + barre.maximum;
+            barre.valeur.textContent = valeur + ESPACE_INSECABLE + '/' + ESPACE_INSECABLE + barre.maximum;
         }
 
         function montrerEtape(etape) {

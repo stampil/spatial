@@ -2,15 +2,12 @@
     'use strict';
 
     const SEUIL_VISIBLE = 0.15;
-    const PART_PARALLAXE_IMAGE = 30;
-    const CENTRE_POURCENT = 50;
     const frise = document.querySelector('.frise');
     if (!frise || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return;
     }
     const couches = Array.from(document.querySelectorAll('.ciel [data-vitesse]'));
     const progression = frise.querySelector('.frise__progression');
-    const images = Array.from(frise.querySelectorAll('.frise__image'));
     let prevu = false;
 
     frise.classList.add('frise--animee');
@@ -35,15 +32,6 @@
         const zone = frise.getBoundingClientRect();
         const parcouru = Math.min(zone.height, Math.max(0, window.innerHeight / 2 - zone.top));
         progression.style.height = parcouru + 'px';
-        images.forEach((image) => {
-            const cadre = image.getBoundingClientRect();
-            if (cadre.bottom < 0 || cadre.top > window.innerHeight) {
-                return;
-            }
-            const ecart = (cadre.top + cadre.height / 2 - window.innerHeight / 2) / window.innerHeight;
-            const position = Math.min(100, Math.max(0, CENTRE_POURCENT + ecart * PART_PARALLAXE_IMAGE));
-            image.style.backgroundPositionY = position + '%';
-        });
     }
 
     function demander() {

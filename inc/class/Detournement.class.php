@@ -23,7 +23,7 @@ class Detournement {
             $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET detournement_fin=NULL WHERE id=?",$planete->id);
             return;
         }
-        Tools::addMessage('Les Pirates détournent '.$montant.' cr des revenus de '.$planete->nom.' pendant '.self::DUREE_HEURES.' h, sans conquérir la planète.');
+        Tools::addMessage('Les Pirates détournent '.$montant.ESPACE_INSECABLE.'cr des revenus de '.$planete->nom.' pendant '.self::DUREE_HEURES.' h, sans conquérir la planète.');
     }
 
 }

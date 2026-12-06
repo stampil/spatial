@@ -621,7 +621,7 @@ class Vaisseau {
             $cout += self::coutReparation($joueur, $vaisseau);
         }
         if(!$joueur->payer($cout)){
-            return 'Crédits insuffisants : la réparation coûte '.$cout.' cr.';
+            return 'Crédits insuffisants : la réparation coûte '.$cout.ESPACE_INSECABLE.'cr.';
         }
         foreach($reparables as $vaisseau){
             $usine = self::CATALOGUE[$vaisseau->type]['usine'];
@@ -629,7 +629,7 @@ class Vaisseau {
             $fin = self::finsDeFile($planete, $usine, 1, $duree)[0];
             MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin,id_vaisseau,cout,duree) VALUES (?,?,?,?,?,?,?)",$joueur->id,$planete->id,$vaisseau->type,$fin,$vaisseau->id,self::coutReparation($joueur, $vaisseau),$duree);
         }
-        Tools::addMessage('Réparation lancée sur '.$planete->nom.' : '.count($reparables).' '.__('vaisseau','vaisseaux',count($reparables)).', '.$cout.' cr.');
+        Tools::addMessage('Réparation lancée sur '.$planete->nom.' : '.count($reparables).' '.__('vaisseau','vaisseaux',count($reparables)).', '.$cout.ESPACE_INSECABLE.'cr.');
         return null;
     }
 
@@ -687,7 +687,7 @@ class Vaisseau {
         }
         $cout = self::coutRenflouement($joueur, $besoins);
         if(!$joueur->payer($cout)){
-            return 'Crédits insuffisants : le renflouement coûte '.$cout.' cr.';
+            return 'Crédits insuffisants : le renflouement coûte '.$cout.ESPACE_INSECABLE.'cr.';
         }
         $planete = new Planete($flotte->planeteAuRepos());
         $total = 0;
@@ -698,7 +698,7 @@ class Vaisseau {
                 $total++;
             }
         }
-        Tools::addMessage('Renflouement de '.$flotte->nom.' lancé : '.$total.' '.__('vaisseau','vaisseaux',$total).', '.$cout.' cr. Chacun embarquera dès sa sortie d\'usine.');
+        Tools::addMessage('Renflouement de '.$flotte->nom.' lancé : '.$total.' '.__('vaisseau','vaisseaux',$total).', '.$cout.ESPACE_INSECABLE.'cr. Chacun embarquera dès sa sortie d\'usine.');
         return null;
     }
 
@@ -760,7 +760,7 @@ class Vaisseau {
         $nom = self::CATALOGUE[$ligne->type]['nom'];
         if($vaisseau === null){
             $joueur->crediter((int) $ligne->cout);
-            Tools::addMessage('Réparation annulée : le vaisseau ('.$nom.') a quitté '.$planete->nom.', '.$ligne->cout.' cr remboursés.');
+            Tools::addMessage('Réparation annulée : le vaisseau ('.$nom.') a quitté '.$planete->nom.', '.$ligne->cout.ESPACE_INSECABLE.'cr remboursés.');
             return;
         }
         MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET degats=0 WHERE id=?",$vaisseau->id);

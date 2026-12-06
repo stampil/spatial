@@ -93,7 +93,7 @@ $analyse = $proprietaire ? null : Analyse::derniere($Joueur->id, $p->id);
     <?= Vue::jauge('Révolte', $p->perc_revolte, Planete::MAX_REVOLTE, 'revolte', 'revolte') ?>
     <?php } ?>
     <?php if($p->defense_maj !== null && $p->gouverneur === 0){ ?>
-    <p class="md3-secondary">La défense se reconstitue : +<?= Planete::REGENERATION_POURCENT_PAR_HEURE ?> % par heure.</p>
+    <p class="md3-secondary">La défense se reconstitue : +<?= Planete::REGENERATION_POURCENT_PAR_HEURE ?>&nbsp;% par heure.</p>
     <?php } ?>
     <?php if($proprietaire && $p->reparation_defense_fin !== null){ ?>
     <p class="md3-secondary">Réparation de la défense : <span data-countdown="<?= htmlspecialchars($p->reparation_defense_fin) ?>"></span></p>
@@ -102,7 +102,7 @@ $analyse = $proprietaire ? null : Analyse::derniere($Joueur->id, $p->id);
         <input type="hidden" name="planete" value="<?= $p->id ?>" />
         <?= csrfField() ?>
         <?= Vue::boutonIcone('reparer', 'Réparer la défense', false, 'md3-button--tonal', ' data-tuto="reparer-defense"') ?>
-        <span class="md3-secondary"><?= $p->pointsDefenseManquants() ?> points · <?= $p->pointsDefenseManquants() * Planete::REPARATION_DEFENSE_CREDITS_PAR_POINT ?> cr · <?= gmdate('H:i:s', $p->dureeReparationDefense($Joueur)) ?></span>
+        <span class="md3-secondary"><?= $p->pointsDefenseManquants() ?> points · <?= $p->pointsDefenseManquants() * Planete::REPARATION_DEFENSE_CREDITS_PAR_POINT ?>&nbsp;cr · <?= gmdate('H:i:s', $p->dureeReparationDefense($Joueur)) ?></span>
     </form>
     <?php } ?>
 </section>

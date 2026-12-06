@@ -26,7 +26,7 @@ class Batiment {
 
     public static function description(string $batiment): string {
         if($batiment === self::FERME){
-            return 'Rapporte '.self::FERME_INCOME.' cr/h.';
+            return 'Rapporte '.self::FERME_INCOME.ESPACE_INSECABLE.'cr/h.';
         }
         if($batiment === self::BOUCLIER_PLANETAIRE){
             return 'Ajoute +'.Planete::BOUCLIER_PAR_STRUCTURE.' de bouclier maximum. Tant qu\'il en reste un, aucune troupe ne peut débarquer.';

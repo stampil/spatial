@@ -21,9 +21,9 @@ if($Joueur->etape_tuto==1){
     <?php } else { ?>
     <p class="mission__texte"><strong>La diplomatie est en cours :</strong> attendez la fin du compte à rebours dans la section Statut, la page se met à jour toute seule.</p>
     <?php } ?>
-    <p class="mission__texte"><strong>Force :</strong> chances de réussir un assassinat ou un sabotage, +<?= Perso::ASSASSINAT_PER_STAR_PERCENT ?> % par étoile. Un héros ajoute aussi <?= Combat::HEROS_BONUS_PAR_ETOILE_POURCENT ?> % par étoile à la puissance de frappe de vos vaisseaux dans les combats sur sa planète.</p>
-    <p class="mission__texte"><strong>Endurance :</strong> protège des assassins ennemis, chaque étoile leur retire <?= Perso::ASSASSINAT_PER_STAR_PERCENT ?> % de chances.</p>
-    <p class="mission__texte"><strong>Diplomatie :</strong> plus elle est haute, plus une diplomatie est rapide et a de chances de réussir (+<?= Perso::SUCCESS_PER_DIPLOMATIE_PERCENT ?> % par étoile), et plus elle apaise une révolte. Un héros ajoute aussi <?= Perso::HEROS_SUCCESS_PER_STAR_PERCENT ?> % par étoile aux diplomaties menées sur sa planète.</p>
+    <p class="mission__texte"><strong>Force :</strong> chances de réussir un assassinat ou un sabotage, +<?= Perso::ASSASSINAT_PER_STAR_PERCENT ?>&nbsp;% par étoile. Un héros ajoute aussi <?= Combat::HEROS_BONUS_PAR_ETOILE_POURCENT ?>&nbsp;% par étoile à la puissance de frappe de vos vaisseaux dans les combats sur sa planète.</p>
+    <p class="mission__texte"><strong>Endurance :</strong> protège des assassins ennemis, chaque étoile leur retire <?= Perso::ASSASSINAT_PER_STAR_PERCENT ?>&nbsp;% de chances.</p>
+    <p class="mission__texte"><strong>Diplomatie :</strong> plus elle est haute, plus une diplomatie est rapide et a de chances de réussir (+<?= Perso::SUCCESS_PER_DIPLOMATIE_PERCENT ?>&nbsp;% par étoile), et plus elle apaise une révolte. Un héros ajoute aussi <?= Perso::HEROS_SUCCESS_PER_STAR_PERCENT ?>&nbsp;% par étoile aux diplomaties menées sur sa planète.</p>
     <p class="mission__texte">Votre perso a <?= Perso::etoilesTexte($o->diplomatie) ?>/<?= Perso::MAX_STARS ?> <?= __('etoile', 'etoiles', intdiv($o->diplomatie + Perso::DEMIS_PAR_ETOILE - 1, Perso::DEMIS_PAR_ETOILE)) ?> en diplomatie. Après un échec, un perso peut être emprisonné ou tué. Les actions de votre perso s'affichent selon le contexte : par exemple, si un vaisseau est sur la même planète, l'action « monter dans le vaisseau » apparaît.</p>
 </details>
 <?php   
@@ -116,7 +116,7 @@ Aucune cible sur <?= $planete->getNom() ?>.
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
     <?= csrfField() ?>
     <?= Vue::boutonIcone('assassin', 'Assassiner', false, '', ' data-tuto="assassin"') ?>
-    <span class="md3-secondary">Gouverneur de <?= htmlspecialchars($lieu->nom) ?> (<?= $lieu->pnj_endurance ?> <?= __('etoile', 'etoiles', $lieu->pnj_endurance) ?>) · réussite <?= $o->chanceAssassinatGouverneur($lieu) ?> %, orbite gardée : −<?= $lieu->penaliteOrbite() ?> %</span>
+    <span class="md3-secondary">Gouverneur de <?= htmlspecialchars($lieu->nom) ?> (<?= $lieu->pnj_endurance ?> <?= __('etoile', 'etoiles', $lieu->pnj_endurance) ?>) · réussite <?= $o->chanceAssassinatGouverneur($lieu) ?>&nbsp;%, orbite gardée : −<?= $lieu->penaliteOrbite() ?>&nbsp;%</span>
 </form>
 <?php
         }
@@ -126,7 +126,7 @@ Aucune cible sur <?= $planete->getNom() ?>.
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
     <?= csrfField() ?>
     <?= Vue::boutonIcone('bouclier', 'Saboter le bouclier', false, '', ' data-tuto="saboter-bouclier"') ?>
-    <span class="md3-secondary">Bouclier <?= $lieu->bouclier ?> · <?= intdiv(Perso::SABOTAGE_BOUCLIER_SECONDS, Perso::SECONDS_PER_MINUTE) ?> min · réussite <?= $o->chanceSabotageBouclier($lieu) ?> %, échec : capture</span>
+    <span class="md3-secondary">Bouclier <?= $lieu->bouclier ?> · <?= intdiv(Perso::SABOTAGE_BOUCLIER_SECONDS, Perso::SECONDS_PER_MINUTE) ?>&nbsp;min · réussite <?= $o->chanceSabotageBouclier($lieu) ?>&nbsp;%, échec : capture</span>
 </form>
 <?php
         }
@@ -137,7 +137,7 @@ Aucune cible sur <?= $planete->getNom() ?>.
     <input type="hidden" name="batiment" value="<?= $batiment ?>" />
     <?= csrfField() ?>
     <?= Vue::boutonIcone('saboter', 'Saboter', false, '', ' data-tuto="saboter"') ?>
-    <span class="md3-secondary"><?= htmlspecialchars($libelleBatiment) ?> · réussite <?= $o->chanceSabotage($lieu) ?> %</span>
+    <span class="md3-secondary"><?= htmlspecialchars($libelleBatiment) ?> · réussite <?= $o->chanceSabotage($lieu) ?>&nbsp;%</span>
 </form>
 <?php
         }
@@ -149,7 +149,7 @@ Aucune cible sur <?= $planete->getNom() ?>.
     <input type="hidden" name="cible" value="<?= $cible->id ?>" />
     <?= csrfField() ?>
     <?= Vue::boutonIcone('assassin', 'Assassiner') ?>
-    <span class="md3-secondary"><?= $cible->getNom() ?> de <?= htmlspecialchars($cible->joueur->nom) ?> (chance de réussite <?= $o->chanceAssassinat($cible) ?> %, en cas d'échec : prison ou mort)</span>
+    <span class="md3-secondary"><?= $cible->getNom() ?> de <?= htmlspecialchars($cible->joueur->nom) ?> (chance de réussite <?= $o->chanceAssassinat($cible) ?>&nbsp;%, en cas d'échec : prison ou mort)</span>
 </form>
 <?php
         }
