@@ -2,7 +2,8 @@
 
 ## À faire
 
-Rien.
+- « un deplacement de chasseur affiche par défaut le systeme, puisque les chasseur nepeut pas voyager hors systeme, et donc si on affiche la carte on empeche de selectionner d'autre systeme dans se mode. » (06/12). Aujourd'hui, Voyager sur des chasseurs ouvre la carte générale, et c'est le serveur qui refuse ensuite un autre système (« Les chasseurs ne changent de système qu'embarqués »). Proposé : quand l'ordre de voyage contient des chasseurs, la carte s'ouvre directement sur le système de départ ; en revenant à la carte générale dans ce mode, les autres systèmes sont grisés et ne se sélectionnent pas, avec une info-bulle qui dit pourquoi.
+- « dans le tuto pour débarquer les chasseur, la fleche pointe tjrs sur le btn grisé, faut qu'elle pointe sur le champs du nb de chasseur avant ! » (06/12). Proposé : à cette étape, tant que le nombre de chasseurs à débarquer est à 0, la flèche pointe le champ du nombre ; dès qu'il est au-dessus de 0, et que le bouton Débarquer n'est plus grisé, elle passe sur le bouton. Même règle pour l'étape d'embarquement des troupes et des chasseurs.
 
 ## Questions en suspens
 
