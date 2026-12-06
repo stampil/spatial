@@ -2,7 +2,10 @@
 
 ## À faire
 
-Rien.
+- « pas de redondance, et aligne les vaisseau, au lieu d'en afficher 1 par ligne » (06/12), capture d'une flotte au repos : la ligne « 1 × Barge · 1 × Frégate » (avec barres de vie) répète les vaisseaux listés juste en dessous, et chaque vaisseau prend toute une ligne. Proposé :
+  - flotte au repos : la ligne de composition disparaît, les cartes des vaisseaux suffisent ; flotte en route : elle reste, puisqu'il n'y a pas de cartes ;
+  - les vaisseaux nommés (dans une flotte comme dans le stock d'une planète) deviennent des cartes alignées côte à côte, autant que la largeur le permet (environ 280 px chacune), une seule colonne sur téléphone ;
+  - chaque carte : image avec barre de vie, nom et chargements en haut, boutons en bas à droite ; le panneau d'embarquement s'ouvre à l'intérieur de la carte.
 
 ## Questions en suspens
 
