@@ -2,12 +2,12 @@
 
 ## À faire
 
-- « fait un générateur de phrase pour la diplomatie, que pendant la diplomatie en cours on vois par ex nom du joueur rencontre une delegation, soudoie un haut fonctinnaire, offre du pain au peuple etc il faut plein de cominaison pour que sa soit assez diversifier » (06/12). Proposé :
-  - où : sur la fiche du perso, sous « Fin de la diplomatie : compte à rebours », une ligne en italique qui change toutes les 5 secondes avec un fondu, tant que la diplomatie (conquête ou apaisement) dure ; rien pendant un sabotage de bouclier ;
-  - comment : un script propre à la page (`js/affichePerso.js`, chargé tout seul pour cette page) assemble « nom du perso + verbe + interlocuteur + circonstance », par exemple « Vexa soudoie un haut fonctionnaire dans un bar du spatioport. », « Vexa reçoit une délégation de mineurs au palais du gouverneur. » ; plus des actions complètes pour le peuple : « Vexa offre du pain au peuple sur la place centrale. » ;
-  - variété : environ 20 verbes × 25 interlocuteurs × 20 circonstances, soit près de 10 000 phrases, plus une vingtaine d'actions pour le peuple ; jamais deux fois la même phrase de suite ;
-  - grammaire : uniquement des verbes qui prennent un complément direct (rencontre, soudoie, flatte, reçoit, rassure…) pour qu'aucune combinaison ne donne une faute (« de les chefs ») ;
-  - le perso est nommé par son nom de perso (celui qui mène la diplomatie), pas par le nom du joueur.
+- « il faut des phrase relatif a des echec de diplomatie aussi.  par ex qu'une delegation refuse de voir nom du joueur ec » (06/12). Proposé, dans le générateur déjà en ligne :
+  - des revers, environ une phrase sur cinq : l'interlocuteur devient le sujet, par exemple « Une délégation de mineurs refuse de recevoir Vexa au marché central. », « Les chefs de guilde font attendre Vexa des heures dans les salons du palais. », « Le conseil planétaire rejette les offres de Vexa lors d'une audience privée. » ;
+  - chaque interlocuteur est marqué singulier ou pluriel, et chaque revers a ses deux formes (« refuse » / « refusent »), pour que l'accord soit toujours juste ; une quinzaine de revers (refuse de recevoir, fait attendre des heures, claque la porte au nez de, se moque ouvertement de, rejette les offres de, accuse de corruption, exige toujours plus de…) ;
+  - des revers face au peuple : « La foule siffle Vexa. », « Des œufs pourris volent vers Vexa au marché. »… ;
+  - ce ne sont que des phrases d'ambiance : le résultat réel de la diplomatie reste celui du serveur ;
+  - répartition : 3 phrases sur 5 de démarches, 1 pour le peuple, 1 de revers.
 
 ## Questions en suspens
 

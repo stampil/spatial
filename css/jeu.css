@@ -1253,3 +1253,20 @@
         animation: none;
     }
 }
+
+.recit-diplomatie {
+    margin: 8px 0 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-style: italic;
+    transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.recit-diplomatie--cache {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recit-diplomatie {
+        transition: none;
+    }
+}
