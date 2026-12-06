@@ -138,7 +138,7 @@ Chaque bâtiment est posé sur une petite plateforme plate, sans décor autour.
 | `role-diplomate` | `Waist-up portrait of an elegant diplomat in his forties, a tailored charcoal coat with a high collar and subtle silver piping, calm confident expression, holding a datapad, no weapon. Three-quarter view.` |
 | `role-heros` | `Waist-up portrait of a battle-hardened commander in her forties, a scar on her cheek, a practical dark composite armor vest over a flight suit, no cape, determined stare, slightly low heroic angle. Three-quarter view.` |
 | `role-assassin` | `Waist-up portrait of a stealthy operative wearing a dark urban tactical jacket with a hood, a scarf covering the lower face leaving only intense eyes visible, a thin blade at the belt, tense ready posture. Three-quarter view.` |
-| `role-saboteur` | `Waist-up portrait of a wiry sabotage engineer in her thirties, a soot-stained utility jumpsuit with rolled sleeves, a tool harness full of cutters, cables and small demolition charges, magnifying welding goggles pushed up on the forehead, a faint mischievous smile, no blade, no gun. Three-quarter view.` |
+| `role-saboteur` | `Waist-up portrait of a grim male saboteur in his forties, shaved head, stubble and a thin scar on the jaw, soot smudges on his face, a dark charcoal stealth coverall with black webbing, a canvas satchel stuffed with brick-shaped demolition charges and coiled detonation cord over the shoulder, holding up a small remote detonator with a blinking red light, a half-mask respirator hanging around his neck, cold confident half smile, no tools, no blade, no gun, nothing for repairing. Three-quarter view.` |
 
 ## Bonus de planète : `bonus-<bonus>`
 
