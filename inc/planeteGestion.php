@@ -24,7 +24,7 @@ $constructions = $planete->constructionsEnCours();
 </section>
 
 <section class="panneau" id="construire">
-    <h2 class="panneau__titre"><?= Icone::html('construire') ?>Construire</h2>
+    <h2 class="panneau__titre"><?= Icone::html('construire') ?>Construire<?= Vue::boutonRepli('construire', $Joueur) ?></h2>
     <?php foreach(Batiment::CATALOGUE as $batiment => $infos){ ?>
     <div class="ligne-jeu" id="bat-<?= $batiment ?>">
         <div class="ligne-jeu__info">
@@ -65,7 +65,7 @@ $constructions = $planete->constructionsEnCours();
 </section>
 <?php if($planete->nombre(Batiment::ACADEMIE) > 0){ ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('academie') ?>Académie</h2>
+    <h2 class="panneau__titre"><?= Icone::html('academie') ?>Académie<?= Vue::boutonRepli('academie', $Joueur) ?></h2>
     <?php foreach(Perso::ROLES as $role => $infosRole){ ?>
     <div class="ligne-jeu">
         <div class="ligne-jeu__info">
@@ -91,7 +91,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
     }
 ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html($infosUsine['icone']) ?><?= $infosUsine['nom'] ?> × <?= $planete->nombre($usine) ?> (<?= Vaisseau::nombreEnProduction($planete->id, $usine) ?> en production)</h2>
+    <h2 class="panneau__titre"><?= Icone::html($infosUsine['icone']) ?><?= $infosUsine['nom'] ?> × <?= $planete->nombre($usine) ?> (<?= Vaisseau::nombreEnProduction($planete->id, $usine) ?> en production)<?= Vue::boutonRepli('usine-'.$usine, $Joueur) ?></h2>
     <?php foreach($file as $ligne){ if(Vaisseau::CATALOGUE[$ligne['type']]['usine'] !== $usine){ continue; } ?>
     <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.$ligne['restants'].' '.__('restant', 'restants', $ligne['restants']), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone']) ?>
     <?php } ?>

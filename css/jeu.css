@@ -1345,3 +1345,51 @@
 .joueur-camp .md3-secondary {
     margin: 4px 0 0;
 }
+
+.repli {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: -8px -8px -8px auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    cursor: pointer;
+}
+
+.repli:hover {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.panneau__titre .repli .icone {
+    color: inherit;
+    transform: rotate(45deg);
+    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.panneau--replie .repli .icone {
+    transform: none;
+}
+
+.panneau--replie > :not(.panneau__titre):not(.panneau__tete),
+.panneau--replie > .panneau__tete > :not(.panneau__titre) {
+    display: none;
+}
+
+.panneau--replie .panneau__titre {
+    margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .panneau__titre .repli .icone {
+        transition: none;
+    }
+}
+
+.panneau--replie .panneau__tete {
+    margin-bottom: 0;
+}

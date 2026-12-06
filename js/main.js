@@ -110,7 +110,40 @@ $(function(){
                 this.showModal();
             }
         });
+        restaurerReplis();
     }
+
+    var CLE_REPLI = 'repli:';
+    var REPLI_FERME = '1';
+    var REPLI_OUVERT = '0';
+    var REPLI_AFFICHER = 'Afficher';
+    var REPLI_REDUIRE = 'Réduire';
+
+    function appliquerRepli(bouton, replie) {
+        $(bouton).closest('.panneau').toggleClass('panneau--replie', replie);
+        bouton.setAttribute('aria-expanded', replie ? 'false' : 'true');
+        bouton.setAttribute('aria-label', replie ? REPLI_AFFICHER : REPLI_REDUIRE);
+    }
+
+    function restaurerReplis() {
+        $('[data-repli]').each(function() {
+            var replie = false;
+            try {
+                replie = localStorage.getItem(CLE_REPLI + this.getAttribute('data-repli')) === REPLI_FERME;
+            } catch (erreur) {
+            }
+            appliquerRepli(this, replie);
+        });
+    }
+
+    $(document).on('click', '[data-repli]', function() {
+        var replie = this.getAttribute('aria-expanded') === 'true';
+        appliquerRepli(this, replie);
+        try {
+            localStorage.setItem(CLE_REPLI + this.getAttribute('data-repli'), replie ? REPLI_FERME : REPLI_OUVERT);
+        } catch (erreur) {
+        }
+    });
 
     function appliquerPage(html) {
         var page = new DOMParser().parseFromString(html, 'text/html');

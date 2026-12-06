@@ -2,7 +2,7 @@
 <p class="md3-secondary">But du jeu : conquérir le plus de planètes, avec la plus grosse flotte. Les joueurs sont classés par planètes gouvernées, puis par force de flotte.</p>
 
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('trophee') ?>Joueurs</h2>
+    <h2 class="panneau__titre"><?= Icone::html('trophee') ?>Joueurs<?= Vue::boutonRepli('classement-joueurs', $Joueur) ?></h2>
     <?php foreach(Classement::joueurs() as $rang => $ligne){ $classe = new Joueur($ligne['id']); ?>
     <div class="rang<?= $classe->id === $Joueur->id ? ' rang--moi' : '' ?>" style="--accent:<?= htmlspecialchars((new Camp($classe->id_camp))->couleur) ?>">
         <span class="rang__numero"><?= $rang + 1 ?></span>

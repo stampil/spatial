@@ -17,6 +17,7 @@ class Vue {
     const EXTENSION_OBJET = 'webp';
     const EXTENSION_FOND = 'jpg';
     const CURSEUR_CRANS_MARQUES_MAX = 10;
+    const REPLI_REDUIRE = 'Réduire';
     const VIE_FAIBLE_POURCENT = 34;
     const CURSEUR_ID_CRANS = 'curseur-crans-';
     const EMBLEMES = array(
@@ -106,6 +107,13 @@ class Vue {
         return '<form class="reset" method="POST" action="?p='.$page.'" data-navigation onsubmit="return confirm('.htmlspecialchars(json_encode($confirmation, JSON_UNESCAPED_UNICODE), ENT_QUOTES).')">'
             .csrfField()
             .'<button type="submit" class="md3-nav-link md3-nav-link--bouton">'.$libelle.'</button></form>';
+    }
+
+    public static function boutonRepli(string $cle, Joueur $joueur): string {
+        if($joueur->enTuto()){
+            return '';
+        }
+        return '<button type="button" class="repli" data-repli="'.htmlspecialchars($cle).'" aria-expanded="true" aria-label="'.self::REPLI_REDUIRE.'">'.Icone::html('ajouter').'</button>';
     }
 
     public static function filAriane(array $etapes): string {

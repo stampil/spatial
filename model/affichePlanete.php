@@ -72,13 +72,13 @@ $analyse = $proprietaire ? null : Analyse::derniere($Joueur->id, $p->id);
     $canon = $proprietaire ? $p->canon : $analyse['canon'];
     $troupes = $proprietaire ? $p->troupes : $analyse['troupes'];
     $flotteStationnee = $proprietaire ? array() : array_filter($analyse['flotte']);
-    $boucliers = $proprietaire ? $p->nb_bouclier_planetaire : $analyse['boucliers'];
-    $canons = $proprietaire ? $p->nb_canon_orbital : $analyse['canons'];
     ?>
     <?= Vue::jauge('Bouclier', $bouclier, max($p->bouclierMax(), $bouclier), 'bouclier', 'bouclier') ?>
     <?= Vue::jauge('Canon', $canon, max($p->canonMax(), $canon), 'canon', 'canon') ?>
     <?= Vue::jauge('Garnison', $troupes, max(Planete::troupesDeBase($p->slot), $troupes), 'persos', 'troupes') ?>
-    <p class="md3-secondary"><?= $boucliers ?> <?= __('bouclier_planetaire', 'boucliers_planetaires', $boucliers) ?> · <?= $canons ?> <?= __('canon_orbital', 'canons_orbitaux', $canons) ?></p>
+    <?php if(!$proprietaire){ ?>
+    <p class="md3-secondary"><?= $analyse['boucliers'] ?> <?= __('bouclier_planetaire', 'boucliers_planetaires', $analyse['boucliers']) ?> · <?= $analyse['canons'] ?> <?= __('canon_orbital', 'canons_orbitaux', $analyse['canons']) ?></p>
+    <?php } ?>
     <?php if(count($flotteStationnee) > 0){ ?>
     <p class="md3-secondary">Flotte en orbite :</p>
     <?= Vue::composition($flotteStationnee, $p->id_camp, $p->gouverneur === 0 ? Vaisseau::viesPleines($flotteStationnee) : array()) ?>

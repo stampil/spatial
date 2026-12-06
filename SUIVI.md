@@ -3,8 +3,8 @@
 ## À faire
 
 - « cré nouveua perso : sabotteur fait generer prompt, mais un assisin ne fait pas le sabottage ! » puis « go recommandé » (06/12). Retenu : un rôle Saboteur à l'académie ; les deux sabotages (bâtiment, bouclier planétaire) passent de l'assassin au saboteur, l'assassin ne garde que l'assassinat ; le tutoriel fait recruter un saboteur à l'étape du sabotage ; prompt `role-saboteur` donné, image à intégrer au « k ».
-- « ne fait pas de la redondance, on voit bien qu'il y a zero bouclier orbital et canon pas besoin de l'ecrire en dessous » puis « go recommandé » (06/12). Retenu : la ligne « N bouclier planétaire · N canon orbital » disparaît sur tes planètes, où les jauges en tiennent lieu ; elle reste sur une planète ennemie analysée, où les jauges comptent aussi la défense de base et ne disent pas combien de structures il faut abattre.
-- « tout les encart qui peuvent avoir bcp de donné doivent se réduire avec un X et s'afficher avec un + la croix et le plus s'anim par rotation » puis « go recommandé » (06/12). Retenu : un bouton dans le titre des encarts à longues listes (Construire, Académie, usines, flottes, production en cours, journal, classement des joueurs) ; ouvert il montre une croix, replié un plus, la même icône tournant de 45° ; chaque encart retient son état dans le navigateur ; pendant le tutoriel, pas de bouton, pour que la flèche trouve toujours sa cible.
+
+- « pkoi je vois renommer planete alors qu'il y a de la revolte, j'ai dit 100% acquise mere ! » (06/12), capture de Lambda 1 à 15 % de révolte, pendant le tutoriel. Cause : sur ma recommandation validée, les conditions de renommage sont levées pendant tout le tutoriel. Proposé, comme pour les durées : elles ne sont levées qu'à l'étape « Nommer », et seulement pour la planète que la mission fait renommer ; partout ailleurs, il faut une planète pleinement acquise et à 0 % de révolte.
 
 ## Questions en suspens
 
