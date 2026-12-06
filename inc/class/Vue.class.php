@@ -159,7 +159,7 @@ class Vue {
         $restant = max(0, $restant);
         $part = $duree <= 0 ? self::PERCENT : max(0, min(self::PERCENT, intdiv(($duree - $restant) * self::PERCENT, $duree)));
         return '<div class="jauge jauge--progression" role="progressbar" aria-label="'.htmlspecialchars($nom).'" data-restant="'.$restant.'" data-duree="'.$duree.'">'
-            .'<span class="jauge__nom">'.Icone::html($icone).' '.htmlspecialchars($nom).'</span>'
+            .'<span class="jauge__nom">'.Icone::html($icone).'<span class="jauge__texte">'.htmlspecialchars($nom).'</span></span>'
             .'<span class="jauge__piste"><span class="jauge__remplissage" style="width:'.$part.'%"></span></span>'
             .'<span class="jauge__valeur">'.gmdate($restant >= 3600 ? 'G:i:s' : 'i:s', $restant).'</span>'
             .'</div>';

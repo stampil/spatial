@@ -569,6 +569,34 @@
     background: var(--md-sys-color-secondary);
 }
 
+.jauge--progression {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+    max-width: none;
+}
+
+.jauge--progression .jauge__nom {
+    grid-row: 1;
+    grid-column: 1;
+    min-width: 0;
+}
+
+.jauge--progression .jauge__valeur {
+    grid-row: 1;
+    grid-column: 2;
+}
+
+.jauge--progression .jauge__piste {
+    grid-row: 2;
+    grid-column: 1 / -1;
+}
+
+.jauge__texte {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .jauge__valeur {
     color: var(--md-sys-color-on-surface-variant);
     font-variant-numeric: tabular-nums;
@@ -1126,13 +1154,32 @@
 }
 
 .curseur__valeur {
-    min-width: 2ch;
-    text-align: right;
+    flex: none;
+    width: calc(3ch + 26px);
+    text-align: center;
     font-weight: 500;
+    appearance: textfield;
+}
+
+.curseur__valeur::-webkit-inner-spin-button,
+.curseur__valeur::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
 }
 
 .curseur__maximum {
+    flex: none;
     color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+}
+
+.ligne-jeu > form:has(> .curseur) {
+    display: flex;
+    flex: 1 1 320px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
 }
 
 .vaisseau-nomme {

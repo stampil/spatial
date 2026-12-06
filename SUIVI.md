@@ -2,16 +2,7 @@
 
 ## À faire
 
-- « revoi l'affichage et la dispoitin, c pas sexy et en plus c suffisaement cassé pour qu'on voyent pas le chiffre » puis « c du au number qui prend la place pour les pagination interne » (06/12), captures des lignes de production : le champ nombre du curseur rétrécit quand la ligne manque de place, ses petites flèches de navigateur prennent toute la largeur et le chiffre disparaît ; le « / 12 » passe sous la barre. Proposé, pour tous les curseurs (production, construction, embarquement) :
-  - le champ nombre ne rétrécit plus : largeur fixe pour 3 chiffres, chiffre centré ;
-  - ses flèches de navigateur sont retirées : le curseur et le clavier suffisent, et un champ texte MD3 n'en a pas ;
-  - « / 12 » reste collé au champ, sur une seule ligne ;
-  - c'est la barre du curseur qui cède la place quand la ligne est étroite ; sur téléphone, le curseur passe sous le nom du vaisseau, sur toute la largeur, avec le champ et le bouton à droite.
-
-- « y a du boulot la ! » (06/12), capture d'une production en cours : « Vaisseau de reconnaissance · 2 restants » s'étale sur trois lignes et passe sous la barre. Cause : toutes les jauges utilisent trois colonnes, dont une colonne de nom fixe de 6,5 rem, faite pour « Bouclier » ou « Canon », pas pour un nom de vaisseau. Proposé, pour les jauges de progression seulement (productions, constructions, réparations, trajets), comme un indicateur de progression linéaire MD3 :
-  - ligne 1 : icône et nom à gauche (« Vaisseau de reconnaissance · 2 restants »), temps restant à droite, sur une seule ligne, le nom coupé par « … » s'il est trop long pour la place ;
-  - ligne 2 : la barre sur toute la largeur ;
-  - les jauges de défense (Bouclier, Canon, Garnison, Révolte) gardent leurs trois colonnes.
+Rien.
 
 ## Questions en suspens
 
