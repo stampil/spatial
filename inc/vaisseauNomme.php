@@ -8,7 +8,7 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
     <div class="ligne-jeu">
         <<?= $avecCase ? 'label' : 'div' ?> class="ligne-jeu__info">
             <?php if($avecCase){ ?>
-            <span class="case-flotte"><input type="checkbox" form="creation-flotte-<?= $vaisseau->id_planete ?>" name="vaisseau[]" value="<?= $vaisseau->id ?>" aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte" /></span>
+            <span class="case-flotte"><input type="checkbox" form="creation-flotte-<?= $vaisseau->id_planete ?>" name="vaisseau[]" value="<?= $vaisseau->id ?>" data-tuto="flotte-case" aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte" /></span>
             <?php } ?>
             <?= Vue::visuelVaisseau($vaisseau->type, $Joueur->id_camp, array('vie' => Vaisseau::vie($vaisseau), 'maximum' => Vaisseau::vieMax($vaisseau->type))) ?>
             <span>

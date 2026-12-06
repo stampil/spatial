@@ -240,7 +240,7 @@ class Tuto {
                 $action = self::actionDePreparation($joueur, $mere);
                 return $action === null ? array() : self::routeVersPlanete($mere, $action['cle'], $action['consigne'], $action['requis']);
             case self::ETAPE_FLOTTE:
-                return array(self::niveau('listeVaisseau', 'creer-flotte enregistrer-flotte', 'Créer une flotte avec la frégate et la barge'));
+                return array(self::niveau('listeVaisseau', 'enregistrer-flotte flotte-case creer-flotte', 'Créer une flotte avec la frégate et la barge'));
             case self::ETAPE_ENVOI:
                 if(self::trajetVersLaCibleEnCours($joueur)){
                     return self::explicationEnAttente($joueur) ? array(self::niveau('carte', null)) : array();

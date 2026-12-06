@@ -5,7 +5,7 @@
     const HAUT_ENTETE = 120;
     const DEFILEMENT_FLUIDE = 'smooth';
     const DEFILEMENT_IMMEDIAT = 'instant';
-    const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur';
+    const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input';
     let fleche = null;
     let cible = null;
     let derniereCible = null;
@@ -27,6 +27,10 @@
         return Number(noeud.value) >= Math.min(Number(page.dataset.tutoRequis), Number(noeud.max));
     }
 
+    function dejaCochee(noeud) {
+        return noeud.type === 'checkbox' && noeud.checked;
+    }
+
     function champAvantLeBouton(bouton) {
         if (!bouton.form) {
             return null;
@@ -37,7 +41,7 @@
 
     function premierVisible(selecteurs) {
         for (const selecteur of selecteurs) {
-            const trouve = [].slice.call(document.querySelectorAll(selecteur)).find((noeud) => visible(noeud) && !nombreAtteint(noeud));
+            const trouve = [].slice.call(document.querySelectorAll(selecteur)).find((noeud) => visible(noeud) && !nombreAtteint(noeud) && !dejaCochee(noeud));
             if (!trouve) {
                 continue;
             }
@@ -77,6 +81,14 @@
         return trouve;
     }
 
+    function basVisible() {
+        const messages = document.querySelector('.messages');
+        if (messages && messages.children.length > 0) {
+            return Math.min(window.innerHeight - MARGE_ECRAN, messages.getBoundingClientRect().top);
+        }
+        return window.innerHeight - MARGE_ECRAN;
+    }
+
     function placer() {
         if (!fleche || !cible) {
             return;
@@ -111,7 +123,7 @@
         fleche.setAttribute('aria-hidden', 'true');
         document.body.appendChild(fleche);
         const rectangle = cible.getBoundingClientRect();
-        if (cible !== derniereCible && (rectangle.top > window.innerHeight - MARGE_ECRAN || rectangle.bottom < HAUT_ENTETE)) {
+        if (cible !== derniereCible && (rectangle.bottom > basVisible() || rectangle.bottom < HAUT_ENTETE)) {
             cible.scrollIntoView({behavior: DEFILEMENT_FLUIDE, block: 'center'});
         }
         derniereCible = cible;
