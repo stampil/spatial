@@ -12,6 +12,7 @@ if(!empty($_SESSION['Sid'])){
     <div class="md3-actions">
         <a class="md3-button" href="?p=inscription">Inscription</a>
         <a class="md3-button md3-button--tonal" href="?p=connection">Connexion</a>
+        <a class="md3-button md3-button--tonal" href="?p=univers">L'univers</a>
     </div>
     <div class="accueil__camps">
         <?php foreach(Camp::liste() as $ligne){ ?>

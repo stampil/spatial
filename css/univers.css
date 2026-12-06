@@ -1,0 +1,54 @@
+.univers__intro,
+.univers__fin {
+    font-size: var(--md-sys-typescale-body-large-size);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+}
+
+.univers__fin {
+    margin-bottom: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-style: italic;
+}
+
+.frise {
+    margin: 24px 0;
+    padding: 0 0 0 24px;
+    border-left: 2px solid var(--md-sys-color-outline-variant);
+    list-style: none;
+}
+
+.frise__etape {
+    position: relative;
+    margin-bottom: 24px;
+}
+
+.frise__etape::before {
+    position: absolute;
+    top: 6px;
+    left: -31px;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-outline);
+    content: '';
+}
+
+.frise__etape--jeu::before {
+    background: var(--md-sys-color-primary);
+}
+
+.frise__date {
+    display: block;
+    color: var(--md-sys-color-primary);
+    font-size: var(--md-sys-typescale-label-large-size);
+    font-weight: 500;
+}
+
+.frise__titre {
+    display: block;
+    font-size: var(--md-sys-typescale-title-medium-size);
+}
+
+.frise__texte {
+    margin: 4px 0 8px;
+}

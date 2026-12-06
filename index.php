@@ -64,6 +64,7 @@ if(!empty($_SESSION['Sid'])){
         <script src="<?= Vue::ressource('js/main.js') ?>"></script>
         <script src="<?= Vue::ressource('js/sante.js') ?>" data-adresse="<?= SANTE_ADRESSE ?>" defer></script>
         <script src="<?= Vue::ressource('js/rapport.js') ?>" defer></script>
+        <script src="<?= Vue::ressource('js/infobulle.js') ?>" defer></script>
         <?php if(isset($Joueur)){ ?>
         <script src="<?= Vue::ressource('js/musique.js') ?>" defer></script>
         <?php if($Joueur->enTuto()){ ?>

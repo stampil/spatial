@@ -60,7 +60,7 @@ class Vue {
     public static function barreVie(int $vie, int $maximum): string {
         $part = intdiv($vie * self::PERCENT, $maximum);
         $classe = $part < self::VIE_FAIBLE_POURCENT ? ' vie--faible' : '';
-        return '<span class="vie'.$classe.'" role="meter" aria-label="Vie" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$vie.'" title="Vie : '.$vie.' / '.$maximum.'">'
+        return '<span class="vie'.$classe.'" role="meter" aria-label="Vie" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$vie.'" data-infobulle-titre="Vie" data-infobulle="'.$vie.' / '.$maximum.'">'
             .'<span class="vie__remplissage" style="width:'.$part.'%"></span>'
             .'</span>';
     }
@@ -191,7 +191,7 @@ class Vue {
 
     private static function bouton(string $type, string $icone, string $libelle, bool $flotte, string $classes, string $attributs): string {
         $libelleSur = htmlspecialchars($libelle);
-        return '<button type="'.$type.'" class="'.self::classesIcone($flotte, $classes).'" title="'.$libelleSur.'" aria-label="'.$libelleSur.'"'.$attributs.'>'.self::glyphe($icone, $flotte).'</button>';
+        return '<button type="'.$type.'" class="'.self::classesIcone($flotte, $classes).'" data-infobulle="'.$libelleSur.'" aria-label="'.$libelleSur.'"'.$attributs.'>'.self::glyphe($icone, $flotte).'</button>';
     }
 
     public static function boutonIcone(string $icone, string $libelle, bool $flotte = false, string $classes = '', string $attributs = ''): string {
@@ -204,7 +204,7 @@ class Vue {
 
     public static function lienIcone(string $adresse, string $icone, string $libelle, bool $flotte = false, string $classes = '', string $attributs = ''): string {
         $libelleSur = htmlspecialchars($libelle);
-        return '<a class="'.self::classesIcone($flotte, $classes).'" href="'.htmlspecialchars($adresse).'" title="'.$libelleSur.'" aria-label="'.$libelleSur.'"'.$attributs.'>'.self::glyphe($icone, $flotte).'</a>';
+        return '<a class="'.self::classesIcone($flotte, $classes).'" href="'.htmlspecialchars($adresse).'" data-infobulle="'.$libelleSur.'" aria-label="'.$libelleSur.'"'.$attributs.'>'.self::glyphe($icone, $flotte).'</a>';
     }
 
     public static function basculeIcone(string $panneau, string $icone, string $libelle, bool $flotte = false, string $classes = '', string $attributs = ''): string {

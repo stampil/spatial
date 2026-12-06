@@ -36,7 +36,11 @@
         etat = nouvelEtat;
         pastille.hidden = false;
         pastille.dataset.etat = nouvelEtat;
-        pastille.title = cause || '';
+        if (cause) {
+            pastille.dataset.infobulle = cause;
+        } else {
+            delete pastille.dataset.infobulle;
+        }
         pastille.querySelector('.sante__texte').textContent = LIBELLES[nouvelEtat];
         clearTimeout(minuteurBandeau);
         if (nouvelEtat === ETAT_INJOIGNABLE) {

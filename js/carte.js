@@ -345,10 +345,7 @@
         if (trajet.depart === null) {
             return;
         }
-        const fleche = creerSvg('polygon', {'class': 'carte__vaisseau', points: '0,-7 6,6 -6,6'});
-        const titre = creerSvg('title');
-        titre.textContent = trajet.libelle;
-        fleche.appendChild(titre);
+        const fleche = creerSvg('polygon', {'class': 'carte__vaisseau', points: '0,-7 6,6 -6,6', 'data-infobulle': trajet.libelle});
         calqueMarqueurs.appendChild(fleche);
         marqueurs.push({trajet: trajet, fleche: fleche, depart: depart, arrivee: arrivee});
     }
@@ -629,7 +626,7 @@
         monde.classList.add(CLASSE_CACHEE);
         calquePlanetes.classList.remove(CLASSE_CACHEE);
         boutonRetour.hidden = false;
-        boutonRetour.setAttribute('title', systemes[systemeId].nom);
+        boutonRetour.dataset.infobulle = systemes[systemeId].nom;
         ajuster(Object.keys(positionsPlanetes), ECHELLE_SYSTEME_MAX, positionsPlanetes);
     }
 
