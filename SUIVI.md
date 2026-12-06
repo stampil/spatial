@@ -14,6 +14,11 @@
   - appliqué à tous les renommages : planète, flotte, vaisseau ; message « Ce nom n'est pas accepté. » ;
   - planète : le renommage, visible de tous, n'est possible que si le joueur gouverne la planète, qu'elle est à 0 % de révolte, qu'elle est « 100 % acquise » (voir question) et qu'un de ses persos est sur place (règle actuelle conservée) ; le bouton Renommer n'apparaît que dans ce cas, avec une info-bulle qui dit ce qui manque sinon.
 
+- « dans la page camps  affiche le nb de joueur dans chaque camps et le top 5 des joueurs de ces camps avec leur pastille de joueur » (06/12), avec une capture de la carte d'un perso (portrait rond, nom, pastilles). Proposé, sur chaque fiche de camp jouable (Empire, Rébellion) :
+  - « N joueurs » sous l'avantage du camp ;
+  - le top 5 de ses joueurs, dans l'ordre du Classement (planètes gouvernées, puis force de flotte), chacun en carte comme sur la capture : portrait rond du perso principal du joueur, nom du joueur (lien vers sa fiche), pastilles « 1er », « 2e »… et « 3 planètes », puis « Flotte 120 » en dessous ;
+  - les Pirates, pilotés par l'IA, n'ont pas de joueurs : rien de plus sur leur fiche.
+
 ## Questions en suspens
 
 - « 100 % acquise » : je comprends « pas occupée ». Dans le code, une planète prise par la force reste « occupée » (tenue par des troupes, production ralentie) pour toujours ; seule une planète obtenue par diplomatie ne l'est pas. Avec cette lecture, une planète conquise par la force ne pourrait jamais être renommée. Est-ce voulu, ou « 100 % acquise » veut dire autre chose ?
