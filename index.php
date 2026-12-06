@@ -93,6 +93,12 @@ if(!empty($_SESSION['Sid'])){
         require 'inc/tuto.php';
     }
     $messages = Tools::takeMessages();
+    if(isset($Joueur) && $_SERVER['REQUEST_METHOD'] === 'GET'){
+        $consigne = Tuto::consigneNouvelle($Joueur, $p);
+        if($consigne !== null){
+            $messages[] = $consigne;
+        }
+    }
     if(count($messages) > 0){
         echo '<div class="messages" role="status" aria-live="polite">';
         foreach($messages as $message){

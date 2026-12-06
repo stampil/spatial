@@ -169,8 +169,19 @@ $(function(){
         });
     }
 
+    function majCurseursNonNuls(formulaire) {
+        var total = 0;
+        $(formulaire).find('.curseur__piste').each(function() {
+            total += Number(this.value);
+        });
+        $(formulaire).find(':submit').prop('disabled', total === 0);
+    }
+
     function libererFormulaire(formulaire) {
         $(formulaire).find(':submit').prop('disabled', false);
+        if (formulaire.hasAttribute('data-curseurs-non-nuls')) {
+            majCurseursNonNuls(formulaire);
+        }
         window.Occupation.liberer($(formulaire).data('principal'));
         delete formulaire.dataset.occupe;
     }
@@ -259,7 +270,32 @@ $(function(){
     });
 
     $(document).on('input', '.curseur__piste', function() {
-        $(this).siblings('.curseur__valeur').text(this.value);
+        $(this).siblings('.curseur__valeur').val(this.value);
+    });
+    $(document).on('input', 'form[data-curseurs-non-nuls] .curseur__piste', function() {
+        majCurseursNonNuls(this.form);
+    });
+
+    function placerCurseur(saisie, valeur) {
+        var piste = $(saisie).siblings('.curseur__piste').get(0);
+        piste.value = valeur;
+        piste.dispatchEvent(new Event('input', {bubbles: true}));
+    }
+
+    $(document).on('input', '.curseur__valeur', function() {
+        var valeur = Number(this.value);
+        if (this.value !== '' && Number.isInteger(valeur) && valeur >= Number(this.min) && valeur <= Number(this.max)) {
+            placerCurseur(this, valeur);
+        }
+    });
+    $(document).on('change', '.curseur__valeur', function() {
+        var valeur = Math.round(Number(this.value));
+        if (this.value === '' || Number.isNaN(valeur)) {
+            valeur = Number(this.min);
+        }
+        valeur = Math.min(Number(this.max), Math.max(Number(this.min), valeur));
+        this.value = valeur;
+        placerCurseur(this, valeur);
     });
 
     $(document).on('click', '[data-popin]', function() {

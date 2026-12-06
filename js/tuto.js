@@ -5,7 +5,7 @@
     const HAUT_ENTETE = 120;
     const DEFILEMENT_FLUIDE = 'smooth';
     const DEFILEMENT_IMMEDIAT = 'instant';
-    const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler]';
+    const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur';
     let fleche = null;
     let cible = null;
     let derniereCible = null;
@@ -19,9 +19,17 @@
         return rectangle.width > 0 && rectangle.height > 0;
     }
 
+    function nombreAtteint(noeud) {
+        const page = document.querySelector('main.md3-page');
+        if (noeud.type !== 'number' || !page || !page.dataset.tutoRequis) {
+            return false;
+        }
+        return Number(noeud.value) >= Math.min(Number(page.dataset.tutoRequis), Number(noeud.max));
+    }
+
     function premierVisible(selecteurs) {
         for (const selecteur of selecteurs) {
-            const trouve = [].slice.call(document.querySelectorAll(selecteur)).find(visible);
+            const trouve = [].slice.call(document.querySelectorAll(selecteur)).find((noeud) => visible(noeud) && !nombreAtteint(noeud));
             if (trouve) {
                 return trouve;
             }
@@ -163,6 +171,7 @@
         relancer();
         window.requestAnimationFrame(suivre);
     });
+    document.addEventListener('input', reevaluer);
     document.addEventListener('page-rafraichie', relancer);
     document.addEventListener('sante-verifier', relancer);
     window.addEventListener('load', placer);

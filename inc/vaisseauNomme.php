@@ -33,24 +33,24 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
     </div>
     <?php if($peutEmbarquer){ ?>
     <div class="panneau-action hors-creation" data-panneau="embarquer" hidden>
-        <form class="systeme-details__corps" method="POST" action="?p=embarquer">
+        <form class="systeme-details__corps" method="POST" action="?p=embarquer" data-curseurs-non-nuls>
             <input type="hidden" name="vaisseau" value="<?= $vaisseau->id ?>" />
             <?= csrfField() ?>
             <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0){ continue; } $place = max(0, min($infos[$cle] - ($embarques[$typeEmbarque] ?? 0), $libres[$typeEmbarque] ?? 0)); ?>
             <div class="ligne-jeu">
                 <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$typeEmbarque]['icone']) ?><?= Vaisseau::CATALOGUE[$typeEmbarque]['nom'] ?></span>
-                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $place, 0, 'Nombre à embarquer sur '.$vaisseau->nom.' : '.Vaisseau::CATALOGUE[$typeEmbarque]['nom']) ?>
+                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $place, 0, 'Nombre à embarquer sur '.$vaisseau->nom.' : '.Vaisseau::CATALOGUE[$typeEmbarque]['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER.$vaisseau->type.'-'.$typeEmbarque.'"') ?>
             </div>
             <?php } ?>
             <div class="ligne-jeu">
-                <?= Vue::boutonIcone('embarquer', 'Embarquer', false, 'md3-button--tonal md3-button--plus', ' data-tuto="embarquer-valider embarquer-valider-'.$vaisseau->type.'"') ?>
+                <?= Vue::boutonIcone('embarquer', 'Embarquer', false, 'md3-button--tonal md3-button--plus', ' disabled data-tuto="embarquer-valider embarquer-valider-'.$vaisseau->type.'"') ?>
             </div>
         </form>
     </div>
     <?php } ?>
     <?php if(array_sum($embarques) > 0){ ?>
     <div class="panneau-action hors-creation" data-panneau="debarquer" hidden>
-        <form class="systeme-details__corps" method="POST" action="?p=debarquer">
+        <form class="systeme-details__corps" method="POST" action="?p=debarquer" data-curseurs-non-nuls>
             <input type="hidden" name="vaisseau" value="<?= $vaisseau->id ?>" />
             <?= csrfField() ?>
             <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0){ continue; } ?>
@@ -60,7 +60,7 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
             </div>
             <?php } ?>
             <div class="ligne-jeu">
-                <?= Vue::boutonIcone('decharger', 'Débarquer', false, 'md3-button--tonal md3-button--moins', ' data-tuto="debarquer-valider"') ?>
+                <?= Vue::boutonIcone('decharger', 'Débarquer', false, 'md3-button--tonal md3-button--moins', ' disabled data-tuto="debarquer-valider"') ?>
             </div>
         </form>
     </div>
