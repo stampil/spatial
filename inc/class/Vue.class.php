@@ -98,7 +98,7 @@ class Vue {
     }
 
     public static function boutonReset(): string {
-        return '<form class="reset" method="POST" action="?p='.RESET_PAGE.'" data-navigation onsubmit="return confirm('.htmlspecialchars(json_encode(RESET_CONFIRMATION, JSON_UNESCAPED_UNICODE), ENT_QUOTES).')">'
+        return '<form class="reset" method="POST" action="?p='.RESET_PAGE.'" data-navigation hidden onsubmit="return confirm('.htmlspecialchars(json_encode(RESET_CONFIRMATION, JSON_UNESCAPED_UNICODE), ENT_QUOTES).')">'
             .csrfField()
             .'<button type="submit" class="md3-nav-link md3-nav-link--bouton">'.RESET_LABEL.'</button></form>';
     }

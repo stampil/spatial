@@ -689,6 +689,10 @@ body.md3-dialog-ouvert {
     display: contents;
 }
 
+.reset[hidden] {
+    display: none;
+}
+
 .md3-nav-link--bouton {
     border: 0;
     background: transparent;

@@ -3,23 +3,54 @@ if(!empty($_SESSION['Sid'])){
     header('Location: ?p='.HOME_PAGE);
     exit();
 }
+$eres = array(
+    'terre' => 'La Terre',
+    'reflux' => 'Le Reflux',
+    'etoiles' => 'Les étoiles',
+);
+$frise = array(
+    array('ere' => 'terre', 'date' => '2081', 'titre' => 'Le Déclin', 'image' => 'univers/declin', 'texte' => 'Le climat s\'effondre, les famines frappent jusqu\'aux grandes puissances, les gouvernements tombent.'),
+    array('ere' => 'terre', 'date' => '2091', 'titre' => 'La Fin nucléaire', 'image' => 'univers/fin-nucleaire', 'texte' => 'La dernière guerre mondiale éclate : onze ogives s\'envolent.'),
+    array('ere' => 'terre', 'date' => '2091', 'titre' => 'La Nuit des Portails', 'image' => 'univers/portails', 'texte' => 'Une poignée d\'éveillés ouvre onze portails magiques qui avalent toutes les ogives. Après eux, la magie se répand sur le monde.'),
+    array('ere' => 'terre', 'date' => '2097', 'titre' => 'Les dragons', 'image' => 'univers/dragons', 'texte' => 'Les portails menaient vers d\'autres mondes. Ce qui en sort, à commencer par les dragons, réduit la Terre en cendres.'),
+    array('ere' => 'terre', 'date' => UNIVERS_ANNEE_2099, 'titre' => 'Eckume', 'image' => 'univers/eckume', 'texte' => 'La dernière cité-forteresse tient bon, et les factions y naissent.'),
+    array('ere' => 'reflux', 'date' => '2140', 'titre' => 'Le Reflux', 'image' => 'univers/reflux', 'texte' => 'La magie se retire de la Terre aussi vite qu\'elle était venue. Les éveillés perdent leurs dons un à un, et plus personne ne sait ouvrir un portail.'),
+    array('ere' => 'reflux', 'date' => '2163', 'titre' => 'Le Cœur de saut', 'image' => 'page/connection', 'texte' => 'Les derniers éveillés d\'Eckume et ses ingénieurs enferment ce qui reste de la magie dans des cœurs scellés. Ces cœurs n\'ouvrent plus de portails : ils plient l\'espace le temps d\'un saut. Le premier vaisseau qui en est équipé porte le nom de la cité, Eckume.'),
+    array('ere' => 'etoiles', 'date' => '2210 – 2600', 'titre' => 'La Dispersion', 'image' => 'evenement-decouverte', 'texte' => 'Les vaisseaux à cœur quittent une Terre épuisée. Des colonies naissent sur des milliers de mondes, reliées par de longues routes de convoyeurs. Les cœurs ne se fabriquent plus, ils se récupèrent : chaque épave devient un trésor.'),
+    array('ere' => 'etoiles', 'date' => '2710', 'titre' => 'L\'Empire', 'image' => 'camp/empire', 'texte' => 'Un ordre né des chantiers navals unifie les systèmes par la force de ses flottes. Ses bannières flottent sur chaque planète conquise.'),
+    array('ere' => 'etoiles', 'date' => '2950', 'titre' => 'L\'effondrement des routes', 'image' => 'camp/pirates', 'texte' => 'Trop de saisies et trop de taxes : les routes commerciales s\'écroulent. Convoyeurs, mercenaires et déserteurs sans employeur deviennent les Pirates.'),
+    array('ere' => 'etoiles', 'date' => '3012', 'titre' => 'La Rébellion', 'image' => 'camp/rebellion', 'texte' => 'Des planètes lassées de l\'ordre impérial s\'unissent dans l\'ombre, avec des mutins et des ingénieurs libres.'),
+    array('ere' => 'etoiles', 'date' => UNIVERS_ANNEE_JEU, 'titre' => 'Aujourd\'hui', 'image' => 'combat', 'texte' => 'Les trois camps se disputent chaque planète.'),
+);
+$ereCourante = null;
 ?>
 <div class="accueil">
     <?= Vue::fond('accueil') ?>
-    <svg class="accueil__logo" width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="22" fill="currentColor"/><ellipse cx="48" cy="48" rx="40" ry="12" transform="rotate(-20 48 48)" fill="none" stroke="currentColor" stroke-width="4"/></svg>
     <h1><?= APP_TITLE ?></h1>
     <p class="accueil__devise">Explorez. Étendez. Exploitez. Exterminez.</p>
-    <div class="md3-actions">
-        <a class="md3-button" href="?p=inscription">Inscription</a>
-        <a class="md3-button md3-button--tonal" href="?p=connection">Connexion</a>
-        <a class="md3-button md3-button--tonal" href="?p=univers">L'univers</a>
-    </div>
-    <div class="accueil__camps">
-        <?php foreach(Camp::liste() as $ligne){ ?>
-        <div class="accueil__camp" style="--accent:<?= htmlspecialchars($ligne->couleur) ?>">
-            <?= Vue::emblemeCamp((int) $ligne->id, 48) ?>
-            <span><?= htmlspecialchars($ligne->nom) ?></span>
-        </div>
-        <?php } ?>
-    </div>
 </div>
+<section class="frise" aria-label="Chronologie de l'univers">
+    <?php foreach($frise as $rang => $etape){ ?>
+    <?php if($etape['ere'] !== $ereCourante){ $ereCourante = $etape['ere']; ?>
+    <h2 class="frise__ere frise__ere--<?= $ereCourante ?>"><?= htmlspecialchars($eres[$ereCourante]) ?></h2>
+    <?php } ?>
+    <?php $image = Vue::DOSSIER_IMAGES.'/'.$etape['image'].'.'.Vue::EXTENSION_FOND; ?>
+    <article class="frise__etape frise__etape--<?= $etape['ere'] ?><?= $rang % 2 === 1 ? ' frise__etape--droite' : '' ?><?= $etape['date'] === UNIVERS_ANNEE_JEU ? ' frise__etape--jeu' : '' ?>">
+        <div class="frise__carte">
+            <div class="frise__image"<?= is_file($image) ? ' style="background-image:url('.$image.')"' : '' ?>>
+                <span class="frise__date"><?= htmlspecialchars($etape['date']) ?></span>
+            </div>
+            <div class="frise__corps">
+                <h3 class="frise__titre"><?= htmlspecialchars($etape['titre']) ?></h3>
+                <p class="frise__texte"><?= htmlspecialchars($etape['texte']) ?></p>
+                <?php if($etape['date'] === UNIVERS_ANNEE_2099){ ?>
+                <a class="md3-button md3-button--tonal" href="<?= UNIVERS_ADRESSE_2099 ?>" target="_blank" rel="noopener">Époque jouable ici</a>
+                <?php } elseif($etape['date'] === UNIVERS_ANNEE_JEU){ ?>
+                <a class="md3-button" href="?p=<?= PAGE_INSCRIPTION ?>">Époque jouable ici</a>
+                <?php } ?>
+            </div>
+        </div>
+    </article>
+    <?php } ?>
+    <p class="frise__fin">Certains disent qu'à chaque saut, le cœur entrouvre un instant les mêmes passages que la Nuit des Portails. Personne n'a encore vu ce qui attend de l'autre côté.</p>
+</section>

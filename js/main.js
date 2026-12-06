@@ -367,4 +367,24 @@ $(function(){
 
     initialiserPage();
 
+    var CLE_RESET = 'reset';
+    var RESET_ACTIF = '1';
+    var RESET_INACTIF = '0';
+    try {
+        if (localStorage.getItem(CLE_RESET) === null) {
+            localStorage.setItem(CLE_RESET, RESET_INACTIF);
+        }
+        $('form.reset').prop('hidden', localStorage.getItem(CLE_RESET) !== RESET_ACTIF);
+    } catch (erreur) {
+    }
+    $(document).on('submit', 'form.reset', function(evenement) {
+        if (evenement.isDefaultPrevented()) {
+            return;
+        }
+        try {
+            localStorage.setItem(CLE_RESET, RESET_INACTIF);
+        } catch (erreur) {
+        }
+    });
+
 });
