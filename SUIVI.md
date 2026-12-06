@@ -2,7 +2,7 @@
 
 ## À faire
 
-Rien.
+- « je vois tjrs pas l'illustration de la cité forteresse du vrai site sur le mie dans la time line ! » (06/12) : la nouvelle image est bien en ligne (envoyée par la publication de 11:46, « File replace: img/univers/eckume.jpg »). Le navigateur garde l'ancienne en cache, parce que son adresse n'a pas changé ; Ctrl+F5 la montre tout de suite. Le CSS et le JS ont déjà un numéro de version dans leur adresse (`Vue::ressource`, `?v=` + date du fichier), mais pas les images. Proposé : faire passer toutes les adresses d'images par `Vue::ressource` (frise, fonds, bandeaux, vaisseaux, icônes, logos, textures des planètes, logo ECKUME), pour qu'une image remplacée s'affiche chez tout le monde sans vider le cache.
 
 ## Questions en suspens
 
