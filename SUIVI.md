@@ -2,7 +2,7 @@
 
 ## À faire
 
-- « la barre de vie quand elles est reduie, affiche en comblemen du vide une barre rouge hei j'espere » (06/12) : aujourd'hui la partie perdue de la barre prend la couleur de fond violette du thème. Proposé : la partie perdue est rouge foncé (#8C1D18, le rouge sombre du thème), la partie restante reste verte, orange ou rouge vif (#F2B8B5) selon la vie ; le rouge vif reste lisible sur le rouge foncé quand la vie est basse.
+Rien.
 
 ## Questions en suspens
 

@@ -307,7 +307,7 @@
     height: 4px;
     overflow: hidden;
     border-radius: var(--md-sys-shape-corner-full);
-    background: var(--md-sys-color-secondary-container);
+    background: var(--md-sys-color-error-container);
 }
 
 .vie__remplissage {
