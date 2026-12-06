@@ -67,10 +67,10 @@ class Menace {
 
     private static function combattre(Joueur $joueur, Planete $planete, Planete $source): void {
         $bataille = Combat::bataille('Menace pirate sur '.$planete->nom, array(
-            Combat::ATTAQUANT => array('nom' => (new Camp(Camp::PIRATES))->nom, 'nombres' => self::flotte($source->slot), 'bonus' => 0),
-            Combat::DEFENSEUR => array('nom' => $joueur->nom, 'nombres' => Vaisseau::escadre($planete->id, $joueur->id), 'bonus' => self::bonusDefense($joueur, $planete)),
+            Combat::ATTAQUANT => array('nom' => (new Camp(Camp::PIRATES))->nom, 'flotte' => Combat::flotteIA(self::flotte($source->slot)), 'bonus' => 0),
+            Combat::DEFENSEUR => array('nom' => $joueur->nom, 'flotte' => Vaisseau::flotteDeCombat($planete->id, $joueur->id), 'bonus' => self::bonusDefense($joueur, $planete)),
         ));
-        Vaisseau::detruire($planete->id, $joueur->id, $bataille['pertes'][Combat::DEFENSEUR]);
+        Vaisseau::enregistrerCombat($joueur->id, $bataille['flottes'][Combat::DEFENSEUR], $bataille['morts'][Combat::DEFENSEUR]);
         if($bataille['vainqueur'] === Combat::DEFENSEUR){
             $joueur->crediter($bataille['epaves']);
         }

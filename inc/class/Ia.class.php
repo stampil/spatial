@@ -61,10 +61,16 @@ class Ia {
             MyPDO::getInstance()->query($query,$bouclier,$canon,Tools::now(),$planete->id);
             $bilan = 'Raid '.$camp->nom.' sur '.$planete->nom.' : défense restante, bouclier '.$bouclier.' et canon '.$canon.'.';
             $reste = max(0, $degats - $planete->bouclier - $planete->canon);
-            $pertes = Combat::detruire($navires, $reste);
-            if(array_sum($pertes) > 0){
-                Vaisseau::detruire($planete->id, $joueur->id, $pertes);
-                $bilan .= ' Vaisseaux détruits : '.array_sum($pertes).'.';
+            $flotte = Vaisseau::flotteDeCombat($planete->id, $joueur->id);
+            $detruits = 0;
+            $morts = array();
+            foreach(Combat::encaisser($flotte, $reste) as $identifiants){
+                $detruits += count($identifiants);
+                $morts = array_merge($morts, $identifiants);
+            }
+            Vaisseau::enregistrerCombat($joueur->id, $flotte, $morts);
+            if($detruits > 0){
+                $bilan .= ' Vaisseaux détruits : '.$detruits.'.';
             }
             if($bouclier + $canon === 0){
                 $bilan .= self::agiter($planete);

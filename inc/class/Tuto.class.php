@@ -12,16 +12,17 @@ class Tuto {
     const ETAPE_ANALYSE = 9;
     const ETAPE_ORBITE = 10;
     const ETAPE_BOMBARDEMENT = 11;
-    const ETAPE_ASSASSIN = 12;
-    const ETAPE_SABOTAGE = 13;
-    const ETAPE_HEROS = 14;
-    const ETAPE_BONUS = 15;
-    const ETAPE_DEMOLITION = 16;
-    const ETAPE_MENACE = 17;
-    const ETAPE_RESTRICTOR = 18;
-    const ETAPE_CONQUETE = 19;
-    const ETAPE_NOMMER = 20;
-    const ETAPE_FERMES = 21;
+    const ETAPE_REPARATION = 12;
+    const ETAPE_ASSASSIN = 13;
+    const ETAPE_SABOTAGE = 14;
+    const ETAPE_HEROS = 15;
+    const ETAPE_BONUS = 16;
+    const ETAPE_DEMOLITION = 17;
+    const ETAPE_MENACE = 18;
+    const ETAPE_RESTRICTOR = 19;
+    const ETAPE_CONQUETE = 20;
+    const ETAPE_NOMMER = 21;
+    const ETAPE_FERMES = 22;
     const ETAPES_A_VALIDER = array(self::ETAPE_BONUS, self::ETAPE_DEMOLITION);
     const PRIME_HEROS = 350;
     const PRIME_CREDITS = 800;
@@ -263,6 +264,8 @@ class Tuto {
                     return array();
                 }
                 return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_FLOTTE, 'Envoyer la flotte bombarder '.$deux->nom)), $deux);
+            case self::ETAPE_REPARATION:
+                return self::routeDeReparation($joueur, $mere);
             case self::ETAPE_ASSASSIN:
                 return self::routeDAssassin($joueur, $mere);
             case self::ETAPE_SABOTAGE:
@@ -346,6 +349,61 @@ class Tuto {
             return array('cle' => self::cleEmbarquer('fregate', Vaisseau::CHASSEUR), 'consigne' => self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs, 'fregate'), 'requis' => $chasseurs);
         }
         return array('cle' => self::CLE_VOYAGER_FLOTTE, 'consigne' => 'Envoyer la flotte sur '.self::planeteCible($joueur)->nom, 'requis' => null);
+    }
+
+    private static function flotteDuTuto(Joueur $joueur): ?Flotte {
+        $lignes = Flotte::liste($joueur->id);
+        return count($lignes) === 0 ? null : new Flotte($lignes[0]->id);
+    }
+
+    private static function routeDeReparation(Joueur $joueur, Planete $mere): array {
+        $flotte = self::flotteDuTuto($joueur);
+        if($flotte === null || $flotte->planeteAuRepos() === null){
+            return array();
+        }
+        if($flotte->planeteAuRepos() !== $mere->id){
+            return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_FLOTTE, 'Ramener la flotte sur '.$mere->nom)), $mere);
+        }
+        if(count(Vaisseau::reparables($joueur, $mere)) > 0){
+            return array(self::niveau('listeVaisseau', 'reparer', 'Réparer la flotte sur '.$mere->nom));
+        }
+        if(count(Vaisseau::besoinsRenflouement($joueur, $flotte)) > 0){
+            return array(self::niveau('listeVaisseau', 'renflouer', 'Renflouer la flotte'));
+        }
+        return array();
+    }
+
+    private static function flotteReparee(Joueur $joueur): bool {
+        $flotte = self::flotteDuTuto($joueur);
+        if($flotte === null){
+            return true;
+        }
+        foreach($flotte->vaisseaux() as $vaisseau){
+            if((int) $vaisseau->degats > 0){
+                return false;
+            }
+        }
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "production p JOIN " . MyPDO::DB_FLAG . "vaisseau v ON v.id=p.id_hote WHERE v.id_flotte=?";
+        if((int) MyPDO::getInstance()->query($query,$flotte->id)[0]->nombre > 0){
+            return false;
+        }
+        return $flotte->planeteAuRepos() !== null && count(Vaisseau::besoinsRenflouement($joueur, $flotte)) === 0;
+    }
+
+    private static function coutDeRemiseEnEtat(Joueur $joueur): int {
+        $flotte = self::flotteDuTuto($joueur);
+        if($flotte === null){
+            return 0;
+        }
+        $cout = 0;
+        foreach($flotte->vaisseaux() as $vaisseau){
+            $cout += Vaisseau::coutReparation($joueur, $vaisseau);
+            $embarques = Vaisseau::embarques((int) $vaisseau->id);
+            foreach(Vaisseau::CAPACITES_EMBARQUABLES as $type => $cle){
+                $cout += max(0, Vaisseau::CATALOGUE[$vaisseau->type][$cle] - ($embarques[$type] ?? 0)) * $joueur->prixVaisseau($type);
+            }
+        }
+        return $cout;
     }
 
     private static function routeDeRestrictor(Joueur $joueur, Planete $mere): array {
@@ -585,9 +643,14 @@ class Tuto {
             self::preparerPlaneteDeux($joueur);
             Tools::addMessage('Tutoriel : planète capturée ; la planète voisine vous attend.');
         }
+        elseif($etape === self::ETAPE_REPARATION){
+            $prime = self::primeDe(self::coutDeRemiseEnEtat($joueur));
+            $joueur->crediter($prime);
+            Tools::addMessage('Tutoriel : prime de '.$prime.' '.__('credit', 'credits', $prime).' pour réparer et renflouer la flotte.');
+        }
         elseif($etape === self::ETAPE_ASSASSIN){
             $joueur->crediter(self::PRIME_ASSASSIN);
-            Tools::addMessage('Tutoriel : défense détruite, prime de '.self::PRIME_ASSASSIN.' '.__('credit', 'credits', self::PRIME_ASSASSIN).' pour un assassin et un transport.');
+            Tools::addMessage('Tutoriel : flotte remise en état, prime de '.self::PRIME_ASSASSIN.' '.__('credit', 'credits', self::PRIME_ASSASSIN).' pour un assassin et un transport.');
         }
         elseif($etape === Joueur::TUTO_END_STEP){
             MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET fin_tuto=? WHERE id=?",Tools::now(),$joueur->id);
@@ -619,6 +682,8 @@ class Tuto {
             case self::ETAPE_BOMBARDEMENT:
                 $deux = self::planeteDeux($joueur);
                 return $deux->bouclier + $deux->canon === 0;
+            case self::ETAPE_REPARATION:
+                return self::flotteReparee($joueur);
             case self::ETAPE_ASSASSIN:
                 return self::planeteDeux($joueur)->pnj_endurance === null;
             case self::ETAPE_SABOTAGE:
@@ -697,6 +762,8 @@ class Tuto {
                 return 'Dégager l\'orbite';
             case self::ETAPE_BOMBARDEMENT:
                 return 'Bombarder la défense';
+            case self::ETAPE_REPARATION:
+                return 'Réparer et renflouer la flotte';
             case self::ETAPE_ASSASSIN:
                 return 'Assassiner le gouverneur';
             case self::ETAPE_SABOTAGE:
@@ -756,8 +823,10 @@ class Tuto {
             case self::ETAPE_BOMBARDEMENT:
                 $deux = self::planeteDeux($joueur);
                 return 'Vous dominez l\'espace aérien de '.$deux->getNom().', mais son bouclier et son canon sont intacts : le combat aérien ne les touche pas. Seuls les gros vaisseaux (frégate, capital, Restrictor) les bombardent, et seulement une fois l\'espace dominé. C\'est risqué : à chaque frappe, tant qu\'il n\'est pas détruit, le canon riposte avec '.Combat::RIPOSTE_CANON_MULTIPLICATEUR.' fois sa valeur en dégâts. Menu Flottes : '.self::action('voyager', 'Voyager').' sur votre flotte, puis touchez '.$deux->getNom().' sur la carte. Pendant le tutoriel, la riposte ne détruit rien.';
+            case self::ETAPE_REPARATION:
+                return 'Défense détruite, mais le canon a riposté : votre frégate est abîmée, comme le montre la barre de vie au-dessus de son image. Un vaisseau se répare sur une planète que vous gouvernez et qui a l\'usine de sa catégorie (frégate : usine de vaisseaux moyens) ; la réparation coûte la moitié de son prix et prend la moitié de son temps de production, au prorata des dégâts. Ramenez la flotte sur '.$planete->getNom().' ('.self::action('voyager', 'Voyager').'), puis '.self::action('reparer', 'Réparer').'. Ensuite, '.self::action('renflouer', 'Renflouer la flotte').' produit les chasseurs et les troupes d\'assaut qui manquent dans ses vaisseaux : chacun embarque tout seul à sa sortie d\'usine. Une prime couvre les frais.';
             case self::ETAPE_ASSASSIN:
-                return 'Défense détruite. Tant qu\'un gouverneur est en place, on ne peut ni gouverner la planète ni baisser sa révolte : il faut l\'éliminer. Recrutez un assassin à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_ASSASSIN]['prix'].' cr), produisez un transport personnel, faites-y monter l\'assassin (sa fiche, '.self::action('embarquer', 'Monter dans un transport').'), envoyez le transport sur la planète voisine ('.self::action('voyager', 'Voyager').', même système), puis '.self::action('assassin', 'Assassiner').' le gouverneur depuis la fiche de l\'assassin.';
+                return 'Tant qu\'un gouverneur est en place, on ne peut ni gouverner la planète ni baisser sa révolte : il faut l\'éliminer. Recrutez un assassin à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_ASSASSIN]['prix'].' cr), produisez un transport personnel, faites-y monter l\'assassin (sa fiche, '.self::action('embarquer', 'Monter dans un transport').'), envoyez le transport sur la planète voisine ('.self::action('voyager', 'Voyager').', même système), puis '.self::action('assassin', 'Assassiner').' le gouverneur depuis la fiche de l\'assassin.';
             case self::ETAPE_SABOTAGE:
                 return 'Le gouverneur est éliminé, mais le bouclier planétaire interdit encore tout débarquement de troupes : tant qu\'il existe, la flotte ne peut pas débarquer. Les espions peuvent saboter les bâtiments : sur la fiche de l\'assassin, '.self::action('saboter', 'Saboter').' le bouclier planétaire.';
             case self::ETAPE_HEROS:

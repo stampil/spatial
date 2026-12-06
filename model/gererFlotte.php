@@ -12,6 +12,12 @@ elseif($action === 'dissoudre'){
     $flotte->dissoudre();
     Tools::addMessage($flotte->nom.' dissoute : ses vaisseaux redeviennent isolés.');
 }
+elseif($action === 'renflouer'){
+    $erreur = Vaisseau::renflouer($Joueur, $flotte);
+    if($erreur !== null){
+        Tools::addMessage($erreur);
+    }
+}
 else{
     Tools::addMessage('Action inconnue.');
 }

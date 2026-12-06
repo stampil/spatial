@@ -83,7 +83,7 @@ class Flotte {
     }
 
     public function vaisseaux(): array {
-        return $this->bdd->query("SELECT id, type, nom FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
+        return $this->bdd->query("SELECT id, type, nom, degats FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
     }
 
     public function planeteAuRepos(): ?int {

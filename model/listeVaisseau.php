@@ -20,7 +20,7 @@ if($menace !== null){
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('canon') ?>Menace pirate</h2>
     <p>Une flotte pirate de <?= array_sum(Menace::flotte($source->slot)) ?> <?= __('vaisseau', 'vaisseaux', array_sum(Menace::flotte($source->slot))) ?>, venue de <?= $source->getNom() ?>, menace <?= $cible->getNom() ?>. Combattez-la avec vos vaisseaux présents sur la planète, ou laissez-la détourner une part des revenus. Sans réponse sous <?= intdiv(Menace::EXPIRATION_SECONDES, Planete::SECONDS_PER_HOUR) ?> h, elle détourne.</p>
-    <?= Vue::composition(Menace::flotte($source->slot), Camp::PIRATES) ?>
+    <?= Vue::composition(Menace::flotte($source->slot), Camp::PIRATES, Vaisseau::viesPleines(Menace::flotte($source->slot))) ?>
     <div class="md3-actions">
         <?php foreach(array(Menace::ACTION_COMBATTRE => 'Combattre', Menace::ACTION_LAISSER => 'Laisser') as $action => $libelle){ ?>
         <form method="POST" action="?p=repondreMenace">
@@ -42,12 +42,21 @@ foreach($flottes as $ligne){
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('flotte') ?><?= htmlspecialchars($flotte->nom) ?></h2>
-    <?= Vue::composition($flotte->composition(), $Joueur->id_camp) ?>
+    <?= Vue::composition($flotte->composition(), $Joueur->id_camp, Vaisseau::viesParType($flotte->vaisseaux())) ?>
     <?php if($auRepos !== null){ $planete = new Planete($auRepos); $libres = Vaisseau::stockLibre($planete->id, $Joueur->id); ?>
     <p>Au repos sur <?= $planete->getNom() ?></p>
     <div data-bloc>
         <div class="actions-icones actions-icones--flotte">
             <?= Vue::lienIcone('?p=carte&ordre='.$planete->id.'&flotte='.$flotte->id, 'voyager', 'Voyager', true, '', ' data-tuto="voyager-flotte"') ?>
+            <?php require 'inc/reparation.php'; ?>
+            <?php $besoins = Vaisseau::besoinsRenflouement($Joueur, $flotte); if(count($besoins) > 0){ ?>
+            <form method="POST" action="?p=gererFlotte">
+                <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
+                <input type="hidden" name="action" value="renflouer" />
+                <?= csrfField() ?>
+                <?= Vue::boutonIcone('renflouer', 'Renflouer la flotte ('.Vaisseau::coutRenflouement($Joueur, $besoins).' cr)', true, 'md3-button--tonal', ' data-tuto="renflouer"') ?>
+            </form>
+            <?php } ?>
             <?= Vue::lienIcone('?p=carte&systeme='.$planete->id_systeme, 'carte', 'Carte', true, 'md3-button--tonal') ?>
             <?= Vue::basculeIcone('composer', 'ajouter', 'Modifier la flotte', true, 'md3-button--tonal') ?>
             <?= Vue::basculeIcone('renommer', 'renommer', 'Renommer la flotte', true, 'md3-button--tonal') ?>
@@ -75,7 +84,7 @@ foreach($flottes as $ligne){
                 foreach($candidats as $candidat){
                 ?>
                 <label class="ligne-jeu">
-                    <span class="ligne-jeu__info"><?= Vue::visuelVaisseau($candidat['vaisseau']->type, $Joueur->id_camp) ?><?= htmlspecialchars($candidat['vaisseau']->nom) ?></span>
+                    <span class="ligne-jeu__info"><?= Vue::visuelVaisseau($candidat['vaisseau']->type, $Joueur->id_camp, array('vie' => Vaisseau::vie($candidat['vaisseau']), 'maximum' => Vaisseau::vieMax($candidat['vaisseau']->type))) ?><?= htmlspecialchars($candidat['vaisseau']->nom) ?></span>
                     <input type="checkbox" name="vaisseau[]" value="<?= $candidat['vaisseau']->id ?>"<?= $candidat['membre'] ? ' checked' : '' ?> />
                 </label>
                 <?php } ?>
@@ -131,7 +140,8 @@ foreach(array_keys($posees) as $planeteId){
         </form>
         <?php } ?>
     </div>
-    <div class="hors-creation"><?= Vue::composition($types, $Joueur->id_camp) ?></div>
+    <div class="hors-creation"><?= Vue::composition($types, $Joueur->id_camp, Vaisseau::viesParType(Vaisseau::libres($planete->id, $Joueur->id))) ?></div>
+    <div class="actions-icones hors-creation"><?php require 'inc/reparation.php'; ?></div>
     <?php if(($types[Vaisseau::TRANSPORT_PERSO] ?? 0) > 0){ ?>
     <?php
     $embarques = array();

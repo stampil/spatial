@@ -75,7 +75,7 @@ $analyse = $proprietaire ? null : Analyse::derniere($Joueur->id, $p->id);
     <p class="md3-secondary"><?= $boucliers ?> <?= __('bouclier_planetaire', 'boucliers_planetaires', $boucliers) ?> · <?= $canons ?> <?= __('canon_orbital', 'canons_orbitaux', $canons) ?></p>
     <?php if(count($flotteStationnee) > 0){ ?>
     <p class="md3-secondary">Flotte en orbite :</p>
-    <?= Vue::composition($flotteStationnee, $p->id_camp) ?>
+    <?= Vue::composition($flotteStationnee, $p->id_camp, $p->gouverneur === 0 ? Vaisseau::viesPleines($flotteStationnee) : array()) ?>
     <?php } ?>
     <?php if(!$proprietaire){ ?>
     <p class="md3-secondary"><?= $analyse['batiments'] ?> <?= __('batiment', 'batiments', $analyse['batiments']) ?> · gouverneur : <?= $analyse['gouverneur'] === null ? 'aucun' : 'en place ('.$analyse['gouverneur'].' '.__('etoile', 'etoiles', $analyse['gouverneur']).')' ?> · analysée le <?= htmlspecialchars($analyse['le']) ?></p>

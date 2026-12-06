@@ -17,6 +17,7 @@ class Vue {
     const EXTENSION_OBJET = 'png';
     const EXTENSION_FOND = 'jpg';
     const CURSEUR_CRANS_MARQUES_MAX = 10;
+    const VIE_FAIBLE_POURCENT = 34;
     const CURSEUR_ID_CRANS = 'curseur-crans-';
     const EMBLEMES = array(
         Camp::EMPIRE => '<polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><polygon points="24,13 34,29 14,29" fill="currentColor"/>',
@@ -39,7 +40,14 @@ class Vue {
         return Icone::html($iconeSecours);
     }
 
-    public static function visuelVaisseau(string $type, ?int $idCamp): string {
+    public static function visuelVaisseau(string $type, ?int $idCamp, ?array $vie = null): string {
+        if($vie === null){
+            return self::imageVaisseau($type, $idCamp);
+        }
+        return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).self::imageVaisseau($type, $idCamp).'</span>';
+    }
+
+    private static function imageVaisseau(string $type, ?int $idCamp): string {
         if($idCamp !== null && isset(Camp::VISUELS[$idCamp])){
             $chemin = self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp].'/'.$type.'.'.self::EXTENSION_OBJET;
             if(is_file($chemin)){
@@ -47,6 +55,14 @@ class Vue {
             }
         }
         return self::visuel('vaisseau', $type, Vaisseau::CATALOGUE[$type]['icone']);
+    }
+
+    public static function barreVie(int $vie, int $maximum): string {
+        $part = intdiv($vie * self::PERCENT, $maximum);
+        $classe = $part < self::VIE_FAIBLE_POURCENT ? ' vie--faible' : '';
+        return '<span class="vie'.$classe.'" role="meter" aria-label="Vie" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$vie.'" title="Vie : '.$vie.' / '.$maximum.'">'
+            .'<span class="vie__remplissage" style="width:'.$part.'%"></span>'
+            .'</span>';
     }
 
     public static function banniereCamp(?int $idCamp): string {
@@ -103,10 +119,10 @@ class Vue {
         return '<span class="pastille'.($variante === '' ? '' : ' pastille--'.$variante).'">'.htmlspecialchars($texte).'</span>';
     }
 
-    public static function composition(array $nombres, ?int $idCamp = null): string {
+    public static function composition(array $nombres, ?int $idCamp = null, array $vies = array()): string {
         $html = '<div class="composition">';
         foreach($nombres as $type => $nombre){
-            $html .= '<span class="composition__element">'.self::visuelVaisseau($type, $idCamp).$nombre.' × '.htmlspecialchars(Vaisseau::CATALOGUE[$type]['nom']).'</span>';
+            $html .= '<span class="composition__element">'.self::visuelVaisseau($type, $idCamp, $vies[$type] ?? null).$nombre.' × '.htmlspecialchars(Vaisseau::CATALOGUE[$type]['nom']).'</span>';
         }
         return $html.'</div>';
     }

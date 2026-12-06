@@ -51,7 +51,7 @@ foreach($systeme->planetes as $ligne){
             <?php if($p->bonus !== null){ echo Vue::pastille(Bonus::libelle($p->bonus), 'ok'); } ?>
         </div>
         <?php if(count($stock) > 0 || count($flottes) > 0){ ?>
-        <?php if(count($stock) > 0){ echo Vue::composition($stock, $Joueur->id_camp); } ?>
+        <?php if(count($stock) > 0){ echo Vue::composition($stock, $Joueur->id_camp, Vaisseau::viesParType(Vaisseau::libres($p->id, $Joueur->id))); } ?>
         <?php foreach($flottes as $flotte){ ?>
         <p class="md3-secondary"><?= htmlspecialchars($flotte->nom) ?> : <?= array_sum($flotte->composition()) ?> <?= __('vaisseau', 'vaisseaux', array_sum($flotte->composition())) ?></p>
         <?php } ?>
