@@ -1,0 +1,317 @@
+#!/usr/bin/env node
+// Usage: NODE_PATH=<dir holding playwright-core> node tools/test-tuto.cjs <base url> "<mysql command prefix>"
+// Example: node tools/test-tuto.cjs http://127.0.0.1:19873/ "mysql -h127.0.0.1 -P19872 -uroot systeme"
+// Signs up a new player and plays the whole tutorial by following the arrow only, in a muted headless browser.
+'use strict';
+
+const {chromium} = require('playwright-core');
+const {execFileSync} = require('child_process');
+
+const ETAPE_FIN = 23;
+const ACTIONS_MAXIMUM = 400;
+const AVANCES_SANS_FLECHE_MAXIMUM = 3;
+const REPETITIONS_MAXIMUM = 4;
+const ATTENTE_FLECHE_MS = 1500;
+const ATTENTE_STABLE_MS = 400;
+const ATTENTE_DEFILEMENT_MS = 800;
+const DUREE_MESSAGE_MS = 8000;
+const MOT_DE_PASSE = 'secret1';
+const NOM_RENOMMAGE = 'Robotia';
+const ETAPE_EXPLORATION = 4;
+const PLANETES_PAR_ETAPE = {
+    7: ['cible'], 9: ['deux'], 10: ['deux'], 11: ['deux'], 12: ['mere'],
+    13: ['deux'], 14: ['deux'], 19: ['deux', 'trois'], 20: ['deux', 'trois'],
+};
+const TYPES_PAR_ETAPE = {
+    4: ['reconnaissance'],
+    7: ['fregate', 'barge', 'troupe', 'chasseur'],
+    9: ['reconnaissance'],
+    10: ['chasseur'],
+    11: ['fregate', 'barge', 'troupe', 'chasseur', 'bombardier'],
+    12: ['fregate', 'barge', 'troupe', 'chasseur'],
+    13: ['transport_perso'],
+    14: ['transport_perso'],
+    19: ['restrictor', 'chasseur'],
+    20: ['barge', 'troupe'],
+};
+
+const [base, commandeSql] = process.argv.slice(2);
+if (!base || !commandeSql) {
+    console.error('Usage: node tools/test-tuto.cjs <base url> "<mysql command prefix>"');
+    process.exit(2);
+}
+
+let echecs = 0;
+
+function sql(requete) {
+    const morceaux = commandeSql.split(' ');
+    return execFileSync(morceaux[0], morceaux.slice(1).concat(['-N', '-B', '-e', requete]), {encoding: 'utf8'}).trim();
+}
+
+function noter(etape, page, fleche, resultat) {
+    if (resultat.startsWith('FAIL')) {
+        echecs++;
+    }
+    console.log(String(etape).padStart(5) + ' | ' + page.padEnd(16) + ' | ' + fleche.padEnd(60) + ' | ' + resultat);
+}
+
+function planetesDuTuto(idJoueur) {
+    const voisin = sql('SELECT id_systeme_voisin FROM joueur WHERE id=' + idJoueur);
+    const planetes = {mere: sql('SELECT id FROM planete WHERE gouverneur=' + idJoueur + ' ORDER BY id LIMIT 1')};
+    if (voisin !== 'NULL' && voisin !== '') {
+        const duSysteme = sql('SELECT id FROM planete WHERE id_systeme=' + voisin + ' ORDER BY id').split('\n');
+        planetes.cible = duSysteme[0];
+        planetes.deux = duSysteme[1];
+        planetes.trois = duSysteme[2] || duSysteme[1];
+    }
+    return planetes;
+}
+
+function trajetsEnCours(idJoueur) {
+    const lignes = sql('SELECT id, type, IFNULL(id_destination, 0), exploration FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND arrivee IS NOT NULL');
+    const trajets = new Map();
+    if (lignes === '') {
+        return trajets;
+    }
+    for (const ligne of lignes.split('\n')) {
+        const [id, type, destination, exploration] = ligne.split('\t');
+        trajets.set(id, {type: type, destination: destination, exploration: exploration === '1'});
+    }
+    return trajets;
+}
+
+function verifierNouveauxTrajets(etape, avant, apres, planetes) {
+    for (const [id, trajet] of apres) {
+        if (avant.has(id)) {
+            continue;
+        }
+        const types = TYPES_PAR_ETAPE[etape] || [];
+        if (!types.includes(trajet.type)) {
+            noter(etape, 'trajet', trajet.type + ' #' + id, 'FAIL : type non attendu à cette étape');
+            continue;
+        }
+        if (etape === ETAPE_EXPLORATION) {
+            noter(etape, 'trajet', trajet.type + ' en exploration', trajet.exploration ? 'ok' : 'FAIL : pas une exploration');
+            continue;
+        }
+        const attendues = (PLANETES_PAR_ETAPE[etape] || []).map((nom) => planetes[nom]);
+        const nomTrouve = Object.keys(planetes).find((nom) => planetes[nom] === trajet.destination) || 'planète ' + trajet.destination;
+        noter(etape, 'trajet', trajet.type + ' vers ' + nomTrouve, attendues.includes(trajet.destination) ? 'ok' : 'FAIL : attendu ' + PLANETES_PAR_ETAPE[etape].join(' ou '));
+    }
+}
+
+function avancerLeTemps(idJoueur) {
+    const passe = 'NOW() - INTERVAL 1 SECOND';
+    sql('UPDATE construction SET fin=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin > NOW()');
+    sql('UPDATE production SET fin=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin > NOW()');
+    sql('UPDATE vaisseau SET arrivee=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND arrivee > NOW()');
+    sql('UPDATE perso SET arrivee=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND arrivee > NOW()');
+    sql('UPDATE perso SET fin_diplomatie=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_diplomatie > NOW()');
+    sql('UPDATE perso SET fin_voyage_planetaire=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_voyage_planetaire > NOW()');
+}
+
+async function stabiliser(page) {
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.waitForTimeout(ATTENTE_STABLE_MS);
+}
+
+async function fermerFenetres(page, etape) {
+    for (;;) {
+        const titre = await page.evaluate(() => {
+            const information = document.querySelector('dialog.popin[open]');
+            if (information) {
+                information.querySelector('form[method="dialog"] button').click();
+                return information.getAttribute('aria-label') + ' (fermer)';
+            }
+            const fenetre = [...document.querySelectorAll('.md3-dialog')].find((noeud) => !noeud.hidden);
+            if (!fenetre) {
+                return null;
+            }
+            for (const classe of ['.rapport__resoudre', '.rapport__passer', '.rapport__fermer']) {
+                const bouton = fenetre.querySelector(classe);
+                if (bouton && !bouton.hidden) {
+                    bouton.click();
+                    return fenetre.getAttribute('aria-label') + ' (' + classe.replace('.rapport__', '') + ')';
+                }
+            }
+            return fenetre.getAttribute('aria-label') + ' (sans bouton)';
+        });
+        if (titre === null) {
+            return;
+        }
+        if (titre.endsWith('(sans bouton)')) {
+            noter(etape, 'fenêtre', titre, 'FAIL : fenêtre sans bouton pour la fermer');
+            return;
+        }
+        if (titre.endsWith('(fermer)')) {
+            noter(etape, 'fenêtre', titre.replace(' (fermer)', ''), 'vue');
+        }
+        await page.waitForTimeout(ATTENTE_STABLE_MS);
+    }
+}
+
+// Takes the element right under the arrow tip, as a player would, then checks it is what the page asks for.
+async function lireFleche(page) {
+    return page.evaluate(() => {
+        const principale = document.querySelector('main.md3-page');
+        const fleche = document.querySelector('.tuto-fleche');
+        if (!principale || !fleche) {
+            return null;
+        }
+        const rectangle = fleche.getBoundingClientRect();
+        const versLeHaut = fleche.classList.contains('tuto-fleche--vers-le-haut');
+        const x = rectangle.left + rectangle.width / 2;
+        const y = versLeHaut ? rectangle.top - 4 : rectangle.bottom + 4;
+        const touche = document.elementsFromPoint(x, y).find((noeud) => !noeud.classList.contains('tuto-fleche'));
+        if (!touche) {
+            return {erreur: 'la pointe de la flèche ne touche rien'};
+        }
+        if (touche.closest('.messages')) {
+            return {masquee: 'message temporaire'};
+        }
+        const cible = touche.closest('[data-tuto], a[href], button, input');
+        if (!cible) {
+            return {erreur: 'la flèche vise ' + touche.tagName.toLowerCase() + '.' + touche.className + ', rien de cliquable'};
+        }
+        const cles = (principale.dataset.tutoCible || '').split(' ').filter((cle) => cle !== '');
+        const clesCible = (cible.getAttribute('data-tuto') || '').split(' ');
+        const lienDuMenu = principale.dataset.tutoMenu && cible.getAttribute('href') === '?p=' + principale.dataset.tutoMenu;
+        const attendue = lienDuMenu || clesCible.some((cle) => cles.includes(cle));
+        cible.setAttribute('data-robot-cible', '1');
+        return {
+            description: cible.tagName.toLowerCase() + ' ' + (cible.getAttribute('data-tuto') || cible.getAttribute('href') || '') + (cible.disabled ? ' (grisé)' : ''),
+            attendue: attendue,
+            nombre: cible.type === 'number',
+            requis: principale.dataset.tutoRequis ? Number(principale.dataset.tutoRequis) : null,
+            maximum: cible.type === 'number' ? Number(cible.max) : null,
+            grise: cible.disabled,
+        };
+    });
+}
+
+async function agir(page, fleche) {
+    const cible = page.locator('[data-robot-cible="1"]').first();
+    if (fleche.nombre) {
+        const valeur = fleche.requis === null ? fleche.maximum : Math.min(fleche.requis, fleche.maximum);
+        await cible.fill(String(valeur));
+        await cible.dispatchEvent('input');
+        await cible.dispatchEvent('change');
+    } else {
+        const champNom = await cible.evaluate((noeud) => {
+            const champ = noeud.form ? noeud.form.querySelector('input.md3-text[name="nom"]') : null;
+            return champ !== null && champ.closest('[data-panneau]') !== null;
+        });
+        if (champNom) {
+            await cible.evaluate((noeud, nom) => {
+                noeud.form.querySelector('input.md3-text[name="nom"]').value = nom;
+            }, NOM_RENOMMAGE);
+        }
+        await cible.click();
+    }
+    await page.evaluate(() => {
+        const marque = document.querySelector('[data-robot-cible]');
+        if (marque) {
+            marque.removeAttribute('data-robot-cible');
+        }
+    });
+    await stabiliser(page);
+}
+
+async function main() {
+    const navigateur = await chromium.launch({channel: 'chrome', args: ['--mute-audio']});
+    const contexte = await navigateur.newContext({viewport: {width: 1400, height: 900}, reducedMotion: 'reduce'});
+    await contexte.addInitScript(() => {
+        localStorage.setItem('musique_muet', '1');
+    });
+    const page = await contexte.newPage();
+    page.on('pageerror', (erreur) => noter('-', 'js', erreur.message.slice(0, 60), 'FAIL : erreur JS'));
+    page.on('response', (reponse) => {
+        if (reponse.status() >= 500) {
+            noter('-', 'http', reponse.url().replace(base, '').slice(0, 60), 'FAIL : HTTP ' + reponse.status());
+        }
+    });
+
+    const nom = 'Robot' + Date.now().toString().slice(-6);
+    await page.goto(base + '?p=inscription');
+    await page.fill('#nom', nom);
+    await page.fill('#mdp', MOT_DE_PASSE);
+    await page.locator('input[name="camp"]').first().check();
+    await page.locator('form[action="index.php?p=inscrire"] [type="submit"]').click();
+    await stabiliser(page);
+    const idJoueur = sql("SELECT id FROM joueur WHERE nom='" + nom + "'");
+    if (idJoueur === '') {
+        console.error('Inscription impossible pour ' + nom);
+        process.exit(1);
+    }
+    console.log('joueur ' + nom + ' (#' + idJoueur + ')');
+    console.log('étape | page             | flèche' + ' '.repeat(54) + ' | résultat');
+    await page.goto(base + '?p=tableauBord');
+    await stabiliser(page);
+
+    let sansFleche = 0;
+    const repetitions = new Map();
+    for (let action = 0; action < ACTIONS_MAXIMUM; action++) {
+        const etape = Number(sql('SELECT etape_tuto FROM joueur WHERE id=' + idJoueur));
+        if (etape >= ETAPE_FIN) {
+            noter(etape, 'fin', 'tutoriel terminé', 'ok');
+            break;
+        }
+        await fermerFenetres(page, etape);
+        await page.waitForSelector('.tuto-fleche', {timeout: ATTENTE_FLECHE_MS}).catch(() => {});
+        await page.waitForTimeout(ATTENTE_DEFILEMENT_MS);
+        let fleche = await lireFleche(page);
+        if (fleche !== null && fleche.masquee) {
+            await page.waitForTimeout(DUREE_MESSAGE_MS);
+            fleche = await lireFleche(page);
+        }
+        const nomPage = new URL(page.url()).searchParams.get('p') || 'accueil';
+        if (fleche === null) {
+            sansFleche++;
+            if (sansFleche > AVANCES_SANS_FLECHE_MAXIMUM) {
+                noter(etape, nomPage, 'aucune flèche', 'FAIL : tuto bloqué, plus rien à suivre');
+                break;
+            }
+            avancerLeTemps(idJoueur);
+            await page.goto(base + '?p=tableauBord');
+            await stabiliser(page);
+            continue;
+        }
+        sansFleche = 0;
+        if (fleche.erreur) {
+            noter(etape, nomPage, '?', 'FAIL : ' + fleche.erreur);
+            break;
+        }
+        if (fleche.masquee) {
+            noter(etape, nomPage, '?', 'FAIL : cible encore sous un ' + fleche.masquee);
+            break;
+        }
+        let resultat = 'ok';
+        if (fleche.grise) {
+            resultat = 'FAIL : la flèche vise un élément grisé';
+        } else if (!fleche.attendue) {
+            resultat = 'FAIL : la flèche vise un élément que l\'étape ne demande pas';
+        }
+        const action = etape + '|' + nomPage + '|' + fleche.description;
+        repetitions.set(action, (repetitions.get(action) || 0) + 1);
+        if (repetitions.get(action) > REPETITIONS_MAXIMUM) {
+            resultat = 'FAIL : même action répétée sans progrès, le tuto tourne en boucle';
+        }
+        noter(etape, nomPage, fleche.description, resultat);
+        if (resultat !== 'ok') {
+            break;
+        }
+        const planetes = planetesDuTuto(idJoueur);
+        const avant = trajetsEnCours(idJoueur);
+        await agir(page, fleche);
+        verifierNouveauxTrajets(etape, avant, trajetsEnCours(idJoueur), planetes);
+    }
+    const etapeFinale = Number(sql('SELECT etape_tuto FROM joueur WHERE id=' + idJoueur));
+    if (etapeFinale < ETAPE_FIN) {
+        noter(etapeFinale, '-', 'parcours interrompu', 'FAIL : tutoriel non terminé');
+    }
+    await navigateur.close();
+    console.log(echecs + ' échec(s)');
+    process.exit(echecs === 0 ? 0 : 1);
+}
+
+main();

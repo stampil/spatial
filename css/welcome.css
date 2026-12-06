@@ -1,0 +1,284 @@
+.frise {
+    --frise-ligne: 2px;
+    position: relative;
+    margin: 32px 0 16px;
+    padding-bottom: 8px;
+}
+
+.frise::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: var(--frise-ligne);
+    background: linear-gradient(to bottom, #E8A33D, #B28CFF 45%, #5EC8F2 70%, var(--md-sys-color-primary));
+    box-shadow: 0 0 12px rgba(178, 140, 255, 0.6);
+    content: '';
+    transform: translateX(-50%);
+}
+
+.frise__etape--terre,
+.frise__ere--terre {
+    --ere: #E8A33D;
+}
+
+.frise__etape--reflux,
+.frise__ere--reflux {
+    --ere: #B28CFF;
+}
+
+.frise__etape--etoiles,
+.frise__ere--etoiles {
+    --ere: #5EC8F2;
+}
+
+.frise__ere {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    margin: 32px auto 24px;
+    padding: 6px 20px;
+    border: 1px solid var(--ere);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface);
+    color: var(--ere);
+    font-size: var(--md-sys-typescale-title-medium-size);
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--ere) 40%, transparent);
+}
+
+.frise__etape {
+    position: relative;
+    display: flex;
+    justify-content: flex-start;
+    width: 50%;
+    margin-bottom: 32px;
+    padding-right: 40px;
+    box-sizing: border-box;
+}
+
+.frise__etape--droite {
+    margin-left: 50%;
+    padding-right: 0;
+    padding-left: 40px;
+}
+
+.frise__etape::after {
+    position: absolute;
+    top: 28px;
+    right: -9px;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 3px solid var(--ere);
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface);
+    box-shadow: 0 0 14px var(--ere);
+    content: '';
+}
+
+.frise__etape--droite::after {
+    right: auto;
+    left: -9px;
+}
+
+.frise__carte {
+    overflow: hidden;
+    width: 100%;
+    border: 1px solid color-mix(in srgb, var(--ere) 35%, transparent);
+    border-radius: var(--md-sys-shape-corner-large, 16px);
+    background: var(--md-sys-color-surface-container);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.4s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.frise__carte:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 24px color-mix(in srgb, var(--ere) 30%, transparent);
+}
+
+.frise__image {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background:
+        radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--ere) 55%, transparent), transparent 60%),
+        linear-gradient(135deg, color-mix(in srgb, var(--ere) 30%, #141218), #141218);
+    background-position: center;
+    background-size: cover;
+}
+
+.frise__image::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(20, 18, 24, 0.85), transparent 60%);
+    content: '';
+}
+
+.frise__date {
+    position: absolute;
+    bottom: 10px;
+    left: 16px;
+    z-index: 1;
+    color: #FFFFFF;
+    font-size: 2.25rem;
+    font-weight: 500;
+    line-height: 1;
+    text-shadow: 0 0 18px var(--ere), 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.frise__corps {
+    padding: 16px 20px 20px;
+}
+
+.frise__titre {
+    margin: 0 0 8px;
+    color: var(--ere);
+    font-size: var(--md-sys-typescale-title-large-size);
+    font-weight: 500;
+}
+
+.frise__texte {
+    margin: 0 0 12px;
+    color: var(--md-sys-color-on-surface-variant);
+    line-height: var(--md-sys-typescale-body-large-line-height);
+}
+
+.frise__etape--jeu .frise__carte {
+    border-color: var(--md-sys-color-primary);
+    box-shadow: 0 0 32px color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+}
+
+.frise--animee .frise__etape {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateX(-64px) scale(0.96);
+    transition: opacity 0.8s cubic-bezier(0.05, 0.7, 0.1, 1), filter 0.8s cubic-bezier(0.05, 0.7, 0.1, 1), transform 0.8s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.frise--animee .frise__etape--droite {
+    transform: translateX(64px) scale(0.96);
+}
+
+.frise--animee .frise__etape--visible {
+    opacity: 1;
+    filter: none;
+    transform: none;
+}
+
+.frise--animee .frise__etape::after {
+    transform: scale(0.4);
+    transition: transform 0.6s cubic-bezier(0.2, 0, 0, 1) 0.2s, box-shadow 0.6s cubic-bezier(0.2, 0, 0, 1) 0.2s;
+}
+
+.frise--animee .frise__etape--visible::after {
+    transform: scale(1);
+    box-shadow: 0 0 18px var(--ere), 0 0 36px var(--ere);
+}
+
+.frise__progression {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 4px;
+    height: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: linear-gradient(to bottom, #E8A33D, #B28CFF 45%, #5EC8F2 70%, #FFFFFF);
+    box-shadow: 0 0 16px #B28CFF, 0 0 32px #5EC8F2;
+    transform: translateX(-50%);
+}
+
+.ciel {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ciel__couche,
+.ciel__nebuleuse {
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat;
+}
+
+.ciel__nebuleuse {
+    background:
+        radial-gradient(ellipse 60% 40% at 20% 30%, rgba(178, 140, 255, 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 35% at 80% 70%, rgba(94, 200, 242, 0.14), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 60% 15%, rgba(232, 163, 61, 0.10), transparent 70%);
+    background-size: 100% 200vh;
+}
+
+.ciel__couche--lointaine {
+    background-image:
+        radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(1px 1px at 120px 90px, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1px 1px at 200px 160px, rgba(200, 220, 255, 0.6), transparent),
+        radial-gradient(1px 1px at 60px 200px, rgba(255, 255, 255, 0.4), transparent),
+        radial-gradient(1px 1px at 170px 20px, rgba(255, 240, 220, 0.5), transparent);
+    background-size: 240px 240px;
+}
+
+.ciel__couche--moyenne {
+    background-image:
+        radial-gradient(1.5px 1.5px at 50px 80px, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 260px 40px, rgba(190, 210, 255, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 180px 300px, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(1.5px 1.5px at 330px 220px, rgba(255, 230, 200, 0.7), transparent);
+    background-size: 380px 380px;
+}
+
+.ciel__couche--proche {
+    background-image:
+        radial-gradient(2px 2px at 100px 150px, #FFFFFF, transparent),
+        radial-gradient(2.5px 2.5px at 420px 60px, rgba(180, 220, 255, 0.95), transparent),
+        radial-gradient(2px 2px at 300px 460px, rgba(255, 255, 255, 0.9), transparent);
+    background-size: 560px 560px;
+}
+
+@media (max-width: 719px) {
+    .frise::before {
+        left: 9px;
+    }
+
+    .frise__ere {
+        margin-left: 0;
+    }
+
+    .frise__etape,
+    .frise__etape--droite {
+        width: 100%;
+        margin-left: 0;
+        padding-right: 0;
+        padding-left: 32px;
+    }
+
+    .frise__etape::after,
+    .frise__etape--droite::after {
+        right: auto;
+        left: 0;
+    }
+}
+
+@media (max-width: 719px) {
+    .frise__progression {
+        left: 9px;
+    }
+
+    .frise--animee .frise__etape--droite:not(.frise__etape--visible) {
+        transform: translateX(-64px) scale(0.96);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .frise--animee .frise__etape,
+    .frise--animee .frise__etape::after {
+        opacity: 1;
+        filter: none;
+        transform: none;
+        transition: none;
+    }
+}
