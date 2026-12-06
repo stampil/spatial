@@ -11,16 +11,17 @@ class Tuto {
     const ETAPE_ASSAUT = 8;
     const ETAPE_ANALYSE = 9;
     const ETAPE_ORBITE = 10;
-    const ETAPE_ASSASSIN = 11;
-    const ETAPE_SABOTAGE = 12;
-    const ETAPE_HEROS = 13;
-    const ETAPE_BONUS = 14;
-    const ETAPE_DEMOLITION = 15;
-    const ETAPE_MENACE = 16;
-    const ETAPE_RESTRICTOR = 17;
-    const ETAPE_CONQUETE = 18;
-    const ETAPE_NOMMER = 19;
-    const ETAPE_FERMES = 20;
+    const ETAPE_BOMBARDEMENT = 11;
+    const ETAPE_ASSASSIN = 12;
+    const ETAPE_SABOTAGE = 13;
+    const ETAPE_HEROS = 14;
+    const ETAPE_BONUS = 15;
+    const ETAPE_DEMOLITION = 16;
+    const ETAPE_MENACE = 17;
+    const ETAPE_RESTRICTOR = 18;
+    const ETAPE_CONQUETE = 19;
+    const ETAPE_NOMMER = 20;
+    const ETAPE_FERMES = 21;
     const ETAPES_A_VALIDER = array(self::ETAPE_BONUS, self::ETAPE_DEMOLITION);
     const PRIME_HEROS = 350;
     const PRIME_CREDITS = 800;
@@ -42,7 +43,6 @@ class Tuto {
     const CLE_VOYAGER = 'voyager-';
     const CLE_PLANETE = 'planete-';
     const CLE_FICHE = 'planete-fiche';
-    const CLE_VOYAGER_ICI = 'voyager-ici';
     const CLE_VOYAGER_FLOTTE = 'voyager-flotte';
     const CLE_PERSO = 'perso-';
     const CLE_COMPRENDRE = 'comprendre';
@@ -166,8 +166,12 @@ class Tuto {
     }
 
     private static function trajetVersLaCibleEnCours(Joueur $joueur): bool {
+        return self::trajetEnCoursVers($joueur, self::planeteCible($joueur));
+    }
+
+    private static function trajetEnCoursVers(Joueur $joueur, Planete $destination): bool {
         $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_destination=? AND exploration=0 AND arrivee IS NOT NULL";
-        return (int) MyPDO::getInstance()->query($query,$joueur->id,self::planeteCible($joueur)->id)[0]->nombre > 0;
+        return (int) MyPDO::getInstance()->query($query,$joueur->id,$destination->id)[0]->nombre > 0;
     }
 
     private static function attendUneExplication(Joueur $joueur): bool {
@@ -253,6 +257,12 @@ class Tuto {
                 }
                 $deux = self::planeteDeux($joueur);
                 return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::CHASSEUR, 'Envoyer les chasseurs sur '.$deux->nom)), $deux);
+            case self::ETAPE_BOMBARDEMENT:
+                $deux = self::planeteDeux($joueur);
+                if(self::trajetEnCoursVers($joueur, $deux)){
+                    return array();
+                }
+                return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_FLOTTE, 'Envoyer la flotte bombarder '.$deux->nom)), $deux);
             case self::ETAPE_ASSASSIN:
                 return self::routeDAssassin($joueur, $mere);
             case self::ETAPE_SABOTAGE:
@@ -277,7 +287,7 @@ class Tuto {
 
     private static function routeVersLaCarte(array $route, ?Planete $cible): array {
         if($cible !== null){
-            array_push($route, self::niveau('carte', self::CLE_VOYAGER_ICI.' '.self::CLE_PLANETE.$cible->id.' systeme-'.$cible->id_systeme));
+            array_push($route, self::niveau('carte', self::CLE_PLANETE.$cible->id.' systeme-'.$cible->id_systeme));
         }
         return $route;
     }
@@ -577,7 +587,7 @@ class Tuto {
         }
         elseif($etape === self::ETAPE_ASSASSIN){
             $joueur->crediter(self::PRIME_ASSASSIN);
-            Tools::addMessage('Tutoriel : orbite dégagée, prime de '.self::PRIME_ASSASSIN.' '.__('credit', 'credits', self::PRIME_ASSASSIN).' pour un assassin et un transport.');
+            Tools::addMessage('Tutoriel : défense détruite, prime de '.self::PRIME_ASSASSIN.' '.__('credit', 'credits', self::PRIME_ASSASSIN).' pour un assassin et un transport.');
         }
         elseif($etape === Joueur::TUTO_END_STEP){
             MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET fin_tuto=? WHERE id=?",Tools::now(),$joueur->id);
@@ -606,6 +616,9 @@ class Tuto {
                 return Analyse::derniere($joueur->id, self::planeteDeux($joueur)->id) !== null;
             case self::ETAPE_ORBITE:
                 return array_sum(Combat::defenseurs(self::planeteDeux($joueur))) === 0;
+            case self::ETAPE_BOMBARDEMENT:
+                $deux = self::planeteDeux($joueur);
+                return $deux->bouclier + $deux->canon === 0;
             case self::ETAPE_ASSASSIN:
                 return self::planeteDeux($joueur)->pnj_endurance === null;
             case self::ETAPE_SABOTAGE:
@@ -682,6 +695,8 @@ class Tuto {
                 return 'Reconnaître la planète voisine';
             case self::ETAPE_ORBITE:
                 return 'Dégager l\'orbite';
+            case self::ETAPE_BOMBARDEMENT:
+                return 'Bombarder la défense';
             case self::ETAPE_ASSASSIN:
                 return 'Assassiner le gouverneur';
             case self::ETAPE_SABOTAGE:
@@ -730,16 +745,19 @@ class Tuto {
                 if(self::explicationEnAttente($joueur)){
                     return 'Le trajet vers '.self::planeteCible($joueur)->getNom().' est long. Ouvrez le menu Carte pour le suivre en direct : votre flotte avance sur un trajet en pointillés entre les deux systèmes. En attendant : sans analyse par un vaisseau de reconnaissance ('.self::action('reconnaitre', 'Reconnaître').'), on ne sait pas si une planète est protégée par un bouclier et un canon, ni si des flottes la gardent en orbite. Si elle en a, vous devrez les combattre avant de pouvoir débarquer.';
                 }
-                return 'Dans le menu Flottes, ouvrez '.self::action('embarquer', 'Embarquer').' sur la barge de votre flotte : réglez le curseur des troupes sur '.self::TROUPES_REQUISES.' '.__('troupe', 'troupes', self::TROUPES_REQUISES).' et validez ; sur la frégate, réglez celui des chasseurs sur '.self::CHASSEURS_REQUIS.' et validez. Un seul bouton valide tous les curseurs du panneau, et un curseur laissé à 0 n\'embarque rien. Ensuite '.self::action('voyager', 'Voyager').' sur votre flotte : touchez le système voisin, puis la planète '.self::planeteCible($joueur)->getNom().', et '.self::action('voyager', 'Voyager ici').'. À l\'arrivée, la défense de la planète engage votre flotte automatiquement : le combat spatial n\'est plus un choix.';
+                return 'Dans le menu Flottes, ouvrez '.self::action('embarquer', 'Embarquer').' sur la barge de votre flotte : réglez le curseur des troupes sur '.self::TROUPES_REQUISES.' '.__('troupe', 'troupes', self::TROUPES_REQUISES).' et validez ; sur la frégate, réglez celui des chasseurs sur '.self::CHASSEURS_REQUIS.' et validez. Un seul bouton valide tous les curseurs du panneau, et un curseur laissé à 0 n\'embarque rien. Ensuite '.self::action('voyager', 'Voyager').' sur votre flotte : touchez le système voisin, puis la planète '.self::planeteCible($joueur)->getNom().' : le voyage part aussitôt. À l\'arrivée, la flotte pirate en orbite engage la vôtre automatiquement : le combat aérien n\'est pas un choix.';
             case self::ETAPE_ASSAUT:
-                return 'Votre flotte est arrivée : le combat contre la défense de '.self::planeteCible($joueur)->getNom().' s\'est déclenché tout seul, les chasseurs embarqués sur la frégate combattent avec elle. Le rapport de bataille s\'ouvre à l\'arrivée : "Résoudre" le déroule en direct. Pendant le tutoriel vous le gagnez d\'avance. Une fois la défense détruite, ouvrez la fiche de la planète ('.self::action('info', 'Fiche').' sur la carte) et '.self::action('debarquement', 'Débarquer').' les troupes de vos barges. Les troupes débarquées deviennent l\'armée d\'occupation : tant qu\'elles sont présentes, la révolte de la planète ne progresse plus. Si l\'assaut échoue, produisez de nouvelles troupes et recommencez.';
+                return 'Votre flotte est arrivée : le combat aérien contre la flotte pirate en orbite de '.self::planeteCible($joueur)->getNom().' s\'est déclenché tout seul, les chasseurs embarqués sur la frégate combattent avec elle. Le rapport de bataille s\'ouvre à l\'arrivée : "Résoudre" le déroule en direct. Pendant le tutoriel vous le gagnez d\'avance. Cette planète n\'a ni bouclier ni canon : une fois l\'orbite dégagée, ouvrez la fiche de la planète ('.self::action('info', 'Fiche').' sur la carte) et '.self::action('debarquement', 'Débarquer').' les troupes de vos barges. Les troupes débarquées deviennent l\'armée d\'occupation : tant qu\'elles sont présentes, la révolte de la planète ne progresse plus. Si l\'assaut échoue, produisez de nouvelles troupes et recommencez.';
             case self::ETAPE_ANALYSE:
                 $deux = self::planeteDeux($joueur);
                 return 'Planète capturée et tenue. Inutile de faire de la diplomatie ni de la rallier à votre cause : tant que votre garnison y reste, ses bâtiments produisent, avec un léger malus de temps ('.Planete::MALUS_OCCUPATION_POURCENT.' %). Si la garnison disparaît ou est détruite, la planète redevient neutre, élit un gouverneur une fois sur deux et reconstruit ses défenses. Place à la planète voisine '.($deux === null ? '' : $deux->getNom()).' : elle a un gouverneur. Envoyez-y votre vaisseau de reconnaissance (menu Flottes, '.self::action('reconnaitre', 'Reconnaître').') : une reconnaissance ne déclenche aucun combat (un joueur adverse peut pourtant l\'attaquer) et, à l\'arrivée, elle analyse la planète : garnison, vaisseaux en orbite, bâtiments et gouverneur, qui restaient inconnus.';
             case self::ETAPE_ORBITE:
-                return 'L\'analyse montre un gouverneur, un bouclier planétaire et seulement '.self::ORBITE_CHASSEURS.' chasseur en orbite. Les chasseurs de votre frégate sont à bord : dans le menu Flottes, ouvrez '.self::action('decharger', 'Débarquer').' sur la frégate, poussez le curseur des chasseurs au maximum et validez : ils descendent de la frégate. Dans un même système, les vaisseaux légers peuvent se déplacer seuls : envoyez uniquement les chasseurs sur la planète voisine ('.self::action('voyager', 'Voyager').'), l\'arrivée déclenche le combat. Une orbite vide réduit fortement les chances que l\'espion se fasse attraper : chaque vaisseau en orbite retire '.Perso::PENALITE_ORBITE_PAR_VAISSEAU_POURCENT.' % à ses chances.';
+                return 'L\'analyse montre un gouverneur, un bouclier planétaire et seulement '.self::ORBITE_CHASSEURS.' chasseur en orbite. Les chasseurs de votre frégate sont à bord : dans le menu Flottes, ouvrez '.self::action('decharger', 'Débarquer').' sur la frégate, poussez le curseur des chasseurs au maximum et validez : ils descendent de la frégate. Dans un même système, les vaisseaux légers peuvent se déplacer seuls : envoyez uniquement les chasseurs sur la planète voisine ('.self::action('voyager', 'Voyager').'), l\'arrivée déclenche le combat aérien. Les chasseurs ne combattent que dans l\'espace : ils ne touchent ni au bouclier ni au canon de la planète. Une orbite vide réduit fortement les chances que l\'espion se fasse attraper : chaque vaisseau en orbite retire '.Perso::PENALITE_ORBITE_PAR_VAISSEAU_POURCENT.' % à ses chances.';
+            case self::ETAPE_BOMBARDEMENT:
+                $deux = self::planeteDeux($joueur);
+                return 'Vous dominez l\'espace aérien de '.$deux->getNom().', mais son bouclier et son canon sont intacts : le combat aérien ne les touche pas. Seuls les gros vaisseaux (frégate, capital, Restrictor) les bombardent, et seulement une fois l\'espace dominé. C\'est risqué : à chaque frappe, tant qu\'il n\'est pas détruit, le canon riposte avec '.Combat::RIPOSTE_CANON_MULTIPLICATEUR.' fois sa valeur en dégâts. Menu Flottes : '.self::action('voyager', 'Voyager').' sur votre flotte, puis touchez '.$deux->getNom().' sur la carte. Pendant le tutoriel, la riposte ne détruit rien.';
             case self::ETAPE_ASSASSIN:
-                return 'Orbite dégagée. Tant qu\'un gouverneur est en place, on ne peut ni gouverner la planète ni baisser sa révolte : il faut l\'éliminer. Recrutez un assassin à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_ASSASSIN]['prix'].' cr), produisez un transport personnel, faites-y monter l\'assassin (sa fiche, '.self::action('embarquer', 'Monter dans un transport').'), envoyez le transport sur la planète voisine ('.self::action('voyager', 'Voyager').', même système), puis '.self::action('assassin', 'Assassiner').' le gouverneur depuis la fiche de l\'assassin.';
+                return 'Défense détruite. Tant qu\'un gouverneur est en place, on ne peut ni gouverner la planète ni baisser sa révolte : il faut l\'éliminer. Recrutez un assassin à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_ASSASSIN]['prix'].' cr), produisez un transport personnel, faites-y monter l\'assassin (sa fiche, '.self::action('embarquer', 'Monter dans un transport').'), envoyez le transport sur la planète voisine ('.self::action('voyager', 'Voyager').', même système), puis '.self::action('assassin', 'Assassiner').' le gouverneur depuis la fiche de l\'assassin.';
             case self::ETAPE_SABOTAGE:
                 return 'Le gouverneur est éliminé, mais le bouclier planétaire interdit encore tout débarquement de troupes : tant qu\'il existe, la flotte ne peut pas débarquer. Les espions peuvent saboter les bâtiments : sur la fiche de l\'assassin, '.self::action('saboter', 'Saboter').' le bouclier planétaire.';
             case self::ETAPE_HEROS:

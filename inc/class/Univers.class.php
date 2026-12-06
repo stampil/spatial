@@ -18,8 +18,7 @@ class Univers {
 
     const CAMPS_DECOUVERTE = array(Camp::PIRATES, null);
 
-    const TUTO_BOUCLIER = 5;
-    const TUTO_CANON = 5;
+    const TUTO_CHASSEURS_PIRATES = 2;
     const TUTO_TROUPES = 1;
 
     public static function estPeuple(): bool {
@@ -32,8 +31,8 @@ class Univers {
         $ancre = $depart === null ? null : array($depart->x, $depart->y);
         $Systeme = new Systeme(Systeme::create(false, Systeme::positionLibre($ancre)));
         Planete::fillSystemeIA($Systeme, array(Camp::PIRATES, null), Camp::PIRATES);
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=?, canon=?, troupes=?, flotte_ia=0, pnj_endurance=NULL, nb_bouclier_planetaire=0, nb_canon_orbital=0 WHERE id_systeme=? ORDER BY id LIMIT 1";
-        MyPDO::getInstance()->query($query,self::TUTO_BOUCLIER,self::TUTO_CANON,self::TUTO_TROUPES,$Systeme->id);
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=0, canon=0, troupes=?, flotte_ia=?, pnj_endurance=NULL, nb_bouclier_planetaire=0, nb_canon_orbital=0 WHERE id_systeme=? ORDER BY id LIMIT 1";
+        MyPDO::getInstance()->query($query,self::TUTO_TROUPES,self::TUTO_CHASSEURS_PIRATES,$Systeme->id);
         $query = "UPDATE " . MyPDO::DB_FLAG . "joueur SET id_systeme_voisin=? WHERE id=?";
         MyPDO::getInstance()->query($query,$Systeme->id,$joueur->id);
         $joueur->id_systeme_voisin = $Systeme->id;

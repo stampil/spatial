@@ -72,6 +72,10 @@ main.md3-page > .mission {
     outline: none;
 }
 
+.carte--voyage .carte__planete {
+    cursor: crosshair;
+}
+
 .carte__disque {
     stroke: #FFFFFF;
     stroke-width: 1.5;

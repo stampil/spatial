@@ -984,7 +984,8 @@
 }
 
 .curseur__piste {
-    flex: 1 1 120px;
+    --curseur-pas: 48px;
+    flex: 0 1 calc(max(var(--crans), 1) * var(--curseur-pas));
     min-width: 0;
     height: 44px;
     margin: 0;
@@ -1076,6 +1077,11 @@
 .flotte-creation .case-flotte {
     display: inline-flex;
     align-items: center;
+}
+
+.flotte-creation label.ligne-jeu__info {
+    flex: 1;
+    cursor: pointer;
 }
 
 .icone--image {

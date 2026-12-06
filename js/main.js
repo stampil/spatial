@@ -247,7 +247,7 @@ $(function(){
 
     $(document).on('click', '[data-flotte-creer]', function() {
         var section = $(this).closest('.panneau');
-        section.addClass('flotte-creation');
+        section.addClass('flotte-creation').find('.case-flotte input').prop('checked', false);
         majCreationFlotte(section);
     });
     $(document).on('click', '[data-flotte-annuler]', function() {

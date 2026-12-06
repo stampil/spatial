@@ -39,6 +39,8 @@
     const ADRESSE_PLANETE = '?p=affichePlanete&id_planete=';
     const CLE_ETOILE = 'etoile';
     const CLASSE_CACHEE = 'carte__monde--cache';
+    const CLASSE_VOYAGE = 'carte--voyage';
+    const CLASSE_BANDEAU_ERREUR = 'carte__bandeau--erreur';
     const ECHELLE_SYSTEME_MAX = 3;
     const RAYON_LUEUR_ETOILE = 56;
     const ETOILE_COEUR = 0.15;
@@ -138,12 +140,6 @@
         return noeud;
     }
 
-    function boutonVoyager(action) {
-        const noeud = document.getElementById('carte-modele-voyager').content.firstElementChild.cloneNode(true);
-        noeud.addEventListener('click', () => action(noeud));
-        return noeud;
-    }
-
     function envoyer(adresse, champs, declencheur) {
         if (envoiEnCours) {
             return;
@@ -164,7 +160,7 @@
             window.Occupation.liberer(declencheur);
             document.dispatchEvent(new Event('sante-verifier'));
             bandeauTexte.textContent = MESSAGE_ECHEC_ENVOI_AVANT + erreur.message + MESSAGE_ECHEC_ENVOI_APRES;
-            bandeau.classList.add('carte__bandeau--erreur');
+            bandeau.classList.add(CLASSE_BANDEAU_ERREUR);
             bandeauSuite.hidden = true;
         });
     }
@@ -414,7 +410,7 @@
         return secondes;
     }
 
-    function confirmerOrdre(planeteId, declencheur) {
+    function confirmerOrdre(planeteId) {
         const champs = {depart: ordre.planete, destination: planeteId, 'flotte[]': ordre.flottes.map((flotte) => flotte.id)};
         if (ordre.vaisseau) {
             champs.vaisseau = ordre.vaisseau;
@@ -425,7 +421,7 @@
                 }
             });
         }
-        envoyer('?p=deplacer', champs, declencheur);
+        envoyer('?p=deplacer', champs, null);
     }
 
     function lienFiche(planeteId) {
@@ -436,34 +432,62 @@
 
     function ouvrirPlanete(planete, systeme) {
         marquerPlanete(planete.id);
-        const voyage = ordre !== null && planete.id !== ordre.planete;
-        let sousTitre = planete.statut;
-        const actions = [lienFiche(planete.id)];
-        if (voyage) {
-            const duree = systeme.id === ordre.systeme ? secondesDeOrdre('secondesLocales', planete.id) : secondesDeOrdre('secondes', systeme.id);
-            sousTitre = planete.statut + ' · trajet : ' + formaterDuree(duree);
-            const bouton = boutonVoyager((noeud) => confirmerOrdre(planete.id, noeud));
-            bouton.setAttribute('data-tuto', 'voyager-ici');
-            actions.push(bouton);
-        }
-        ouvrirFeuille(planete.nom, sousTitre, planete.couleur);
+        ouvrirFeuille(planete.nom, planete.statut, planete.couleur);
         feuilleCorps.appendChild(creer('div', {classe: 'md3-row carte__ligne'}, [
             creer('span', {texte: systeme.nom}),
-            creer('span', {classe: 'carte__actions'}, actions)
+            creer('span', {classe: 'carte__actions'}, [lienFiche(planete.id)])
         ]));
+    }
+
+    function estDestination(planete) {
+        return ordre !== null && planete.id !== ordre.planete;
+    }
+
+    function montrerTrajet(planete, systeme) {
+        if (!estDestination(planete) || envoiEnCours || bandeau.classList.contains(CLASSE_BANDEAU_ERREUR)) {
+            return;
+        }
+        const duree = systeme.id === ordre.systeme ? secondesDeOrdre('secondesLocales', planete.id) : secondesDeOrdre('secondes', systeme.id);
+        bandeauTexte.textContent = ordre.libelle + ' → ' + planete.nom + ' · trajet : ' + formaterDuree(duree);
+        bandeauSuite.hidden = true;
+    }
+
+    function cacherTrajet() {
+        if (ordre === null || envoiEnCours || bandeau.classList.contains(CLASSE_BANDEAU_ERREUR)) {
+            return;
+        }
+        bandeauTexte.textContent = ordre.libelle;
+        bandeauSuite.hidden = false;
+    }
+
+    function choisirPlanete(planete, systeme) {
+        if (!estDestination(planete)) {
+            ouvrirPlanete(planete, systeme);
+            return;
+        }
+        if (envoiEnCours) {
+            return;
+        }
+        marquerPlanete(planete.id);
+        bandeau.classList.remove(CLASSE_BANDEAU_ERREUR);
+        bandeauTexte.textContent = ordre.libelle + ' : départ vers ' + planete.nom + '…';
+        bandeauSuite.hidden = true;
+        confirmerOrdre(planete.id);
     }
 
     function commencerOrdre(nouvelOrdre) {
         ordre = nouvelOrdre;
+        racine.classList.add(CLASSE_VOYAGE);
         fermerFeuille();
         bandeauTexte.textContent = ordre.libelle;
         bandeauSuite.hidden = false;
-        bandeau.classList.remove('carte__bandeau--erreur');
+        bandeau.classList.remove(CLASSE_BANDEAU_ERREUR);
         bandeau.hidden = false;
     }
 
     function annulerOrdre() {
         ordre = null;
+        racine.classList.remove(CLASSE_VOYAGE);
         bandeau.hidden = true;
         fermerFeuille();
     }
@@ -548,9 +572,13 @@
         groupe.addEventListener('keydown', (evenement) => {
             if (evenement.key === TOUCHE_ENTREE || evenement.key === TOUCHE_ESPACE) {
                 evenement.preventDefault();
-                ouvrirPlanete(planete, systeme);
+                choisirPlanete(planete, systeme);
             }
         });
+        groupe.addEventListener('pointerenter', () => montrerTrajet(planete, systeme));
+        groupe.addEventListener('focus', () => montrerTrajet(planete, systeme));
+        groupe.addEventListener('pointerleave', cacherTrajet);
+        groupe.addEventListener('blur', cacherTrajet);
         calquePlanetes.appendChild(groupe);
         noeudsPlanetes[planete.id] = groupe;
         adapter((echelle) => {
@@ -617,7 +645,7 @@
 
     function toucherPlanete(planeteId) {
         const systeme = systemes[systemeOuvert];
-        ouvrirPlanete(systeme.planetes.find((planete) => planete.id === planeteId), systeme);
+        choisirPlanete(systeme.planetes.find((planete) => planete.id === planeteId), systeme);
     }
 
     function nomDuSysteme(systemeId) {

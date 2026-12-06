@@ -6,18 +6,18 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
 ?>
 <div class="vaisseau-nomme" data-bloc>
     <div class="ligne-jeu">
-        <div class="ligne-jeu__info">
+        <<?= $avecCase ? 'label' : 'div' ?> class="ligne-jeu__info">
             <?php if($avecCase){ ?>
-            <label class="case-flotte"><input type="checkbox" form="creation-flotte-<?= $vaisseau->id_planete ?>" name="vaisseau[]" value="<?= $vaisseau->id ?>" aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte" /></label>
+            <span class="case-flotte"><input type="checkbox" form="creation-flotte-<?= $vaisseau->id_planete ?>" name="vaisseau[]" value="<?= $vaisseau->id ?>" aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte" /></span>
             <?php } ?>
             <?= Vue::visuelVaisseau($vaisseau->type, $Joueur->id_camp) ?>
-            <div>
+            <span>
                 <strong><?= htmlspecialchars($vaisseau->nom) ?></strong>
                 <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0){ continue; } ?>
                 <br><span class="md3-secondary"><?= Vaisseau::CATALOGUE[$typeEmbarque]['nom'] ?> <?= $embarques[$typeEmbarque] ?? 0 ?>/<?= $infos[$cle] ?></span>
                 <?php } ?>
-            </div>
-        </div>
+            </span>
+        </<?= $avecCase ? 'label' : 'div' ?>>
         <div class="actions-icones hors-creation">
             <?php if($avecVoyage){ ?>
             <?= Vue::lienIcone('?p=carte&ordre='.$vaisseau->id_planete.'&vaisseau='.$vaisseau->id, 'voyager', 'Voyager', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER.$vaisseau->type.'"') ?>

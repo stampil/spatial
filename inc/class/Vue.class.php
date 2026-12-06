@@ -16,6 +16,8 @@ class Vue {
     const DOSSIER_IMAGES = 'img';
     const EXTENSION_OBJET = 'png';
     const EXTENSION_FOND = 'jpg';
+    const CURSEUR_CRANS_MARQUES_MAX = 10;
+    const CURSEUR_ID_CRANS = 'curseur-crans-';
     const EMBLEMES = array(
         Camp::EMPIRE => '<polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><polygon points="24,13 34,29 14,29" fill="currentColor"/>',
         Camp::PIRATES => '<circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 14L34 34M34 14L14 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
@@ -143,9 +145,22 @@ class Vue {
     }
 
     public static function curseur(string $nom, int $minimum, int $maximum, int $valeur, string $libelle, string $attributs = ''): string {
+        static $numero = 0;
         $bornes = ' min="'.$minimum.'" max="'.$maximum.'" step="1" value="'.$valeur.'"'.($maximum === 0 ? ' disabled' : '');
-        return '<span class="curseur">'
-            .'<input type="range" class="curseur__piste" name="'.htmlspecialchars($nom).'"'.$bornes.' aria-label="'.htmlspecialchars($libelle).'" />'
+        $crans = $maximum - $minimum;
+        $marques = '';
+        $liste = '';
+        if($crans > 0 && $crans <= self::CURSEUR_CRANS_MARQUES_MAX){
+            $numero++;
+            $liste = ' list="'.self::CURSEUR_ID_CRANS.$numero.'"';
+            $marques = '<datalist id="'.self::CURSEUR_ID_CRANS.$numero.'">';
+            for($cran = $minimum; $cran <= $maximum; $cran++){
+                $marques .= '<option value="'.$cran.'"></option>';
+            }
+            $marques .= '</datalist>';
+        }
+        return '<span class="curseur" style="--crans:'.$crans.'">'
+            .'<input type="range" class="curseur__piste" name="'.htmlspecialchars($nom).'"'.$bornes.$liste.' aria-label="'.htmlspecialchars($libelle).'" />'.$marques
             .'<input type="number" class="md3-number curseur__valeur"'.$bornes.' inputmode="numeric" aria-label="'.htmlspecialchars($libelle).'"'.$attributs.' /><span class="curseur__maximum">/ '.$maximum.'</span>'
             .'</span>';
     }

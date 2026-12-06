@@ -26,7 +26,6 @@
         <div class="carte__feuille-corps" id="carte-feuille-corps"></div>
     </aside>
     <template id="carte-modele-fiche"><?= Vue::lienIcone('#', 'info', 'Fiche de la planète', false, '', ' data-tuto="planete-fiche"') ?></template>
-    <template id="carte-modele-voyager"><?= Vue::commandeIcone('voyager', 'Voyager ici') ?></template>
 </div>
 <?php
 $donnees = Carte::donnees($Joueur);
