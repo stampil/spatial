@@ -18,6 +18,7 @@ class Vue {
     const EXTENSION_FOND = 'jpg';
     const CURSEUR_CRANS_MARQUES_MAX = 10;
     const REPLI_REDUIRE = 'Réduire';
+    const CADRE_BANDEAU = 'cadre-datapad';
     const VIE_FAIBLE_POURCENT = 34;
     const VIE_MOYENNE_POURCENT = 67;
     const CURSEUR_ID_CRANS = 'curseur-crans-';
@@ -94,7 +95,11 @@ class Vue {
         if(!is_file($chemin)){
             return '';
         }
-        return '<div class="bandeau" style="background-image:url('.$chemin.')" aria-hidden="true"></div>';
+        $cadre = self::DOSSIER_IMAGES.'/'.self::CADRE_BANDEAU.'.'.self::EXTENSION_OBJET;
+        if(!is_file($cadre)){
+            return '<div class="bandeau" style="background-image:url('.$chemin.')" aria-hidden="true"></div>';
+        }
+        return '<div class="datapad" aria-hidden="true"><div class="datapad__ecran" style="background-image:url('.$chemin.')"></div><img class="datapad__cadre" src="'.$cadre.'" alt=""></div>';
     }
 
     public static function fond(string $nom): string {
