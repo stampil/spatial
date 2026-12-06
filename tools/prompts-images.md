@@ -175,6 +175,7 @@ Ces images sont affichées en bandeau large et bas (environ 3:1) en haut de chaq
 | `page-listeCamp` | `Wide 16:9 cinematic shot of three distinct fleets side by side in deep space, one ragged with red lights, one orderly blue-grey, one small and green, separated by dark space, the ships in the horizontal middle band.` |
 | `page-inscription` | `Wide 16:9 cinematic shot of a lone recruitment shuttle leaving a space station toward a distant glowing nebula, a feeling of departure and adventure, the shuttle in the horizontal middle band.` |
 | `page-connection` | `Wide 16:9 cinematic shot of a pilot's cockpit view looking out at a star field and a distant planet, soft instrument glow on the edges, calm mood, the horizon in the horizontal middle band.` |
+| `page-journal` | `Wide 16:9 cinematic shot of a ship's log room: a worn metal desk with a glowing data slate, a stack of hard-copy dispatches and a scrolling wall screen of plain light lines without readable text, a porthole showing distant stars, warm amber desk light against cool blue shadows, the desk in the horizontal middle band.` |
 
 ## Logos des camps : `logo-<camp>`
 
