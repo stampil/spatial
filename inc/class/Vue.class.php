@@ -97,10 +97,15 @@ class Vue {
         return '<div class="fond" style="background-image:url('.$chemin.')" aria-hidden="true"></div>';
     }
 
-    public static function boutonReset(): string {
-        return '<form class="reset" method="POST" action="?p='.RESET_PAGE.'" data-navigation onsubmit="return confirm('.htmlspecialchars(json_encode(RESET_CONFIRMATION, JSON_UNESCAPED_UNICODE), ENT_QUOTES).')">'
+    public static function boutonsReset(): string {
+        return self::boutonReset(RESET_SOLO_PAGE, RESET_SOLO_LABEL, RESET_SOLO_CONFIRMATION)
+            .self::boutonReset(RESET_PAGE, RESET_LABEL, RESET_CONFIRMATION);
+    }
+
+    private static function boutonReset(string $page, string $libelle, string $confirmation): string {
+        return '<form class="reset" method="POST" action="?p='.$page.'" data-navigation onsubmit="return confirm('.htmlspecialchars(json_encode($confirmation, JSON_UNESCAPED_UNICODE), ENT_QUOTES).')">'
             .csrfField()
-            .'<button type="submit" class="md3-nav-link md3-nav-link--bouton">'.RESET_LABEL.'</button></form>';
+            .'<button type="submit" class="md3-nav-link md3-nav-link--bouton">'.$libelle.'</button></form>';
     }
 
     public static function filAriane(array $etapes): string {

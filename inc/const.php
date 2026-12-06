@@ -35,8 +35,11 @@ const MENU_BAS = array('carte' => 'carte', 'listePlanete' => 'planetes', 'listeV
 const MENU_ICON_LABEL = 'Menu';
 const RESET_PAGE = 'reset';
 const RESET_NUMERO = 3;
-const RESET_LABEL = 'Reset '.RESET_NUMERO;
+const RESET_LABEL = 'Reset all '.RESET_NUMERO;
 const RESET_CONFIRMATION = 'Supprimer toutes les planètes, vaisseaux et persos, recréer l\'univers et relancer le tutoriel de chaque compte ? Les comptes sont conservés.';
+const RESET_SOLO_PAGE = 'resetSolo';
+const RESET_SOLO_LABEL = 'Reset solo';
+const RESET_SOLO_CONFIRMATION = 'Repartir de zéro avec ce compte ? Ses planètes, vaisseaux et persos sont perdus, le tutoriel recommence. Les autres comptes ne sont pas touchés.';
 const RESET_NOMS_AUTORISES = array('detrios', 'stampil', 'lord vartus');
 const RESET_REFUSE = 'Reset réservé aux administrateurs';
 const MUSIQUE_LABEL = 'Musique d\'ambiance';

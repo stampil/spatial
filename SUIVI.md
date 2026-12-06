@@ -3,17 +3,10 @@
 ## À faire
 
 - « revoit tes illustration de portail […] » puis « k k mais tu respecte mes instruction, c 1 gros portail qui aborbe 1 ogive  ! » (06/12) : le prompt `univers-portails` est réécrit avec un seul gros portail qui avale une seule ogive (nez dedans, traînée dehors). À intégrer en `img/univers/portails.jpg` au « k ».
-- « pour les compte que je ti donné y a 2 reset : reset solo ( seul ce compte repart de zero ) et reset all, l'ensemble des compte » (06/12). Proposé, pour Detrios, Stampil et Lord Vartus seulement :
-  - deux boutons dans le menu : « Reset solo » et « Reset all 3 » (l'actuel « Reset 3 », inchangé) ;
-  - Reset solo supprime les persos, vaisseaux, flottes, productions, constructions, découvertes, analyses, menaces et le journal de ce compte, puis le relance comme une inscription neuve : crédits de départ, tutoriel au début, nouveau système de départ et nouveau voisin ;
-  - le compte, son mot de passe et ses connexions sont gardés ; il reste connecté et revient à l'accueil avec « Compte réinitialisé : le tutoriel recommence. » ;
-  - confirmation : « Repartir de zéro avec ce compte ? Ses planètes, vaisseaux et persos sont perdus, le tutoriel recommence. Les autres comptes ne sont pas touchés. »
 
 ## Questions en suspens
 
-- Reset solo : que deviennent les planètes que ce compte gouvernait, et ses deux anciens systèmes (départ et voisin) ?
-  - Recommandé : les planètes redeviennent neutres, sans gouverneur, et les deux anciens systèmes restent dans l'univers, sans propriétaire. Les autres joueurs qui y sont n'ont rien de cassé, mais l'univers garde deux systèmes de plus à chaque reset solo.
-  - Autre choix : supprimer ces deux systèmes et leurs planètes. L'univers reste propre, mais si un autre joueur y a des vaisseaux ou des persos, ils doivent être supprimés aussi.
+Aucune.
 
 ## Mis en pause
 

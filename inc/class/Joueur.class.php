@@ -30,6 +30,8 @@ class Joueur {
     const JETON_OCTETS = 32;
     const JETON_DUREE_SECONDES = 90 * 24 * 3600;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
+    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete');
+    const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
 
     private static int $credits_depart = 500;
     
@@ -60,10 +62,25 @@ class Joueur {
     }
 
     public static function repartirDeZero(): void{
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0, tuto_aneantie=0",self::$credits_depart);
         foreach(self::liste() as $ligne){
-            self::demarrer(new Joueur($ligne->id));
+            self::remettreAuDepart($ligne->id);
         }
+    }
+
+    public function repartirSeul(): string{
+        foreach(Planete::listeGouvernees($this->id) as $ligne){
+            (new Planete($ligne->id))->redevenirNeutre();
+        }
+        foreach(self::TABLES_DU_JOUEUR as $table){
+            $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . $table . " WHERE id_joueur=?",$this->id);
+        }
+        self::remettreAuDepart($this->id);
+        return self::MESSAGE_REPARTI_SEUL;
+    }
+
+    private static function remettreAuDepart(int $id): void{
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0, tuto_aneantie=0 WHERE id=?",self::$credits_depart,$id);
+        self::demarrer(new Joueur($id));
     }
 
     
