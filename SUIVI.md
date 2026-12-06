@@ -9,9 +9,16 @@
   - ce ne sont que des phrases d'ambiance : le résultat réel de la diplomatie reste celui du serveur ;
   - répartition : 3 phrases sur 5 de démarches, 1 pour le peuple, 1 de revers.
 
+- « fait un filtre de reconnaissnce d'insulte en anglais et francais et empeche les renommage d'etre grossier, ou tendancieux. a partir d'une planete 100% acquise 0 revolte et un gouverneur en place, on peut renommer la planete visible pour tout les joueur » (06/12). Proposé :
+  - filtre : une classe `Moderation` avec des listes de mots français et anglais (insultes, sexuel, haine et racisme, nazisme et terrorisme). Le nom est d'abord normalisé : minuscules, accents retirés, chiffres et symboles ramenés aux lettres (0→o, 1→i, 3→e, 4→a, 5→s, @→a, $→s), lettres répétées réduites, séparateurs ignorés (« c.o.n », « c o n »). Les mots courts ne sont bloqués qu'en mot entier, pour ne pas refuser « Conseil » ou « Scunthorpe » ; les mots longs et sans ambiguïté sont bloqués même collés à d'autres lettres ;
+  - appliqué à tous les renommages : planète, flotte, vaisseau ; message « Ce nom n'est pas accepté. » ;
+  - planète : le renommage, visible de tous, n'est possible que si le joueur gouverne la planète, qu'elle est à 0 % de révolte, qu'elle est « 100 % acquise » (voir question) et qu'un de ses persos est sur place (règle actuelle conservée) ; le bouton Renommer n'apparaît que dans ce cas, avec une info-bulle qui dit ce qui manque sinon.
+
 ## Questions en suspens
 
-Aucune.
+- « 100 % acquise » : je comprends « pas occupée ». Dans le code, une planète prise par la force reste « occupée » (tenue par des troupes, production ralentie) pour toujours ; seule une planète obtenue par diplomatie ne l'est pas. Avec cette lecture, une planète conquise par la force ne pourrait jamais être renommée. Est-ce voulu, ou « 100 % acquise » veut dire autre chose ?
+- Tutoriel : l'étape « Nommer » fait renommer une planète tout juste conquise par la force, donc occupée et pas forcément à 0 % de révolte. Recommandé : lever les conditions d'acquisition et de révolte pendant le tutoriel (le filtre d'insultes reste actif).
+- Nom de joueur à l'inscription : il est vu de tous aussi. Recommandé : lui appliquer le même filtre.
 
 ## Mis en pause
 
