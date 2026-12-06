@@ -2,10 +2,9 @@
 
 ## À faire
 
-- « fait un nouvel evenment en 3020, la rebellion  avec une super IA propage un virus qui supprime toutes les données planetaire et de ssysteme afin de s'isoler de l'empire, fait prompt illustration » (06/12). Proposé : nouvelle carte de la frise, après « La Rébellion » (3012) et avant « Aujourd'hui » (3046) :
-  - date 3020, titre « Le Grand Effacement », image `img/univers/effacement.jpg` ;
-  - texte : « Avec l'aide d'une super IA, la Rébellion propage un virus qui efface toutes les données des planètes et des systèmes, pour se couper de l'Empire. Depuis, chaque système doit être redécouvert. » La dernière phrase est de moi : elle relie l'événement à l'exploration du jeu ; à retirer si tu n'en veux pas.
-  - prompt `univers-effacement` donné ; image à intégrer au « k ».
+- « fait un nouvel evenment en 3020, la rebellion  avec une super IA propage un virus qui supprime toutes les données planetaire et de ssysteme afin de s'isoler de l'empire, fait prompt illustration » puis « oui ducoup ameliore l'evenement 2950 que sa reste coherent » (06/12). Proposé : le 2950 prépare le 3020, puisque c'est l'Empire qui détient seul les cartes que le virus efface.
+  - 2950 « L'effondrement des routes » : « Un sursaut de magie, venu d'on ne sait où, gonfle une bulle dans l'espace des sauts. Quand elle éclate, les cœurs des convoyeurs s'éteignent en plein saut et les routes commerciales s'effondrent. L'Empire rassemble dans ses archives les cartes des routes encore sûres, et en garde seul l'accès. Les héritiers des Skull's et de leurs alliés Sauvages s'emparent des convois perdus : ce sont les Pirates. »
+  - nouvelle carte 3020 « Le Grand Effacement », entre 3012 et 3046, image `img/univers/effacement.jpg` (prompt `univers-effacement` donné, image à intégrer au « k ») : « Avec l'aide d'une super IA, la Rébellion propage dans les archives impériales un virus qui efface toutes les données des planètes et des systèmes, pour se couper de l'Empire. Depuis, chaque système doit être redécouvert. »
 
 ## Questions en suspens
 
