@@ -27,6 +27,7 @@ class Perso {
     const ROLE_ASSASSIN = 'assassin';
     const ROLE_SABOTEUR = 'saboteur';
     const ILLUSTRATION_SABOTAGE = 'evenement-sabotage';
+    const ILLUSTRATION_SABOTAGE_CANON = 'evenement-sabotage-canon';
     const ROLES = array(
         self::ROLE_DIPLOMATE => array('nom' => 'Diplomate', 'icone' => 'diplomatie', 'prix' => 100),
         self::ROLE_HEROS => array('nom' => 'Héros', 'icone' => 'heros', 'prix' => 300),
@@ -337,7 +338,8 @@ class Perso {
         if($this->bdd->lastRowCount !== 1){
             return 'Le bâtiment a été détruit entre-temps.';
         }
-        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nom.'.', self::ILLUSTRATION_SABOTAGE, $this->joueur->id_camp);
+        $illustration = $batiment === Batiment::CANON_ORBITAL ? self::ILLUSTRATION_SABOTAGE_CANON : self::ILLUSTRATION_SABOTAGE;
+        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nom.'.', $illustration, $this->joueur->id_camp);
         return null;
     }
 
