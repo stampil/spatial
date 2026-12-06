@@ -21,7 +21,10 @@ if($Joueur->etape_tuto==1){
     <?php } else { ?>
     <p class="mission__texte"><strong>La diplomatie est en cours :</strong> attendez la fin du compte à rebours dans la section Statut, la page se met à jour toute seule.</p>
     <?php } ?>
-    <p class="mission__texte">Les caractéristiques de votre perso : il a <?= Perso::etoilesTexte($o->diplomatie) ?>/<?= Perso::MAX_STARS ?> <?= __('etoile', 'etoiles', intdiv($o->diplomatie + Perso::DEMIS_PAR_ETOILE - 1, Perso::DEMIS_PAR_ETOILE)) ?> en diplomatie. Un perso avec une faible diplomatie mettra plus de temps, voire pourra se faire emprisonner ou tuer plus facilement lors de ses missions. Dans ce tuto, nous n'irons pas dans ces extrêmes. Les actions de votre perso s'affichent de manière contextuelle, par exemple, si vous avez un vaisseau sur la même planète, une action "monter dans le vaisseau" apparaîtra.</p>
+    <p class="mission__texte"><strong>Force :</strong> chances de réussir un assassinat ou un sabotage, +<?= Perso::ASSASSINAT_PER_STAR_PERCENT ?> % par étoile. Un héros ajoute aussi <?= Combat::HEROS_BONUS_PAR_ETOILE_POURCENT ?> % par étoile à la puissance de frappe de vos vaisseaux dans les combats sur sa planète.</p>
+    <p class="mission__texte"><strong>Endurance :</strong> protège des assassins ennemis, chaque étoile leur retire <?= Perso::ASSASSINAT_PER_STAR_PERCENT ?> % de chances.</p>
+    <p class="mission__texte"><strong>Diplomatie :</strong> plus elle est haute, plus une diplomatie est rapide et a de chances de réussir (+<?= Perso::SUCCESS_PER_DIPLOMATIE_PERCENT ?> % par étoile), et plus elle apaise une révolte. Un héros ajoute aussi <?= Perso::HEROS_SUCCESS_PER_STAR_PERCENT ?> % par étoile aux diplomaties menées sur sa planète.</p>
+    <p class="mission__texte">Votre perso a <?= Perso::etoilesTexte($o->diplomatie) ?>/<?= Perso::MAX_STARS ?> <?= __('etoile', 'etoiles', intdiv($o->diplomatie + Perso::DEMIS_PAR_ETOILE - 1, Perso::DEMIS_PAR_ETOILE)) ?> en diplomatie. Après un échec, un perso peut être emprisonné ou tué. Les actions de votre perso s'affichent selon le contexte : par exemple, si un vaisseau est sur la même planète, l'action « monter dans le vaisseau » apparaît.</p>
 </details>
 <?php   
 }
