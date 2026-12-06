@@ -19,8 +19,15 @@
   - le top 5 de ses joueurs, dans l'ordre du Classement (planètes gouvernées, puis force de flotte), chacun en carte comme sur la capture : portrait rond du perso principal du joueur, nom du joueur (lien vers sa fiche), pastilles « 1er », « 2e »… et « 3 planètes », puis « Flotte 120 » en dessous ;
   - les Pirates, pilotés par l'IA, n'ont pas de joueurs : rien de plus sur leur fiche.
 
+- « faut arreter avec les imagee fit content, sa gere mal le rendu final » (06/12), capture de la page Persos sur grand écran : le bandeau de page fait 140 px de haut sur toute la largeur et remplit le cadre en recadrant l'image (`background-size: cover`). Sur 1 900 px de large, il ne reste qu'une fine bande du milieu de l'image, agrandie et floue. Même principe pour les bannières des fiches de camp (120 px de haut), le fond de l'accueil et les images de la frise (16:7, recadrées pour la parallaxe). Proposé, pour toutes les illustrations : affichées entières, à leur format 16:9, jamais recadrées ni étirées ;
+  - bandeau de page : image entière, centrée, de 360 px de haut au plus (640 px de large) sur grand écran, et sur toute la largeur sur téléphone ;
+  - bannière des fiches de camp : image entière sur la largeur de la fiche ;
+  - frise : images entières en 16:9 ; le léger défilement de l'image dans son cadre disparaît, puisqu'il n'y a plus rien à recadrer ;
+  - fond de l'accueil : image entière derrière le titre, le cadre prenant la hauteur de l'image.
+
 ## Questions en suspens
 
+- « je comprend pa a chaque reset ma planete de depart est different, je t'avais donner qqch de simple on incremente les planete avec un modulo, pkoi je vois pas toujours la 1.jpg ? » (06/12) : le modulo est bien là (texture = numéro de la planète modulo 165, plus 1), mais il porte sur le numéro de la planète dans tout l'univers. À chaque reset, les 16 systèmes de l'univers sont créés avant le tien, avec un nombre de planètes tiré au hasard ; ta planète de départ reçoit donc un numéro différent à chaque fois (et un reset solo lui en donne un nouveau, plus loin). Veux-tu que la planète de départ de chaque joueur ait toujours la texture 1.jpg (et les autres planètes gardent le modulo) ?
 - « non une planete prise par la force a un malus en diplomatie, mais arrivé a 0% de revolte c'est considéré comme 100% acqkuise et on peut retirer ses troupes » (06/12). Aujourd'hui dans le code, une planète prise par la force démarre à 50 % de révolte et reste « occupée » pour toujours : production 20 % plus lente, et elle redevient neutre dès que la garnison part. Le seul malus est sur la production, il n'y en a aucun en diplomatie. Proposé :
   - dès que la révolte d'une planète occupée tombe à 0 % (apaisements du diplomate), elle devient pleinement acquise : fin du malus de production, et les troupes peuvent partir sans qu'elle redevienne neutre ; message « X est désormais pleinement acquise : vos troupes peuvent la quitter. » ;
   - c'est ce même état (pas occupée, 0 % de révolte, gouvernée par le joueur, avec un de ses persos sur place) qui permet de la renommer ;
