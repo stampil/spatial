@@ -178,7 +178,6 @@ Ces images sont affichées en bandeau large et bas (environ 3:1) en haut de chaq
 | `page-listePlanete` | `Wide 16:9 cinematic shot of a colony world seen from orbit at the day-night line, glowing city lights and a thin blue atmosphere, the planet horizon crossing the horizontal middle band.` |
 | `page-listeVaisseau` | `Wide 16:9 cinematic shot of a long row of docked spacecraft in a vast hangar bay, perspective lines, warm work lights, the ships in the horizontal middle band.` |
 | `page-listePerso` | `Wide 16:9 cinematic shot of a briefing room where a diplomat, a commander and a hooded operative stand around a table with a holographic map, dim moody light, the group in the horizontal middle band.` |
-| `page-classement` | `Wide 16:9 cinematic shot of a grand hall of fame in space: rows of illuminated trophies and plain banners without any emblem, golden light, symmetry, the trophies in the horizontal middle band.` |
 | `page-listeCamp` | `Wide 16:9 cinematic shot of three distinct fleets side by side in deep space, one ragged with red lights, one orderly blue-grey, one small and green, separated by dark space, the ships in the horizontal middle band.` |
 | `page-inscription` | `Wide 16:9 cinematic shot of a lone recruitment shuttle leaving a space station toward a distant glowing nebula, a feeling of departure and adventure, the shuttle in the horizontal middle band.` |
 | `page-connection` | `Wide 16:9 cinematic shot of a pilot's cockpit view looking out at a star field and a distant planet, soft instrument glow on the edges, calm mood, the horizon in the horizontal middle band.` |
@@ -214,7 +213,6 @@ Minimalist duotone glyph icon, like a symbol from a duotone icon font: exactly t
 | `icone-fusee` | `A small spaceship in white flying diagonally toward the upper right, its short flame trail and two short speed lines in dark grey.` |
 | `icone-carte` | `A folded star chart in three panels: the middle panel in white, the two side panels in dark grey, with a dotted route line cut out of it ending in a small round marker.` |
 | `icone-persos` | `Two head-and-shoulders human busts side by side: the front one in white, the one slightly behind it in dark grey, plain featureless faces.` |
-| `icone-classement` | `A three-step winner podium: the tallest middle step in white, the two side steps in dark grey, and a five-pointed star in white floating above the middle step.` |
 | `icone-mission` | `A flag in white on a short pole, planted on a small round mound in dark grey.` |
 | `icone-bouclier` | `A classic heater-shaped shield in dark grey with one bold white vertical band through its center.` |
 | `icone-canon` | `A short stubby cannon in white on a round base in dark grey, barrel pointing to the upper right, with a small flash burst at the muzzle in dark grey.` |
@@ -229,7 +227,6 @@ Minimalist duotone glyph icon, like a symbol from a duotone icon font: exactly t
 | `icone-actions` | `A single bold lightning bolt in white, with a larger dark grey bolt shape slightly offset behind it.` |
 | `icone-quartier` | `A compact command building with a flat roof in white and a row of window cut-outs, its small satellite dish and short antenna on top in dark grey.` |
 | `icone-journal` | `A closed notebook in white seen from the front with two horizontal lines cut out of the cover, a ribbon bookmark hanging out of the bottom in dark grey.` |
-| `icone-trophee` | `A trophy cup in white, its two curved handles and its small base in dark grey.` |
 | `icone-connexion` | `An open doorway in a wall in dark grey, with a bold white arrow pointing into it from the left.` |
 | `icone-inscription` | `A head-and-shoulders human bust in white with a small round badge in dark grey at its lower right, holding a bold white plus sign.` |
 
