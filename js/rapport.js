@@ -5,6 +5,7 @@
     const POURCENT = 100;
     const VIE_FAIBLE_POURCENT = 34;
     const GROUPE_MINIMUM = 2;
+    const ISSUES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite'};
     const TOUCHE_ECHAP = 'Escape';
     let dialogues = [];
     const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,6 +96,7 @@
         const minuteurs = [];
         let termine = false;
         let demarre = false;
+        let montrees = 0;
 
         rapport.barres.forEach((barre) => {
             const remplissage = creer('div', 'rapport__remplissage rapport__remplissage--' + barre.cle);
@@ -122,28 +124,49 @@
             });
         }
 
-        function montrerPertes() {
-            const liste = creer('ul', 'rapport__pertes');
-            Object.keys(rapport.combat.camps).forEach((camp) => {
-                const ligne = creer('li', '', rapport.combat.camps[camp].nom + ' perd : ');
-                let total = 0;
-                Object.keys(rapport.pertes[camp]).forEach((type) => {
-                    const nombre = rapport.pertes[camp][type];
-                    if (nombre === 0) {
-                        return;
-                    }
-                    total += nombre;
-                    const perte = creer('span', 'rapport__perte');
-                    perte.appendChild(depuisHtml(rapport.combat.camps[camp].visuels[type]));
-                    perte.appendChild(document.createTextNode(nombre + ' × ' + rapport.combat.noms[type]));
-                    ligne.appendChild(perte);
-                });
-                if (total === 0) {
-                    ligne.appendChild(document.createTextNode('aucun vaisseau'));
+        function colonnePertes(camp, droite) {
+            const colonne = creer('div', droite ? 'combat__camp combat__camp--droite' : 'combat__camp');
+            const tete = creer('p', 'combat__nom', rapport.combat.camps[camp].nom);
+            const issue = rapport.combat.issue ? rapport.combat.issue[camp] : undefined;
+            if (issue !== undefined) {
+                tete.appendChild(creer('span', 'combat__issue combat__issue--' + issue, ISSUES[issue]));
+            }
+            colonne.appendChild(tete);
+            const vaisseaux = creer('div', 'combat__vaisseaux');
+            Object.keys(rapport.pertes[camp]).forEach((type) => {
+                const nombre = rapport.pertes[camp][type];
+                if (nombre === 0) {
+                    return;
                 }
-                liste.appendChild(ligne);
+                const perte = creer('span', 'visuel-vaisseau combat__groupe');
+                perte.appendChild(depuisHtml(rapport.combat.camps[camp].visuels[type]));
+                perte.appendChild(creer('span', 'combat__compteur', String(nombre)));
+                vaisseaux.appendChild(perte);
             });
-            bilan.before(liste);
+            if (vaisseaux.children.length === 0) {
+                vaisseaux.appendChild(creer('span', 'combat__aucune', 'Aucune perte'));
+            }
+            colonne.appendChild(vaisseaux);
+            if (issue === 'victoire' && rapport.combat.epaves > 0) {
+                colonne.appendChild(creer('span', 'combat__epaves', '+' + rapport.combat.epaves + ' cr'));
+            }
+            return colonne;
+        }
+
+        function montrerPertes() {
+            const bloc = creer('div', 'rapport__pertes');
+            bloc.appendChild(creer('h3', 'rapport__pertes-titre', 'Pertes'));
+            const grille = creer('div', 'combat');
+            const camps = Object.keys(rapport.combat.camps);
+            const ordre = [rapport.combat.gauche].concat(camps.filter((camp) => camp !== rapport.combat.gauche));
+            ordre.forEach((camp, position) => {
+                if (position > 0) {
+                    grille.appendChild(creer('div', 'combat__separation'));
+                }
+                grille.appendChild(colonnePertes(camp, position > 0));
+            });
+            bloc.appendChild(grille);
+            bilan.before(bloc);
         }
 
         function appliquer(cle, valeur) {
@@ -154,7 +177,12 @@
         }
 
         function montrerEtape(etape) {
-            journal.appendChild(creer('li', '', etape.texte));
+            if (rapport.combat) {
+                journal.replaceChildren(creer('li', 'rapport__phase', etape.phase));
+            } else {
+                journal.appendChild(creer('li', '', etape.texte));
+            }
+            montrees++;
             Object.keys(etape.valeurs).forEach((cle) => {
                 appliquer(cle, etape.valeurs[cle]);
             });
@@ -171,14 +199,16 @@
             }
             termine = true;
             minuteurs.forEach(clearTimeout);
-            while (journal.children.length < rapport.etapes.length) {
-                montrerEtape(rapport.etapes[journal.children.length]);
+            while (montrees < rapport.etapes.length) {
+                montrerEtape(rapport.etapes[montrees]);
             }
             if (rapport.combat) {
+                journal.hidden = true;
                 montrerPertes();
+            } else {
+                bilan.textContent = rapport.bilan;
+                bilan.hidden = false;
             }
-            bilan.textContent = rapport.bilan;
-            bilan.hidden = false;
             const camp = dialogue.querySelector('.rapport__camp');
             if (camp) {
                 camp.hidden = false;

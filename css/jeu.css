@@ -381,28 +381,61 @@
 }
 
 .rapport__pertes {
-    margin: 0 0 12px;
-    padding: 0;
+    margin: 16px 0;
+}
+
+.rapport__pertes-titre {
+    margin: 0 0 8px;
+    font-size: var(--md-sys-typescale-title-medium-size);
+    font-weight: 500;
+}
+
+.rapport__phase {
     list-style: none;
+    color: var(--md-sys-color-on-surface-variant);
 }
 
-.rapport__pertes li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
+.combat__issue {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: var(--md-sys-shape-corner-small);
+    font-size: 12px;
+    font-weight: 500;
 }
 
-.rapport__perte {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+.combat__camp--droite .combat__issue {
+    margin-right: 0;
 }
 
-.rapport__perte .visuel {
-    width: 32px;
-    height: 32px;
+.combat__issue--victoire {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+}
+
+.combat__issue--defaite {
+    background: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+}
+
+.combat__issue--retraite {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+.combat__aucune {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 14px;
+}
+
+.combat__epaves {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 2px 8px;
+    border-radius: var(--md-sys-shape-corner-small);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 12px;
 }
 
 .embleme--image {
