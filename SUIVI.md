@@ -3,6 +3,7 @@
 ## À faire
 
 - « Oui, page-journal » (06/12) : prompt `page-journal` donné ; à intégrer en `img/page/journal.jpg` au « k ».
+- « pour le favicon reprend le meme que celui de ce site https://www.eckume2099.helioho.st/univers.php » (06/12) : ce site sert son `/favicon.ico` par défaut (aucune balise, image/x-icon, 145 Ko). Proposé : le télécharger pour remplacer notre `favicon.ico`, refaire `img/favicon-180.png` à partir de sa plus grande taille, et retirer la section « Favicon » du fichier de prompts, devenue inutile.
 
 ## Questions en suspens
 
