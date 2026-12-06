@@ -2,11 +2,13 @@
 
 ## À faire
 
-Rien.
+- « gros debile ne fait pas de combat aerien si y a personne en fasse, et paril si une planete a été découverte, n'afiche pas de découvrte si un vaisseau d'exploratin y vient, putain gere les evidence merde » (06/12), capture d'un « Combat aérien sur Theta 2 » sans aucun vaisseau pirate. Causes et correction proposée :
+  - combat : à l'arrivée sur une planète qui a encore un bouclier ou un canon mais aucun vaisseau en orbite, le jeu lance quand même un combat aérien contre une flotte vide. Proposé : pas de combat aérien ni de rapport dans ce cas ; l'espace est libre, les vaisseaux lourds passent directement au bombardement s'il y a une défense, sinon un simple message « Aucun vaisseau ennemi en orbite de Theta 2 : l'espace aérien est libre. » ;
+  - découverte : chaque arrivée d'un vaisseau de reconnaissance ouvre la fenêtre « Planète analysée », même sur une planète déjà analysée. Proposé : la fenêtre ne s'ouvre qu'à la première analyse d'une planète ou à la découverte d'un système ; sinon la fiche est mise à jour en silence, avec un simple message « Theta 2 : fiche mise à jour. ».
 
 ## Questions en suspens
 
-Aucune.
+- « tu m'explique cette couleur orange que j'ai jamais demandé putain de merde » (06/12) : l'orange vient de ma proposition sur les barres de vie (vert au-dessus de 66 %, orange de 34 à 66 %, rouge en dessous), validée par « go recommandé » le 06/12. Que veux-tu à la place : vert jusqu'à 34 % puis rouge, sans orange ? Recommandé : oui, vert puis rouge.
 
 ## Mis en pause
 
