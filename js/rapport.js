@@ -7,6 +7,8 @@
     const ESPACE_INSECABLE = '\u00A0';
     const ISSUES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite'};
     const TOUCHE_ECHAP = 'Escape';
+    const CLASSE_PERDU = 'combat__groupe--perdu';
+    const TITRE_PERTES = 'Vaisseaux perdus';
     let dialogues = [];
     const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -48,6 +50,7 @@
         const vue = creer('div', 'combat');
         conteneurBarres.before(vue);
         const groupes = {};
+        const noms = {};
         const camps = Object.keys(combat.camps);
         const ordre = [combat.gauche].concat(camps.filter((camp) => camp !== combat.gauche));
         ordre.forEach((camp, position) => {
@@ -55,7 +58,8 @@
                 vue.appendChild(creer('div', 'combat__separation'));
             }
             const colonne = creer('div', position === 0 ? 'combat__camp' : 'combat__camp combat__camp--droite');
-            colonne.appendChild(creer('p', 'combat__nom', combat.camps[camp].nom));
+            noms[camp] = creer('p', 'combat__nom', combat.camps[camp].nom);
+            colonne.appendChild(noms[camp]);
             const vaisseaux = creer('div', 'combat__vaisseaux');
             groupes[camp] = {};
             Object.keys(combat.initial[camp]).forEach((type) => {
@@ -75,7 +79,7 @@
         } else {
             conteneurBarres.remove();
         }
-        return groupes;
+        return {groupes: groupes, noms: noms};
     }
 
     function jouer(indice) {
@@ -110,7 +114,8 @@
             barres[barre.cle] = {maximum: barre.maximum, remplissage: remplissage, valeur: valeur};
             appliquer(barre.cle, barre.maximum);
         });
-        const groupes = rapport.combat ? construireCombat(rapport.combat, conteneurBarres) : {};
+        const vueCombat = rapport.combat ? construireCombat(rapport.combat, conteneurBarres) : {groupes: {}, noms: {}};
+        const groupes = vueCombat.groupes;
 
         function majCamp(camp, etat) {
             Object.keys(groupes[camp]).forEach((type) => {
@@ -123,21 +128,27 @@
             });
         }
 
+        function montrerIssues() {
+            if (!rapport.combat.issue) {
+                return;
+            }
+            Object.keys(rapport.combat.issue).forEach((camp) => {
+                const issue = rapport.combat.issue[camp];
+                vueCombat.noms[camp].appendChild(creer('span', 'combat__issue combat__issue--' + issue, ISSUES[issue]));
+            });
+        }
+
         function colonnePertes(camp, droite) {
             const colonne = creer('div', droite ? 'combat__camp combat__camp--droite' : 'combat__camp');
-            const tete = creer('p', 'combat__nom', rapport.combat.camps[camp].nom);
+            colonne.appendChild(creer('p', 'combat__nom', rapport.combat.camps[camp].nom));
             const issue = rapport.combat.issue ? rapport.combat.issue[camp] : undefined;
-            if (issue !== undefined) {
-                tete.appendChild(creer('span', 'combat__issue combat__issue--' + issue, ISSUES[issue]));
-            }
-            colonne.appendChild(tete);
             const vaisseaux = creer('div', 'combat__vaisseaux');
             Object.keys(rapport.pertes[camp]).forEach((type) => {
                 const nombre = rapport.pertes[camp][type];
                 if (nombre === 0) {
                     return;
                 }
-                const perte = creer('span', 'visuel-vaisseau combat__groupe');
+                const perte = creer('span', 'visuel-vaisseau combat__groupe ' + CLASSE_PERDU);
                 perte.appendChild(depuisHtml(rapport.combat.camps[camp].visuels[type]));
                 perte.appendChild(creer('span', 'combat__compteur', String(nombre)));
                 vaisseaux.appendChild(perte);
@@ -154,7 +165,7 @@
 
         function montrerPertes() {
             const bloc = creer('div', 'rapport__pertes');
-            bloc.appendChild(creer('h3', 'rapport__pertes-titre', 'Pertes'));
+            bloc.appendChild(creer('h3', 'rapport__pertes-titre', TITRE_PERTES));
             const grille = creer('div', 'combat');
             const camps = Object.keys(rapport.combat.camps);
             const ordre = [rapport.combat.gauche].concat(camps.filter((camp) => camp !== rapport.combat.gauche));
@@ -203,6 +214,7 @@
             }
             if (rapport.combat) {
                 journal.hidden = true;
+                montrerIssues();
                 montrerPertes();
             } else {
                 bilan.textContent = rapport.bilan;

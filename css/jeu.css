@@ -359,6 +359,7 @@
 
 .combat__compteur {
     position: absolute;
+    z-index: 2;
     right: -4px;
     bottom: -4px;
     min-width: 16px;
@@ -371,6 +372,20 @@
     font-size: 11px;
     line-height: 16px;
     text-align: center;
+}
+
+.combat__groupe--perdu .visuel {
+    opacity: 0.5;
+}
+
+.combat__groupe--perdu::after {
+    position: absolute;
+    inset: 4px;
+    background:
+        linear-gradient(45deg, transparent calc(50% - 2px), var(--md-sys-color-error-container) calc(50% - 2px), var(--md-sys-color-error-container) calc(50% + 2px), transparent calc(50% + 2px)),
+        linear-gradient(-45deg, transparent calc(50% - 2px), var(--md-sys-color-error-container) calc(50% - 2px), var(--md-sys-color-error-container) calc(50% + 2px), transparent calc(50% + 2px));
+    content: '';
+    pointer-events: none;
 }
 
 .combat .rapport__barre {
