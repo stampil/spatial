@@ -138,6 +138,7 @@ Chaque bâtiment est posé sur une petite plateforme plate, sans décor autour.
 | `role-diplomate` | `Waist-up portrait of an elegant diplomat in his forties, a tailored charcoal coat with a high collar and subtle silver piping, calm confident expression, holding a datapad, no weapon. Three-quarter view.` |
 | `role-heros` | `Waist-up portrait of a battle-hardened commander in her forties, a scar on her cheek, a practical dark composite armor vest over a flight suit, no cape, determined stare, slightly low heroic angle. Three-quarter view.` |
 | `role-assassin` | `Waist-up portrait of a stealthy operative wearing a dark urban tactical jacket with a hood, a scarf covering the lower face leaving only intense eyes visible, a thin blade at the belt, tense ready posture. Three-quarter view.` |
+| `role-saboteur` | `Waist-up portrait of a wiry sabotage engineer in her thirties, a soot-stained utility jumpsuit with rolled sleeves, a tool harness full of cutters, cables and small demolition charges, magnifying welding goggles pushed up on the forehead, a faint mischievous smile, no blade, no gun. Three-quarter view.` |
 
 ## Bonus de planète : `bonus-<bonus>`
 
@@ -294,6 +295,7 @@ Minimalist duotone glyph icon, like a symbol from a duotone icon font: exactly t
 | `evenement-rien` | `Wide 16:9 cinematic scene of a small reconnaissance spacecraft (a long thin sensor boom with a dish, two solar panel wings, a small cylindrical body) drifting alone in an empty dark region of deep space, only faint distant stars and a thin cloud of cosmic dust around it, its dish pointed at nothing, a single thin scanner beam fading into the darkness, cold blue light, the craft in the horizontal middle band.` |
 | `evenement-perdu` | `Wide 16:9 cinematic scene of a lost reconnaissance spacecraft: a small wrecked craft tumbling beside a jagged asteroid field, one solar panel torn off, its sensor dish bent and broken, sparks and venting gas, a faint red distress light blinking on its hull, deep dark space, the craft in the horizontal middle band.` |
 | `evenement-analyse` | `Wide 16:9 cinematic scene of a planet being analyzed: a small reconnaissance spacecraft in high orbit above the night side of a planet, projecting a thin green-blue grid beam onto it, the planet surface showing scattered city lights, a few orbital defense platforms and small warships in orbit each outlined by thin light brackets, the action in the horizontal middle band.` |
+| `evenement-sabotage` | `Wide 16:9 cinematic scene of a covert sabotage at night: a lone saboteur in a dark utility jumpsuit crouched at the base of a huge planetary shield generator tower, a small charge with a blinking light fixed on a thick power conduit, sparks and blue arcs already running up the tower, the dome of the shield above flickering and breaking into fragments, guards' searchlights sweeping in the distance, tense and realistic, the action in the horizontal middle band.` |
 
 ## Illustrations de la frise de l'accueil : `univers-<clé>` (sans magenta, 16:9, blocs STYLE et DESIGN ORIGINAL seulement)
 

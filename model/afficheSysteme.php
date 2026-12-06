@@ -6,7 +6,7 @@ $systeme = new Systeme((int) $_GET['id_systeme']);
 if(!$systeme->estConnuDe($Joueur->id)){
     throw new UnexpectedValueException("Ce système est inconnu.");
 }
-$idCamp = $systeme->getIdCamp();
+$idCamp = $systeme->getIdCampPour($Joueur);
 $couleur = $idCamp === null ? Camp::SANS_CAMP_COULEUR : (new Camp($idCamp))->couleur;
 $nomCamp = $idCamp === null ? Camp::SANS_CAMP_NOM : (new Camp($idCamp))->nom;
 $posees = Vaisseau::posees($Joueur->id);
@@ -30,7 +30,8 @@ foreach(Flotte::liste($Joueur->id) as $ligne){
 <?php
 foreach($systeme->planetes as $ligne){
     $p = new Planete($ligne->id);
-    $couleurPlanete = $p->id_camp === null ? Camp::SANS_CAMP_COULEUR : (new Camp($p->id_camp))->couleur;
+    $campPlanete = $p->campPour($Joueur);
+    $couleurPlanete = $campPlanete === null ? Camp::SANS_CAMP_COULEUR : (new Camp($campPlanete))->couleur;
     $releve = Analyse::releve($Joueur, $p);
     $stock = $posees[$p->id] ?? array();
     $flottes = $flottesAuRepos[$p->id] ?? array();
@@ -40,7 +41,7 @@ foreach($systeme->planetes as $ligne){
             <div class="avatar avatar--planete" style="background-image:url(<?= $p->cheminTexture() ?>)"></div>
             <div>
                 <h2 class="fiche__nom"><a href="?p=affichePlanete&id_planete=<?= $p->id ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
-                <p class="md3-secondary"><?= Camp::libelle($p->id_camp) ?> · <?= $p->gouverneur === $Joueur->id ? 'Votre colonie' : ($p->gouverneur === 0 ? 'Libre' : $p->getGouverneurNom()) ?></p>
+                <p class="md3-secondary"><?= Camp::libelle($campPlanete) ?> · <?= $p->gouverneur === $Joueur->id ? 'Votre colonie' : ($p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'Libre' : $p->getGouverneurNom()) ?></p>
             </div>
         </div>
         <div class="pastilles">

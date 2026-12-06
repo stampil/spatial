@@ -201,10 +201,26 @@ class Systeme {
     }
 
     public function getIdCamp(): ?int {
-        $comptes = array();
+        $camps = array();
         foreach($this->planetes as $planete){
-            if($planete->id_camp !== null){
-                $comptes[$planete->id_camp] = ($comptes[$planete->id_camp] ?? 0) + 1;
+            array_push($camps, $planete->id_camp);
+        }
+        return self::campMajoritaire($camps);
+    }
+
+    public function getIdCampPour(Joueur $observateur): ?int {
+        $camps = array();
+        foreach($this->planetes as $planete){
+            array_push($camps, Planete::campApparent($observateur, (int) $planete->id, $planete->id_camp));
+        }
+        return self::campMajoritaire($camps);
+    }
+
+    private static function campMajoritaire(array $camps): ?int {
+        $comptes = array();
+        foreach($camps as $camp){
+            if($camp !== null){
+                $comptes[$camp] = ($comptes[$camp] ?? 0) + 1;
             }
         }
         $id_camp = null;
@@ -223,8 +239,16 @@ class Systeme {
         return $egalite ? null : $id_camp;
     }
 
+    private function campAffiche(): ?int {
+        $observateur = Joueur::observateur();
+        if($observateur === null){
+            return $this->getIdCamp();
+        }
+        return $this->getIdCampPour($observateur);
+    }
+
     public function getNom(): string {
-        return '<a href="?p=afficheSysteme&id_systeme='.$this->id.'" class="nomSysteme">'.htmlspecialchars($this->nom).'</a> '.Camp::libelle($this->getIdCamp());
+        return '<a href="?p=afficheSysteme&id_systeme='.$this->id.'" class="nomSysteme">'.htmlspecialchars($this->nom).'</a> '.Camp::libelle($this->campAffiche());
     }     
         
 }

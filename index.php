@@ -24,6 +24,7 @@ if(empty($_SESSION['Sid']) && !in_array($p, PUBLIC_PAGES, true)){
 if(!empty($_SESSION['Sid'])){
         try{
             $Joueur= new Joueur($_SESSION['Sid']);
+            Joueur::observer($Joueur);
         }
         catch(UnexpectedValueException $exception){
             session_destroy();

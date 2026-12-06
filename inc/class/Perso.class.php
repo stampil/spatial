@@ -25,10 +25,12 @@ class Perso {
     const ROLE_DIPLOMATE = 'diplomate';
     const ROLE_HEROS = 'heros';
     const ROLE_ASSASSIN = 'assassin';
+    const ROLE_SABOTEUR = 'saboteur';
     const ROLES = array(
         self::ROLE_DIPLOMATE => array('nom' => 'Diplomate', 'icone' => 'diplomatie', 'prix' => 100),
         self::ROLE_HEROS => array('nom' => 'Héros', 'icone' => 'heros', 'prix' => 300),
         self::ROLE_ASSASSIN => array('nom' => 'Assassin', 'icone' => 'assassin', 'prix' => 200),
+        self::ROLE_SABOTEUR => array('nom' => 'Saboteur', 'icone' => 'saboter', 'prix' => 150),
     );
     const PRENOMS = array('Aldric', 'Maëlle', 'Soren', 'Ysolde', 'Corentin', 'Naëlle', 'Matthias', 'Liora', 'Evander', 'Thaïs', 'Kaelen', 'Ondine',
         'Raphaël', 'Isaure', 'Dorian', 'Mirelle', 'Tancrède', 'Séléné', 'Lazare', 'Anouk', 'Baptiste', 'Cassia', 'Gaspard', 'Elowen',
@@ -249,7 +251,7 @@ class Perso {
     }
 
     public function assassinerGouverneur(): ?string {
-        $erreur = $this->verifierEspion();
+        $erreur = $this->verifierEspion(self::ROLE_ASSASSIN);
         if($erreur !== null){
             return $erreur;
         }
@@ -279,7 +281,7 @@ class Perso {
     }
 
     public function commencerSabotageBouclier(): ?string {
-        $erreur = $this->verifierEspion();
+        $erreur = $this->verifierEspion(self::ROLE_SABOTEUR);
         if($erreur !== null){
             return $erreur;
         }
@@ -312,7 +314,7 @@ class Perso {
     }
 
     public function saboter(string $batiment): ?string {
-        $erreur = $this->verifierEspion();
+        $erreur = $this->verifierEspion(self::ROLE_SABOTEUR);
         if($erreur !== null){
             return $erreur;
         }
@@ -338,9 +340,9 @@ class Perso {
         return null;
     }
 
-    private function verifierEspion(): ?string {
-        if($this->role !== self::ROLE_ASSASSIN){
-            return "Seul un assassin peut mener cette action.";
+    private function verifierEspion(string $role): ?string {
+        if($this->role !== $role){
+            return 'Seul un '.mb_strtolower(self::ROLES[$role]['nom']).' peut mener cette action.';
         }
         if(!$this->canAct()){
             return 'Ce perso ne peut pas agir maintenant.';

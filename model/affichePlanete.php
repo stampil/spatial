@@ -10,7 +10,8 @@ $p = new Planete($id_planete);
 if(!$p->systeme->estConnuDe($Joueur->id)){
     throw new UnexpectedValueException("Cette planète est inconnue.");
 }
-$couleur = $p->id_camp === null ? Camp::SANS_CAMP_COULEUR : (new Camp($p->id_camp))->couleur;
+$campApparent = $p->campPour($Joueur);
+$couleur = $campApparent === null ? Camp::SANS_CAMP_COULEUR : (new Camp($campApparent))->couleur;
 $defense = $p->bouclier + $p->canon;
 $defenseurs = Combat::defenseurs($p);
 ?>
@@ -28,7 +29,7 @@ $defenseurs = Combat::defenseurs($p);
         <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
         <?php if($p->detournement_fin !== null && $p->detournement_fin > Tools::now()){ echo Vue::pastille('Revenus détournés', 'alerte'); } ?>
     </div>
-    <p>Gouverneur : <?= $p->gouverneur === 0 ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
+    <p>Gouverneur : <?= $p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
     <?php if($p->gouverneur === $Joueur->id){ $raisonRenommage = $p->raisonNonRenommable($Joueur); ?>
     <?php if($raisonRenommage !== null){ ?>
     <div class="actions-icones">
@@ -81,7 +82,7 @@ $analyse = $proprietaire ? null : Analyse::derniere($Joueur->id, $p->id);
     <?php } ?>
     <?php if(count($flotteStationnee) > 0){ ?>
     <p class="md3-secondary">Flotte en orbite :</p>
-    <?= Vue::composition($flotteStationnee, $p->id_camp, $p->gouverneur === 0 ? Vaisseau::viesPleines($flotteStationnee) : array()) ?>
+    <?= Vue::composition($flotteStationnee, $campApparent, $p->gouverneur === 0 ? Vaisseau::viesPleines($flotteStationnee) : array()) ?>
     <?php } ?>
     <?php if(!$proprietaire){ ?>
     <p class="md3-secondary"><?= $analyse['batiments'] ?> <?= __('batiment', 'batiments', $analyse['batiments']) ?> · gouverneur : <?= $analyse['gouverneur'] === null ? 'aucun' : 'en place ('.$analyse['gouverneur'].' '.__('etoile', 'etoiles', $analyse['gouverneur']).')' ?> · analysée le <?= htmlspecialchars($analyse['le']) ?></p>

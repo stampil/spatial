@@ -2,15 +2,8 @@
 
 ## À faire
 
-- « cré nouveua perso : sabotteur fait generer prompt, mais un assisin ne fait pas le sabottage ! » puis « go recommandé » (06/12). Retenu : un rôle Saboteur à l'académie ; les deux sabotages (bâtiment, bouclier planétaire) passent de l'assassin au saboteur, l'assassin ne garde que l'assassinat ; le tutoriel fait recruter un saboteur à l'étape du sabotage ; prompt `role-saboteur` donné, image à intégrer au « k ».
-
-- « pkoi je vois renommer planete alors qu'il y a de la revolte, j'ai dit 100% acquise mere ! » (06/12), capture de Lambda 1 à 15 % de révolte, pendant le tutoriel. Cause : sur ma recommandation validée, les conditions de renommage sont levées pendant tout le tutoriel. Proposé, comme pour les durées : elles ne sont levées qu'à l'étape « Nommer », et seulement pour la planète que la mission fait renommer ; partout ailleurs, il faut une planète pleinement acquise et à 0 % de révolte.
-
-- « si aucun joueur de l'empire n'est aller sur une planete rebel n'affiche aucune info, ils usurpe le camps "neutre" jusqu'a la découverte » (06/12), capture de la carte où Rho-3953 est vert. Aujourd'hui, un système découvert par exploration montre tout de suite le camp de ses planètes. Proposé :
-  - pour un joueur de l'Empire, une planète rebelle se montre neutre (gris, « Neutre », aucune info) tant qu'aucun joueur de l'Empire n'y est allé : arrivée d'une flotte ou d'un vaisseau de reconnaissance, ce qui enregistre déjà une analyse de la planète ;
-  - dès qu'un joueur de l'Empire y est allé, elle apparaît rebelle pour tous les joueurs de l'Empire ;
-  - la couleur d'un système sur la carte se calcule sur ces camps apparents ; les joueurs rebelles voient toujours leurs planètes rebelles ;
-  - partout où le camp d'une planète s'affiche (carte, système, fiche planète, listes, rapports), le camp apparent remplace le vrai.
+- « cré nouveua perso : sabotteur fait generer prompt… » puis « ben me faut un prompt pour generer l'image du saboteur ! et y a deja des illustration de sabotage ??? » (06/12) : le rôle Saboteur est en place ; prompts `role-saboteur` et `evenement-sabotage` donnés. À intégrer au « k » : `img/role/saboteur.webp`, puis `img/evenement-sabotage.jpg`.
+- Illustration de sabotage (suite de la même demande) : aucune n'existe ; un sabotage réussi ne s'annonce que par un message texte. Proposé : un sabotage réussi (bâtiment ou bouclier) s'annonce par la fenêtre d'événement illustrée, comme une découverte ou une conquête, avec l'image `evenement-sabotage`.
 
 ## Questions en suspens
 

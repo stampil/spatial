@@ -76,20 +76,22 @@ class Carte {
     }
 
     private static function systeme(Joueur $joueur, Systeme $systeme, array $camps, array $analysees): array {
-        $idCamp = $systeme->getIdCamp();
+        $idCamp = $systeme->getIdCampPour($joueur);
         $planetes = array();
         $moi = false;
         foreach($systeme->planetes as $planete){
             if((int) $planete->gouverneur === $joueur->id){
                 $moi = true;
             }
+            $campPlanete = Planete::campApparent($joueur, (int) $planete->id, $planete->id_camp);
+            $gouverneurVisible = $planete->id_camp === null || $campPlanete !== null ? (int) $planete->gouverneur : 0;
             array_push($planetes, array(
                 'id' => (int) $planete->id,
                 'nom' => $planete->nom,
                 'x' => $planete->x,
                 'y' => $planete->y,
-                'couleur' => $planete->id_camp === null ? Camp::SANS_CAMP_COULEUR : $camps[$planete->id_camp]->couleur,
-                'statut' => $planete->gouverneur === $joueur->id ? self::STATUT_MIEN : ($planete->gouverneur === 0 ? self::STATUT_LIBRE : self::STATUT_OCCUPE),
+                'couleur' => $campPlanete === null ? Camp::SANS_CAMP_COULEUR : $camps[$campPlanete]->couleur,
+                'statut' => $planete->gouverneur === $joueur->id ? self::STATUT_MIEN : ($gouverneurVisible === 0 ? self::STATUT_LIBRE : self::STATUT_OCCUPE),
                 'moi' => $planete->gouverneur === $joueur->id,
                 'diametre' => Planete::diametreAffiche($planete->slot),
                 'texture' => Planete::cheminTextureDe($planete->id),

@@ -2,6 +2,7 @@
 
 class Planete {
 
+    private static array $planetesVuesParCamp = array();
     const INITIAL_REVOLTE_MAX = 25;
     const MAX_REVOLTE = 100;
     const REVOLTE_PER_HOUR = 1;
@@ -416,6 +417,33 @@ class Planete {
         return 0;
     }
 
+    // A rebel planet passes for neutral to another camp until one of its players has been there (an analysis exists).
+    public static function campApparent(Joueur $observateur, int $idPlanete, ?int $idCamp): ?int {
+        if($idCamp !== Camp::REBELLION || $observateur->id_camp === Camp::REBELLION){
+            return $idCamp;
+        }
+        if(!isset(self::$planetesVuesParCamp[$observateur->id_camp])){
+            $vues = array();
+            $query = "SELECT DISTINCT a.id_planete FROM " . MyPDO::DB_FLAG . "analyse_planete a JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=a.id_joueur WHERE j.id_camp=?";
+            foreach(MyPDO::getInstance()->query($query,$observateur->id_camp) as $ligne){
+                $vues[(int) $ligne->id_planete] = true;
+            }
+            self::$planetesVuesParCamp[$observateur->id_camp] = $vues;
+        }
+        if(isset(self::$planetesVuesParCamp[$observateur->id_camp][$idPlanete])){
+            return $idCamp;
+        }
+        return null;
+    }
+
+    public function campPour(Joueur $observateur): ?int {
+        return self::campApparent($observateur, $this->id, $this->id_camp);
+    }
+
+    public function estDeguiseePour(Joueur $observateur): bool {
+        return $this->id_camp !== null && $this->campPour($observateur) === null;
+    }
+
     public function getGouverneurNom(): string {
         if($this->gouverneur === 0){
             return 'Aucun';
@@ -604,11 +632,12 @@ class Planete {
         if($this->gouverneur !== $joueur->id){
             return 'Il faut gouverner la planète pour la renommer.';
         }
-        if(!$joueur->enTuto() && $this->occupee){
-            return 'La planète doit être pleinement acquise : apaisez sa révolte jusqu\'à 0 % avec un diplomate.';
+        $demo = Tuto::renommageDeDemo($joueur, $this);
+        if(!$demo && $this->occupee){
+            return 'La planète doit être pleinement acquise : apaisez sa révolte jusqu\'à 0'.ESPACE_INSECABLE.'% avec un diplomate.';
         }
-        if(!$joueur->enTuto() && $this->perc_revolte > 0){
-            return 'La révolte doit être à 0 % pour renommer la planète.';
+        if(!$demo && $this->perc_revolte > 0){
+            return 'La révolte doit être à 0'.ESPACE_INSECABLE.'% pour renommer la planète.';
         }
         $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND sur_planete=? AND fin_mort IS NULL AND embarque=0 AND arrivee IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
         if((int) $this->bdd->query($query,$joueur->id,$this->id,Tools::now())[0]->nombre === 0){
@@ -712,7 +741,9 @@ class Planete {
     }
 
 public function getNom(): string {
-    return '<a href="?p=affichePlanete&id_planete='.$this->id.'" class="nomPlanete">'.htmlspecialchars($this->nom).'</a> '.Camp::libelle($this->id_camp);
+    $observateur = Joueur::observateur();
+    $camp = $observateur === null ? $this->id_camp : $this->campPour($observateur);
+    return '<a href="?p=affichePlanete&id_planete='.$this->id.'" class="nomPlanete">'.htmlspecialchars($this->nom).'</a> '.Camp::libelle($camp);
 }
     
 }

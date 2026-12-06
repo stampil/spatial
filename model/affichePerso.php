@@ -99,13 +99,7 @@ Un héros n'agit pas seul : sa présence renforce vos combats sur cette planète
     elseif($o->role === Perso::ROLE_ASSASSIN){
         $cibles = Perso::ennemis($Joueur, $planete);
         $lieu = new Planete($planete->id);
-        $saboter = array();
-        foreach(Batiment::CATALOGUE as $batiment => $infosBatiment){
-            if($lieu->gouverneur !== $Joueur->id && $lieu->nombre($batiment) > 0){
-                $saboter[$batiment] = $infosBatiment['nom'].' × '.$lieu->nombre($batiment);
-            }
-        }
-        if(count($cibles) === 0 && $lieu->pnj_endurance === null && count($saboter) === 0){
+        if(count($cibles) === 0 && $lieu->pnj_endurance === null){
 ?>
 Aucune cible sur <?= $planete->getNom() ?>.
 <?php
@@ -120,7 +114,34 @@ Aucune cible sur <?= $planete->getNom() ?>.
 </form>
 <?php
         }
-        if($lieu->gouverneur !== $Joueur->id && $lieu->bouclier > 0){
+        foreach($cibles as $ligneCible){
+            $cible = new Perso($ligneCible->id);
+?>
+<form class="action" method="POST" action="?p=assassiner">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <input type="hidden" name="cible" value="<?= $cible->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('assassin', 'Assassiner') ?>
+    <span class="md3-secondary"><?= $cible->getNom() ?> de <?= htmlspecialchars($cible->joueur->nom) ?> (chance de réussite <?= $o->chanceAssassinat($cible) ?>&nbsp;%, en cas d'échec : prison ou mort)</span>
+</form>
+<?php
+        }
+    }
+    elseif($o->role === Perso::ROLE_SABOTEUR){
+        $lieu = new Planete($planete->id);
+        $saboter = array();
+        foreach(Batiment::CATALOGUE as $batiment => $infosBatiment){
+            if($lieu->gouverneur !== $Joueur->id && $lieu->nombre($batiment) > 0){
+                $saboter[$batiment] = $infosBatiment['nom'].' × '.$lieu->nombre($batiment);
+            }
+        }
+        $bouclierASaboter = $lieu->gouverneur !== $Joueur->id && $lieu->bouclier > 0;
+        if(count($saboter) === 0 && !$bouclierASaboter){
+?>
+Aucune cible sur <?= $planete->getNom() ?>.
+<?php
+        }
+        if($bouclierASaboter){
 ?>
 <form class="action" method="POST" action="?p=saboterBouclier">
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
@@ -138,18 +159,6 @@ Aucune cible sur <?= $planete->getNom() ?>.
     <?= csrfField() ?>
     <?= Vue::boutonIcone('saboter', 'Saboter', false, '', ' data-tuto="saboter"') ?>
     <span class="md3-secondary"><?= htmlspecialchars($libelleBatiment) ?> · réussite <?= $o->chanceSabotage($lieu) ?>&nbsp;%</span>
-</form>
-<?php
-        }
-        foreach($cibles as $ligneCible){
-            $cible = new Perso($ligneCible->id);
-?>
-<form class="action" method="POST" action="?p=assassiner">
-    <input type="hidden" name="perso" value="<?= $o->id ?>" />
-    <input type="hidden" name="cible" value="<?= $cible->id ?>" />
-    <?= csrfField() ?>
-    <?= Vue::boutonIcone('assassin', 'Assassiner') ?>
-    <span class="md3-secondary"><?= $cible->getNom() ?> de <?= htmlspecialchars($cible->joueur->nom) ?> (chance de réussite <?= $o->chanceAssassinat($cible) ?>&nbsp;%, en cas d'échec : prison ou mort)</span>
 </form>
 <?php
         }

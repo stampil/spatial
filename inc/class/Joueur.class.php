@@ -33,6 +33,7 @@ class Joueur {
     const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
 
     private static int $credits_depart = 500;
+    private static ?Joueur $observateur = null;
     
 
     
@@ -257,6 +258,14 @@ class Joueur {
         foreach(Perso::liste($this) as $ligne){
             (new Perso($ligne->id))->resolve($this);
         }
+    }
+
+    public static function observer(Joueur $joueur): void {
+        self::$observateur = $joueur;
+    }
+
+    public static function observateur(): ?Joueur {
+        return self::$observateur;
     }
 
     public function giveMainPerso(): Perso {

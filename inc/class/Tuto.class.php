@@ -27,7 +27,7 @@ class Tuto {
     const DIVISEUR_DUREES_DEMO = 5;
     const PRIME_HEROS = 350;
     const PRIME_CREDITS = 800;
-    const PRIME_ASSASSIN = 400;
+    const PRIME_ASSASSIN = 450;
     const PRIME_RESTRICTOR = 1000;
     const PRIME_MARGE_POURCENT = 20;
     const CLE_RENOMMER = 'renommer-planete';
@@ -264,9 +264,9 @@ class Tuto {
             case self::ETAPE_REPARATION:
                 return self::routeDeReparation($joueur, $mere);
             case self::ETAPE_ASSASSIN:
-                return self::routeDAssassin($joueur, $mere);
+                return self::routeDEspion($joueur, $mere, Perso::ROLE_ASSASSIN, 'assassin', 'Assassiner le gouverneur de '.self::planeteDeux($joueur)->nom);
             case self::ETAPE_SABOTAGE:
-                return array(self::niveau('listePerso', self::CLE_PERSO.Perso::ROLE_ASSASSIN, 'Saboter le bouclier planétaire de '.self::planeteDeux($joueur)->nom), self::niveau('affichePerso', 'saboter'));
+                return self::routeDEspion($joueur, $mere, Perso::ROLE_SABOTEUR, 'saboter', 'Saboter le bouclier planétaire de '.self::planeteDeux($joueur)->nom);
             case self::ETAPE_HEROS:
                 return self::routeVersPlanete($mere, self::CLE_RECRUTER.Perso::ROLE_HEROS, 'Recruter 1 × '.Perso::ROLES[Perso::ROLE_HEROS]['nom']);
             case self::ETAPE_MENACE:
@@ -315,25 +315,26 @@ class Tuto {
         return array('cle' => self::CLE_PRODUIRE.Vaisseau::TROUPE, 'consigne' => self::consigneProduire(Vaisseau::TROUPE, 1), 'requis' => null);
     }
 
-    private static function routeDAssassin(Joueur $joueur, Planete $mere): array {
-        if(!self::possedePerso($joueur, Perso::ROLE_ASSASSIN)){
-            return self::routeVersPlanete($mere, self::CLE_RECRUTER.Perso::ROLE_ASSASSIN, 'Recruter 1 × '.Perso::ROLES[Perso::ROLE_ASSASSIN]['nom']);
+    private static function routeDEspion(Joueur $joueur, Planete $mere, string $role, string $cleAction, string $consigneAction): array {
+        if(!self::possedePerso($joueur, $role)){
+            return self::routeVersPlanete($mere, self::CLE_RECRUTER.$role, 'Recruter 1 × '.Perso::ROLES[$role]['nom']);
         }
-        if(self::nombreDeVaisseaux($joueur, Vaisseau::TRANSPORT_PERSO, false) < 1){
-            return self::routeDeProduction($mere, Vaisseau::TRANSPORT_PERSO);
-        }
-        $assassin = MyPDO::getInstance()->query("SELECT embarque, arrivee, sur_planete FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL ORDER BY id LIMIT 1",$joueur->id,Perso::ROLE_ASSASSIN)[0];
+        $espion = MyPDO::getInstance()->query("SELECT embarque, arrivee, sur_planete FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL ORDER BY id LIMIT 1",$joueur->id,$role)[0];
         $deux = self::planeteDeux($joueur);
-        if((int) $assassin->embarque === 1){
+        if((int) $espion->embarque === 1){
             return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::TRANSPORT_PERSO, 'Envoyer le transport sur '.$deux->nom)), $deux);
         }
-        $versLaFiche = array(self::niveau('listePerso', self::CLE_PERSO.Perso::ROLE_ASSASSIN));
-        if($assassin->arrivee !== null){
+        $versLaFiche = array(self::niveau('listePerso', self::CLE_PERSO.$role));
+        if($espion->arrivee !== null){
             return $versLaFiche;
         }
-        $surPlaceDeux = $deux !== null && (int) $assassin->sur_planete === $deux->id;
-        $consigne = $surPlaceDeux ? 'Assassiner le gouverneur de '.$deux->nom : 'Faire monter l\'assassin dans le transport';
-        return array_merge($versLaFiche, array(self::niveau('affichePerso', $surPlaceDeux ? 'assassin' : 'embarquer', $consigne)));
+        if($deux !== null && (int) $espion->sur_planete === $deux->id){
+            return array_merge($versLaFiche, array(self::niveau('affichePerso', $cleAction, $consigneAction)));
+        }
+        if((Vaisseau::stockLibre((int) $espion->sur_planete, $joueur->id)[Vaisseau::TRANSPORT_PERSO] ?? 0) < 1){
+            return self::routeDeProduction($mere, Vaisseau::TRANSPORT_PERSO);
+        }
+        return array_merge($versLaFiche, array(self::niveau('affichePerso', 'embarquer', 'Faire monter le '.mb_strtolower(Perso::ROLES[$role]['nom']).' dans le transport')));
     }
 
     private static function actionDEnvoi(Joueur $joueur): array {
@@ -666,7 +667,7 @@ class Tuto {
         }
         elseif($etape === self::ETAPE_ASSASSIN){
             $joueur->crediter(self::PRIME_ASSASSIN);
-            Tools::addMessage('Tutoriel : flotte remise en état, prime de '.self::PRIME_ASSASSIN.' '.__('credit', 'credits', self::PRIME_ASSASSIN).' pour un assassin et un transport.');
+            Tools::addMessage('Tutoriel : flotte remise en état, prime de '.self::PRIME_ASSASSIN.' '.__('credit', 'credits', self::PRIME_ASSASSIN).' pour un assassin, un saboteur et leurs transports.');
         }
         elseif($etape === Joueur::TUTO_END_STEP){
             MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET fin_tuto=? WHERE id=?",Tools::now(),$joueur->id);
@@ -782,6 +783,10 @@ class Tuto {
         return false;
     }
 
+    public static function renommageDeDemo(Joueur $joueur, Planete $planete): bool {
+        return $joueur->enTuto() && $joueur->etape_tuto === self::ETAPE_NOMMER && self::estDuSecteur($joueur, $planete);
+    }
+
     public static function expeditionDeDemo(Joueur $joueur): bool {
         if(!$joueur->enTuto() || $joueur->etape_tuto !== self::ETAPE_EXPLORATION || $joueur->id_systeme_voisin === null || Decouverte::existe($joueur->id, $joueur->id_systeme_voisin)){
             return false;
@@ -798,6 +803,10 @@ class Tuto {
                 return self::requis();
             case self::ETAPE_BOMBARDEMENT:
                 return array(Vaisseau::BOMBARDIER => 1);
+            case self::ETAPE_ASSASSIN:
+                return array(Vaisseau::TRANSPORT_PERSO => 1);
+            case self::ETAPE_SABOTAGE:
+                return array(Vaisseau::TRANSPORT_PERSO => 2);
             case self::ETAPE_RESTRICTOR:
                 return array(Vaisseau::RESTRICTOR => 1);
         }
@@ -928,7 +937,7 @@ class Tuto {
             case self::ETAPE_ASSASSIN:
                 return 'Tant qu\'un gouverneur est en place, on ne peut ni gouverner la planète ni baisser sa révolte : il faut l\'éliminer. Recrutez un assassin à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_ASSASSIN]['prix'].ESPACE_INSECABLE.'cr), produisez un transport personnel, faites-y monter l\'assassin (sa fiche, '.self::action('embarquer', 'Monter dans un transport').'), envoyez le transport sur la planète voisine ('.self::action('voyager', 'Voyager').', même système), puis '.self::action('assassin', 'Assassiner').' le gouverneur depuis la fiche de l\'assassin.';
             case self::ETAPE_SABOTAGE:
-                return 'Le gouverneur est éliminé, mais le bouclier planétaire interdit encore tout débarquement de troupes : tant qu\'il existe, la flotte ne peut pas débarquer. Les espions peuvent saboter les bâtiments : sur la fiche de l\'assassin, '.self::action('saboter', 'Saboter').' le bouclier planétaire.';
+                return 'Le gouverneur est éliminé, mais le bouclier planétaire interdit encore tout débarquement de troupes : tant qu\'il existe, la flotte ne peut pas débarquer. L\'assassin ne sabote pas : c\'est le métier du saboteur. Recrutez un saboteur à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_SABOTEUR]['prix'].ESPACE_INSECABLE.'cr), produisez un second transport personnel, faites-y monter le saboteur, envoyez-le sur la planète voisine, puis '.self::action('saboter', 'Saboter').' le bouclier planétaire depuis sa fiche.';
             case self::ETAPE_HEROS:
                 return 'Recrutez maintenant un héros à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_HEROS]['prix'].ESPACE_INSECABLE.'cr). Présent sur une planète, il ajoute '.Perso::HEROS_SUCCESS_PER_STAR_PERCENT.ESPACE_INSECABLE.'% de chances de réussite par étoile de diplomatie aux diplomates qui s\'y trouvent, et '.Combat::HEROS_BONUS_PAR_ETOILE_POURCENT.ESPACE_INSECABLE.'% de défense par étoile de force face aux menaces pirates.';
             case self::ETAPE_BONUS:
