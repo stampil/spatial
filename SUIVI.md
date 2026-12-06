@@ -21,7 +21,11 @@
 
 ## Questions en suspens
 
-- « 100 % acquise » : je comprends « pas occupée ». Dans le code, une planète prise par la force reste « occupée » (tenue par des troupes, production ralentie) pour toujours ; seule une planète obtenue par diplomatie ne l'est pas. Avec cette lecture, une planète conquise par la force ne pourrait jamais être renommée. Est-ce voulu, ou « 100 % acquise » veut dire autre chose ?
+- « non une planete prise par la force a un malus en diplomatie, mais arrivé a 0% de revolte c'est considéré comme 100% acqkuise et on peut retirer ses troupes » (06/12). Aujourd'hui dans le code, une planète prise par la force démarre à 50 % de révolte et reste « occupée » pour toujours : production 20 % plus lente, et elle redevient neutre dès que la garnison part. Le seul malus est sur la production, il n'y en a aucun en diplomatie. Proposé :
+  - dès que la révolte d'une planète occupée tombe à 0 % (apaisements du diplomate), elle devient pleinement acquise : fin du malus de production, et les troupes peuvent partir sans qu'elle redevienne neutre ; message « X est désormais pleinement acquise : vos troupes peuvent la quitter. » ;
+  - c'est ce même état (pas occupée, 0 % de révolte, gouvernée par le joueur, avec un de ses persos sur place) qui permet de la renommer ;
+  - le texte du tutoriel sur la garnison est mis à jour en conséquence.
+  Question : faut-il en plus un malus de diplomatie sur une planète occupée (par exemple apaisement moins efficace), et de combien ? Recommandé : non, le malus de production suffit.
 - Tutoriel : l'étape « Nommer » fait renommer une planète tout juste conquise par la force, donc occupée et pas forcément à 0 % de révolte. Recommandé : lever les conditions d'acquisition et de révolte pendant le tutoriel (le filtre d'insultes reste actif).
 - Nom de joueur à l'inscription : il est vu de tous aussi. Recommandé : lui appliquer le même filtre.
 
