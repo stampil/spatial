@@ -16,7 +16,6 @@ class Vue {
     const DOSSIER_IMAGES = 'img';
     const EXTENSION_OBJET = 'webp';
     const EXTENSION_FOND = 'jpg';
-    const CURSEUR_CRANS_MARQUES_MAX = 10;
     const REPLI_REDUIRE = 'Réduire';
     const CADRE_BANDEAU = 'cadre-datapad';
     const CURSEUR_ID_CRANS = 'curseur-crans-';
@@ -179,7 +178,7 @@ class Vue {
         $crans = $maximum - $minimum;
         $marques = '';
         $liste = '';
-        if($crans > 0 && $crans <= self::CURSEUR_CRANS_MARQUES_MAX){
+        if($crans > 0){
             $numero++;
             $liste = ' list="'.self::CURSEUR_ID_CRANS.$numero.'"';
             $marques = '<datalist id="'.self::CURSEUR_ID_CRANS.$numero.'">';

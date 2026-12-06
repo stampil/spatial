@@ -1,5 +1,5 @@
 <h1 class="titre-vue"><?= Icone::html('mission') ?>Camps</h1>
-<div class="fiches">
+<div class="fiches fiches--remplies">
 <?php
 $comptes = array();
 foreach(Classement::camps() as $ligne){

@@ -25,8 +25,9 @@ $constructions = $planete->constructionsEnCours();
 
 <section class="panneau" id="construire">
     <h2 class="panneau__titre"><?= Icone::html('construire') ?>Construire<?= Vue::boutonRepli('construire') ?></h2>
+    <div class="tuiles">
     <?php foreach(Batiment::CATALOGUE as $batiment => $infos){ ?>
-    <div class="ligne-jeu" id="bat-<?= $batiment ?>">
+    <div class="tuile" id="bat-<?= $batiment ?>">
         <div class="ligne-jeu__info">
             <button type="button" class="visuel-bouton" data-popin="popin-<?= $batiment ?>" aria-label="Détails : <?= $infos['nom'] ?>"><?= Icone::html($infos['icone'], Vue::ICONE_STRUCTURE_TAILLE) ?></button>
             <dialog class="popin" id="popin-<?= $batiment ?>">
@@ -62,25 +63,30 @@ $constructions = $planete->constructionsEnCours();
         </div>
     </div>
     <?php } ?>
+    </div>
 </section>
 <?php if($planete->nombre(Batiment::ACADEMIE) > 0){ ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('academie') ?>Académie<?= Vue::boutonRepli('academie') ?></h2>
+    <div class="tuiles">
     <?php foreach(Perso::ROLES as $role => $infosRole){ ?>
-    <div class="ligne-jeu">
+    <div class="tuile">
         <div class="ligne-jeu__info">
             <?= Vue::visuel('role', $role, $infosRole['icone']) ?>
-            <strong><?= $infosRole['nom'] ?></strong>
+            <div>
+                <strong><?= $infosRole['nom'] ?></strong><br>
+                <span class="md3-secondary"><?= $Joueur->prixUnite($infosRole['prix']) ?>&nbsp;cr</span>
+            </div>
         </div>
         <form class="action" method="POST" action="?p=recruter">
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
             <input type="hidden" name="role" value="<?= $role ?>" />
             <?= csrfField() ?>
-            <span class="md3-secondary action__valeur"><?= $Joueur->prixUnite($infosRole['prix']) ?>&nbsp;cr</span>
             <?= Vue::boutonIcone('recruter', 'Recruter : '.$infosRole['nom'], false, '', ' data-tuto="'.Tuto::CLE_RECRUTER.$role.'"') ?>
         </form>
     </div>
     <?php } ?>
+    </div>
 </section>
 <?php } ?>
 <?php
@@ -95,8 +101,9 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
     <?php foreach($file as $ligne){ if(Vaisseau::CATALOGUE[$ligne['type']]['usine'] !== $usine){ continue; } ?>
     <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.$ligne['restants'].' '.__('restant', 'restants', $ligne['restants']), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone']) ?>
     <?php } ?>
+    <div class="tuiles">
     <?php foreach($types as $type){ $infos = Vaisseau::CATALOGUE[$type]; ?>
-    <div class="ligne-jeu">
+    <div class="tuile">
         <div class="ligne-jeu__info">
             <?= Vue::visuelVaisseau($type, $Joueur->id_camp) ?>
             <div>
@@ -104,7 +111,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
                 <span class="md3-secondary"><?= $Joueur->prixVaisseau($type) ?>&nbsp;cr · <?= gmdate('i:s', Tuto::vaisseauxDeDemo($Joueur, $type) > 0 ? Tuto::accelerer($planete->dureeProduction($infos['duree'])) : $planete->dureeProduction($infos['duree'])) ?></span>
             </div>
         </div>
-        <form method="POST" action="?p=produire">
+        <form class="action" method="POST" action="?p=produire">
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
             <input type="hidden" name="type" value="<?= $type ?>" />
             <?= csrfField() ?>
@@ -114,5 +121,6 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
         </form>
     </div>
     <?php } ?>
+    </div>
 </section>
 <?php } ?>
