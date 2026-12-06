@@ -2,7 +2,10 @@
 
 ## À faire
 
-Rien.
+- « eckume en majuscule, tjrs ! » (06/12) : partout où le nom s'affiche, il s'écrit ECKUME. Proposé :
+  - `APP_TITLE` devient « ECKUME 3046 », construit à partir de `MARQUE_NOM` et de l'année du jeu ; cela couvre le titre de l'onglet, le titre de la barre du haut une fois connecté et le grand titre de l'accueil ;
+  - frise : carte 2099 « ECKUME », « Les derniers éveillés d'ECKUME », « porte le nom de la cité, ECKUME » ;
+  - aucune autre occurrence affichée (vérifié dans inc, model, js ; la base n'en contient pas).
 
 ## Questions en suspens
 
