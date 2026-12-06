@@ -19,8 +19,6 @@ class Vue {
     const CURSEUR_CRANS_MARQUES_MAX = 10;
     const REPLI_REDUIRE = 'Réduire';
     const CADRE_BANDEAU = 'cadre-datapad';
-    const VIE_FAIBLE_POURCENT = 34;
-    const VIE_MOYENNE_POURCENT = 67;
     const CURSEUR_ID_CRANS = 'curseur-crans-';
     const EMBLEMES = array(
         Camp::EMPIRE => '<polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><polygon points="24,13 34,29 14,29" fill="currentColor"/>',
@@ -62,14 +60,7 @@ class Vue {
 
     public static function barreVie(int $vie, int $maximum): string {
         $part = intdiv($vie * self::PERCENT, $maximum);
-        $classe = '';
-        if($part < self::VIE_FAIBLE_POURCENT){
-            $classe = ' vie--faible';
-        }
-        elseif($part < self::VIE_MOYENNE_POURCENT){
-            $classe = ' vie--moyenne';
-        }
-        return '<span class="vie'.$classe.'" role="meter" aria-label="Vie" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$vie.'" data-infobulle-titre="Vie" data-infobulle="'.$vie.ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum.'">'
+        return '<span class="vie" role="meter" aria-label="Vie" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$vie.'" data-infobulle-titre="Vie" data-infobulle="'.$vie.ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum.'">'
             .'<span class="vie__remplissage" style="width:'.$part.'%"></span>'
             .'</span>';
     }

@@ -8,6 +8,9 @@ $action = giveInputString($_POST, 'action');
 if($action === 'debarquer'){
     $erreur = Combat::debarquer($Joueur, $planete);
 }
+elseif($action === 'bombarder'){
+    $erreur = Combat::bombarder($Joueur, $planete);
+}
 else{
     $erreur = 'Action inconnue.';
 }

@@ -317,14 +317,6 @@
     background: var(--couleur-vie-pleine);
 }
 
-.vie--moyenne .vie__remplissage {
-    background: var(--couleur-vie-moyenne);
-}
-
-.vie--faible .vie__remplissage {
-    background: var(--md-sys-color-error);
-}
-
 .combat {
     display: grid;
     grid-template-columns: 1fr 2px 1fr;

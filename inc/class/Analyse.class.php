@@ -20,12 +20,13 @@ class Analyse {
         MyPDO::getInstance()->query($query,$joueur->id,$planete->id,json_encode($donnees),Tools::now());
     }
 
-    public static function decouvrir(Joueur $joueur, Planete $planete, string $par): void {
+    public static function decouvrir(Joueur $joueur, Planete $planete, string $par): bool {
         $premiere = self::derniere($joueur->id, $planete->id) === null;
         self::enregistrer($joueur, $planete);
         if($premiere){
             Journal::ajouter($joueur->id, 'Planète découverte : '.$planete->nom.' (système '.$planete->systeme->nom.'), par '.$par.'.');
         }
+        return $premiere;
     }
 
     public static function derniere(int $joueurId, int $planeteId): ?array {

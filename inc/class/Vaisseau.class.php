@@ -621,12 +621,18 @@ class Vaisseau {
                     $planetesArmees[$planete->id] = $planete;
                 }
                 if($ligne->type === self::RECONNAISSANCE){
-                    Analyse::decouvrir($joueur, $planete, Analyse::PAR_RECONNAISSANCE);
-                    $analyse = $planete->nom.' : fiche complète relevée.';
-                    if(Decouverte::ajouter($joueur->id, $planete->id_systeme)){
-                        $analyse = $planete->nom.' : fiche complète relevée, système '.$planete->systeme->nom.' exploré, '.count($planete->systeme->planetes).' '.__('planete','planetes',count($planete->systeme->planetes)).' '.__('decouverte','decouvertes',count($planete->systeme->planetes)).'.';
+                    $premiereAnalyse = Analyse::decouvrir($joueur, $planete, Analyse::PAR_RECONNAISSANCE);
+                    $systemeNeuf = Decouverte::ajouter($joueur->id, $planete->id_systeme);
+                    if(!$premiereAnalyse && !$systemeNeuf){
+                        Tools::addMessage($planete->nom.' : fiche mise à jour.');
                     }
-                    Tools::addInfo('Planète analysée', $analyse, self::ILLUSTRATION_ANALYSE);
+                    else{
+                        $analyse = $planete->nom.' : fiche complète relevée.';
+                        if($systemeNeuf){
+                            $analyse = $planete->nom.' : fiche complète relevée, système '.$planete->systeme->nom.' exploré, '.count($planete->systeme->planetes).' '.__('planete','planetes',count($planete->systeme->planetes)).' '.__('decouverte','decouvertes',count($planete->systeme->planetes)).'.';
+                        }
+                        Tools::addInfo('Planète analysée', $analyse, self::ILLUSTRATION_ANALYSE);
+                    }
                 }
             }
         }

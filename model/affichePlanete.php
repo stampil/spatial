@@ -112,13 +112,23 @@ if($p->gouverneur !== $Joueur->id){
     $defenseActive = $defense > 0 || array_sum($defenseurs) > 0;
     $troupes = Vaisseau::troupesEnBarge($p->id, $Joueur->id);
     $debarquement = $troupes > 0 && !$defenseActive;
+    $bombardement = Combat::raisonPasDeBombardement($Joueur, $p) === null;
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('canon') ?>Opérations</h2>
-    <?php if(!$debarquement){ ?>
-    <p class="md3-secondary"><?= $defenseActive ? 'Le combat se lance tout seul quand une flotte arrive : envoyez des vaisseaux de combat sur cette planète depuis la carte, puis débarquez les troupes une fois la défense tombée.' : 'Aucune opération possible : envoyez des vaisseaux sur cette planète depuis la carte.' ?></p>
+    <?php if(!$debarquement && !$bombardement){ ?>
+    <p class="md3-secondary"><?= $defenseActive ? 'Le combat aérien se lance tout seul quand votre flotte arrive face à des vaisseaux ennemis. Une fois l\'orbite libre, bombardez la défense depuis ce panneau avec vos vaisseaux lourds et vos bombardiers, puis débarquez les troupes quand elle est tombée.' : 'Aucune opération possible : envoyez des vaisseaux sur cette planète depuis la carte.' ?></p>
     <?php } ?>
     <div class="md3-actions">
+    <?php if($bombardement){ ?>
+        <form class="action" method="POST" action="?p=combattre">
+            <input type="hidden" name="planete" value="<?= $p->id ?>" />
+            <input type="hidden" name="action" value="bombarder" />
+            <?= csrfField() ?>
+            <?= Vue::boutonIcone('bombardier', 'Bombarder', false, '', ' data-tuto="bombarder"') ?>
+            <span class="md3-secondary">Frégate, capital et Restrictor frappent le canon, le Bombardier le bouclier. Le canon riposte à chaque frappe : <?= Combat::RIPOSTE_CANON_MULTIPLICATEUR ?> fois sa valeur en dégâts.</span>
+        </form>
+    <?php } ?>
     <?php if($debarquement){ ?>
         <form class="action" method="POST" action="?p=combattre">
             <input type="hidden" name="planete" value="<?= $p->id ?>" />

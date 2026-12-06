@@ -61,6 +61,27 @@ class Tools {
         }
     }
 
+    // A player who is not the one browsing gets the notice at their next visit.
+    public static function addInfoPour(int $idJoueur, string $titre, string $texte, ?string $illustration, ?int $idCamp): void{
+        if((int) ($_SESSION['Sid'] ?? 0) === $idJoueur){
+            self::addInfo($titre, $texte, $illustration, $idCamp);
+            return;
+        }
+        $query = "INSERT INTO " . MyPDO::DB_FLAG . "info_attente (id_joueur,titre,texte,illustration,id_camp,creato) VALUES (?,?,?,?,?,?)";
+        MyPDO::getInstance()->query($query,$idJoueur,$titre,$texte,$illustration,$idCamp,self::now());
+        Journal::ajouter($idJoueur, $titre.' : '.$texte);
+    }
+
+    public static function recupererInfosEnAttente(int $idJoueur): void{
+        $db = MyPDO::getInstance();
+        foreach($db->query("SELECT id, titre, texte, illustration, id_camp FROM " . MyPDO::DB_FLAG . "info_attente WHERE id_joueur=? ORDER BY id",$idJoueur) as $ligne){
+            $db->query("DELETE FROM " . MyPDO::DB_FLAG . "info_attente WHERE id=?",$ligne->id);
+            if($db->lastRowCount === 1){
+                $_SESSION[INFOS_KEY][] = array('titre' => $ligne->titre, 'texte' => $ligne->texte, 'illustration' => $ligne->illustration, 'id_camp' => $ligne->id_camp === null ? null : (int) $ligne->id_camp);
+            }
+        }
+    }
+
     public static function takeInfos(): array{
         $infos = $_SESSION[INFOS_KEY] ?? array();
         unset($_SESSION[INFOS_KEY]);

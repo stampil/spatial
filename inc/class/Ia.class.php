@@ -75,6 +75,7 @@ class Ia {
             if($bouclier + $canon === 0){
                 $bilan .= self::agiter($planete);
             }
+            Combat::annoncerDefensesDetruites($planete, $bouclier, $canon, '', null, 'un raid '.$camp->nom);
             array_push($etapes, array('texte' => 'Dégâts infligés : '.$degats, 'valeurs' => array('bouclier' => $bouclier, 'canon' => $canon)));
         }
         Tools::addMessage($bilan);

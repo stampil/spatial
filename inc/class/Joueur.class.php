@@ -28,7 +28,7 @@ class Joueur {
     const TUTO_END_STEP = 23;
     const JETON_OCTETS = 32;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
-    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete');
+    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente');
     const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
 
     private static int $credits_depart = 500;
@@ -236,6 +236,7 @@ class Joueur {
     }
 
     public function resolveEvents(): void {
+        Tools::recupererInfosEnAttente($this->id);
         Planete::regenererDefenses();
         Planete::terminerReparationsDefense($this);
         $this->updateCredits();

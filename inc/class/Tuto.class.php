@@ -355,13 +355,24 @@ class Tuto {
         if(self::trajetEnCoursVers($joueur, $deux)){
             return array();
         }
+        $bombardementPret = Combat::raisonPasDeBombardement($joueur, $deux) === null;
         if($deux->canon > 0){
-            return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_FLOTTE, 'Envoyer la flotte détruire le canon de '.$deux->nom)), $deux);
+            if($bombardementPret){
+                return self::routeVersLeBombardement($deux, 'Bombarder le canon de '.$deux->nom);
+            }
+            return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_FLOTTE, 'Envoyer la flotte sur '.$deux->nom)), $deux);
         }
         if(self::nombreDeVaisseaux($joueur, Vaisseau::BOMBARDIER, false) < 1){
             return self::routeDeProduction($mere, Vaisseau::BOMBARDIER);
         }
-        return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::BOMBARDIER, 'Envoyer le Bombardier détruire le bouclier de '.$deux->nom)), $deux);
+        if($bombardementPret){
+            return self::routeVersLeBombardement($deux, 'Bombarder le bouclier de '.$deux->nom);
+        }
+        return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::BOMBARDIER, 'Envoyer le Bombardier sur '.$deux->nom)), $deux);
+    }
+
+    private static function routeVersLeBombardement(Planete $planete, string $consigne): array {
+        return array(self::niveau('carte', self::CLE_FICHE.' systeme-'.$planete->id_systeme.' '.self::CLE_PLANETE.$planete->id, $consigne), self::niveau('affichePlanete', 'bombarder', $consigne));
     }
 
     private static function flotteDuTuto(Joueur $joueur): ?Flotte {
@@ -939,7 +950,7 @@ class Tuto {
                 return 'L\'analyse montre un gouverneur, un bouclier planétaire et seulement '.self::ORBITE_CHASSEURS.' chasseur en orbite. Les chasseurs de votre frégate sont à bord : dans le menu Flottes, ouvrez '.self::action('decharger', 'Débarquer').' sur la frégate, poussez le curseur des chasseurs au maximum et validez : ils descendent de la frégate. Dans un même système, les vaisseaux légers peuvent se déplacer seuls : envoyez uniquement les chasseurs sur la planète voisine ('.self::action('voyager', 'Voyager').'), l\'arrivée déclenche le combat aérien. Les chasseurs ne combattent que dans l\'espace : ils ne touchent ni au bouclier ni au canon de la planète. Une orbite vide réduit fortement les chances que l\'espion se fasse attraper : chaque vaisseau en orbite retire '.Perso::PENALITE_ORBITE_PAR_VAISSEAU_POURCENT.ESPACE_INSECABLE.'% à ses chances.';
             case self::ETAPE_BOMBARDEMENT:
                 $deux = self::planeteDeux($joueur);
-                return 'Vous dominez l\'espace aérien de '.$deux->getNom().', mais son bouclier et son canon sont intacts : le combat aérien ne les touche pas. Une fois l\'espace dominé, les gros vaisseaux (frégate, capital, Restrictor) bombardent le canon ; le bouclier, lui, ne cède qu\'au Bombardier, un vaisseau spécialisé (usine de vaisseaux moyens), ou, bien plus lentement, au sabotage d\'un assassin. C\'est risqué : à chaque frappe, tant qu\'il n\'est pas détruit, le canon riposte avec '.Combat::RIPOSTE_CANON_MULTIPLICATEUR.' fois sa valeur en dégâts. Envoyez d\'abord votre flotte sur '.$deux->getNom().' ('.self::action('voyager', 'Voyager').') pour détruire le canon, puis produisez un Bombardier sur '.$planete->getNom().' (une prime le couvre) et envoyez-le détruire le bouclier. Pendant le tutoriel, la riposte ne détruit rien.';
+                return 'Vous dominez l\'espace aérien de '.$deux->getNom().', mais son bouclier et son canon sont intacts : le combat aérien ne les touche pas. Une fois l\'espace dominé, les gros vaisseaux (frégate, capital, Restrictor) bombardent le canon ; le bouclier, lui, ne cède qu\'au Bombardier, un vaisseau spécialisé (usine de vaisseaux moyens), ou, bien plus lentement, au sabotage d\'un assassin. C\'est risqué : à chaque frappe, tant qu\'il n\'est pas détruit, le canon riposte avec '.Combat::RIPOSTE_CANON_MULTIPLICATEUR.' fois sa valeur en dégâts. Le bombardement ne part pas tout seul : envoyez d\'abord votre flotte sur '.$deux->getNom().' ('.self::action('voyager', 'Voyager').'), puis, sur la fiche de la planète, '.self::action('bombardier', 'Bombarder').' pour détruire le canon. Produisez ensuite un Bombardier sur '.$planete->getNom().' (une prime le couvre), envoyez-le sur la planète et bombardez de nouveau pour faire tomber le bouclier. Pendant le tutoriel, la riposte ne détruit rien.';
             case self::ETAPE_REPARATION:
                 return 'Défense détruite, mais le canon a riposté : votre frégate est abîmée, comme le montre la barre de vie au-dessus de son image. Un vaisseau se répare sur une planète que vous gouvernez et qui a l\'usine de sa catégorie (frégate : usine de vaisseaux moyens) ; la réparation coûte la moitié de son prix et prend la moitié de son temps de production, au prorata des dégâts. Ramenez la flotte sur '.$planete->getNom().' ('.self::action('voyager', 'Voyager').'), puis '.self::action('reparer', 'Réparer').'. Ensuite, '.self::action('renflouer', 'Renflouer la flotte').' produit les chasseurs et les troupes d\'assaut qui manquent dans ses vaisseaux : chacun embarque tout seul à sa sortie d\'usine. Une prime couvre les frais.';
             case self::ETAPE_ASSASSIN:

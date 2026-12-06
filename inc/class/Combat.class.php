@@ -12,6 +12,8 @@ class Combat {
     const BONUS_CHASSEUR_CAPITAL_POURCENT = 100;
     const ILLUSTRATION_SPATIALE = 'combat';
     const ILLUSTRATION_TERRESTRE = 'combat-terrestre';
+    const ILLUSTRATION_BOUCLIER_DETRUIT = 'evenement-bouclier-detruit';
+    const ILLUSTRATION_CANON_DETRUIT = 'evenement-canon-detruit';
     const RETRAITE_PERTES_POURCENT = 55;
     const ISSUE_VICTOIRE = 'victoire';
     const ISSUE_DEFAITE = 'defaite';
@@ -29,50 +31,65 @@ class Combat {
     const PART_PRINCIPALE_POURCENT = 75;
     const TOUCHE_LOURD_SUR_CHASSEUR_POURCENT = 50;
 
-    public static function attaquer(Joueur $joueur, Planete $planete): ?string {
-        if($planete->gouverneur === $joueur->id){
-            return 'Vous gouvernez déjà cette planète.';
-        }
-        if(!$planete->systeme->estConnuDe($joueur->id)){
-            return 'Cette planète est inconnue.';
-        }
-        $nombres = Vaisseau::escadre($planete->id, $joueur->id);
-        if(array_sum($nombres) === 0){
-            return 'Aucun vaisseau de combat engagé sur cette planète.';
-        }
-        $defenseurs = self::defenseurs($planete);
-        if($planete->bouclier + $planete->canon === 0 && array_sum($defenseurs) === 0){
-            return "Cette planète n'a plus de défense.";
-        }
-
-        $bonusHeros = Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT);
-        $resistance = $planete->bonus === Bonus::CITADELLE ? Bonus::pourcent(Bonus::CITADELLE) : 0;
+    private static function combatAerien(Joueur $joueur, Planete $planete, array $defenseurs): void {
         $scripte = $joueur->enTuto() && $planete->id_systeme === $joueur->id_systeme_voisin;
         $bataille = self::bataillePlanete($joueur, $planete, Vaisseau::flotteDeCombat($planete->id, $joueur->id), $defenseurs, $scripte);
-        $pertes = $bataille['pertes'][self::ATTAQUANT];
         $flotte = $bataille['flottes'][self::ATTAQUANT];
-        $morts = $bataille['morts'][self::ATTAQUANT];
+        Vaisseau::enregistrerCombat($joueur->id, $flotte, $bataille['morts'][self::ATTAQUANT]);
         if($bataille['vainqueur'] !== self::ATTAQUANT){
-            Vaisseau::enregistrerCombat($joueur->id, $flotte, $morts);
             if($bataille['fuite'][self::ATTAQUANT]){
                 Vaisseau::fuirTous($joueur, $planete, $planete->refugePour($joueur));
             }
             Tools::addMessage($bataille['bilan']);
-            return null;
+            return;
         }
         $joueur->crediter($bataille['epaves']);
-        $nombres = self::compter($flotte);
-        $bombardiers = 0;
-        foreach(array_keys(self::BOMBARDEMENT) as $type){
-            $bombardiers += $nombres[$type];
+        $suite = '';
+        if(self::bombardiersUtiles(self::compter($flotte), $planete->bouclier, $planete->canon) > 0){
+            $suite = ' Espace aérien dominé : bombardez la défense de '.$planete->nom.' depuis sa fiche (Opérations).';
         }
-        if($planete->bouclier + $planete->canon === 0 || $bombardiers === 0){
-            Vaisseau::enregistrerCombat($joueur->id, $flotte, $morts);
-            $suite = $planete->bouclier + $planete->canon === 0 ? '' : ' Espace aérien dominé, mais aucun vaisseau lourd ni bombardier pour bombarder la défense de '.$planete->nom.'.';
-            Tools::addMessage($bataille['bilan'].$suite);
-            return null;
-        }
+        Tools::addMessage($bataille['bilan'].$suite);
+    }
 
+    private static function bombardiersUtiles(array $nombres, int $bouclier, int $canon): int {
+        $utiles = 0;
+        foreach(self::BOMBARDEMENT as $type => $cible){
+            $visee = $cible === self::BOUCLIER ? $bouclier : $canon;
+            if($visee > 0){
+                $utiles += $nombres[$type];
+            }
+        }
+        return $utiles;
+    }
+
+    public static function raisonPasDeBombardement(Joueur $joueur, Planete $planete): ?string {
+        if($planete->gouverneur === $joueur->id){
+            return 'Vous gouvernez cette planète.';
+        }
+        if($planete->bouclier + $planete->canon === 0){
+            return "Cette planète n'a plus de défense.";
+        }
+        if(array_sum(self::defenseurs($planete)) > 0){
+            return 'Des vaisseaux ennemis tiennent encore l\'orbite de '.$planete->nom.' : remportez d\'abord le combat aérien.';
+        }
+        if(self::bombardiersUtiles(self::compter(Vaisseau::flotteDeCombat($planete->id, $joueur->id)), $planete->bouclier, $planete->canon) === 0){
+            return 'Aucun vaisseau capable de bombarder sur '.$planete->nom.' : frégate, capital ou Restrictor pour le canon, Bombardier pour le bouclier.';
+        }
+        return null;
+    }
+
+    public static function bombarder(Joueur $joueur, Planete $planete): ?string {
+        $raison = self::raisonPasDeBombardement($joueur, $planete);
+        if($raison !== null){
+            return $raison;
+        }
+        $bonusHeros = Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT);
+        $resistance = $planete->bonus === Bonus::CITADELLE ? Bonus::pourcent(Bonus::CITADELLE) : 0;
+        $scripte = $joueur->enTuto() && $planete->id_systeme === $joueur->id_systeme_voisin;
+        $flotte = Vaisseau::flotteDeCombat($planete->id, $joueur->id);
+        $nombres = self::compter($flotte);
+        $pertes = array_fill_keys(self::ESCADRE, 0);
+        $morts = array();
         $etapes = array();
         $bouclier = $planete->bouclier;
         $canon = $planete->canon;
@@ -84,7 +101,6 @@ class Combat {
             'initial' => array(self::ATTAQUANT => self::etat($lourds)),
             'noms' => self::nomsDesTypes(),
         );
-        $pertesBombardement = array_fill_keys(self::ESCADRE, 0);
         foreach(self::BOMBARDEMENT as $type => $cible){
             $visee = $cible === self::BOUCLIER ? $bouclier : $canon;
             if($nombres[$type] === 0 || $visee === 0){
@@ -102,7 +118,6 @@ class Combat {
             $detruits = count($coup['morts']);
             $morts = array_merge($morts, $coup['morts']);
             $pertes[$type] += $detruits;
-            $pertesBombardement[$type] += $detruits;
             self::noterFrappe($etapes, $nombres[$type], $type, $degats, $bouclier, $canon, $riposte, $detruits, $scripte, self::etat(self::seulementLourds($flotte)));
             $restant = $cible === self::BOUCLIER ? $bouclier : $canon;
             $bonus = $restant === 0 ? self::BONUS_PHASE_POURCENT : 0;
@@ -122,7 +137,7 @@ class Combat {
             }
         }
         Vaisseau::enregistrerCombat($joueur->id, $flotte, $morts);
-        $message = $bataille['bilan'].' Bombardement de '.$planete->nom.' : défense restante, bouclier '.$bouclier.' et canon '.$canon.'. Pertes : '.(count($rapport) > 0 ? implode(', ', $rapport) : 'aucune').'.';
+        $message = 'Bombardement de '.$planete->nom.' : défense restante, bouclier '.$bouclier.' et canon '.$canon.'. Pertes : '.(count($rapport) > 0 ? implode(', ', $rapport) : 'aucune').'.';
         if($resistance > 0){
             $message .= ' Citadelle : défense +'.$resistance.ESPACE_INSECABLE.'%.';
         }
@@ -146,10 +161,29 @@ class Combat {
             ),
             'combat' => $vue,
             'etapes' => $etapes,
-            'pertes' => array(self::ATTAQUANT => $pertesBombardement),
+            'pertes' => array(self::ATTAQUANT => $pertes),
             'bilan' => $message,
         ));
+        self::annoncerDefensesDetruites($planete, $bouclier, $canon, 'votre bombardement', $joueur, 'le bombardement de '.$joueur->nom);
         return null;
+    }
+
+    public static function annoncerDefensesDetruites(Planete $planete, int $bouclier, int $canon, string $parPourLAttaquant, ?Joueur $attaquant, string $parPourLeDefenseur): void {
+        $chutes = array();
+        if($planete->bouclier > 0 && $bouclier === 0){
+            array_push($chutes, array('titre' => 'Bouclier détruit', 'quoi' => 'Le bouclier', 'illustration' => self::ILLUSTRATION_BOUCLIER_DETRUIT));
+        }
+        if($planete->canon > 0 && $canon === 0){
+            array_push($chutes, array('titre' => 'Canon détruit', 'quoi' => 'Le canon', 'illustration' => self::ILLUSTRATION_CANON_DETRUIT));
+        }
+        foreach($chutes as $chute){
+            if($attaquant !== null){
+                Tools::addInfo($chute['titre'], $chute['quoi'].' de '.$planete->nom.' est tombé sous '.$parPourLAttaquant.'.', $chute['illustration'], $attaquant->id_camp);
+            }
+            if($planete->gouverneur !== 0 && ($attaquant === null || $planete->gouverneur !== $attaquant->id)){
+                Tools::addInfoPour($planete->gouverneur, $chute['titre'], $chute['quoi'].' de votre planète '.$planete->nom.' est tombé sous '.$parPourLeDefenseur.'.', $chute['illustration'], $planete->id_camp);
+            }
+        }
     }
 
     private static function bataillePlanete(Joueur $joueur, Planete $planete, array $flotte, array $defenseurs, bool $scripte): array {
@@ -186,11 +220,11 @@ class Combat {
         if($planete->gouverneur === $joueur->id){
             return;
         }
-        $defenseActive = $planete->bouclier + $planete->canon > 0 || array_sum(self::defenseurs($planete)) > 0;
-        if(!$defenseActive || array_sum(Vaisseau::escadre($planete->id, $joueur->id)) === 0){
+        $defenseurs = self::defenseurs($planete);
+        if(array_sum($defenseurs) === 0 || array_sum(Vaisseau::escadre($planete->id, $joueur->id)) === 0){
             return;
         }
-        self::attaquer($joueur, $planete);
+        self::combatAerien($joueur, $planete, $defenseurs);
     }
 
     public static function defenseurs(Planete $planete): array {

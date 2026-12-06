@@ -3,7 +3,7 @@
 class Installation {
 
     const SQL_FILE = 'database/installation.sql';
-    const TABLES_A_VIDER = array('perso', 'planete', 'systeme', 'production', 'vaisseau', 'flotte', 'decouverte', 'journal', 'menace', 'analyse_planete', 'construction');
+    const TABLES_A_VIDER = array('perso', 'planete', 'systeme', 'production', 'vaisseau', 'flotte', 'decouverte', 'journal', 'menace', 'analyse_planete', 'construction', 'info_attente');
     const MESSAGE_REINITIALISE = "Univers réinitialisé : les comptes sont conservés, le tutoriel recommence.";
     const MIGRATIONS_DIR = 'database/migrations';
     const LOCK_NAME = 'spatial_installation';
