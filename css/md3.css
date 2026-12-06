@@ -1,4 +1,5 @@
 :root {
+    --marque-police: "Literata", Georgia, serif;
     --md-sys-color-primary: #D0BCFF;
     --md-sys-color-on-primary: #381E72;
     --md-sys-color-primary-container: #4F378B;
@@ -739,7 +740,7 @@ body.md3-dialog-ouvert {
 
 .marque {
     gap: 11px;
-    font-family: "Literata", Georgia, serif;
+    font-family: var(--marque-police);
     font-size: 19px;
     font-weight: 700;
     white-space: nowrap;
