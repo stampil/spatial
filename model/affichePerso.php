@@ -69,7 +69,7 @@ elseif($o->embarque){
 }
 elseif($o->action_diplomatie !== null){
 ?>
-<p>Fin de la diplomatie : <span data-countdown="<?= htmlspecialchars($o->fin_diplomatie) ?>"></span></p>
+<p><?= $o->action_diplomatie === Perso::ACTION_SABOTAGE_BOUCLIER ? 'Fin du sabotage du bouclier' : 'Fin de la diplomatie' ?> : <span data-countdown="<?= htmlspecialchars($o->fin_diplomatie) ?>"></span></p>
 <?php
 }
 else{
@@ -111,6 +111,16 @@ Aucune cible sur <?= $planete->getNom() ?>.
     <?= csrfField() ?>
     <?= Vue::boutonIcone('assassin', 'Assassiner', false, '', ' data-tuto="assassin"') ?>
     <span class="md3-secondary">Gouverneur de <?= htmlspecialchars($lieu->nom) ?> (<?= $lieu->pnj_endurance ?> <?= __('etoile', 'etoiles', $lieu->pnj_endurance) ?>) · réussite <?= $o->chanceAssassinatGouverneur($lieu) ?> %, orbite gardée : −<?= $lieu->penaliteOrbite() ?> %</span>
+</form>
+<?php
+        }
+        if($lieu->gouverneur !== $Joueur->id && $lieu->bouclier > 0){
+?>
+<form class="action" method="POST" action="?p=saboterBouclier">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('bouclier', 'Saboter le bouclier', false, '', ' data-tuto="saboter-bouclier"') ?>
+    <span class="md3-secondary">Bouclier <?= $lieu->bouclier ?> · <?= intdiv(Perso::SABOTAGE_BOUCLIER_SECONDS, Perso::SECONDS_PER_MINUTE) ?> min · réussite <?= $o->chanceSabotageBouclier($lieu) ?> %, échec : capture</span>
 </form>
 <?php
         }

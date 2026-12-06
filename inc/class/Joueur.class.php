@@ -219,6 +219,7 @@ class Joueur {
 
     public function resolveEvents(): void {
         Planete::regenererDefenses();
+        Planete::terminerReparationsDefense($this);
         $this->updateCredits();
         foreach(Planete::listeGouvernees($this->id) as $ligne){
             (new Planete($ligne->id))->updateRevolte();

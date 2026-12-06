@@ -42,6 +42,8 @@ class Planete {
     const ILLUSTRATION_CONQUISE = 'evenement-conquise';
     const REGENERATION_POURCENT_PAR_HEURE = 10;
     const REGENERATION_MINIMUM_PAR_HEURE = 1;
+    const REPARATION_DEFENSE_CREDITS_PAR_POINT = 5;
+    const REPARATION_DEFENSE_SECONDES_PAR_POINT = 60;
     const FLOTTE_EMPIRE_PAR_SLOT = 1;
     const REFUGES_CANDIDATS = 12;
     const FLOTTE_PIRATES_DIVISEUR_SLOT = 2;
@@ -78,6 +80,7 @@ class Planete {
     public ?int $pnj_endurance;
     public bool $occupee;
     public ?string $detournement_fin;
+    public ?string $reparation_defense_fin;
     public Systeme $systeme;
     public static int $min_slot = 1;
     public static int $max_slot = 16;
@@ -223,7 +226,46 @@ class Planete {
     }
 
     private static function expressionRegeneration(string $colonne, string $maximum): string{
-        return $colonne . " = " . self::valeurRegeneree($colonne, $maximum);
+        return $colonne . " = IF(gouverneur=0, " . self::valeurRegeneree($colonne, $maximum) . ", " . $colonne . ")";
+    }
+
+    public function pointsDefenseManquants(): int{
+        return max(0, $this->bouclierMax() - $this->bouclier) + max(0, $this->canonMax() - $this->canon);
+    }
+
+    public function dureeReparationDefense(Joueur $joueur): int{
+        return $joueur->dureeEffective($this->pointsDefenseManquants() * self::REPARATION_DEFENSE_SECONDES_PAR_POINT);
+    }
+
+    public function reparerDefense(Joueur $joueur): ?string{
+        if($this->gouverneur !== $joueur->id){
+            return 'Vous ne gouvernez pas cette planète.';
+        }
+        if($this->reparation_defense_fin !== null){
+            return 'La défense est déjà en réparation.';
+        }
+        $manquants = $this->pointsDefenseManquants();
+        if($manquants === 0){
+            return 'La défense est intacte.';
+        }
+        $cout = $manquants * self::REPARATION_DEFENSE_CREDITS_PAR_POINT;
+        if(!$joueur->payer($cout)){
+            return 'Crédits insuffisants : la réparation coûte '.$cout.' cr.';
+        }
+        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "planete SET reparation_defense_fin=? WHERE id=? AND reparation_defense_fin IS NULL",Tools::nowPlus($this->dureeReparationDefense($joueur)),$this->id);
+        Tools::addMessage('Réparation de la défense de '.$this->nom.' lancée : '.$cout.' cr.');
+        return null;
+    }
+
+    public static function terminerReparationsDefense(Joueur $joueur): void{
+        $db = MyPDO::getInstance();
+        foreach($db->query("SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND reparation_defense_fin<=?",$joueur->id,Tools::now()) as $ligne){
+            $planete = new Planete((int) $ligne->id);
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=GREATEST(bouclier, ?), canon=GREATEST(canon, ?), reparation_defense_fin=NULL WHERE id=? AND reparation_defense_fin IS NOT NULL",$planete->bouclierMax(),$planete->canonMax(),$planete->id);
+            if($db->lastRowCount === 1){
+                Tools::addMessage('Défense de '.$planete->nom.' réparée.');
+            }
+        }
     }
 
     private static function valeurRegeneree(string $colonne, string $maximum): string{
@@ -320,6 +362,7 @@ class Planete {
         $this->pnj_endurance = $ret[0]->pnj_endurance === null ? null : (int) $ret[0]->pnj_endurance;
         $this->occupee = (bool) $ret[0]->occupee;
         $this->detournement_fin = $ret[0]->detournement_fin;
+        $this->reparation_defense_fin = $ret[0]->reparation_defense_fin;
         $this->systeme = new Systeme($this->id_systeme);
         return $this;
 

@@ -9,6 +9,11 @@ class Perso {
     const DIPLOMATIE_SECONDS = 120;
     const ACTION_CONQUETE = 1;
     const ACTION_APAISER = 2;
+    const ACTION_SABOTAGE_BOUCLIER = 3;
+    const SABOTAGE_BOUCLIER_SECONDS = 3600;
+    const SABOTAGE_BOUCLIER_MALUS_POURCENT = 30;
+    const SABOTAGE_BOUCLIER_PART_POURCENT = 10;
+    const SABOTAGE_BOUCLIER_MINIMUM = 1;
     const MAX_PERCENT = 100;
     const SUCCESS_BASE_PERCENT = 50;
     const SUCCESS_PER_DIPLOMATIE_PERCENT = 10;
@@ -269,6 +274,43 @@ class Perso {
         return max(self::ASSASSINAT_MIN_PERCENT, min($chance, self::ASSASSINAT_MAX_PERCENT));
     }
 
+    public function chanceSabotageBouclier(Planete $planete): int {
+        return max(self::ASSASSINAT_MIN_PERCENT, $this->chanceSabotage($planete) - self::SABOTAGE_BOUCLIER_MALUS_POURCENT);
+    }
+
+    public function commencerSabotageBouclier(): ?string {
+        $erreur = $this->verifierEspion();
+        if($erreur !== null){
+            return $erreur;
+        }
+        $planete = new Planete($this->sur_planete->id);
+        if($planete->gouverneur === $this->joueur->id){
+            return 'Impossible de saboter votre propre bouclier.';
+        }
+        if($planete->bouclier === 0){
+            return "Cette planète n'a plus de bouclier.";
+        }
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=?, fin_diplomatie=? WHERE id=? AND action_diplomatie IS NULL";
+        $this->bdd->query($query,self::ACTION_SABOTAGE_BOUCLIER,Tools::nowPlus(self::SABOTAGE_BOUCLIER_SECONDS),$this->id);
+        if($this->bdd->lastRowCount !== 1){
+            return 'Ce perso est déjà occupé.';
+        }
+        Tools::addMessage($this->nom.' commence le sabotage du bouclier de '.$planete->nom.' : '.intdiv(self::SABOTAGE_BOUCLIER_SECONDS, self::SECONDS_PER_MINUTE).' minutes, réussite '.$this->chanceSabotageBouclier($planete).' %.');
+        return null;
+    }
+
+    private function terminerSabotageBouclier(): void {
+        $planete = new Planete($this->sur_planete->id);
+        if(random_int(1, self::MAX_PERCENT) > $this->chanceSabotageBouclier($planete)){
+            $this->fail();
+            return;
+        }
+        $retrait = max(self::SABOTAGE_BOUCLIER_MINIMUM, intdiv($planete->bouclierMax() * self::SABOTAGE_BOUCLIER_PART_POURCENT, self::MAX_PERCENT));
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=GREATEST(0, bouclier-?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
+        $this->bdd->query($query,$retrait,Tools::now(),$planete->id);
+        Tools::addMessage($this->nom.' a saboté le bouclier de '.$planete->nom.' : −'.$retrait.' points.');
+    }
+
     public function saboter(string $batiment): ?string {
         $erreur = $this->verifierEspion();
         if($erreur !== null){
@@ -456,6 +498,10 @@ class Perso {
             return;
         }
         $planete = $this->sur_planete;
+        if($action === self::ACTION_SABOTAGE_BOUCLIER){
+            $this->terminerSabotageBouclier();
+            return;
+        }
         if($action === self::ACTION_APAISER){
             $planete->apaiser(intdiv($this->diplomatie * self::APAISER_PER_DIPLOMATIE, self::DEMIS_PAR_ETOILE));
             Tools::addMessage($this->nom.' a apaisé la révolte sur '.$planete->nom.'.');

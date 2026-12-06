@@ -8,7 +8,7 @@ class Combat {
     const HEROS_BONUS_PAR_ETOILE_POURCENT = 5;
     const EPAVE_CREDITS_PAR_POINT = 10;
     const EPAVE_VAISSEAU_POURCENT = 50;
-    const ESCADRE = array('chasseur', 'fregate', 'capital', 'restrictor');
+    const ESCADRE = array('chasseur', 'fregate', 'bombardier', 'capital', 'restrictor');
     const BONUS_CHASSEUR_CAPITAL_POURCENT = 100;
     const ILLUSTRATION_SPATIALE = 'combat';
     const ILLUSTRATION_TERRESTRE = 'combat-terrestre';
@@ -21,10 +21,11 @@ class Combat {
     const ADVERSAIRE = array(self::ATTAQUANT => self::DEFENSEUR, self::DEFENSEUR => self::ATTAQUANT);
     const BOUCLIER = 'bouclier';
     const CANON = 'canon';
-    const BOMBARDEMENT = array('fregate' => self::BOUCLIER, 'capital' => self::CANON, Vaisseau::RESTRICTOR => self::BOUCLIER);
+    const BOMBARDEMENT = array('fregate' => self::CANON, 'capital' => self::CANON, Vaisseau::RESTRICTOR => self::CANON, Vaisseau::BOMBARDIER => self::BOUCLIER);
+    const BOMBARDIER_DEGATS_BOUCLIER = 20;
     const RIPOSTE_CANON_MULTIPLICATEUR = 3;
     const VIE_MINIMUM = 1;
-    const LOURDS = array('fregate', 'capital', Vaisseau::RESTRICTOR);
+    const LOURDS = array('fregate', Vaisseau::BOMBARDIER, 'capital', Vaisseau::RESTRICTOR);
     const PART_PRINCIPALE_POURCENT = 75;
     const TOUCHE_LOURD_SUR_CHASSEUR_POURCENT = 50;
 
@@ -67,7 +68,7 @@ class Combat {
         }
         if($planete->bouclier + $planete->canon === 0 || $bombardiers === 0){
             Vaisseau::enregistrerCombat($joueur->id, $flotte, $morts);
-            $suite = $planete->bouclier + $planete->canon === 0 ? '' : ' Espace aérien dominé, mais aucun gros vaisseau (frégate, capital, Restrictor) pour bombarder la défense de '.$planete->nom.'.';
+            $suite = $planete->bouclier + $planete->canon === 0 ? '' : ' Espace aérien dominé, mais aucun vaisseau lourd ni bombardier pour bombarder la défense de '.$planete->nom.'.';
             Tools::addMessage($bataille['bilan'].$suite);
             return null;
         }
@@ -85,16 +86,17 @@ class Combat {
         );
         $pertesBombardement = array_fill_keys(self::ESCADRE, 0);
         foreach(self::BOMBARDEMENT as $type => $cible){
-            if($nombres[$type] === 0){
+            $visee = $cible === self::BOUCLIER ? $bouclier : $canon;
+            if($nombres[$type] === 0 || $visee === 0){
                 continue;
             }
             $riposte = $canon * self::RIPOSTE_CANON_MULTIPLICATEUR;
-            $degats = self::garantirDegats(self::puissance($nombres[$type], $type, $bonus + $bonusHeros, $resistance), $nombres[$type], $scripte, $planete);
+            $degats = self::garantirDegats(self::puissanceDeFrappe($nombres[$type], $type, $bonus + $bonusHeros, $resistance), $nombres[$type], $scripte, $planete);
             if($cible === self::BOUCLIER){
-                list($bouclier, $canon) = self::infliger($degats, $bouclier, $canon);
+                $bouclier = max(0, $bouclier - $degats);
             }
             else{
-                list($canon, $bouclier) = self::infliger($degats, $canon, $bouclier);
+                $canon = max(0, $canon - $degats);
             }
             $coup = self::encaisserType($flotte[$type], $riposte * Vaisseau::VIE_PAR_FORCE, !$scripte);
             $detruits = count($coup['morts']);
@@ -619,6 +621,14 @@ class Combat {
             return $degats;
         }
         return max($degats, $planete->bouclier + $planete->canon);
+    }
+
+    private static function puissanceDeFrappe(int $nombre, string $type, int $bonusPourcent, int $resistancePourcent): int {
+        if($type !== Vaisseau::BOMBARDIER){
+            return self::puissance($nombre, $type, $bonusPourcent, $resistancePourcent);
+        }
+        $frappe = intdiv(self::alea($nombre * self::BOMBARDIER_DEGATS_BOUCLIER) * (self::PERCENT + $bonusPourcent), self::PERCENT);
+        return intdiv($frappe * self::PERCENT, self::PERCENT + $resistancePourcent);
     }
 
     private static function puissance(int $nombre, string $type, int $bonusPourcent, int $resistancePourcent): int {

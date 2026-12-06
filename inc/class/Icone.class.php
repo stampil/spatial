@@ -66,6 +66,7 @@ class Icone {
         'demolir' => '<path d="M4 20h16M6 20V10l6-5 6 5v10M9 13l6 5M15 13l-6 5"/>',
         'recruter' => '<circle cx="10" cy="8" r="4"/><path d="M3 20c0-4 3-6 7-6M18 8v6M15 11h6"/>',
         'produire' => '<path d="M3 20V9l6 4V9l6 4V5h6v15z"/>',
+        'bombardier' => '<path d="M4 12h12l4-3v6l-4-3"/><path d="M9 12v5M13 12v5"/><circle cx="9" cy="19" r="1"/><circle cx="13" cy="19" r="1"/>',
         'reparer' => '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
         'renflouer' => '<path d="M12 3v10M8 9l4 4 4-4"/><path d="M4 15v4h16v-4"/>',
         'resoudre' => '<path d="M8 5l11 7-11 7z"/>',
