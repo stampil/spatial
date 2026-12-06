@@ -49,6 +49,8 @@ if(!empty($_SESSION['Sid'])){
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" href="favicon.ico" sizes="any">
+        <link rel="apple-touch-icon" href="img/favicon-180.png">
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500&display=swap">
         <link rel="stylesheet" href="<?= Vue::ressource('css/main.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/md3.css') ?>" type="text/css">

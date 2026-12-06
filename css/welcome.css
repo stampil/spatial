@@ -165,13 +165,91 @@
 
 .frise--animee .frise__etape {
     opacity: 0;
-    transform: translateY(32px);
-    transition: opacity 0.6s cubic-bezier(0.05, 0.7, 0.1, 1), transform 0.6s cubic-bezier(0.05, 0.7, 0.1, 1);
+    filter: blur(8px);
+    transform: translateX(-64px) scale(0.96);
+    transition: opacity 0.8s cubic-bezier(0.05, 0.7, 0.1, 1), filter 0.8s cubic-bezier(0.05, 0.7, 0.1, 1), transform 0.8s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.frise--animee .frise__etape--droite {
+    transform: translateX(64px) scale(0.96);
 }
 
 .frise--animee .frise__etape--visible {
     opacity: 1;
+    filter: none;
     transform: none;
+}
+
+.frise--animee .frise__etape::after {
+    transform: scale(0.4);
+    transition: transform 0.6s cubic-bezier(0.2, 0, 0, 1) 0.2s, box-shadow 0.6s cubic-bezier(0.2, 0, 0, 1) 0.2s;
+}
+
+.frise--animee .frise__etape--visible::after {
+    transform: scale(1);
+    box-shadow: 0 0 18px var(--ere), 0 0 36px var(--ere);
+}
+
+.frise__progression {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 4px;
+    height: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: linear-gradient(to bottom, #E8A33D, #B28CFF 45%, #5EC8F2 70%, #FFFFFF);
+    box-shadow: 0 0 16px #B28CFF, 0 0 32px #5EC8F2;
+    transform: translateX(-50%);
+}
+
+.ciel {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.ciel__couche,
+.ciel__nebuleuse {
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat;
+}
+
+.ciel__nebuleuse {
+    background:
+        radial-gradient(ellipse 60% 40% at 20% 30%, rgba(178, 140, 255, 0.18), transparent 70%),
+        radial-gradient(ellipse 50% 35% at 80% 70%, rgba(94, 200, 242, 0.14), transparent 70%),
+        radial-gradient(ellipse 40% 30% at 60% 15%, rgba(232, 163, 61, 0.10), transparent 70%);
+    background-size: 100% 200vh;
+}
+
+.ciel__couche--lointaine {
+    background-image:
+        radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(1px 1px at 120px 90px, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1px 1px at 200px 160px, rgba(200, 220, 255, 0.6), transparent),
+        radial-gradient(1px 1px at 60px 200px, rgba(255, 255, 255, 0.4), transparent),
+        radial-gradient(1px 1px at 170px 20px, rgba(255, 240, 220, 0.5), transparent);
+    background-size: 240px 240px;
+}
+
+.ciel__couche--moyenne {
+    background-image:
+        radial-gradient(1.5px 1.5px at 50px 80px, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 260px 40px, rgba(190, 210, 255, 0.8), transparent),
+        radial-gradient(1.5px 1.5px at 180px 300px, rgba(255, 255, 255, 0.7), transparent),
+        radial-gradient(1.5px 1.5px at 330px 220px, rgba(255, 230, 200, 0.7), transparent);
+    background-size: 380px 380px;
+}
+
+.ciel__couche--proche {
+    background-image:
+        radial-gradient(2px 2px at 100px 150px, #FFFFFF, transparent),
+        radial-gradient(2.5px 2.5px at 420px 60px, rgba(180, 220, 255, 0.95), transparent),
+        radial-gradient(2px 2px at 300px 460px, rgba(255, 255, 255, 0.9), transparent);
+    background-size: 560px 560px;
 }
 
 @media (max-width: 719px) {
@@ -198,9 +276,21 @@
     }
 }
 
+@media (max-width: 719px) {
+    .frise__progression {
+        left: 9px;
+    }
+
+    .frise--animee .frise__etape--droite {
+        transform: translateX(-64px) scale(0.96);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .frise--animee .frise__etape {
+    .frise--animee .frise__etape,
+    .frise--animee .frise__etape::after {
         opacity: 1;
+        filter: none;
         transform: none;
         transition: none;
     }
