@@ -2,7 +2,9 @@
 
 ## À faire
 
-Rien.
+- « revoi le backgroune de lempire au lieu de dire un ordre ancien, dit plutot issue des feodaux, et corrponpu par l'empereur proclamer "donne un nom d'empereur sc fy qui n'appartien a aucune IP" » (06/12). Nom proposé : **Ostravane** (aucune œuvre, aucun jeu trouvé à ce nom). Deux textes changent :
+  - fiche du camp (page Camps, inscription), par une migration 038 : « Issu des seigneurs féodaux qui se partageaient les systèmes, l'Empire a été corrompu par Ostravane, qui s'en est proclamé empereur. Son industrie de masse produit unités et ressources à moindre coût, mais ses bannières flottent sur chaque planète conquise : l'Empire est toujours visible sur la carte. »
+  - carte 2710 « L'Empire » de la frise de l'accueil : « Issu des seigneurs féodaux des systèmes, l'Empire est corrompu par Ostravane, qui s'en proclame empereur. Ses bannières flottent sur chaque planète conquise. »
 
 ## Questions en suspens
 
