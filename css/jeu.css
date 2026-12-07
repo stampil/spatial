@@ -956,6 +956,50 @@
     --taille: 32px;
 }
 
+.perso-carte {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+}
+
+.portrait {
+    position: relative;
+    height: 180px;
+    background: var(--md-sys-color-surface-container-high);
+}
+
+.portrait .visuel {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    background-position: top center;
+    background-size: cover;
+}
+
+.portrait--grise .visuel {
+    opacity: 0.5;
+}
+
+.portrait__etat {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+}
+
+.perso-carte__corps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+}
+
+.perso-carte__corps .fiche__nom,
+.perso-carte__corps p {
+    margin: 0;
+}
+
 .colonies {
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);

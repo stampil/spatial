@@ -12,20 +12,18 @@ foreach(Perso::liste($Joueur) as $ligne){
     $couleur = (new Camp($perso->joueur->id_camp))->couleur;
     $etat = Perso::ETATS[$perso->etat()];
 ?>
-    <section class="panneau fiche--lien" style="--accent:<?= htmlspecialchars($couleur) ?>">
-        <div class="fiche__tete">
-            <div class="avatar" style="--accent:<?= htmlspecialchars($couleur) ?>"><?= Vue::visuel('role', $perso->role, Perso::ROLES[$perso->role]['icone']) ?></div>
-            <div>
-                <h2 class="fiche__nom"><a href="?p=affichePerso&id=<?= $perso->id ?>" data-tuto="perso <?= Tuto::CLE_PERSO.$perso->role ?>"><?= htmlspecialchars($perso->nom) ?></a></h2>
-                <div class="pastilles">
-                    <?= Vue::pastille($perso->getRole()) ?>
-                    <?= Vue::pastille($etat['libelle'], $etat['variante']) ?>
-                </div>
-            </div>
+    <section class="panneau fiche--lien perso-carte" style="--accent:<?= htmlspecialchars($couleur) ?>">
+        <div class="portrait<?= $etat['variante'] === 'alerte' ? ' portrait--grise' : '' ?>">
+            <?= Vue::visuel('role', $perso->role, Perso::ROLES[$perso->role]['icone']) ?>
+            <span class="portrait__etat"><?= Vue::pastille($etat['libelle'], $etat['variante']) ?></span>
         </div>
-        <?php if($perso->sur_planete !== null){ ?>
-        <p class="md3-secondary">Sur <?= $perso->sur_planete->getNom() ?></p>
-        <?php } ?>
+        <div class="perso-carte__corps">
+            <h2 class="fiche__nom"><a href="?p=affichePerso&id=<?= $perso->id ?>" data-tuto="perso <?= Tuto::CLE_PERSO.$perso->role ?>"><?= htmlspecialchars($perso->nom) ?></a></h2>
+            <p class="md3-secondary"><?= htmlspecialchars($perso->getRole()) ?><?php if($perso->sur_planete !== null){ ?> · sur <?= $perso->sur_planete->getNom() ?><?php } ?></p>
+            <?= Vue::etoiles('Force', $perso->FO, Perso::MAX_STARS, 'force') ?>
+            <?= Vue::etoiles('Endurance', $perso->PV, Perso::MAX_STARS, 'endurance') ?>
+            <?= Vue::etoiles('Diplomatie', $perso->diplomatie, Perso::MAX_STARS, 'diplomatie') ?>
+        </div>
     </section>
 <?php } ?>
 </div>
