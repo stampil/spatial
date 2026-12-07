@@ -584,7 +584,7 @@ body.md3-avec-rail > .md3-page {
     grid-row: 3;
     box-sizing: border-box;
     width: 100%;
-    max-width: 1200px;
+    max-width: none;
     margin: 0;
     padding: 24px 24px var(--zone-messages);
 }

@@ -92,6 +92,14 @@ class Vue {
         return '<div class="datapad" aria-hidden="true"><div class="datapad__ecran" style="background-image:url('.$chemin.')"></div><img class="datapad__cadre" src="'.$cadre.'" alt=""></div>';
     }
 
+    public static function illustrationPage(string $page): string {
+        $chemin = self::fichierFond('page/'.$page);
+        if($chemin === null){
+            return '';
+        }
+        return '<div class="illustration-page" style="background-image:url('.$chemin.')" aria-hidden="true"></div>';
+    }
+
     public static function fond(string $nom): string {
         $chemin = self::DOSSIER_IMAGES.'/'.$nom.'.'.self::EXTENSION_FOND;
         if(!is_file($chemin)){

@@ -282,6 +282,14 @@
     background-size: cover;
 }
 
+.illustration-page {
+    height: 200px;
+    margin: 0 0 16px;
+    border-radius: 16px;
+    background-position: center;
+    background-size: cover;
+}
+
 .faction .banniere {
     grid-column: 1 / -1;
 }

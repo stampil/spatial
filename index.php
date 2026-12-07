@@ -113,7 +113,7 @@ if(!empty($_SESSION['Sid'])){
     foreach(Tools::takeInfos() as $info){
         require 'inc/info.php';
     }
-    echo Vue::bandeau('page/'.$p);
+    echo Vue::illustrationPage($p);
 
     try{
         if(is_file('model/'.$p.'.php')){
