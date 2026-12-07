@@ -956,6 +956,21 @@
     --taille: 32px;
 }
 
+.repartition {
+    display: flex;
+    height: 16px;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: var(--md-sys-color-surface-container-high);
+}
+
+.repartition__legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 12px 0 0;
+}
+
 .perso-carte {
     display: flex;
     flex-direction: column;

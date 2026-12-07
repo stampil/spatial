@@ -1,11 +1,35 @@
 <h1 class="titre-vue"><?= Icone::html('mission') ?>Camps</h1>
-<div class="fiches fiches--remplies">
 <?php
 $comptes = array();
 foreach(Classement::camps() as $ligne){
     $comptes[$ligne['id']] = $ligne['planetes'];
 }
 $total = array_sum($comptes);
+$neutres = Classement::planetesNeutres();
+$toutes = $total + $neutres;
+$parts = array();
+foreach(Camp::liste() as $ligneCamp){
+    $parts[] = array('nom' => $ligneCamp->nom, 'couleur' => $ligneCamp->couleur, 'planetes' => $comptes[$ligneCamp->id] ?? 0);
+}
+$parts[] = array('nom' => Camp::SANS_CAMP_NOM, 'couleur' => Camp::SANS_CAMP_COULEUR, 'planetes' => $neutres);
+?>
+<?php if($toutes > 0){ ?>
+<section class="panneau">
+    <h2 class="panneau__titre">Contrôle de la galaxie</h2>
+    <div class="repartition" role="img" aria-label="Répartition des planètes entre les camps">
+        <?php foreach($parts as $part){ ?>
+        <span style="width:<?= intdiv($part['planetes'] * Camp::PERCENT, $toutes) ?>%;background:<?= htmlspecialchars($part['couleur']) ?>"></span>
+        <?php } ?>
+    </div>
+    <p class="md3-secondary repartition__legende">
+        <?php foreach($parts as $part){ ?>
+        <span><?= htmlspecialchars($part['nom']) ?> <?= intdiv($part['planetes'] * Camp::PERCENT, $toutes) ?>&nbsp;%</span>
+        <?php } ?>
+    </p>
+</section>
+<?php } ?>
+<div class="fiches fiches--remplies">
+<?php
 $campDuJoueur = array();
 foreach(Joueur::liste() as $ligne){
     $campDuJoueur[(int) $ligne->id] = (int) $ligne->id_camp;
