@@ -174,14 +174,23 @@ class Joueur {
     
 
     public function revenuNet(): int {
-        $revenu = 0;
+        return $this->revenuDetaille()['net'];
+    }
+
+    public function revenuDetaille(): array {
+        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'bonus' => 0);
         foreach(Planete::listeGouvernees($this->id) as $ligne){
-            $revenu += (new Planete($ligne->id))->revenuNet();
+            $planete = new Planete($ligne->id);
+            $detail['base'] += Batiment::BASE_INCOME;
+            $detail['fermes'] += $planete->revenuDesFermes();
+            $detail['maintenance'] += $planete->maintenance();
         }
+        $revenu = $detail['base'] + $detail['fermes'] - $detail['maintenance'];
         if($revenu > 0 && $this->aBonus(Bonus::MARCHE)){
-            $revenu += intdiv($revenu * Bonus::pourcent(Bonus::MARCHE), Bonus::PERCENT);
+            $detail['bonus'] = intdiv($revenu * Bonus::pourcent(Bonus::MARCHE), Bonus::PERCENT);
         }
-        return $revenu;
+        $detail['net'] = $revenu + $detail['bonus'];
+        return $detail;
     }
 
     public function aBonus(string $bonus): bool {

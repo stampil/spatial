@@ -464,14 +464,22 @@ class Planete {
     }
 
     public function revenuNet(): int {
-        $revenu = Batiment::BASE_INCOME + $this->nombre(Batiment::FERME) * Batiment::FERME_INCOME;
+        return Batiment::BASE_INCOME + $this->revenuDesFermes() - $this->maintenance();
+    }
+
+    public function revenuDesFermes(): int {
+        return $this->nombre(Batiment::FERME) * Batiment::FERME_INCOME;
+    }
+
+    public function maintenance(): int {
         if($this->gouverneur !== 0 && (new Joueur($this->gouverneur))->enTuto()){
-            return $revenu;
+            return 0;
         }
+        $maintenance = 0;
         foreach(Batiment::CATALOGUE as $batiment => $infos){
-            $revenu -= $this->nombre($batiment) * $infos['maintenance'];
+            $maintenance += $this->nombre($batiment) * $infos['maintenance'];
         }
-        return $revenu;
+        return $maintenance;
     }
 
     public function nombreEnConstruction(?string $batiment = null): int {

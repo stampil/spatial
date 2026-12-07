@@ -54,6 +54,15 @@ class Vaisseau {
         return $types;
     }
 
+    public static function compositionDuJoueur(int $joueurId): array {
+        $query = "SELECT type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? GROUP BY type";
+        $composition = array();
+        foreach(MyPDO::getInstance()->query($query,$joueurId) as $ligne){
+            $composition[$ligne->type] = (int) $ligne->nombre;
+        }
+        return $composition;
+    }
+
     public static function enProduction(int $planeteId): array {
         $query = "SELECT * FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=? ORDER BY fin";
         return MyPDO::getInstance()->query($query,$planeteId);
