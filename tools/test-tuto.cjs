@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Usage: NODE_PATH=<dir holding playwright-core> node tools/test-tuto.cjs <base url> "<mysql command prefix>"
-// Example: node tools/test-tuto.cjs http://127.0.0.1:19873/ "mysql -h127.0.0.1 -P19872 -uroot systeme"
+// Usage: NODE_PATH=<dir holding playwright-core> node tools/test-tuto.cjs <base url> "<mysql command prefix>" [mobile]
+// Example: node tools/test-tuto.cjs http://127.0.0.1:19873/ "mysql -h127.0.0.1 -P19872 -uroot systeme" mobile
 // Signs up a new player and plays the whole tutorial by following the arrow only, in a muted headless browser.
 'use strict';
 
@@ -18,6 +18,9 @@ const CONTEXTE_DETRUIT = 'Execution context was destroyed';
 const DUREE_MESSAGE_MS = 8000;
 const MOT_DE_PASSE = 'secret1';
 const NOM_RENOMMAGE = 'Robotia';
+const FORMAT_MOBILE = 'mobile';
+const ECRAN_BUREAU = {width: 1400, height: 900};
+const ECRAN_MOBILE = {width: 390, height: 844};
 const ETAPE_EXPLORATION = 4;
 const PLANETES_PAR_ETAPE = {
     7: ['cible'], 9: ['deux'], 10: ['deux'], 11: ['deux'], 12: ['mere'],
@@ -36,9 +39,9 @@ const TYPES_PAR_ETAPE = {
     20: ['barge', 'troupe_assaut'],
 };
 
-const [base, commandeSql] = process.argv.slice(2);
+const [base, commandeSql, format] = process.argv.slice(2);
 if (!base || !commandeSql) {
-    console.error('Usage: node tools/test-tuto.cjs <base url> "<mysql command prefix>"');
+    console.error('Usage: node tools/test-tuto.cjs <base url> "<mysql command prefix>" [' + FORMAT_MOBILE + ']');
     process.exit(2);
 }
 
@@ -260,7 +263,8 @@ async function agir(page, fleche) {
 
 async function main() {
     const navigateur = await chromium.launch({channel: 'chrome', args: ['--mute-audio']});
-    const contexte = await navigateur.newContext({viewport: {width: 1400, height: 900}, reducedMotion: 'reduce'});
+    const ecran = format === FORMAT_MOBILE ? ECRAN_MOBILE : ECRAN_BUREAU;
+    const contexte = await navigateur.newContext({viewport: ecran, reducedMotion: 'reduce'});
     await contexte.addInitScript(() => {
         localStorage.setItem('musique_muet', '1');
     });

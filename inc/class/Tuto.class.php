@@ -1029,7 +1029,7 @@ class Tuto {
     public static function texteIcones(): string {
         return 'Crédits : votre monnaie, dépensée en bâtiments, vaisseaux, troupes et recrutements. '
             .'Cr/h : votre revenu net par heure. Chaque planète rapporte '.Batiment::BASE_INCOME.ESPACE_INSECABLE.'cr/h, chaque ferme '.Batiment::FERME_INCOME.' de plus ; hors tutoriel, chaque bâtiment coûte sa maintenance, et un revenu négatif interdit de construire. Construisez des fermes, démolissez l\'inutile. '
-            .'Planètes : le nombre de planètes que vous gouvernez ; conquérez-en par la force ou la diplomatie. '
+            .'Planètes (sur grand écran ; sur téléphone, voyez le QG) : le nombre de planètes que vous gouvernez ; conquérez-en par la force ou la diplomatie. '
             .'En route : le nombre de déplacements de vaisseaux en cours, visibles sur la page Flottes.';
     }
 
