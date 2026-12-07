@@ -14,6 +14,7 @@ const REPETITIONS_MAXIMUM = 4;
 const ATTENTE_FLECHE_MS = 1500;
 const ATTENTE_STABLE_MS = 400;
 const ATTENTE_DEFILEMENT_MS = 800;
+const CONTEXTE_DETRUIT = 'Execution context was destroyed';
 const DUREE_MESSAGE_MS = 8000;
 const MOT_DE_PASSE = 'secret1';
 const NOM_RENOMMAGE = 'Robotia';
@@ -24,15 +25,15 @@ const PLANETES_PAR_ETAPE = {
 };
 const TYPES_PAR_ETAPE = {
     4: ['reconnaissance'],
-    7: ['fregate', 'barge', 'troupe', 'chasseur'],
+    7: ['fregate', 'barge', 'troupe_assaut', 'chasseur'],
     9: ['reconnaissance'],
     10: ['chasseur'],
-    11: ['fregate', 'barge', 'troupe', 'chasseur', 'bombardier'],
-    12: ['fregate', 'barge', 'troupe', 'chasseur'],
+    11: ['fregate', 'barge', 'troupe_assaut', 'chasseur', 'bombardier'],
+    12: ['fregate', 'barge', 'troupe_assaut', 'chasseur'],
     13: ['transport_perso'],
     14: ['transport_perso'],
     19: ['restrictor', 'chasseur'],
-    20: ['barge', 'troupe'],
+    20: ['barge', 'troupe_assaut'],
 };
 
 const [base, commandeSql] = process.argv.slice(2);
@@ -80,6 +81,17 @@ function trajetsEnCours(idJoueur) {
     return trajets;
 }
 
+// Changes whenever an action moves the game forward; credits are left out because income alone changes them.
+function empreinte(idJoueur) {
+    return sql('SELECT CONCAT_WS("/",'
+        + ' (SELECT COUNT(*) FROM construction WHERE id_joueur=' + idJoueur + '),'
+        + ' (SELECT COUNT(*) FROM production WHERE id_joueur=' + idJoueur + '),'
+        + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + '),'
+        + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND id_hote IS NOT NULL),'
+        + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND arrivee IS NOT NULL),'
+        + ' (SELECT COUNT(*) FROM perso WHERE id_joueur=' + idJoueur + '))');
+}
+
 function verifierNouveauxTrajets(etape, avant, apres, planetes) {
     for (const [id, trajet] of apres) {
         if (avant.has(id)) {
@@ -108,6 +120,8 @@ function avancerLeTemps(idJoueur) {
     sql('UPDATE perso SET arrivee=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND arrivee > NOW()');
     sql('UPDATE perso SET fin_diplomatie=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_diplomatie > NOW()');
     sql('UPDATE perso SET fin_voyage_planetaire=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_voyage_planetaire > NOW()');
+    sql('UPDATE perso SET fin_mort=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_mort > NOW()');
+    sql('UPDATE perso SET fin_prison=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_prison > NOW()');
 }
 
 async function stabiliser(page) {
@@ -115,9 +129,23 @@ async function stabiliser(page) {
     await page.waitForTimeout(ATTENTE_STABLE_MS);
 }
 
+// A map click sends the order and then reloads the page, which can land in the middle of a read.
+async function lireLaPage(page, lecture) {
+    for (;;) {
+        try {
+            return await page.evaluate(lecture);
+        } catch (erreur) {
+            if (!erreur.message.includes(CONTEXTE_DETRUIT)) {
+                throw erreur;
+            }
+            await stabiliser(page);
+        }
+    }
+}
+
 async function fermerFenetres(page, etape) {
     for (;;) {
-        const titre = await page.evaluate(() => {
+        const titre = await lireLaPage(page, () => {
             const information = document.querySelector('dialog.popin[open]');
             if (information) {
                 information.querySelector('form[method="dialog"] button').click();
@@ -152,7 +180,7 @@ async function fermerFenetres(page, etape) {
 
 // Takes the element right under the arrow tip, as a player would, then checks it is what the page asks for.
 async function lireFleche(page) {
-    return page.evaluate(() => {
+    return lireLaPage(page, () => {
         const principale = document.querySelector('main.md3-page');
         const fleche = document.querySelector('.tuto-fleche');
         if (!principale || !fleche) {
@@ -176,10 +204,18 @@ async function lireFleche(page) {
         const cles = (principale.dataset.tutoCible || '').split(' ').filter((cle) => cle !== '');
         const clesCible = (cible.getAttribute('data-tuto') || '').split(' ');
         const lienDuMenu = principale.dataset.tutoMenu && cible.getAttribute('href') === '?p=' + principale.dataset.tutoMenu;
-        const attendue = lienDuMenu || clesCible.some((cle) => cles.includes(cle));
+        let champDuBouton = false;
+        if (cible.matches('.curseur__valeur') && cible.form) {
+            for (const noeud of cible.form.querySelectorAll('[data-tuto]')) {
+                if (noeud.getAttribute('data-tuto').split(' ').some((cle) => cles.includes(cle))) {
+                    champDuBouton = true;
+                }
+            }
+        }
+        const attendue = lienDuMenu || champDuBouton || clesCible.some((cle) => cles.includes(cle));
         cible.setAttribute('data-robot-cible', '1');
         return {
-            description: cible.tagName.toLowerCase() + ' ' + (cible.getAttribute('data-tuto') || cible.getAttribute('href') || '') + (cible.disabled ? ' (grisé)' : ''),
+            description: cible.tagName.toLowerCase() + ' ' + (cible.getAttribute('data-tuto') || cible.getAttribute('href') || cible.getAttribute('name') || '') + (cible.disabled ? ' (grisé)' : ''),
             attendue: attendue,
             nombre: cible.type === 'number',
             requis: principale.dataset.tutoRequis ? Number(principale.dataset.tutoRequis) : null,
@@ -302,8 +338,12 @@ async function main() {
         }
         const planetes = planetesDuTuto(idJoueur);
         const avant = trajetsEnCours(idJoueur);
+        const empreinteAvant = empreinte(idJoueur);
         await agir(page, fleche);
         verifierNouveauxTrajets(etape, avant, trajetsEnCours(idJoueur), planetes);
+        if (empreinte(idJoueur) !== empreinteAvant) {
+            repetitions.clear();
+        }
     }
     const etapeFinale = Number(sql('SELECT etape_tuto FROM joueur WHERE id=' + idJoueur));
     if (etapeFinale < ETAPE_FIN) {

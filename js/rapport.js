@@ -225,7 +225,7 @@
                 camp.hidden = false;
             }
             if (rapport.illustration_finale) {
-                dialogue.querySelector('.bandeau').style.backgroundImage = 'url(' + rapport.illustration_finale + ')';
+                dialogue.querySelector('.datapad__ecran, .bandeau').style.backgroundImage = 'url(' + rapport.illustration_finale + ')';
             }
             passer.hidden = true;
             fermer.hidden = false;

@@ -44,6 +44,7 @@
     const TYPE_CHASSEUR = 'chasseur';
     const MESSAGE_CHASSEURS_LOCAUX = 'Les chasseurs ne quittent pas leur système : embarquez-les sur une frégate ou un vaisseau capital.';
     const CLASSE_BANDEAU_ERREUR = 'carte__bandeau--erreur';
+    const PREFIXE_TUTO_SYSTEME = 'systeme-';
     const ECHELLE_SYSTEME_MAX = 3;
     const RAYON_LUEUR_ETOILE = 56;
     const ETOILE_COEUR = 0.15;
@@ -298,7 +299,7 @@
         const rayon = RAYON_NOEUD + systeme.planetes.length * RAYON_PAR_PLANETE;
         const groupe = creerSvg('g', {
             'class': 'carte__systeme',
-            'data-tuto': 'systeme-' + systeme.id,
+            'data-tuto': PREFIXE_TUTO_SYSTEME + systeme.id,
             'data-systeme': systeme.id,
             role: 'button',
             tabindex: '0',
@@ -516,6 +517,31 @@
         marquerSystemesInterdits();
     }
 
+    function systemeDuTuto() {
+        const page = document.querySelector('main.md3-page');
+        if (!page || !page.dataset.tutoCible) {
+            return null;
+        }
+        const cle = page.dataset.tutoCible.split(' ').find((cleTuto) => cleTuto.startsWith(PREFIXE_TUTO_SYSTEME));
+        if (!cle) {
+            return null;
+        }
+        const identifiant = Number(cle.slice(PREFIXE_TUTO_SYSTEME.length));
+        if (positions[identifiant] === undefined) {
+            return null;
+        }
+        return identifiant;
+    }
+
+    function cadrerAvecLeTuto(systemeId) {
+        const systemeTuto = systemeDuTuto();
+        if (systemeTuto !== null && systemeTuto !== systemeId) {
+            ajuster([systemeId, systemeTuto], ECHELLE_BASE);
+        } else {
+            centrerSur(systemeId, ECHELLE_BASE);
+        }
+    }
+
     function reprendreOrdre(demande) {
         const stock = stockDePlanete(demande.planete);
         const flottes = DONNEES.flottes.filter((flotte) => flotte.planete === demande.planete && demande.flottes.includes(flotte.id));
@@ -531,7 +557,7 @@
             return;
         }
         const systemeId = stock ? stock.systeme : flottes[0].systeme;
-        centrerSur(systemeId, ECHELLE_BASE);
+        cadrerAvecLeTuto(systemeId);
         commencerOrdre({planete: demande.planete, systeme: systemeId, stock: stock, nombres: nombres, flottes: flottes, vaisseau: demande.vaisseau, libelle: demande.libelle});
     }
 
@@ -865,6 +891,9 @@
     ajuster(toutesLesPositions(), ECHELLE_AJUSTEMENT_MAX);
     if (vue.echelle < ECHELLE_LISIBLE && baseConnue()) {
         centrerSur(DONNEES.base, ECHELLE_DEPART);
+    }
+    if (DONNEES.ordre === null && baseConnue() && systemeDuTuto() !== null) {
+        cadrerAvecLeTuto(DONNEES.base);
     }
     if (DONNEES.focus !== null && systemes[DONNEES.focus]) {
         centrerSur(DONNEES.focus, ECHELLE_BASE);

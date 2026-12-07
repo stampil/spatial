@@ -20,10 +20,10 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
         </<?= $avecCase ? 'label' : 'div' ?>>
         <div class="actions-icones hors-creation">
             <?php if($avecVoyage){ ?>
-            <?= Vue::lienIcone('?p=carte&ordre='.$vaisseau->id_planete.'&vaisseau='.$vaisseau->id, 'voyager', 'Voyager', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER.$vaisseau->type.'"') ?>
+            <?= Vue::lienIcone('?p=carte&ordre='.$vaisseau->id_planete.'&vaisseau='.$vaisseau->id, 'voyager', 'Voyager', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER.$vaisseau->type.' '.Tuto::CLE_VOYAGER_VAISSEAU.$vaisseau->id.'"') ?>
             <?php } ?>
             <?php if($peutEmbarquer){ ?>
-            <?= Vue::basculeIcone('embarquer', 'embarquer', 'Embarquer', false, 'md3-button--tonal md3-button--plus', ' data-tuto="embarquer embarquer-'.$vaisseau->type.'"') ?>
+            <?= Vue::basculeIcone('embarquer', 'embarquer', 'Embarquer', false, 'md3-button--tonal md3-button--plus', ' data-tuto="embarquer embarquer-'.$vaisseau->type.' '.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'"') ?>
             <?php } ?>
             <?php if(array_sum($embarques) > 0){ ?>
             <?= Vue::basculeIcone('debarquer', 'decharger', 'Débarquer', false, 'md3-button--tonal md3-button--moins', ' data-tuto="decharger"') ?>
