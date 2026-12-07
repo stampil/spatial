@@ -11,6 +11,7 @@ if(count($posees) === 0 && count($enRoute) === 0 && count($flottes) === 0){
 <?php
 }
 ?>
+<div class="rangee rangee--flottes">
 <?php
 $menace = Menace::enCours($Joueur->id);
 if($menace !== null){
@@ -244,3 +245,4 @@ if(count($productionsEnCours) > 0){
     <?php } ?>
 </section>
 <?php } ?>
+</div>

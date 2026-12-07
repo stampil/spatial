@@ -916,6 +916,10 @@
     flex: 2 1 520px;
 }
 
+.rangee--flottes > .panneau {
+    flex-basis: 440px;
+}
+
 .defilant {
     overflow-x: auto;
 }
