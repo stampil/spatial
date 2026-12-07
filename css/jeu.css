@@ -136,9 +136,8 @@
 .panneau {
     margin: 0 0 16px;
     padding: 16px;
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-top: 3px solid var(--accent, var(--md-sys-color-outline-variant));
-    border-radius: var(--md-sys-shape-corner-medium);
+    border-top: 3px solid var(--accent, transparent);
+    border-radius: 16px;
     background: var(--md-sys-color-surface-container);
 }
 

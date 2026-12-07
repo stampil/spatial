@@ -82,9 +82,10 @@ body {
 
 .md3-page h1 {
     margin: 0 0 16px;
+    font-family: var(--marque-police);
     font-size: var(--md-sys-typescale-headline-medium-size);
     line-height: var(--md-sys-typescale-headline-medium-line-height);
-    font-weight: 400;
+    font-weight: 700;
 }
 
 .md3-page p {
@@ -580,6 +581,11 @@ body.md3-avec-rail > .sante-bandeau {
 body.md3-avec-rail > .md3-page {
     grid-column: 2;
     grid-row: 3;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0;
+    padding: 24px;
 }
 
 .md3-menu__page {
@@ -699,6 +705,7 @@ body.md3-avec-rail > .md3-page {
 
     body.md3-avec-rail > .md3-page {
         grid-column: 1;
+        padding: 16px;
     }
 
     .md3-menu__page {

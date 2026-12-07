@@ -1,22 +1,83 @@
-body {
+body.md3-avec-rail > main.md3-page {
     display: flex;
     flex-direction: column;
-    box-sizing: border-box;
-    min-height: 100vh;
-    min-height: 100dvh;
-}
-
-main.md3-page {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
+    gap: 12px;
     max-width: none;
     margin: 0;
-    padding: 0;
+    padding: 16px;
 }
 
-main.md3-page > .mission {
-    margin: 8px 16px;
+body.md3-avec-rail > main.md3-page > .mission {
+    margin: 0;
+}
+
+.titre-carte {
+    margin: 0;
+    font-family: var(--marque-police);
+    font-weight: 700;
+}
+
+.carte__legende {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: var(--md-sys-shape-corner-medium);
+    background: color-mix(in srgb, var(--md-sys-color-surface) 85%, transparent);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    pointer-events: none;
+}
+
+.carte__legende > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.carte__legende-trajet {
+    width: 18px;
+    border-top: 2px dashed var(--carte-trait);
+}
+
+.carte--voyage .carte__legende {
+    display: none;
+}
+
+.journal-court {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+}
+
+.journal-court .panneau__titre {
+    margin: 0;
+}
+
+.journal-court__tout {
+    margin-left: auto;
+}
+
+@media (max-width: 599px) {
+    body.md3-avec-rail > main.md3-page {
+        gap: 0;
+        padding: 0;
+    }
+
+    body.md3-avec-rail > main.md3-page > .mission {
+        margin: 8px 16px;
+    }
+
+    .titre-carte,
+    .carte__legende,
+    .journal-court {
+        display: none;
+    }
 }
 
 .carte {
@@ -27,6 +88,8 @@ main.md3-page > .mission {
     flex: 1;
     min-height: 420px;
     overflow: hidden;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: 16px;
     background: var(--carte-fond);
     color: var(--carte-texte);
 }
@@ -347,4 +410,11 @@ main.md3-page > .mission {
 .carte__systeme--interdit {
     opacity: 0.35;
     cursor: not-allowed;
+}
+
+@media (max-width: 599px) {
+    .carte {
+        border: 0;
+        border-radius: 0;
+    }
 }

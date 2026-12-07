@@ -34,6 +34,11 @@ const PAGES_TITRES = MENU_PLAYER + MENU_GUEST + array('afficheSysteme' => 'SystÃ
 const MENU_BAS = array('carte', 'listePlanete', 'listeVaisseau', 'listePerso', 'tableauBord');
 const MENU_ICONES = array('carte' => 'carte', 'tableauBord' => 'quartier', 'listePlanete' => 'planetes', 'listeVaisseau' => 'fusee', 'listePerso' => 'persos', 'journal' => 'journal');
 const MENU_LIBELLES_COURTS = array('tableauBord' => 'QG');
+const CARTE_TITRE = 'Carte galactique';
+const CARTE_JOURNAL_LIGNES = 2;
+const CARTE_LEGENDE_VOUS = ' (vous)';
+const CARTE_LEGENDE_TRAJET = 'Trajet';
+const CARTE_JOURNAL_TOUT = 'Tout le journal';
 const MENU_ICON_LABEL = 'Menu';
 const RESET_PAGE = 'reset';
 const RESET_NUMERO = 3;
