@@ -7,8 +7,8 @@
     const DEFILEMENT_IMMEDIAT = 'instant';
     const SELECTEUR_RAIL = '.rail';
     const DIRECTION_COLONNE = 'column';
-    // The arrow is rotated around its centre: this offset puts its tip just right of the rail entry.
-    const DECALAGE_LATERAL = 12;
+    // The arrow is rotated around its centre: this offset puts its tip on the right edge of the rail entry.
+    const DECALAGE_LATERAL = 8;
     const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input';
     let fleche = null;
     let cible = null;

@@ -1,5 +1,6 @@
 :root {
     --couleur-vie-pleine: #6DD58C;
+    --zone-messages: 96px;
     --marque-police: "Literata", Georgia, serif;
     --md-sys-color-primary: #D0BCFF;
     --md-sys-color-on-primary: #381E72;
@@ -585,7 +586,7 @@ body.md3-avec-rail > .md3-page {
     width: 100%;
     max-width: 1200px;
     margin: 0;
-    padding: 24px;
+    padding: 24px 24px var(--zone-messages);
 }
 
 .md3-menu__page {
@@ -705,7 +706,7 @@ body.md3-avec-rail > .md3-page {
 
     body.md3-avec-rail > .md3-page {
         grid-column: 1;
-        padding: 16px;
+        padding: 16px 16px var(--zone-messages);
     }
 
     .md3-menu__page {
