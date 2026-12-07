@@ -5,6 +5,10 @@
     const HAUT_ENTETE = 120;
     const DEFILEMENT_FLUIDE = 'smooth';
     const DEFILEMENT_IMMEDIAT = 'instant';
+    const SELECTEUR_RAIL = '.rail';
+    const DIRECTION_COLONNE = 'column';
+    // The arrow is rotated around its centre: this offset puts its tip just right of the rail entry.
+    const DECALAGE_LATERAL = 12;
     const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input';
     let fleche = null;
     let cible = null;
@@ -59,7 +63,7 @@
 
     function lienDeMenu(page) {
         const adresse = '[href="?p=' + page + '"]';
-        const lien = premierVisible(['.md3-navigation-bar__item' + adresse, '.md3-top-app-bar__nav a' + adresse]);
+        const lien = premierVisible(['.rail .onglet' + adresse]);
         if (lien && lien.getAttribute('aria-current') === 'page') {
             return null;
         }
@@ -89,11 +93,24 @@
         return window.innerHeight - MARGE_ECRAN;
     }
 
+    function dansLeRailVertical(noeud) {
+        const rail = noeud.closest(SELECTEUR_RAIL);
+        return rail !== null && getComputedStyle(rail).flexDirection === DIRECTION_COLONNE;
+    }
+
     function placer() {
         if (!fleche || !cible) {
             return;
         }
         const rectangle = cible.getBoundingClientRect();
+        const versLaGauche = dansLeRailVertical(cible);
+        fleche.classList.toggle('tuto-fleche--vers-la-gauche', versLaGauche);
+        if (versLaGauche) {
+            fleche.classList.remove('tuto-fleche--vers-le-haut');
+            fleche.style.left = (rectangle.right + DECALAGE_LATERAL) + 'px';
+            fleche.style.top = (rectangle.top + rectangle.height / 2 - fleche.offsetHeight / 2) + 'px';
+            return;
+        }
         const hauteurFleche = fleche.offsetHeight;
         const sousLaCible = rectangle.top < HAUT_ENTETE;
         fleche.classList.toggle('tuto-fleche--vers-le-haut', sousLaCible);

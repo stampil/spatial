@@ -83,13 +83,10 @@ if(!empty($_SESSION['Sid'])){
         <?php } ?>
         <title><?= htmlspecialchars(APP_TITLE.(isset(PAGES_TITRES[$p]) ? ' · '.PAGES_TITRES[$p] : '')) ?></title>
     </head>
-    <body<?= isset($Joueur) ? ' class="md3-avec-barre"' : '' ?>>
+    <body<?= isset($Joueur) ? ' class="md3-avec-rail"' : '' ?>>
     <?php
     require 'inc/menu.php';
     echo '<div class="sante-bandeau" id="sante-bandeau" role="alert" hidden></div>';
-    if(isset($Joueur) && $Joueur->etape_tuto >= Tuto::ETAPE_USINE){
-        require 'inc/hud.php';
-    }
     ?>
     <main class="md3-page"<?= isset($Joueur) ? Tuto::attributsFleche($Joueur, $p) : '' ?>>
     <?php

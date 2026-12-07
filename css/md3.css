@@ -456,9 +456,140 @@ body {
     vertical-align: middle;
 }
 
-.md3-top-app-bar__compact,
-.md3-navigation-bar {
+body.md3-avec-rail {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    min-height: 100vh;
+}
+
+.barre {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px 16px;
+    height: 64px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+}
+
+.barre a {
+    color: inherit;
+    font-style: normal;
+}
+
+.barre__marque {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--marque-police);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.barre__marque img {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--md-sys-shape-corner-small);
+}
+
+.barre__joueur {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-body-medium-size);
+    white-space: nowrap;
+}
+
+body.md3-avec-rail > .sante-bandeau {
+    grid-column: 1 / -1;
+}
+
+.rail {
+    position: sticky;
+    top: 64px;
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: calc(100vh - 64px);
+    padding: 12px 8px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    border-right: 1px solid var(--md-sys-color-outline-variant);
+    background: var(--md-sys-color-surface-container);
+}
+
+.onglet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 56px;
+    padding: 6px 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    font-style: normal;
+    font-weight: 500;
+    line-height: var(--md-sys-typescale-label-medium-line-height);
+    text-align: center;
+}
+
+.onglet:hover,
+.onglet:focus-visible {
+    color: var(--md-sys-color-on-surface);
+}
+
+.onglet__indicateur {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 32px;
+    border-radius: var(--md-sys-shape-corner-full);
+}
+
+.onglet:hover .onglet__indicateur {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.onglet--actif {
+    color: var(--md-sys-color-on-surface);
+}
+
+.onglet--actif .onglet__indicateur,
+.onglet--actif:hover .onglet__indicateur {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+body.md3-avec-rail > .md3-page {
+    grid-column: 2;
+    grid-row: 3;
+}
+
+.md3-menu__page {
     display: none;
+}
+
+@media (min-width: 600px) {
+    .md3-menu--compact {
+        display: none;
+    }
 }
 
 .md3-menu {
@@ -513,66 +644,65 @@ body {
     background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
 }
 
-.md3-navigation-bar__item {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    min-width: 48px;
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-sys-typescale-label-medium-size);
-    line-height: var(--md-sys-typescale-label-medium-line-height);
-    font-style: normal;
-    font-weight: 500;
-    letter-spacing: var(--md-sys-typescale-label-medium-tracking);
-}
-
-.md3-navigation-bar__indicator {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 64px;
-    height: 32px;
-    border-radius: var(--md-sys-shape-corner-full);
-}
-
-.md3-navigation-bar__item--active {
-    color: var(--md-sys-color-on-surface);
-}
-
-.md3-navigation-bar__item--active .md3-navigation-bar__indicator {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-}
-
 @media (max-width: 599px) {
-    .md3-top-app-bar__nav--large {
+    body.md3-avec-rail {
+        grid-template-columns: minmax(0, 1fr);
+        padding-bottom: 80px;
+    }
+
+    .barre {
+        gap: 4px;
+        height: 56px;
+        padding: 0 4px 0 8px;
+    }
+
+    .barre__nom {
         display: none;
     }
 
-    .md3-top-app-bar__compact {
-        display: flex;
-        align-items: center;
-        gap: 4px;
+    .barre .sante {
+        padding: 0;
     }
 
-    .md3-navigation-bar {
+    .barre__marque img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .rail {
         position: fixed;
+        top: auto;
         right: 0;
         bottom: 0;
         left: 0;
         z-index: 10;
-        display: flex;
-        justify-content: space-around;
-        box-sizing: border-box;
+        flex-direction: row;
+        gap: 0;
         height: 80px;
-        padding: 12px 8px 16px;
-        background: var(--md-sys-color-surface-container);
+        padding: 0;
+        overflow: visible;
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+        border-right: 0;
     }
 
-    body.md3-avec-barre {
-        padding-bottom: 80px;
+    .onglet {
+        flex: 1 1 0;
+        justify-content: center;
+        min-height: 80px;
+        padding: 0;
+        order: var(--ordre-compact);
+    }
+
+    .onglet--bureau {
+        display: none;
+    }
+
+    body.md3-avec-rail > .md3-page {
+        grid-column: 1;
+    }
+
+    .md3-menu__page {
+        display: flex;
     }
 }
 
