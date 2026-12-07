@@ -659,12 +659,6 @@ class Vaisseau {
         if($planete->nombre($usine) < 1){
             return "Cette planète n'a pas l'usine nécessaire.";
         }
-        if($type === self::TROUPE){
-            $place = self::placeTroupes($planete, $joueur->id);
-            if($nombre > $place){
-                return "L'académie ne permet plus que ".$place.' '.__('troupe','troupes',$place).' sur cette planète.';
-            }
-        }
         if(!$joueur->payer($nombre * $joueur->prixVaisseau($type))){
             return 'Crédits insuffisants.';
         }
@@ -729,7 +723,6 @@ class Vaisseau {
         if($planete->gouverneur !== $joueur->id){
             return $besoins;
         }
-        $placeTroupes = self::placeTroupes($planete, $joueur->id);
         $barges = array();
         $autres = array();
         foreach($flotte->vaisseaux() as $hote){
@@ -746,10 +739,6 @@ class Vaisseau {
             }
             foreach(array_merge($barges, $autres) as $hote){
                 $manque = self::CATALOGUE[$hote->type][$cle] - (self::embarques((int) $hote->id)[$type] ?? 0) - (self::commandesPour((int) $hote->id)[$type] ?? 0);
-                if($type === self::TROUPE){
-                    $manque = min($manque, $placeTroupes);
-                    $placeTroupes -= max(0, $manque);
-                }
                 for($i = 0; $i < $manque; $i++){
                     $besoins[$type][] = (int) $hote->id;
                 }
@@ -812,17 +801,6 @@ class Vaisseau {
             $file[$cle]['restants']++;
         }
         return array_values($file);
-    }
-
-    public static function placeTroupes(Planete $planete, int $joueurId): int {
-        return max(0, Batiment::capaciteTroupes($planete) - self::troupesSurPlanete($planete->id, $joueurId));
-    }
-
-    private static function troupesSurPlanete(int $planeteId, int $joueurId): int {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_planete=? AND type=? AND arrivee IS NULL";
-        $presentes = (int) MyPDO::getInstance()->query($query,$joueurId,$planeteId,self::TROUPE)[0]->nombre;
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND id_planete=? AND type=?";
-        return $presentes + (int) MyPDO::getInstance()->query($query,$joueurId,$planeteId,self::TROUPE)[0]->nombre;
     }
 
     private static function mettreEnFile(Joueur $joueur, Planete $planete, string $type, int $nombre, int $duree): void {

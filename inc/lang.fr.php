@@ -39,8 +39,6 @@ return array(
     'fregates' => 'frégates',
     'barge' => 'barge de débarquement',
     'barges' => 'barges de débarquement',
-    'troupe_presente' => 'troupe présente',
-    'troupes_presentes' => 'troupes présentes',
     'minute' => 'minute',
     'minutes' => 'minutes',
     'point' => 'point',

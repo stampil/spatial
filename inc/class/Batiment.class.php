@@ -9,7 +9,6 @@ class Batiment {
     const ACADEMIE = 'nb_academie';
     const BOUCLIER_PLANETAIRE = 'nb_bouclier_planetaire';
     const CANON_ORBITAL = 'nb_canon_orbital';
-    const TROUPES_PAR_ACADEMIE = 10;
     const BASE_INCOME = 10;
     const FERME_INCOME = 25;
     const REFUND_PERCENT = 50;
@@ -44,13 +43,9 @@ class Batiment {
             foreach(Perso::ROLES as $infosRole){
                 array_push($roles, $infosRole['nom']);
             }
-            $texte = 'Recrute des persos ('.implode(', ', $roles).'). '.$texte.' Chaque académie autorise '.self::TROUPES_PAR_ACADEMIE.' '.__('troupe_presente', 'troupes_presentes', self::TROUPES_PAR_ACADEMIE).' sur la planète.';
+            $texte = 'Recrute des persos ('.implode(', ', $roles).'). '.$texte;
         }
         return $texte;
-    }
-
-    public static function capaciteTroupes(Planete $planete): int {
-        return $planete->nombre(self::ACADEMIE) * self::TROUPES_PAR_ACADEMIE;
     }
 
     public static function remboursement(string $batiment): int {

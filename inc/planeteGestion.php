@@ -115,7 +115,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
             <input type="hidden" name="type" value="<?= $type ?>" />
             <?= csrfField() ?>
-            <?php $maximum = $type === Vaisseau::TROUPE ? Vaisseau::placeTroupes($planete, $Joueur->id) : intdiv($Joueur->credits, $Joueur->prixVaisseau($type)); ?>
+            <?php $maximum = intdiv($Joueur->credits, $Joueur->prixVaisseau($type)); ?>
             <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à produire : '.$infos['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_PRODUIRE.$type.'"') ?>
             <?= Vue::boutonIcone('produire', 'Produire', false, 'md3-button--tonal', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_PRODUIRE.$type.'"') ?>
         </form>
