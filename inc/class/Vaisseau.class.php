@@ -331,6 +331,15 @@ class Vaisseau {
         return null;
     }
 
+    public static function planetesAvecTroupesEnBarge(int $joueurId): array {
+        $query = "SELECT DISTINCT e.id_planete FROM " . MyPDO::DB_FLAG . "vaisseau e JOIN " . MyPDO::DB_FLAG . "vaisseau h ON h.id=e.id_hote WHERE e.id_joueur=? AND e.type=? AND e.arrivee IS NULL AND h.type=? AND h.arrivee IS NULL";
+        $planetes = array();
+        foreach(MyPDO::getInstance()->query($query,$joueurId,self::TROUPE,self::BARGE) as $ligne){
+            $planetes[] = (int) $ligne->id_planete;
+        }
+        return $planetes;
+    }
+
     public static function troupesEnBarge(int $planeteId, int $joueurId): int {
         return (int) MyPDO::getInstance()->query("SELECT COUNT(*) AS nombre" . self::TROUPES_EN_BARGE,$joueurId,$planeteId,self::TROUPE,self::BARGE)[0]->nombre;
     }

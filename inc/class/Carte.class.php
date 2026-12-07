@@ -27,10 +27,22 @@ class Carte {
             'enRoute' => $enRoute,
             'enRouteLibelle' => count($enRoute).' '.__('deplacement','deplacements',count($enRoute)),
         );
+        $debarquables = self::debarquables($joueur);
         foreach($systemes as $systeme){
-            array_push($donnees['systemes'], self::systeme($joueur, $systeme, $camps, $analysees));
+            array_push($donnees['systemes'], self::systeme($joueur, $systeme, $camps, $analysees, $debarquables));
         }
         return $donnees;
+    }
+
+    private static function debarquables(Joueur $joueur): array {
+        $debarquables = array();
+        foreach(Vaisseau::planetesAvecTroupesEnBarge($joueur->id) as $idPlanete){
+            $planete = new Planete($idPlanete);
+            if($planete->gouverneur !== $joueur->id && !Combat::defenseActive($planete)){
+                $debarquables[] = $idPlanete;
+            }
+        }
+        return $debarquables;
     }
 
     public static function ordreDeLaRequete(Joueur $joueur, array $requete): ?array {
@@ -75,7 +87,7 @@ class Carte {
         return $planete === null ? null : $planete->id_systeme;
     }
 
-    private static function systeme(Joueur $joueur, Systeme $systeme, array $camps, array $analysees): array {
+    private static function systeme(Joueur $joueur, Systeme $systeme, array $camps, array $analysees, array $debarquables): array {
         $idCamp = $systeme->getIdCampPour($joueur);
         $planetes = array();
         $moi = false;
@@ -96,6 +108,7 @@ class Carte {
                 'diametre' => Planete::diametreAffiche($planete->slot),
                 'texture' => Planete::cheminTextureDe($planete->id),
                 'exploree' => $planete->gouverneur === $joueur->id || isset($analysees[$planete->id]),
+                'debarquement' => in_array((int) $planete->id, $debarquables, true),
             ));
         }
         return array(

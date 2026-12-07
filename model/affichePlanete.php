@@ -12,8 +12,6 @@ if(!$p->systeme->estConnuDe($Joueur->id)){
 }
 $campApparent = $p->campPour($Joueur);
 $couleur = $campApparent === null ? Camp::SANS_CAMP_COULEUR : (new Camp($campApparent))->couleur;
-$defense = $p->bouclier + $p->canon;
-$defenseurs = Combat::defenseurs($p);
 ?>
 <?= Vue::filAriane(array(array(PAGES_TITRES['carte'], '?p=carte&systeme='.$p->id_systeme), array($p->systeme->nom, '?p=afficheSysteme&id_systeme='.$p->id_systeme), array($p->nom, null))) ?>
 <section class="panneau" style="--accent:<?= htmlspecialchars($couleur) ?>">
@@ -109,7 +107,7 @@ $analyse = $proprietaire ? null : Analyse::derniere($Joueur->id, $p->id);
 </section>
 <?php
 if($p->gouverneur !== $Joueur->id){
-    $defenseActive = $defense > 0 || array_sum($defenseurs) > 0;
+    $defenseActive = Combat::defenseActive($p);
     $troupes = Vaisseau::troupesEnBarge($p->id, $Joueur->id);
     $debarquement = $troupes > 0 && !$defenseActive;
     $bombardement = Combat::raisonPasDeBombardement($Joueur, $p) === null;
@@ -134,7 +132,7 @@ if($p->gouverneur !== $Joueur->id){
             <input type="hidden" name="planete" value="<?= $p->id ?>" />
             <input type="hidden" name="action" value="debarquer" />
             <?= csrfField() ?>
-            <?= Vue::boutonIcone('debarquement', 'Débarquer', false, '', ' data-tuto="debarquement"') ?>
+            <?= Vue::boutonIcone('debarquement', 'Débarquer', false, '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
             <span class="md3-secondary"><?= $troupes ?> <?= __('troupe', 'troupes', $troupes) ?></span>
         </form>
     <?php } ?>

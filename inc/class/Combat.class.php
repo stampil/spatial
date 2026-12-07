@@ -227,6 +227,10 @@ class Combat {
         self::combatAerien($joueur, $planete, $defenseurs);
     }
 
+    public static function defenseActive(Planete $planete): bool {
+        return $planete->bouclier + $planete->canon > 0 || array_sum(self::defenseurs($planete)) > 0;
+    }
+
     public static function defenseurs(Planete $planete): array {
         if($planete->gouverneur === 0){
             $nombres = array_fill_keys(self::ESCADRE, 0);

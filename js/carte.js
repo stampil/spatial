@@ -433,12 +433,22 @@
         return noeud;
     }
 
+    function formulaireDebarquement(planeteId) {
+        const formulaire = document.getElementById('carte-modele-debarquement').content.firstElementChild.cloneNode(true);
+        formulaire.querySelector('input[name="planete"]').value = planeteId;
+        return formulaire;
+    }
+
     function ouvrirPlanete(planete, systeme) {
         marquerPlanete(planete.id);
         ouvrirFeuille(planete.nom, planete.statut, planete.couleur);
+        const actions = [lienFiche(planete.id)];
+        if (planete.debarquement) {
+            actions.unshift(formulaireDebarquement(planete.id));
+        }
         feuilleCorps.appendChild(creer('div', {classe: 'md3-row carte__ligne'}, [
             creer('span', {texte: systeme.nom}),
-            creer('span', {classe: 'carte__actions'}, [lienFiche(planete.id)])
+            creer('span', {classe: 'carte__actions'}, actions)
         ]));
     }
 

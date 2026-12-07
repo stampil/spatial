@@ -46,6 +46,7 @@ class Tuto {
     const CLE_VOYAGER_VALIDER = 'voyager-valider-';
     const CLE_PLANETE = 'planete-';
     const CLE_FICHE = 'planete-fiche';
+    const CLE_DEBARQUEMENT = 'debarquement';
     const CLE_VOYAGER_FLOTTE = 'voyager-flotte';
     const CLE_PERSO = 'perso-';
     const CLE_COMPRENDRE = 'comprendre';
@@ -65,6 +66,7 @@ class Tuto {
             self::garnirPlaneteDeux($joueur);
         }
         if($joueur->etape_tuto === self::ETAPE_CONQUETE && $joueur->enTuto()){
+            self::garderSansDefense($joueur);
             self::envoyerRenfort($joueur);
         }
         while($joueur->etape_tuto >= self::ETAPE_USINE && $joueur->enTuto() && self::objectifAtteint($joueur)){
@@ -259,7 +261,7 @@ class Tuto {
                 return self::routeVersLaCarte(array(self::niveau('listeVaisseau', $action['cle'], $action['consigne'], $action['requis'])), $action['cle'] === self::CLE_VOYAGER_FLOTTE ? self::planeteCible($joueur) : null);
             case self::ETAPE_ASSAUT:
                 $cible = self::planeteCible($joueur);
-                return array(self::niveau('carte', self::CLE_FICHE.' systeme-'.$cible->id_systeme.' '.self::CLE_PLANETE.$cible->id, 'Débarquer les troupes sur '.$cible->nom), self::niveau('affichePlanete', 'debarquement'));
+                return self::routeDeDebarquement($cible);
             case self::ETAPE_ANALYSE:
                 $deux = self::planeteDeux($joueur);
                 return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::RECONNAISSANCE, 'Envoyer le vaisseau de reconnaissance sur '.$deux->nom)), $deux);
@@ -294,6 +296,10 @@ class Tuto {
                 return $aGarnir === null ? array() : self::routeVersPlanete($aGarnir, self::CLE_CONSTRUIRE.Batiment::FERME, 'Construire des fermes sur '.$aGarnir->nom);
         }
         return array(self::niveau($page, self::CLE_COMPRENDRE, 'Lire la mission « '.self::titre($joueur).' » puis valider « J\'ai compris »'));
+    }
+
+    private static function routeDeDebarquement(Planete $cible): array {
+        return array(self::niveau('carte', self::CLE_DEBARQUEMENT.' systeme-'.$cible->id_systeme.' '.self::CLE_PLANETE.$cible->id, 'Débarquer les troupes sur '.$cible->nom), self::niveau('affichePlanete', self::CLE_DEBARQUEMENT));
     }
 
     private static function routeVersLaCarte(array $route, ?Planete $cible): array {
@@ -483,6 +489,17 @@ class Tuto {
         return array_values($planetes);
     }
 
+    // Ungoverned planets rebuild their defenses every hour, which would hide the landing the mission promises.
+    private static function garderSansDefense(Joueur $joueur): void {
+        $aPrendre = array();
+        foreach(array(self::planeteDeux($joueur), self::planeteTrois($joueur)) as $planete){
+            if($planete->gouverneur !== $joueur->id){
+                $aPrendre[] = $planete;
+            }
+        }
+        self::vider($joueur, $aPrendre);
+    }
+
     private static function vider(Joueur $joueur, array $planetes): void {
         foreach($planetes as $planete){
             $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, bouclier=0, canon=0, troupes=0, defense_maj=? WHERE id=?";
@@ -501,7 +518,7 @@ class Tuto {
         $cible = $deux->gouverneur === $joueur->id ? $trois : $deux;
         $depart = $cible->id === $deux->id ? $mere : $deux;
         if(Vaisseau::troupesEnBarge($cible->id, $joueur->id) > 0){
-            return array(self::niveau('carte', self::CLE_FICHE.' systeme-'.$cible->id_systeme.' '.self::CLE_PLANETE.$cible->id, 'Débarquer les troupes sur '.$cible->nom), self::niveau('affichePlanete', 'debarquement'));
+            return self::routeDeDebarquement($cible);
         }
         if(self::trajetEnCoursVers($joueur, $cible)){
             return array();
@@ -958,7 +975,7 @@ class Tuto {
                 }
                 return 'Dans le menu Flottes, ouvrez '.self::action('embarquer', 'Embarquer').' sur la barge de votre flotte : réglez le curseur des troupes sur '.self::TROUPES_REQUISES.' '.__('troupe', 'troupes', self::TROUPES_REQUISES).' et validez ; sur la frégate, réglez celui des chasseurs sur '.self::CHASSEURS_REQUIS.' et validez. Un seul bouton valide tous les curseurs du panneau, et un curseur laissé à 0 n\'embarque rien. Ensuite '.self::action('voyager', 'Voyager').' sur votre flotte : touchez le système voisin, puis la planète '.self::planeteCible($joueur)->getNom().' : le voyage part aussitôt. À l\'arrivée, la flotte pirate en orbite engage la vôtre automatiquement : le combat aérien n\'est pas un choix.';
             case self::ETAPE_ASSAUT:
-                return 'Votre flotte est arrivée : le combat aérien contre la flotte pirate en orbite de '.self::planeteCible($joueur)->getNom().' s\'est déclenché tout seul, les chasseurs embarqués sur la frégate combattent avec elle. Le rapport de bataille s\'ouvre à l\'arrivée : "Résoudre" le déroule en direct. Pendant le tutoriel vous le gagnez d\'avance. Cette planète n\'a ni bouclier ni canon : une fois l\'orbite dégagée, ouvrez la fiche de la planète ('.self::action('info', 'Fiche').' sur la carte) et '.self::action('debarquement', 'Débarquer').' les troupes de vos barges. Les troupes débarquées deviennent l\'armée d\'occupation : tant qu\'elles sont présentes, la révolte de la planète ne progresse plus. Si l\'assaut échoue, produisez de nouvelles troupes et recommencez.';
+                return 'Votre flotte est arrivée : le combat aérien contre la flotte pirate en orbite de '.self::planeteCible($joueur)->getNom().' s\'est déclenché tout seul, les chasseurs embarqués sur la frégate combattent avec elle. Le rapport de bataille s\'ouvre à l\'arrivée : "Résoudre" le déroule en direct. Pendant le tutoriel vous le gagnez d\'avance. Cette planète n\'a ni bouclier ni canon : une fois l\'orbite dégagée, touchez la planète sur la carte et '.self::action('debarquement', 'Débarquer').' les troupes de vos barges. Les troupes débarquées deviennent l\'armée d\'occupation : tant qu\'elles sont présentes, la révolte de la planète ne progresse plus. Si l\'assaut échoue, produisez de nouvelles troupes et recommencez.';
             case self::ETAPE_ANALYSE:
                 $deux = self::planeteDeux($joueur);
                 return 'Planète capturée et tenue. Inutile de faire de la diplomatie ni de la rallier à votre cause : tant que votre garnison y reste, ses bâtiments produisent, avec un léger malus de temps ('.Planete::MALUS_OCCUPATION_POURCENT.ESPACE_INSECABLE.'%). Si la garnison disparaît ou est détruite, la planète redevient neutre, élit un gouverneur une fois sur deux et reconstruit ses défenses. Plus tard, un diplomate pourra apaiser sa révolte jusqu\'à 0 % : elle sera alors pleinement acquise et votre garnison pourra partir. Place à la planète voisine '.($deux === null ? '' : $deux->getNom()).' : elle a un gouverneur. Envoyez-y votre vaisseau de reconnaissance (menu Flottes, '.self::action('reconnaitre', 'Reconnaître').') : une reconnaissance ne déclenche aucun combat (un joueur adverse peut pourtant l\'attaquer) et, à l\'arrivée, elle analyse la planète : garnison, vaisseaux en orbite, bâtiments et gouverneur, qui restaient inconnus.';
