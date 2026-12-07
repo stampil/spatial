@@ -30,10 +30,7 @@ $navClasse = isset($Joueur) ? ' md3-top-app-bar__nav--large' : '';
         <?php foreach($menuPages as $page => $label){ ?>
         <a class="md3-nav-link<?= $page === $activePage ? ' md3-nav-link--active' : '' ?>" href="?p=<?= $page ?>"<?= $page === $activePage ? ' aria-current="page"' : '' ?>><?= $label ?></a>
         <?php } ?>
-        <?php if(isset($Joueur) && $Joueur->peutReinitialiser()){ ?>
-        <?= Vue::boutonsReset() ?>
-        <a class="md3-nav-link" href="<?= MAQUETTE_LIEN ?>"><?= MAQUETTE_LABEL ?></a>
-        <?php } ?>
+        <?php if(isset($Joueur) && $Joueur->peutReinitialiser()){ echo Vue::boutonsReset(); } ?>
     </nav>
     <?php if(isset($Joueur)){ ?>
     <div class="md3-top-app-bar__compact">
@@ -43,10 +40,7 @@ $navClasse = isset($Joueur) ? ' md3-top-app-bar__nav--large' : '';
                 <?php foreach(array_diff_key($menuPages, MENU_BAS) as $page => $label){ ?>
                 <a href="?p=<?= $page ?>"><?= $label ?></a>
                 <?php } ?>
-                <?php if($Joueur->peutReinitialiser()){ ?>
-                <?= Vue::boutonsReset() ?>
-                <a href="<?= MAQUETTE_LIEN ?>"><?= MAQUETTE_LABEL ?></a>
-                <?php } ?>
+                <?php if($Joueur->peutReinitialiser()){ echo Vue::boutonsReset(); } ?>
             </div>
         </details>
     </div>

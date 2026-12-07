@@ -42,8 +42,6 @@ const RESET_SOLO_LABEL = 'Reset solo';
 const RESET_SOLO_CONFIRMATION = 'Repartir de zéro avec ce compte ? Ses planètes, vaisseaux et persos sont perdus, le tutoriel recommence. Les autres comptes ne sont pas touchés.';
 const RESET_NOMS_AUTORISES = array('detrios', 'stampil', 'lord vartus');
 const RESET_REFUSE = 'Reset réservé aux administrateurs';
-const MAQUETTE_LIEN = 'maquette/';
-const MAQUETTE_LABEL = 'v2';
 const MUSIQUE_LABEL = 'Musique d\'ambiance';
 const MUSIQUE_FICHIER = 'audio/conquete-spatiale.mp3';
 const PAGE_PARENTS = array('afficheSysteme' => 'carte', 'affichePerso' => 'listePerso', 'affichePlanete' => 'listePlanete', 'afficheJoueur' => 'listeCamp');

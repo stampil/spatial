@@ -21,7 +21,7 @@
 }
 [hidden]{display:none!important}
 html,body{height:100%}
-body{background:var(--surface);color:var(--sur-surface);font-family:var(--police);font-size:14px}
+body{margin:0;background:var(--surface);color:var(--sur-surface);font-family:var(--police);font-size:14px}
 a{color:var(--primaire);text-decoration:none}
 a:hover{color:var(--sur-primaire-cont)}
 :focus-visible{outline:2px solid var(--primaire);outline-offset:2px}
@@ -79,18 +79,15 @@ h1{margin:0;font:700 28px/1.2 var(--police-titre);text-wrap:balance}
 .systeme{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:44px;min-height:44px;background:none;border:0;padding:4px;cursor:pointer;color:var(--sur-surface);font:500 13px var(--police)}
 .etoile{display:inline-block;flex:0 0 auto;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 4px rgba(20,18,24,.6),0 0 18px 4px currentColor}
 .etiquette{padding:2px 8px;border-radius:9999px;background:var(--voile);white-space:nowrap}
-.systeme--choisi .etiquette{outline:2px solid var(--primaire);outline-offset:2px}
 .legende{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:12px;padding:8px 12px;border-radius:12px;background:var(--voile);font-size:12px;color:var(--sur-surface-var)}
 .legende span{display:flex;align-items:center;gap:6px}
-.mission-carte{position:absolute;top:12px;left:12px;right:12px;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--voile);font-size:13px;line-height:18px}
+.mission-carte{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--voile);font-size:13px;line-height:18px}
 .mission-carte img{width:20px;height:20px}
-.choix{flex:1 1 320px;max-width:420px}
 .planetes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .planetes li{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;border-radius:12px;background:var(--cont-haut)}
 .planetes .globe{width:32px;height:32px}
 .planetes .nom-planete{flex:1 1 auto;font-weight:500}
 .planetes .proprio{min-width:72px;text-align:right;font-size:12px;color:var(--sur-surface-var)}
-.poignee{align-self:center;width:32px;height:4px;border-radius:9999px;background:var(--contour)}
 .journal-court{flex-direction:row;flex-wrap:wrap;align-items:center;gap:16px}
 
 /* QG */
@@ -172,7 +169,7 @@ td .globe{width:28px;height:28px}
 .fiches{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .perso{display:flex;flex-direction:column;border-radius:16px;background:var(--cont);overflow:hidden}
 .portrait{position:relative;height:180px;background:var(--cont-haut)}
-.portrait img{width:100%;height:100%;object-fit:cover}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:top}
 .portrait--grise img{opacity:.5}
 .etat{position:absolute;top:12px;left:12px;padding:4px 12px;border-radius:9999px;font-size:12px;font-weight:700;background:var(--voile)}
 .fiche-perso{display:flex;flex-direction:column;gap:10px;padding:16px}
@@ -217,17 +214,7 @@ td .globe{width:28px;height:28px}
   .scene{padding:16px 16px 24px}
 
   .vue--carte{gap:0;margin:-16px -16px -24px;min-height:calc(100% + 40px);background:var(--cont)}
-  .vue--carte .rangee{gap:0}
-  .carte{height:52vh;min-height:300px;border:0;border-radius:0}
-  .choix{flex:1 1 100%;max-width:none;margin-top:-28px;border-radius:28px 28px 0 0;padding:8px 16px 16px;gap:10px;position:relative}
-  .choix .titre-panneau{display:none}
-  .planetes{flex-direction:row;gap:8px;overflow-x:auto}
-  .planetes li{flex:0 0 auto;flex-direction:column;gap:4px;width:64px;min-height:0;padding:0;background:none;font-size:11px}
-  .planetes .globe{width:40px;height:40px}
-  .planetes .nom-planete{white-space:nowrap}
-  .planetes .proprio{display:none}
-  .choix .boutons{flex-wrap:nowrap}
-  .choix .bouton{flex:1 1 0;padding:0 12px}
+  .carte{flex:1 1 auto;height:auto;min-height:300px;border:0;border-radius:0}
 
   .chiffres-cles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .chiffre{font-size:24px}
@@ -295,54 +282,48 @@ td .globe{width:28px;height:28px}
             <button class="bouton bouton--tonal" type="button">Flottes en vol</button>
           </div>
         </div>
-        <div class="rangee">
-          <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-            <div class="carte" id="carte-galactique">
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <line x1="28" y1="62" x2="52" y2="38" stroke="var(--primaire)" stroke-width="0.3" stroke-dasharray="1.2 1" vector-effect="non-scaling-stroke"></line>
-                <line x1="28" y1="62" x2="44" y2="78" stroke="var(--primaire)" stroke-width="0.3" stroke-dasharray="1.2 1" vector-effect="non-scaling-stroke"></line>
-                <line x1="52" y1="38" x2="74" y2="30" stroke="var(--erreur)" stroke-width="0.3" stroke-dasharray="1.2 1" vector-effect="non-scaling-stroke"></line>
-              </svg>
-              <img src="../img/icone/fusee.webp" alt="Flotte en route" style="position: absolute; left: 40%; top: 50%; width: 22px; height: 22px; transform: translate(-50%,-50%) rotate(-45deg)">
-              <div class="mission-carte mobile-seul"><img src="../img/icone/voyager.webp" alt=""><span>Mission : envoyer la flotte sur la planète cible.</span></div>
-              <div class="legende bureau-seul">
-                <span><span class="point" style="background: var(--empire)"></span>Empire (vous)</span>
-                <span><span class="point" style="background: var(--pirates)"></span>Pirates</span>
-                <span><span class="point" style="background: var(--rebellion)"></span>Rébellion</span>
-                <span><span class="point" style="background: var(--neutre)"></span>Neutre</span>
-                <span><span style="width: 18px; border-top: 2px dashed var(--primaire)"></span>Trajet</span>
-              </div>
-            </div>
-            <div class="panneau journal-court bureau-seul">
-              <h2 class="titre-panneau">Journal</h2>
-              <span><b>10:42</b> · 1 × Vaisseau de reconnaissance : arrivée sur Lambda 2.</span>
-              <span class="secondaire"><b>10:31</b> · Système découvert : Alpha-3543.</span>
-              <a href="#qg" style="margin-left: auto; font-weight: 500">Tout le journal</a>
+        <div class="carte" id="carte-galactique">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="28" y1="62" x2="52" y2="38" stroke="var(--primaire)" stroke-width="0.3" stroke-dasharray="1.2 1" vector-effect="non-scaling-stroke"></line>
+            <line x1="28" y1="62" x2="44" y2="78" stroke="var(--primaire)" stroke-width="0.3" stroke-dasharray="1.2 1" vector-effect="non-scaling-stroke"></line>
+            <line x1="52" y1="38" x2="74" y2="30" stroke="var(--erreur)" stroke-width="0.3" stroke-dasharray="1.2 1" vector-effect="non-scaling-stroke"></line>
+          </svg>
+          <img src="../img/icone/fusee.webp" alt="Flotte en route" style="position: absolute; left: 40%; top: 50%; width: 22px; height: 22px; transform: translate(-50%,-50%) rotate(-45deg)">
+          <div class="mission-carte"><img src="../img/icone/voyager.webp" alt=""><span>Mission : envoyer la flotte sur la planète cible.</span></div>
+          <div class="legende bureau-seul">
+            <span><span class="point" style="background: var(--empire)"></span>Empire (vous)</span>
+            <span><span class="point" style="background: var(--pirates)"></span>Pirates</span>
+            <span><span class="point" style="background: var(--rebellion)"></span>Rébellion</span>
+            <span><span class="point" style="background: var(--neutre)"></span>Neutre</span>
+            <span><span style="width: 18px; border-top: 2px dashed var(--primaire)"></span>Trajet</span>
+          </div>
+        </div>
+        <div class="panneau journal-court bureau-seul">
+          <h2 class="titre-panneau">Journal</h2>
+          <span><b>10:42</b> · 1 × Vaisseau de reconnaissance : arrivée sur Lambda 2.</span>
+          <span class="secondaire"><b>10:31</b> · Système découvert : Alpha-3543.</span>
+          <a href="#qg" style="margin-left: auto; font-weight: 500">Tout le journal</a>
+        </div>
+      </section>
+
+      <section class="vue" data-vue="systeme" hidden>
+        <a href="#carte" style="font-weight: 500">‹ Carte</a>
+        <div class="entete">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span class="etoile" id="systeme-etoile"></span>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h1 id="systeme-nom"></h1>
+              <span class="secondaire" id="systeme-statut"></span>
             </div>
           </div>
-
-          <aside class="panneau choix">
-            <span class="poignee mobile-seul"></span>
-            <h2 class="titre-panneau">Système sélectionné</h2>
-            <div style="display: flex; align-items: center; gap: 12px">
-              <span class="etoile" id="choix-etoile"></span>
-              <div style="display: flex; flex-direction: column">
-                <strong class="nom" id="choix-nom"></strong>
-                <span class="secondaire" id="choix-statut"></span>
-              </div>
-            </div>
-            <ul class="planetes" id="choix-planetes"></ul>
-            <div class="boutons">
-              <a class="bouton bouton--plein" href="#flottes"><img src="../img/icone/voyager.webp" alt="">Envoyer une flotte</a>
-              <a class="bouton bouton--tonal" href="#colonies">Voir la colonie</a>
-            </div>
-            <div class="bureau-seul" style="border-top: 1px solid var(--contour-var); padding-top: 12px; display: flex; flex-direction: column; gap: 8px">
-              <h2 class="titre-panneau">Mission en cours</h2>
-              <p style="margin: 0; line-height: 20px">Envoyer la flotte sur la planète cible, puis débarquer les troupes.</p>
-              <div class="jauge"><div style="width: 32%"></div></div>
-              <span class="secondaire">Étape 7 sur 22</span>
-            </div>
-          </aside>
+          <div class="boutons">
+            <a class="bouton bouton--plein" href="#flottes"><img src="../img/icone/voyager.webp" alt="">Envoyer une flotte</a>
+            <a class="bouton bouton--tonal" href="#colonies">Voir la colonie</a>
+          </div>
+        </div>
+        <div class="panneau" id="systeme-panneau">
+          <h2 class="titre-panneau">Planètes</h2>
+          <ul class="planetes" id="systeme-planetes"></ul>
         </div>
       </section>
 
@@ -603,21 +584,19 @@ const SYSTEMES = [
   { id: 'beta1483', nom: 'Beta-1483', x: 80, y: 70, camp: 'rebellion', statut: 'Contrôlé par la Rébellion', planetes: [['Beta-1483 1', 'rebellion', 'Rébellion'], ['Beta-1483 2', 'rebellion', 'Rébellion']] },
   { id: 'inconnu', nom: '?', x: 16, y: 24, camp: 'neutre', statut: 'Inconnu · à explorer', planetes: [] }
 ];
-const SYSTEME_DE_DEPART = 'lambda';
+const PREFIXE_SYSTEME = 'systeme-';
+const VUE_SYSTEME = 'systeme';
 
 const carte = document.getElementById('carte-galactique');
-const boutonsSysteme = [];
 
-function choisirSysteme(systeme) {
-  for (const bouton of boutonsSysteme) {
-    bouton.classList.toggle('systeme--choisi', bouton.dataset.id === systeme.id);
-  }
-  const etoile = document.getElementById('choix-etoile');
+function remplirSysteme(systeme) {
+  const etoile = document.getElementById('systeme-etoile');
   etoile.style.background = COULEURS_CAMP[systeme.camp];
   etoile.style.color = COULEURS_CAMP[systeme.camp];
-  document.getElementById('choix-nom').textContent = systeme.nom;
-  document.getElementById('choix-statut').textContent = systeme.statut;
-  const liste = document.getElementById('choix-planetes');
+  document.getElementById('systeme-nom').textContent = systeme.nom;
+  document.getElementById('systeme-statut').textContent = systeme.statut;
+  document.getElementById('systeme-panneau').hidden = systeme.planetes.length === 0;
+  const liste = document.getElementById('systeme-planetes');
   liste.replaceChildren();
   systeme.planetes.forEach((planete, index) => {
     const ligne = document.createElement('li');
@@ -639,12 +618,11 @@ function choisirSysteme(systeme) {
 }
 
 for (const systeme of SYSTEMES) {
-  const bouton = document.createElement('button');
-  bouton.type = 'button';
-  bouton.className = 'systeme';
-  bouton.dataset.id = systeme.id;
-  bouton.style.left = systeme.x + '%';
-  bouton.style.top = systeme.y + '%';
+  const lien = document.createElement('a');
+  lien.className = 'systeme';
+  lien.href = '#' + PREFIXE_SYSTEME + systeme.id;
+  lien.style.left = systeme.x + '%';
+  lien.style.top = systeme.y + '%';
   const etoile = document.createElement('span');
   etoile.className = 'etoile';
   etoile.style.background = COULEURS_CAMP[systeme.camp];
@@ -652,25 +630,27 @@ for (const systeme of SYSTEMES) {
   const etiquette = document.createElement('span');
   etiquette.className = 'etiquette';
   etiquette.textContent = systeme.nom;
-  bouton.append(etoile, etiquette);
-  bouton.addEventListener('click', () => {
-    choisirSysteme(systeme);
-  });
-  carte.append(bouton);
-  boutonsSysteme.push(bouton);
+  lien.append(etoile, etiquette);
+  carte.append(lien);
 }
-choisirSysteme(SYSTEMES.find((systeme) => systeme.id === SYSTEME_DE_DEPART));
 
 function afficherVue() {
-  let vueDemandee = location.hash.slice(1);
-  if (!VUES.includes(vueDemandee)) {
-    vueDemandee = VUE_PAR_DEFAUT;
+  const demande = location.hash.slice(1);
+  let vue = VUE_PAR_DEFAUT;
+  let onglet = VUE_PAR_DEFAUT;
+  const systeme = SYSTEMES.find((candidat) => PREFIXE_SYSTEME + candidat.id === demande);
+  if (systeme) {
+    remplirSysteme(systeme);
+    vue = VUE_SYSTEME;
+  } else if (VUES.includes(demande)) {
+    vue = demande;
+    onglet = demande;
   }
   for (const section of document.querySelectorAll('[data-vue]')) {
-    section.hidden = section.dataset.vue !== vueDemandee;
+    section.hidden = section.dataset.vue !== vue;
   }
   for (const lien of document.querySelectorAll('.onglet')) {
-    lien.classList.toggle('onglet--actif', lien.dataset.cible === vueDemandee);
+    lien.classList.toggle('onglet--actif', lien.dataset.cible === onglet);
   }
   document.querySelector('.scene').scrollTop = 0;
 }
