@@ -2,7 +2,7 @@
 
 ## À faire
 
-- « refait la serie complete de test verifie les coherence, que la fleche pointe tjrs au bo endroit, que les vaisseaux sont envoyer sur les bone planete pour les bonne action » (06/12). Reste : le robot `tools/test-tuto.cjs` passe les étapes 0 à 7 jusqu'à « Envoyer la flotte » ; sur la carte, la pointe de la flèche ne touche aucun élément (cause à trouver), puis finir les étapes 8 à 22. Mis en pause sur « c trop long abrege » (06/12).
+- « refait la serie complete de test verifie les coherence, que la fleche pointe tjrs au bo endroit, que les vaisseaux sont envoyer sur les bone planete pour les bonne action » (06/12). Reste : le robot `tools/test-tuto.cjs` passe les étapes 0 à 7 jusqu'à « Envoyer la flotte » ; sur la carte, la pointe de la flèche ne touche aucun élément (cause à trouver), puis finir les étapes 8 à 22. Mis en pause sur « c trop long abrege » (06/12), puis reporté à « plus tard » (07/12).
 
 ## Questions en suspens
 
