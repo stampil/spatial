@@ -48,15 +48,23 @@
      - chasseur de primes : « Recruter 1 × Chasseur de primes », puis « Capturer l'infiltrateur ennemi », bulle « Payez la prime : la capture est sûre. »
      - fin du tuto : événement « Sabotage » : « Des saboteurs ont détruit vos plans : retour au palier 1. »
 
-8. « je fait rien tu les récupere depuis mon dossier téléchargemnt » (08/12)
-   Fait : les 10 images de Téléchargements sont détourées et rangées dans img/ (l'infiltrateur femme du premier essai est écartée) ; le script range désormais tout `evenement-*` comme fond plein cadre. Reste : evenement-palier montre plusieurs femmes dans la foule ; son prompt dit maintenant « male engineers », à régénérer.
-
-9. Constat en jouant (08/12) : moins d'une heure après la fin du tuto, l'IA pirate attaque pour reprendre sa planète de départ ; la garnison d'une troupe laissée par le tuto meurt en la repoussant et Nouvelle Aube redevient neutre ; Upsilon 1 est sous blocus.
+8. Constat en jouant (08/12) : moins d'une heure après la fin du tuto, l'IA pirate attaque pour reprendre sa planète de départ ; la garnison d'une troupe laissée par le tuto meurt en la repoussant et Nouvelle Aube redevient neutre ; Upsilon 1 est sous blocus.
    Question : on protège le secteur du tuto quelques heures après la fin (combien ?), en plus de la vraie garnison que donnera la conquête recyclée (item 4) ?
+
+9. « tout evenement dot etre illustrer, une flotte qui arrive sur uneplanete sans généré de combat par contre pas de chevauchement si on pop combat car presence flotte adverse, inutuile d'illuster l'arrivée » (08/12)
+   Compris : chaque fenêtre d'événement a son illustration. Nouveau : quand des vaisseaux arrivent sur une planète et qu'aucun combat ne part, une fenêtre « Arrivée » illustrée s'ouvre (une seule par planète, même si plusieurs types arrivent ensemble) ; si un combat part à l'arrivée, seul le rapport de combat s'affiche, pas de fenêtre d'arrivée. Audit des fenêtres existantes :
+   - « Planète sous blocus » : image `evenement-blocus` générée et en place (08/12).
+   - « Blocus levé » n'a pas d'illustration : image `evenement-blocus-leve` prête, à brancher.
+   - Arrivée : image `evenement-arrivee` prête, à brancher.
+   - « Une planète vous échappe » et « Planète reprise » reprennent l'image de la révolte ; « Attaque repoussée » reprend l'image du combat spatial.
+   - Toutes les autres ont leur image.
+   Questions :
+   - L'arrivée concerne toute arrivée de vaisseaux (flotte ou vaisseau seul, transport compris), sauf la reconnaissance qui a déjà ses fenêtres (découverte, analyse, rien trouvé) ?
+   - Les trois fenêtres qui reprennent une autre image en reçoivent une propre, ou on les garde ainsi ?
 
 ## Questions en suspens
 
-- Les questions des items 5, 6, 7 et 9 ci-dessus.
+- Les questions des items 5, 6, 7, 8 et 9 ci-dessus.
 
 ## Mis en pause
 
