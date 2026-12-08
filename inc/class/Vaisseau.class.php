@@ -660,10 +660,10 @@ class Vaisseau {
             }
         }
         foreach($planetesArmees as $planete){
-            if($planete->gouverneur !== $joueur->id){
-                Analyse::decouvrir($joueur, $planete, Analyse::PAR_FLOTTE);
-            }
             Combat::arrivee($joueur, new Planete($planete->id));
+            if($planete->gouverneur !== $joueur->id){
+                Analyse::decouvrir($joueur, new Planete($planete->id), Analyse::PAR_FLOTTE);
+            }
         }
     }
 

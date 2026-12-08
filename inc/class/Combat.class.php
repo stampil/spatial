@@ -131,6 +131,7 @@ class Combat {
         if($db->lastRowCount !== 1){
             return 'La situation a changé sur cette planète : recommencez.';
         }
+        Analyse::enregistrer($joueur, new Planete($planete->id));
 
         $rapport = array();
         foreach($pertes as $type => $perdus){
@@ -334,6 +335,7 @@ class Combat {
             $abattues = min($planete->troupes, intdiv($attaque, $force));
             $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET troupes=troupes-?, defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
             $db->query($query,$abattues,Tools::now(),$planete->id);
+            Analyse::enregistrer($joueur, new Planete($planete->id));
             $message = 'Débarquement repoussé sur '.$planete->nom.' : '.__('votre', 'vos', $troupes).' '.$troupes.' '.__('troupe','troupes',$troupes).' '.__('perdue','perdues',$troupes).', la garnison perd '.$abattues.' '.__('troupe','troupes',$abattues).'.';
             $garnison = $planete->troupes - $abattues;
         }

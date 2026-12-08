@@ -5,6 +5,7 @@
     const HAUT_ENTETE = 120;
     const DEFILEMENT_FLUIDE = 'smooth';
     const DEFILEMENT_IMMEDIAT = 'instant';
+    const RESTAURATION_MANUELLE = 'manual';
     // Some embedded browsers drop long smooth scrolls: past this delay the page jumps to the target.
     const DELAI_DEFILEMENT_FLUIDE = 1000;
     const SELECTEUR_RAIL = '.rail';
@@ -80,7 +81,7 @@
     function lienDeMenu(page) {
         const adresse = '[href="?p=' + page + '"]';
         const lien = premierVisible(['.rail .onglet' + adresse]);
-        if (lien && lien.getAttribute('aria-current') === 'page') {
+        if (lien && new URLSearchParams(location.search).get('p') === page) {
             return null;
         }
         return lien;
@@ -118,13 +119,21 @@
         return window.innerHeight - MARGE_ECRAN;
     }
 
+    function horsDeVue(rectangle) {
+        return rectangle.bottom > basVisible() || rectangle.bottom < HAUT_ENTETE;
+    }
+
     function dansLeRailVertical(noeud) {
         const rail = noeud.closest(SELECTEUR_RAIL);
         return rail !== null && getComputedStyle(rail).flexDirection === DIRECTION_COLONNE;
     }
 
+    function cibleDansLaBulle() {
+        return bulle !== null && bulle.contains(cible);
+    }
+
     function bulleFlottante() {
-        return bulle !== null && !bulle.contains(cible);
+        return bulle !== null && !cibleDansLaBulle();
     }
 
     function poserBulleDansLaPage() {
@@ -181,7 +190,7 @@
         }
         const hauteurFleche = fleche.offsetHeight;
         const hauteurBulle = bulleFlottante() ? bulle.offsetHeight + ECART_BULLE : 0;
-        const sousLaCible = rectangle.top - hauteurBulle < HAUT_ENTETE;
+        const sousLaCible = cibleDansLaBulle() || rectangle.top - hauteurBulle < HAUT_ENTETE;
         fleche.classList.toggle('tuto-fleche--vers-le-haut', sousLaCible);
         fleche.style.left = (rectangle.left + rectangle.width / 2 - fleche.offsetWidth / 2) + 'px';
         fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche) + 'px';
@@ -311,12 +320,11 @@
         fleche.setAttribute('aria-hidden', 'true');
         document.body.appendChild(fleche);
         const rectangle = cible.getBoundingClientRect();
-        if (cible !== derniereCible && (rectangle.bottom > basVisible() || rectangle.bottom < HAUT_ENTETE)) {
+        if (cible !== derniereCible && horsDeVue(rectangle)) {
             const aMontrer = cible;
             aMontrer.scrollIntoView({behavior: DEFILEMENT_FLUIDE, block: 'center'});
             window.setTimeout(() => {
-                const position = aMontrer.getBoundingClientRect();
-                if (position.bottom > window.innerHeight || position.top < 0) {
+                if (horsDeVue(aMontrer.getBoundingClientRect())) {
                     aMontrer.scrollIntoView({behavior: DEFILEMENT_IMMEDIAT, block: 'center'});
                 }
             }, DELAI_DEFILEMENT_FLUIDE);
@@ -380,6 +388,8 @@
         retirer();
     });
 
+    // A reload must land on the arrow, not on the scroll position the browser remembers.
+    history.scrollRestoration = RESTAURATION_MANUELLE;
     document.addEventListener('DOMContentLoaded', () => {
         relancer();
         window.requestAnimationFrame(suivre);

@@ -65,6 +65,7 @@ class Tuto {
     const CLE_ASSASSIN = 'assassin';
     const CLE_SABOTER = 'saboter';
     const REFUS = 'Suivez d\'abord la flèche.';
+    const PARAMETRES_DE_FICHE = array('affichePlanete' => 'id_planete', 'affichePerso' => 'id');
     const PAGES_D_ACTION = array('annulerProduction', 'assassiner', 'assassinerGouverneur', 'combattre', 'creerFlotte', 'debarquer', 'deplacer', 'embarquer', 'embarquerPerso', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier');
     const ATTENTE = 'Patientez : compte à rebours en cours.';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
@@ -138,12 +139,20 @@ class Tuto {
         }
         $attributs = $icones.(isset(MENU_PLAYER[$route[0]['page']]) ? ' data-tuto-menu="'.$route[0]['page'].'"' : '');
         foreach(array_reverse($route) as $niveau){
-            if($niveau['page'] === $page){
+            if($niveau['page'] === $page && self::surLaBonneFiche($niveau)){
                 $requis = $niveau['requis'] === null ? '' : ' data-tuto-requis="'.$niveau['requis'].'"';
                 return $attributs.($niveau['cle'] === null ? '' : ' data-tuto-cible="'.$niveau['cle'].'"').$requis;
             }
         }
         return $attributs;
+    }
+
+    private static function surLaBonneFiche(array $niveau): bool {
+        if($niveau['fiche'] === null){
+            return true;
+        }
+        $parametre = self::PARAMETRES_DE_FICHE[$niveau['page']];
+        return isset($_GET[$parametre]) && (int) $_GET[$parametre] === $niveau['fiche'];
     }
 
     public static function refusAction(Joueur $joueur, string $page): ?string {
@@ -312,12 +321,12 @@ class Tuto {
         return substr($cle, strlen($prefixe));
     }
 
-    private static function niveau(string $page, ?string $cle, ?string $consigne = null, ?int $requis = null): array {
-        return array('page' => $page, 'cle' => $cle, 'consigne' => $consigne, 'requis' => $requis);
+    private static function niveau(string $page, ?string $cle, ?string $consigne = null, ?int $requis = null, ?int $fiche = null): array {
+        return array('page' => $page, 'cle' => $cle, 'consigne' => $consigne, 'requis' => $requis, 'fiche' => $fiche);
     }
 
     private static function routeVersPlanete(Planete $mere, string $cle, string $consigne, ?int $requis = null): array {
-        return array(self::niveau('listePlanete', self::CLE_PLANETE.$mere->id), self::niveau('affichePlanete', $cle, $consigne, $requis));
+        return array(self::niveau('listePlanete', self::CLE_PLANETE.$mere->id), self::niveau('affichePlanete', $cle, $consigne, $requis, $mere->id));
     }
 
     private static function consigneConstruire(string $batiment): string {
@@ -463,13 +472,13 @@ class Tuto {
                 return $renommable === null ? array() : self::routeVersPlanete($renommable, self::CLE_RENOMMER_VALIDER.' '.self::CLE_RENOMMER, 'Renommer '.$renommable->nom);
             case self::ETAPE_FERMES:
                 $aGarnir = self::planeteAGarnir($joueur);
-                return $aGarnir === null ? array() : self::routeVersPlanete($aGarnir, self::CLE_CONSTRUIRE.Batiment::FERME, 'Construire des fermes sur '.$aGarnir->nom, $aGarnir->emplacementsLibres());
+                return $aGarnir === null ? array() : self::routeVersPlanete($aGarnir, self::CLE_CURSEUR.self::CLE_CONSTRUIRE.Batiment::FERME.' '.self::CLE_CONSTRUIRE.Batiment::FERME, 'Construire des fermes sur '.$aGarnir->nom, $aGarnir->emplacementsLibres());
         }
         return array(self::niveau($page, self::CLE_COMPRENDRE));
     }
 
     private static function routeDeDebarquement(Planete $cible): array {
-        return array(self::niveau('carte', self::CLE_DEBARQUEMENT.' systeme-'.$cible->id_systeme.' '.self::CLE_PLANETE.$cible->id, 'Débarquer les troupes sur '.$cible->nom), self::niveau('affichePlanete', self::CLE_DEBARQUEMENT));
+        return array(self::niveau('carte', self::CLE_DEBARQUEMENT.' systeme-'.$cible->id_systeme.' '.self::CLE_PLANETE.$cible->id, 'Débarquer les troupes sur '.$cible->nom), self::niveau('affichePlanete', self::CLE_DEBARQUEMENT, null, null, $cible->id));
     }
 
     private static function routeVersLaCarte(array $route, ?Planete $cible): array {
@@ -506,7 +515,7 @@ class Tuto {
         if(!self::possedePerso($joueur, $role)){
             return self::routeVersPlanete($mere, self::CLE_RECRUTER.$role, 'Recruter 1 × '.Perso::ROLES[$role]['nom']);
         }
-        $espion = MyPDO::getInstance()->query("SELECT embarque, arrivee, sur_planete FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL ORDER BY id LIMIT 1",$joueur->id,$role)[0] ?? null;
+        $espion = MyPDO::getInstance()->query("SELECT id, embarque, arrivee, sur_planete FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL ORDER BY id LIMIT 1",$joueur->id,$role)[0] ?? null;
         $versLaFiche = array(self::niveau('listePerso', self::CLE_PERSO.$role));
         if($espion === null){
             return $versLaFiche;
@@ -519,12 +528,12 @@ class Tuto {
             return $versLaFiche;
         }
         if($deux !== null && (int) $espion->sur_planete === $deux->id){
-            return array_merge($versLaFiche, array(self::niveau('affichePerso', $cleAction, $consigneAction)));
+            return array_merge($versLaFiche, array(self::niveau('affichePerso', $cleAction, $consigneAction, null, (int) $espion->id)));
         }
         if((Vaisseau::stockLibre((int) $espion->sur_planete, $joueur->id)[Vaisseau::TRANSPORT_PERSO] ?? 0) < 1){
             return self::routeDeProduction($mere, Vaisseau::TRANSPORT_PERSO);
         }
-        return array_merge($versLaFiche, array(self::niveau('affichePerso', self::CLE_EMBARQUER_PERSO, 'Embarquer le '.mb_strtolower(Perso::ROLES[$role]['nom']))));
+        return array_merge($versLaFiche, array(self::niveau('affichePerso', self::CLE_EMBARQUER_PERSO, 'Embarquer le '.mb_strtolower(Perso::ROLES[$role]['nom']), null, (int) $espion->id)));
     }
 
     private static function actionDEnvoi(Joueur $joueur): array {
@@ -561,7 +570,7 @@ class Tuto {
     }
 
     private static function routeVersLeBombardement(Planete $planete, string $consigne): array {
-        return array(self::niveau('carte', 'systeme-'.$planete->id_systeme.' '.self::CLE_PLANETE.$planete->id, $consigne), self::niveau('affichePlanete', Combat::ACTION_BOMBARDER, $consigne));
+        return array(self::niveau('carte', 'systeme-'.$planete->id_systeme.' '.self::CLE_PLANETE.$planete->id, $consigne), self::niveau('affichePlanete', Combat::ACTION_BOMBARDER, $consigne, null, $planete->id));
     }
 
     private static function flotteDuTuto(Joueur $joueur): ?Flotte {

@@ -50,7 +50,7 @@ $blocus = $planete->sousBlocus();
                 <input type="hidden" name="operation" value="<?= Planete::OPERATION_CONSTRUIRE ?>" />
                 <?= csrfField() ?>
                 <?php $maximum = min($libres, intdiv($Joueur->credits, $infos['prix'])); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_CONSTRUIRE.$batiment); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
-                <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à construire : '.$infos['nom']) ?>
+                <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à construire : '.$infos['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_CONSTRUIRE.$batiment.'"') ?>
                 <?= Vue::boutonIcone('construire', 'Construire', false, '', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_CONSTRUIRE.$batiment.'"') ?>
             </form>
             <form class="action" method="POST" action="?p=gererBatiment">

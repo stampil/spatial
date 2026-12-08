@@ -231,9 +231,9 @@ class Carte {
     private static function autresTrajets(Joueur $joueur, array $destinations): array {
         $trajets = array();
         $query = "SELECT v.id_planete, v.id_destination, v.depart, v.arrivee, j.nom, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur
-            WHERE v.id_joueur<>? AND v.arrivee IS NOT NULL AND v.exploration=0 AND v.id_hote IS NULL
+            WHERE v.id_joueur<>? AND v.arrivee>? AND v.exploration=0 AND v.id_hote IS NULL
             GROUP BY v.id_joueur, j.nom, v.id_planete, v.id_destination, v.depart, v.arrivee";
-        foreach(MyPDO::getInstance()->query($query,$joueur->id) as $ligne){
+        foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now()) as $ligne){
             array_push($trajets, self::trajet($destinations, $ligne->nombre.' '.__('vaisseau','vaisseaux',(int) $ligne->nombre).' de '.$ligne->nom, $ligne));
         }
         foreach(Ia::enRoute() as $trajetIa){
