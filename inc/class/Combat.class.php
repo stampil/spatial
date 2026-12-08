@@ -219,20 +219,24 @@ class Combat {
         $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_ia=flotte_ia+?, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",$restants,Tools::now(),$refuge->id);
     }
 
-    public static function arrivee(Joueur $joueur, Planete $planete): void {
+    public static function arrivee(Joueur $joueur, Planete $planete): bool {
         if($planete->gouverneur === $joueur->id){
             if($planete->flotte_adverse > 0){
                 Ia::briserBlocus($joueur, $planete);
+                return true;
             }
-            return;
+            return false;
         }
+        $combat = false;
         $defenseurs = self::defenseurs($planete);
         if(array_sum($defenseurs) > 0 && array_sum(Vaisseau::escadre($planete->id, $joueur->id)) > 0){
             self::combatAerien($joueur, $planete, $defenseurs);
+            $combat = true;
         }
         if($planete->gouverneur !== 0 && $planete->id_camp !== $joueur->id_camp && array_sum(Vaisseau::escadre($planete->id, $joueur->id)) > 0){
             $planete->annoncerBlocus($joueur->nom, $joueur->id_camp);
         }
+        return $combat;
     }
 
     public static function defenseActive(Planete $planete): bool {

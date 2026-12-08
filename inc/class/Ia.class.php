@@ -216,7 +216,7 @@ class Ia {
             if($planete->blocus_source !== null){
                 self::lancer((int) $planete->camp_adverse, $planete, new Planete($planete->blocus_source), $planete->flotte_adverse, 0);
             }
-            Tools::addInfoPour($planete->gouverneur, 'Blocus levé', 'La flotte '.(new Camp((int) $planete->camp_adverse))->nom.' quitte '.$planete->nom.'.', null, $planete->camp_adverse);
+            Tools::addInfoPour($planete->gouverneur, 'Blocus levé', 'La flotte '.(new Camp((int) $planete->camp_adverse))->nom.' quitte '.$planete->nom.'.', Planete::ILLUSTRATION_BLOCUS_LEVE, $planete->camp_adverse);
         }
     }
 

@@ -42,6 +42,7 @@ class Planete {
     const ILLUSTRATION_REVOLTE = 'evenement-revolte';
     const ILLUSTRATION_CONQUISE = 'evenement-conquise';
     const ILLUSTRATION_BLOCUS = 'evenement-blocus';
+    const ILLUSTRATION_BLOCUS_LEVE = 'evenement-blocus-leve';
     const BLOCUS_REVENU_POURCENT = 50;
     const REGENERATION_POURCENT_PAR_HEURE = 10;
     const REGENERATION_MINIMUM_PAR_HEURE = 1;

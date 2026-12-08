@@ -8,6 +8,8 @@ class Vaisseau {
     const ILLUSTRATION_RIEN = 'evenement-rien';
     const ILLUSTRATION_PERDU = 'evenement-perdu';
     const ILLUSTRATION_ANALYSE = 'evenement-analyse';
+    const ILLUSTRATION_ARRIVEE = 'evenement-arrivee';
+    const TITRE_ARRIVEE = 'Arrivée';
     const RECONNAISSANCE = 'reconnaissance';
     const CHASSEUR = 'chasseur';
     const BARGE = 'barge';
@@ -632,6 +634,7 @@ class Vaisseau {
     public static function resolveArrivees(Joueur $joueur): void {
         $db = MyPDO::getInstance();
         $planetesArmees = array();
+        $arrivees = array();
         $query = "SELECT id_destination, type FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND exploration=0 AND arrivee IS NOT NULL AND arrivee<=? GROUP BY id_destination, type";
         foreach($db->query($query,$joueur->id,Tools::now()) as $ligne){
             $query = "UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_planete=id_destination, id_destination=NULL, depart=NULL, arrivee=NULL WHERE id_joueur=? AND id_destination=? AND type=? AND exploration=0 AND arrivee IS NOT NULL AND arrivee<=?";
@@ -639,11 +642,15 @@ class Vaisseau {
             $nombre = $db->lastRowCount;
             if($nombre > 0){
                 $planete = new Planete($ligne->id_destination);
-                Tools::addMessage($nombre.' × '.self::CATALOGUE[$ligne->type]['nom'].' : arrivée sur '.$planete->nom.'.');
                 if(in_array($ligne->type, Combat::ESCADRE, true)){
                     $planetesArmees[$planete->id] = $planete;
                 }
-                if($ligne->type === self::RECONNAISSANCE){
+                if($ligne->type !== self::RECONNAISSANCE){
+                    $arrivees[$planete->id]['planete'] = $planete;
+                    $arrivees[$planete->id]['parties'][] = $nombre.' × '.self::CATALOGUE[$ligne->type]['nom'];
+                }
+                else{
+                    Tools::addMessage($nombre.' × '.self::CATALOGUE[$ligne->type]['nom'].' : arrivée sur '.$planete->nom.'.');
                     $premiereAnalyse = Analyse::decouvrir($joueur, $planete, Analyse::PAR_RECONNAISSANCE);
                     $systemeNeuf = Decouverte::ajouter($joueur->id, $planete->id_systeme);
                     if(!$premiereAnalyse && !$systemeNeuf){
@@ -659,10 +666,22 @@ class Vaisseau {
                 }
             }
         }
+        $combats = array();
         foreach($planetesArmees as $planete){
-            Combat::arrivee($joueur, new Planete($planete->id));
+            if(Combat::arrivee($joueur, new Planete($planete->id))){
+                $combats[$planete->id] = true;
+            }
             if($planete->gouverneur !== $joueur->id){
                 Analyse::decouvrir($joueur, new Planete($planete->id), Analyse::PAR_FLOTTE);
+            }
+        }
+        foreach($arrivees as $idPlanete => $arrivee){
+            $texte = implode(', ', $arrivee['parties']).' : arrivée sur '.$arrivee['planete']->nom.'.';
+            if(isset($combats[$idPlanete])){
+                Tools::addMessage($texte);
+            }
+            else{
+                Tools::addInfo(self::TITRE_ARRIVEE, $texte, self::ILLUSTRATION_ARRIVEE, $joueur->id_camp);
             }
         }
     }
