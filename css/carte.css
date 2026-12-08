@@ -233,7 +233,6 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
     top: 12px;
     right: 12px;
     display: flex;
-    flex-direction: column;
     gap: 8px;
 }
 
@@ -393,13 +392,6 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
         border-top: 0;
         border-left: 3px solid var(--carte-accent, transparent);
         border-radius: 28px 0 0 28px;
-    }
-
-    .carte__commandes {
-        top: auto;
-        right: auto;
-        bottom: 12px;
-        left: 12px;
     }
 
     .carte__bandeau {

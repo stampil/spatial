@@ -2,22 +2,15 @@
 
 ## À faire
 
-1. « une fois le tuto passé, implémente une ia qui fait des actions mais 4 fois plus lente qu'un joueur, les temps de trajet reste les meme, mais les decisions sont ralentie, il faut voir sur la carte tout les vaisseaux qui se déplacent IA comme autre joueur, l'ia construit au minimum et ne cherche pas a s'etendre, juste a récuperer ses planetes de départ pour les pirates, elle fera des attaques d'autres planetes  mais sans chercher a les conquerir. » (08/12)
-   Compris : une vraie IA remplace les raids instantanés d'aujourd'hui (aujourd'hui, toutes les 12 h, un raid ou une menace pirate tombe sans vaisseau visible).
-   - L'IA joue avec les mêmes règles qu'un joueur : elle produit de vrais vaisseaux et les envoie avec les mêmes temps de trajet.
-   - Elle décide 4 fois moins souvent qu'un joueur.
-   - Elle construit le minimum, ne colonise pas, cherche seulement à reprendre ses planètes de départ (celles des Pirates au début de la partie) et lance des attaques sur d'autres planètes sans débarquer.
-   - Sur la carte, tout le monde voit tous les vaisseaux en route : ceux de l'IA et ceux des autres joueurs.
-   - Elle ne vise que les joueurs sortis du tuto.
+1. « le tuto tu le joue reelement dans ton navigateur » (08/12)
+   Compris : je joue moi-même le tuto en entier dans le navigateur intégré, en cliquant comme un joueur, sur un nouveau compte local (Navig0812). En cours : étapes 0 à 9 jouées ; trois défauts trouvés et corrigés en route (la page se rafraîchissait pendant la saisie d'une quantité, le défilement vers la flèche ne se faisait pas sur une longue page, la bulle débordait à droite sur téléphone).
+
+2. « verifie les mecanique qui manquerai par rapport au jeu video empireatwar, et un moyen de les integrer » (08/12)
+   Compris : je compare les mécaniques de Star Wars: Empire at War (mode Galactic Conquest surtout) à celles du jeu, je liste ce qui manque et, pour chaque manque, je propose une façon de l'intégrer dans ce jeu au tour par tour lent (navigateur, mobile). C'est une proposition à valider ; rien n'est codé avant ton « go ».
 
 ## Questions en suspens
 
-- Q4 : quels camps sont joués par l'IA : les Pirates seuls, ou aussi l'Empire et la Rébellion non joueurs (l'Empire fait aussi des raids aujourd'hui) ?
-- Q5 : « 4 fois plus lente » : quelle cadence ? Proposition : une décision par planète IA toutes les 40 min (un joueur actif décide environ toutes les 10 min).
-- Q6 : les menaces pirates actuelles (Combattre / Laisser, vues dans le tuto) restent, ou l'IA les remplace par de vraies flottes qui arrivent ?
-- Q7 : sur la carte, on voit les vaisseaux des autres seulement dans les systèmes qu'on connaît (proposition), ou partout ?
-- Q8 : on garde la protection actuelle de 7 jours après la fin du tuto avant les premières attaques ?
-- Q9 : repasse clics et actions, à valider proposition par proposition (1 à 5) : https://claude.ai/artifact/32vqPrCoHc8tiByiSAgTsP
+Aucune.
 
 ## Mis en pause
 

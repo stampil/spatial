@@ -22,7 +22,6 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
             $vaisseaux += $nombre;
         }
     }
-    $menace = Menace::enCours($Joueur->id);
     $enRoute = Vaisseau::enRoute($Joueur->id);
     $flottesEnRoute = array();
     foreach(Flotte::liste($Joueur->id) as $ligne){
@@ -37,7 +36,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
     <div class="panneau">
         <span class="chiffres-cles__titre">Revenu net</span>
         <span class="chiffres-cles__valeur<?= $revenu['net'] < 0 ? ' chiffres-cles__valeur--negatif' : ' chiffres-cles__valeur--positif' ?>"><?= sprintf('%+d', $revenu['net']) ?> cr/h</span>
-        <span class="md3-secondary">Fermes <?= sprintf('%+d', $revenu['fermes']) ?> · base <?= sprintf('%+d', $revenu['base']) ?> · maintenance −<?= $revenu['maintenance'] ?><?= $revenu['pirates'] > 0 ? ' · pirates −'.$revenu['pirates'] : '' ?><?= $revenu['bonus'] > 0 ? ' · bonus '.sprintf('%+d', $revenu['bonus']) : '' ?></span>
+        <span class="md3-secondary">Fermes <?= sprintf('%+d', $revenu['fermes']) ?> · base <?= sprintf('%+d', $revenu['base']) ?> · maintenance −<?= $revenu['maintenance'] ?><?= $revenu['blocus'] > 0 ? ' · blocus −'.$revenu['blocus'] : '' ?><?= $revenu['bonus'] > 0 ? ' · bonus '.sprintf('%+d', $revenu['bonus']) : '' ?></span>
     </div>
     <div class="panneau">
         <span class="chiffres-cles__titre">Colonies</span>
@@ -49,13 +48,6 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
         <span class="chiffres-cles__valeur"><?= $force ?></span>
         <span class="md3-secondary"><?= $vaisseaux ?> <?= __('vaisseau', 'vaisseaux', $vaisseaux) ?> · <?= $troupes ?> <?= __('troupe', 'troupes', $troupes) ?></span>
     </div>
-    <?php if($menace !== null){ ?>
-    <a class="panneau panneau--menace" href="?p=listeVaisseau">
-        <span class="chiffres-cles__titre">Menace</span>
-        <span class="chiffres-cles__valeur"><?= htmlspecialchars((new Camp(Camp::PIRATES))->nom) ?></span>
-        <span>Flotte en approche de <?= htmlspecialchars((new Planete($menace->id_planete))->nom) ?></span>
-    </a>
-    <?php } ?>
 </div>
 
 <div class="rangee">

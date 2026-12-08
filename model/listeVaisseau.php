@@ -13,29 +13,6 @@ if(count($posees) === 0 && count($enRoute) === 0 && count($flottes) === 0){
 ?>
 <div class="rangee rangee--flottes">
 <?php
-$menace = Menace::enCours($Joueur->id);
-if($menace !== null){
-    $cible = new Planete($menace->id_planete);
-    $source = new Planete($menace->id_source);
-    $flottePirate = array_filter(Menace::flotte($source->slot));
-?>
-<section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('canon') ?>Menace pirate<?= Vue::boutonRepli('menace') ?></h2>
-    <p>Une flotte pirate de <?= array_sum($flottePirate) ?> <?= __('vaisseau', 'vaisseaux', array_sum($flottePirate)) ?>, venue de <?= $source->getNom() ?>, menace <?= $cible->getNom() ?>. Combattez-la avec vos vaisseaux, vos troupes et vos héros présents sur la planète, ou laissez-la détourner <?= Detournement::POURCENT ?>&nbsp;% des revenus de la planète pendant <?= Detournement::DUREE_HEURES ?>&nbsp;h. Sans réponse sous <?= intdiv(Menace::EXPIRATION_SECONDES, Planete::SECONDS_PER_HOUR) ?> h, elle détourne.</p>
-    <?= Vue::composition($flottePirate, Camp::PIRATES, Vaisseau::viesPleines($flottePirate)) ?>
-    <div class="md3-actions">
-        <?php foreach(array(Menace::ACTION_COMBATTRE => 'Combattre', Menace::ACTION_LAISSER => 'Laisser') as $action => $libelle){ ?>
-        <form method="POST" action="?p=repondreMenace">
-            <input type="hidden" name="menace" value="<?= $menace->id ?>" />
-            <input type="hidden" name="action" value="<?= $action ?>" />
-            <?= csrfField() ?>
-            <?= Vue::boutonIcone($action === Menace::ACTION_LAISSER ? 'laisser' : 'combattre', $libelle, false, $action === Menace::ACTION_LAISSER ? 'md3-button--tonal' : '', ' data-tuto="'.($action === Menace::ACTION_LAISSER ? 'laisser' : 'combattre').'"') ?>
-        </form>
-        <?php } ?>
-    </div>
-</section>
-<?php } ?>
-<?php
 $nommes = Vaisseau::nommesAuRepos($Joueur->id);
 foreach($flottes as $ligne){
     $flotte = new Flotte($ligne->id);
@@ -49,25 +26,30 @@ foreach($flottes as $ligne){
     <p>Au repos sur <?= $planete->getNom() ?></p>
     <div data-bloc>
         <div class="actions-icones actions-icones--flotte">
-            <?= Vue::lienIcone('?p=carte&ordre='.$planete->id.'&flotte='.$flotte->id, 'voyager', 'Voyager', true, '', ' data-tuto="voyager-flotte"') ?>
-            <?php require 'inc/reparation.php'; ?>
-            <?php $besoins = Vaisseau::besoinsRenflouement($Joueur, $flotte); if(count($besoins) > 0){ ?>
-            <form method="POST" action="?p=gererFlotte">
-                <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
-                <input type="hidden" name="action" value="renflouer" />
-                <?= csrfField() ?>
-                <?= Vue::boutonIcone('renflouer', 'Renflouer la flotte ('.Vaisseau::coutRenflouement($Joueur, $besoins).ESPACE_INSECABLE.'cr)', true, 'md3-button--tonal', ' data-tuto="renflouer"') ?>
-            </form>
-            <?php } ?>
-            <?= Vue::lienIcone('?p=carte&systeme='.$planete->id_systeme, 'carte', 'Carte', true, 'md3-button--tonal') ?>
-            <?= Vue::basculeIcone('composer', 'ajouter', 'Modifier la flotte', true, 'md3-button--tonal') ?>
-            <?= Vue::basculeIcone('renommer', 'renommer', 'Renommer la flotte', true, 'md3-button--tonal') ?>
-            <form method="POST" action="?p=gererFlotte">
-                <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
-                <input type="hidden" name="action" value="dissoudre" />
-                <?= csrfField() ?>
-                <?= Vue::boutonIcone('dissoudre', 'Dissoudre la flotte', true, 'md3-button--tonal') ?>
-            </form>
+            <?= Vue::lienTexte('?p=carte&ordre='.$planete->id.'&flotte='.$flotte->id, 'voyager', 'Voyager', '', ' data-tuto="voyager-flotte"') ?>
+            <details class="menu-plus">
+                <summary class="md3-button md3-button--tonal"><?= Icone::html('menu') ?><span>Plus</span></summary>
+                <div class="menu-plus__liste" role="menu">
+                    <?php $reparationEnMenu = true; require 'inc/reparation.php'; ?>
+                    <?php $besoins = Vaisseau::besoinsRenflouement($Joueur, $flotte); if(count($besoins) > 0){ ?>
+                    <form method="POST" action="?p=gererFlotte">
+                        <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
+                        <input type="hidden" name="action" value="renflouer" />
+                        <?= csrfField() ?>
+                        <?= Vue::entreeMenu('submit', 'renflouer', 'Renflouer la flotte ('.Vaisseau::coutRenflouement($Joueur, $besoins).ESPACE_INSECABLE.'cr)', ' data-tuto="renflouer"') ?>
+                    </form>
+                    <?php } ?>
+                    <?= Vue::lienMenu('?p=carte&systeme='.$planete->id_systeme, 'carte', 'Voir sur la carte') ?>
+                    <?= Vue::entreeMenu('button', 'ajouter', 'Modifier la flotte', ' data-bascule="composer" aria-expanded="false"') ?>
+                    <?= Vue::entreeMenu('button', 'renommer', 'Renommer la flotte', ' data-bascule="renommer" aria-expanded="false"') ?>
+                    <form method="POST" action="?p=gererFlotte">
+                        <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
+                        <input type="hidden" name="action" value="dissoudre" />
+                        <?= csrfField() ?>
+                        <?= Vue::entreeMenu('submit', 'dissoudre', 'Dissoudre la flotte') ?>
+                    </form>
+                </div>
+            </details>
         </div>
         <div class="panneau-action" data-panneau="composer" hidden>
             <form class="systeme-details__corps" method="POST" action="?p=recomposerFlotte">
@@ -152,7 +134,7 @@ foreach(array_keys($posees) as $planeteId){
         </form>
         <?php } ?>
     </div>
-    <div class="actions-icones hors-creation"><?php require 'inc/reparation.php'; ?></div>
+    <div class="actions-icones hors-creation"><?php $reparationEnMenu = false; require 'inc/reparation.php'; ?></div>
     <?php if(($types[Vaisseau::TRANSPORT_PERSO] ?? 0) > 0){ ?>
     <?php
     $embarques = array();

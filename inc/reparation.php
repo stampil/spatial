@@ -9,6 +9,7 @@ if(count($reparables) > 0){
 <form method="POST" action="?p=reparer">
     <input type="hidden" name="planete" value="<?= $planete->id ?>" />
     <?= csrfField() ?>
-    <?= Vue::boutonIcone('reparer', 'Réparer '.count($reparables).' '.__('vaisseau', 'vaisseaux', count($reparables)).' ('.$coutReparation.ESPACE_INSECABLE.'cr)', true, 'md3-button--tonal', ' data-tuto="reparer"') ?>
+    <?php $libelleReparation = 'Réparer '.count($reparables).' '.__('vaisseau', 'vaisseaux', count($reparables)).' ('.$coutReparation.ESPACE_INSECABLE.'cr)'; ?>
+    <?= $reparationEnMenu ? Vue::entreeMenu('submit', 'reparer', $libelleReparation, ' data-tuto="reparer"') : Vue::boutonIcone('reparer', $libelleReparation, true, 'md3-button--tonal', ' data-tuto="reparer"') ?>
 </form>
 <?php } ?>

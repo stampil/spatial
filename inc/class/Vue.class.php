@@ -230,6 +230,18 @@ class Vue {
         return '<a class="'.self::classesIcone($flotte, $classes).'" href="'.htmlspecialchars($adresse).'" data-infobulle="'.$libelleSur.'" aria-label="'.$libelleSur.'"'.$attributs.'>'.self::glyphe($icone, $flotte).'</a>';
     }
 
+    public static function lienTexte(string $adresse, string $icone, string $libelle, string $classes = '', string $attributs = ''): string {
+        return '<a class="md3-button'.($classes === '' ? '' : ' '.$classes).'" href="'.htmlspecialchars($adresse).'"'.$attributs.'>'.Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span></a>';
+    }
+
+    public static function entreeMenu(string $type, string $icone, string $libelle, string $attributs = ''): string {
+        return '<button type="'.$type.'" class="menu-plus__entree" role="menuitem"'.$attributs.'>'.Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span></button>';
+    }
+
+    public static function lienMenu(string $adresse, string $icone, string $libelle): string {
+        return '<a class="menu-plus__entree" role="menuitem" href="'.htmlspecialchars($adresse).'">'.Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span></a>';
+    }
+
     public static function basculeIcone(string $panneau, string $icone, string $libelle, bool $flotte = false, string $classes = '', string $attributs = ''): string {
         return self::bouton('button', $icone, $libelle, $flotte, $classes, ' data-bascule="'.htmlspecialchars($panneau).'" aria-expanded="false"'.$attributs);
     }

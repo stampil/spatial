@@ -180,10 +180,19 @@ $(function(){
         document.dispatchEvent(new Event('page-rafraichie'));
     }
 
-    function rafraichir() {
+    function saisieEnCours() {
+        var actif = document.activeElement;
+        return actif !== null && actif.matches('main.md3-page input, main.md3-page select, main.md3-page textarea');
+    }
+
+    function rafraichir(apresAction) {
         var attente = derniereMiseAJour + DELAI_RAFRAICHISSEMENT_MIN - Date.now();
         if (attente > 0) {
             setTimeout(rafraichir, attente);
+            return Promise.resolve(null);
+        }
+        if (!apresAction && saisieEnCours()) {
+            setTimeout(rafraichir, DELAI_RAFRAICHISSEMENT_MIN);
             return Promise.resolve(null);
         }
         if (rafraichissementEnCours) {
@@ -211,7 +220,7 @@ $(function(){
     function rafraichirMaintenant() {
         return (rafraichissementEnCours || Promise.resolve()).then(function() {
             derniereMiseAJour = 0;
-            return rafraichir();
+            return rafraichir(true);
         });
     }
 
@@ -315,6 +324,7 @@ $(function(){
     });
 
     $(document).on('click', '[data-bascule]', function() {
+        $(this).closest('details.menu-plus').prop('open', false);
         var bloc = $(this).closest('[data-bloc]');
         var panneau = bloc.children('[data-panneau="' + $(this).data('bascule') + '"]');
         var ouvrir = panneau.prop('hidden');
@@ -322,6 +332,14 @@ $(function(){
         bloc.find('[data-bascule]').attr('aria-expanded', 'false');
         panneau.prop('hidden', !ouvrir);
         $(this).attr('aria-expanded', ouvrir ? 'true' : 'false');
+    });
+
+    $(document).on('click', function(evenement) {
+        $('details.menu-plus[open]').each(function() {
+            if (!this.contains(evenement.target)) {
+                this.open = false;
+            }
+        });
     });
 
     $(document).on('input', '.curseur__piste', function() {

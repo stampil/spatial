@@ -4,6 +4,9 @@
     const MARGE_ECRAN = 96;
     const HAUT_ENTETE = 120;
     const DEFILEMENT_FLUIDE = 'smooth';
+    const DEFILEMENT_IMMEDIAT = 'instant';
+    // Some embedded browsers drop long smooth scrolls: past this delay the page jumps to the target.
+    const DELAI_DEFILEMENT_FLUIDE = 1000;
     const SELECTEUR_RAIL = '.rail';
     const DIRECTION_COLONNE = 'column';
     // The arrow is rotated around its centre: this offset puts its tip on the right edge of the rail entry.
@@ -83,6 +86,14 @@
         return lien;
     }
 
+    function ouvrirLesMenus(cles) {
+        cles.forEach((cle) => {
+            document.querySelectorAll('details:not([open]) [data-tuto~="' + cle + '"]').forEach((noeud) => {
+                noeud.closest('details').open = true;
+            });
+        });
+    }
+
     function chercherCible() {
         const page = document.querySelector('main.md3-page');
         if (!page) {
@@ -90,6 +101,7 @@
         }
         let trouve = null;
         if (page.dataset.tutoCible) {
+            ouvrirLesMenus(page.dataset.tutoCible.split(' '));
             trouve = premierVisible(page.dataset.tutoCible.split(' ').map((cle) => '[data-tuto~="' + cle + '"]'));
         }
         if (!trouve && page.dataset.tutoMenu) {
@@ -145,8 +157,9 @@
         } else if (versLeHaut) {
             y = haut + fleche.offsetHeight + ECART_BULLE;
         }
-        bulle.style.left = borner(x, MARGE_BULLE, window.innerWidth - largeur - MARGE_BULLE) + 'px';
-        bulle.style.top = borner(y, MARGE_BULLE, window.innerHeight - hauteur - MARGE_BULLE) + 'px';
+        const visible = document.documentElement;
+        bulle.style.left = borner(x, MARGE_BULLE, visible.clientWidth - largeur - MARGE_BULLE) + 'px';
+        bulle.style.top = borner(y, MARGE_BULLE, visible.clientHeight - hauteur - MARGE_BULLE) + 'px';
     }
 
     function placer() {
@@ -299,7 +312,14 @@
         document.body.appendChild(fleche);
         const rectangle = cible.getBoundingClientRect();
         if (cible !== derniereCible && (rectangle.bottom > basVisible() || rectangle.bottom < HAUT_ENTETE)) {
-            cible.scrollIntoView({behavior: DEFILEMENT_FLUIDE, block: 'center'});
+            const aMontrer = cible;
+            aMontrer.scrollIntoView({behavior: DEFILEMENT_FLUIDE, block: 'center'});
+            window.setTimeout(() => {
+                const position = aMontrer.getBoundingClientRect();
+                if (position.bottom > window.innerHeight || position.top < 0) {
+                    aMontrer.scrollIntoView({behavior: DEFILEMENT_IMMEDIAT, block: 'center'});
+                }
+            }, DELAI_DEFILEMENT_FLUIDE);
         }
         derniereCible = cible;
         placer();

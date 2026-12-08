@@ -178,7 +178,7 @@ class Joueur {
     }
 
     public function revenuDetaille(): array {
-        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'pirates' => 0, 'bonus' => 0);
+        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'blocus' => 0, 'bonus' => 0);
         foreach(Planete::listeGouvernees($this->id) as $ligne){
             $planete = new Planete($ligne->id);
             $fermes = $planete->revenuDesFermes();
@@ -186,9 +186,9 @@ class Joueur {
             $detail['base'] += Batiment::BASE_INCOME;
             $detail['fermes'] += $fermes;
             $detail['maintenance'] += $maintenance;
-            $detail['pirates'] += $planete->revenuDetourne(Batiment::BASE_INCOME + $fermes - $maintenance);
+            $detail['blocus'] += $planete->revenuBloque(Batiment::BASE_INCOME + $fermes - $maintenance);
         }
-        $revenu = $detail['base'] + $detail['fermes'] - $detail['maintenance'] - $detail['pirates'];
+        $revenu = $detail['base'] + $detail['fermes'] - $detail['maintenance'] - $detail['blocus'];
         if($revenu > 0 && $this->aBonus(Bonus::MARCHE)){
             $detail['bonus'] = intdiv($revenu * Bonus::pourcent(Bonus::MARCHE), Bonus::PERCENT);
         }
@@ -263,8 +263,7 @@ class Joueur {
         Vaisseau::resolveArrivees($this);
         Vaisseau::resoudreExpeditions($this);
         Tuto::avancer($this);
-        Menace::expirer($this);
-        Ia::resoudre($this);
+        Ia::jouer();
         foreach(Perso::liste($this) as $ligne){
             (new Perso($ligne->id))->resolve($this);
         }

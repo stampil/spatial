@@ -40,7 +40,7 @@ $mesColonies = $p->gouverneur === $Joueur->id ? Planete::listeGouvernees($Joueur
     <div class="pastilles">
         <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
         <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
-        <?php if($p->detournee()){ echo Vue::pastille('Revenus détournés', 'alerte'); } ?>
+        <?php if($p->sousBlocus()){ echo Vue::pastille('Sous blocus', 'alerte'); } ?>
     </div>
     <p>Gouverneur : <?= $p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
     <?php if($p->gouverneur === $Joueur->id){ $raisonRenommage = $p->raisonNonRenommable($Joueur); ?>
@@ -77,8 +77,24 @@ $mesColonies = $p->gouverneur === $Joueur->id ? Planete::listeGouvernees($Joueur
 <?php
 $proprietaire = $p->gouverneur === $Joueur->id;
 $analyse = $proprietaire ? null : Analyse::derniere($Joueur->id, $p->id);
+if($proprietaire){
+    $usineProduction = null;
+    foreach(Batiment::CATALOGUE as $usine => $infosUsine){
+        if($usineProduction === null && count(Vaisseau::typesDeLUsine($usine)) > 0 && $p->nombre($usine) > 0){
+            $usineProduction = $usine;
+        }
+    }
 ?>
-<section class="panneau" style="--accent:<?= htmlspecialchars($couleur) ?>">
+<nav class="onglets-fiche" aria-label="Sections de la planète">
+    <a href="#defense">Défense</a>
+    <a href="#batiments">Bâtiments</a>
+    <?php if($p->nombre(Batiment::ACADEMIE) > 0){ ?><a href="#academie">Académie</a><?php } ?>
+    <?php if($usineProduction !== null){ ?><a href="#usine-<?= $usineProduction ?>">Production</a><?php } ?>
+</nav>
+<?php
+}
+?>
+<section class="panneau" id="defense" style="--accent:<?= htmlspecialchars($couleur) ?>">
     <h2 class="panneau__titre"><?= Icone::html('bouclier') ?>Défense</h2>
     <?php if($proprietaire || $analyse !== null){ ?>
     <?php

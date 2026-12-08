@@ -50,8 +50,6 @@ class Icone {
         'decharger' => '<path d="M20 12H8M12 6l-6 6 6 6"/><path d="M4 4v16"/>',
         'renommer' => '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',
         'dissoudre' => '<path d="M6 6l12 12M18 6L6 18"/>',
-        'combattre' => '<path d="M5 5l14 14M19 5L5 19"/><path d="M5 5h4M19 5h-4"/>',
-        'laisser' => '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
         'flotte' => '<path d="M7 3c1.5 1.5 3 4 3 8v7H4v-7c0-4 1.5-6.5 3-8z"/><path d="M17 3c1.5 1.5 3 4 3 8v7h-6v-7c0-4 1.5-6.5 3-8z"/>',
         'route' => '<path d="M3 12h14M13 6l6 6-6 6"/>',
         'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',

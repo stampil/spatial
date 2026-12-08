@@ -682,6 +682,9 @@ class Vaisseau {
         if($planete->nombre($usine) < 1){
             return "Cette planète n'a pas l'usine nécessaire.";
         }
+        if($planete->sousBlocus()){
+            return 'Planète sous blocus : aucune unité ne peut être produite.';
+        }
         $prix = $joueur->prixVaisseau($type);
         if($joueur->credits < $nombre * $prix){
             return 'Crédits insuffisants.';
@@ -919,12 +922,21 @@ class Vaisseau {
         $query = "SELECT * FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND fin<=? ORDER BY fin";
         $prets = array();
         $enPause = array();
+        $bloquees = array();
         foreach($db->query($query,$joueur->id,Tools::now()) as $ligne){
             $chaine = $ligne->id_planete.'-'.self::CATALOGUE[$ligne->type]['usine'];
             if(isset($enPause[$chaine])){
                 continue;
             }
             $aPayer = $ligne->id_vaisseau === null ? (int) $ligne->cout : 0;
+            if(!isset($bloquees[$ligne->id_planete])){
+                $bloquees[$ligne->id_planete] = (new Planete((int) $ligne->id_planete))->sousBlocus();
+            }
+            if($ligne->id_vaisseau === null && $bloquees[$ligne->id_planete]){
+                self::mettreEnPause($ligne);
+                $enPause[$chaine] = true;
+                continue;
+            }
             if($aPayer > 0 && !$joueur->payer($aPayer)){
                 self::mettreEnPause($ligne);
                 $enPause[$chaine] = true;

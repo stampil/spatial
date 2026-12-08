@@ -41,6 +41,8 @@ class Planete {
     const ILLUSTRATION_REJOINT = 'evenement-rejoint';
     const ILLUSTRATION_REVOLTE = 'evenement-revolte';
     const ILLUSTRATION_CONQUISE = 'evenement-conquise';
+    const ILLUSTRATION_BLOCUS = 'evenement-blocus';
+    const BLOCUS_REVENU_POURCENT = 50;
     const REGENERATION_POURCENT_PAR_HEURE = 10;
     const REGENERATION_MINIMUM_PAR_HEURE = 1;
     const REPARATION_DEFENSE_CREDITS_PAR_POINT = 5;
@@ -80,7 +82,11 @@ class Planete {
     public int $nb_canon_orbital;
     public ?int $pnj_endurance;
     public bool $occupee;
-    public ?string $detournement_fin;
+    public ?int $camp_origine;
+    public int $flotte_adverse;
+    public ?int $camp_adverse;
+    public ?int $blocus_source;
+    public ?string $blocus_debut;
     public ?string $reparation_defense_fin;
     public Systeme $systeme;
     public static int $min_slot = 1;
@@ -114,8 +120,8 @@ class Planete {
 
     public static function create(Systeme $Systeme, int $numero, int $slot, ?int $id_camp, ?string $bonus = null, bool $avecGouverneur = false): int{
         $nom_planete = preg_replace("/-[0-9]+/",' '.$numero,$Systeme->nom);
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "planete(nom,perc_revolte,slot,gouverneur,id_systeme,id_camp,bouclier,canon,troupes,flotte_ia,nb_usine_vaiss_leger,nb_usine_vaiss_moyen,nb_usine_vaiss_lourd,nb_usine_ressource,nb_academie,nb_bouclier_planetaire,nb_canon_orbital,pnj_endurance,bonus,creato)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,now());";
+        $query = "INSERT INTO " . MyPDO::DB_FLAG . "planete(nom,perc_revolte,slot,gouverneur,id_systeme,id_camp,camp_origine,bouclier,canon,troupes,flotte_ia,nb_usine_vaiss_leger,nb_usine_vaiss_moyen,nb_usine_vaiss_lourd,nb_usine_ressource,nb_academie,nb_bouclier_planetaire,nb_canon_orbital,pnj_endurance,bonus,creato)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,now());";
         $gouverneur=0;
         $bouclier = 0;
         $canon = 0;
@@ -133,7 +139,7 @@ class Planete {
         if($avecGouverneur && random_int(1, self::PERCENT) <= self::GOUVERNEUR_POURCENT){
             $pnj = random_int(1, self::GOUVERNEUR_ETOILES_MAX);
         }
-        MyPDO::getInstance()->query($query, $nom_planete,rand(0,self::INITIAL_REVOLTE_MAX),$slot,$gouverneur,$Systeme->id,$id_camp,$bouclier,$canon,$troupes,$flotteIa,0,0,0,0,0,$structures,$structures,$pnj,$bonus);
+        MyPDO::getInstance()->query($query, $nom_planete,rand(0,self::INITIAL_REVOLTE_MAX),$slot,$gouverneur,$Systeme->id,$id_camp,$id_camp,$bouclier,$canon,$troupes,$flotteIa,0,0,0,0,0,$structures,$structures,$pnj,$bonus);
         $idPlanete = MyPDO::getInstance()->lastInsertId();
         $rang = (int) MyPDO::getInstance()->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_systeme=? AND id<?",$Systeme->id,$idPlanete)[0]->nombre;
         $rayon = self::ORBITE_RAYON_MINIMUM + $rang * self::ORBITE_PAS;
@@ -371,7 +377,11 @@ class Planete {
         $this->nb_canon_orbital = $ret[0]->nb_canon_orbital;
         $this->pnj_endurance = $ret[0]->pnj_endurance === null ? null : (int) $ret[0]->pnj_endurance;
         $this->occupee = (bool) $ret[0]->occupee;
-        $this->detournement_fin = $ret[0]->detournement_fin;
+        $this->camp_origine = $ret[0]->camp_origine === null ? null : (int) $ret[0]->camp_origine;
+        $this->flotte_adverse = (int) $ret[0]->flotte_adverse;
+        $this->camp_adverse = $ret[0]->camp_adverse === null ? null : (int) $ret[0]->camp_adverse;
+        $this->blocus_source = $ret[0]->blocus_source === null ? null : (int) $ret[0]->blocus_source;
+        $this->blocus_debut = $ret[0]->blocus_debut;
         $this->reparation_defense_fin = $ret[0]->reparation_defense_fin;
         $this->systeme = new Systeme($this->id_systeme);
         return $this;
@@ -466,18 +476,26 @@ class Planete {
 
     public function revenuNet(): int {
         $brut = Batiment::BASE_INCOME + $this->revenuDesFermes() - $this->maintenance();
-        return $brut - $this->revenuDetourne($brut);
+        return $brut - $this->revenuBloque($brut);
     }
 
-    public function detournee(): bool {
-        return $this->detournement_fin !== null && $this->detournement_fin > Tools::now();
+    public function sousBlocus(): bool {
+        if($this->gouverneur === 0){
+            return false;
+        }
+        if($this->flotte_adverse > 0){
+            return true;
+        }
+        $marques = implode(',', array_fill(0, count(Combat::ESCADRE), '?'));
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur WHERE v.id_planete=? AND v.arrivee IS NULL AND j.id_camp<>? AND v.type IN ($marques)";
+        return (int) $this->bdd->query($query,$this->id,$this->id_camp,...Combat::ESCADRE)[0]->nombre > 0;
     }
 
-    public function revenuDetourne(int $brut): int {
-        if($brut <= 0 || !$this->detournee()){
+    public function revenuBloque(int $brut): int {
+        if($brut <= 0 || !$this->sousBlocus()){
             return 0;
         }
-        return intdiv($brut * Detournement::POURCENT, Detournement::PERCENT);
+        return intdiv($brut * self::BLOCUS_REVENU_POURCENT, self::PERCENT);
     }
 
     public function revenuDesFermes(): int {
@@ -617,7 +635,7 @@ class Planete {
     }
 
     public function capturer(Joueur $joueur, int $troupes): bool {
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?, defense_maj=?, detournement_fin=NULL, nb_usine_vaiss_leger=0, nb_usine_vaiss_moyen=0, nb_usine_vaiss_lourd=0, nb_usine_ressource=0, nb_academie=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, flotte_ia=0, occupee=1 WHERE id=? AND gouverneur=? AND bouclier=0 AND canon=0 AND flotte_ia=0 AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, nb_usine_vaiss_leger=0, nb_usine_vaiss_moyen=0, nb_usine_vaiss_lourd=0, nb_usine_ressource=0, nb_academie=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, flotte_ia=0, occupee=1 WHERE id=? AND gouverneur=? AND bouclier=0 AND canon=0 AND flotte_ia=0 AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
         $this->bdd->query($query,$joueur->id,$joueur->id_camp,$troupes,self::CAPTURE_REVOLTE,Tools::now(),Tools::now(),$this->id,$this->gouverneur);
         if($this->bdd->lastRowCount !== 1){
             return false;
@@ -704,7 +722,7 @@ class Planete {
     }
 
     public function redevenirNeutre(): void {
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=NULL, perc_revolte=?, revolte_maj=NULL, bouclier=0, canon=0, troupes=0, flotte_ia=0, occupee=0, defense_maj=?, nb_usine_vaiss_leger=0, nb_usine_vaiss_moyen=0, nb_usine_vaiss_lourd=0, nb_usine_ressource=0, nb_academie=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, pnj_endurance=? WHERE id=?";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=NULL, perc_revolte=?, revolte_maj=NULL, bouclier=0, canon=0, troupes=0, flotte_ia=0, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, nb_usine_vaiss_leger=0, nb_usine_vaiss_moyen=0, nb_usine_vaiss_lourd=0, nb_usine_ressource=0, nb_academie=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, pnj_endurance=? WHERE id=?";
         $pnj = null;
         if(random_int(1, self::PERCENT) <= self::GOUVERNEUR_NEUTRE_POURCENT){
             $pnj = random_int(1, self::GOUVERNEUR_ETOILES_MAX);
@@ -712,6 +730,19 @@ class Planete {
         $this->bdd->query($query,rand(0,self::INITIAL_REVOLTE_MAX),Tools::now(),$pnj,$this->id);
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
+    }
+
+    public function reprendreParIa(int $idCamp, int $troupes, int $chasseurs): void {
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=?, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0, troupes=?, flotte_ia=?, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, nb_usine_vaiss_leger=0, nb_usine_vaiss_moyen=0, nb_usine_vaiss_lourd=0, nb_usine_ressource=0, nb_academie=0, nb_bouclier_planetaire=0, nb_canon_orbital=0 WHERE id=?";
+        $this->bdd->query($query,$idCamp,$troupes,$chasseurs,Tools::now(),$this->id);
+        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
+        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
+    }
+
+    public function annoncerBlocus(string $par, int $idCamp): void {
+        $texte = $this->nom.' est sous blocus de '.$par.' : plus aucune unité produite, revenu à '.(self::PERCENT - self::BLOCUS_REVENU_POURCENT).ESPACE_INSECABLE.'%.';
+        Tools::addInfoPour($this->gouverneur, 'Planète sous blocus', $texte, self::ILLUSTRATION_BLOCUS, $idCamp);
+        Journal::ajouter($this->gouverneur, $texte);
     }
 
     public function dureeProduction(int $duree): int {

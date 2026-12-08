@@ -356,15 +356,15 @@
     }
 
     function dessinerTrajet(trajet) {
-        if (trajet.expedition || trajet.vers === null || trajet.vers === trajet.de || !positions[trajet.de] || !positions[trajet.vers]) {
+        if (trajet.expedition || trajet.vers === trajet.de) {
             return;
         }
-        tracerTrajet(trajet, positions[trajet.de], positions[trajet.vers], calqueLignes, calqueMarqueurs, marqueurs);
+        tracerTrajet(trajet, {x: trajet.deX, y: trajet.deY}, {x: trajet.versX, y: trajet.versY}, calqueLignes, calqueMarqueurs, marqueurs);
     }
 
     function dessinerTrajetsDuSysteme(systemeId, calqueRoutes, calqueVaisseaux) {
         marqueursSysteme.length = 0;
-        DONNEES.enRoute.forEach((trajet) => {
+        DONNEES.enRoute.concat(DONNEES.autresTrajets).forEach((trajet) => {
             if (trajet.expedition || trajet.de !== systemeId || trajet.vers !== systemeId) {
                 return;
             }
@@ -876,7 +876,7 @@
     }
 
     dessinerEtoiles();
-    DONNEES.enRoute.forEach(dessinerTrajet);
+    DONNEES.enRoute.concat(DONNEES.autresTrajets).forEach(dessinerTrajet);
     DONNEES.systemes.forEach(dessinerSysteme);
     installerGestes();
 

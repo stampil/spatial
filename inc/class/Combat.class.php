@@ -220,13 +220,18 @@ class Combat {
 
     public static function arrivee(Joueur $joueur, Planete $planete): void {
         if($planete->gouverneur === $joueur->id){
+            if($planete->flotte_adverse > 0){
+                Ia::briserBlocus($joueur, $planete);
+            }
             return;
         }
         $defenseurs = self::defenseurs($planete);
-        if(array_sum($defenseurs) === 0 || array_sum(Vaisseau::escadre($planete->id, $joueur->id)) === 0){
-            return;
+        if(array_sum($defenseurs) > 0 && array_sum(Vaisseau::escadre($planete->id, $joueur->id)) > 0){
+            self::combatAerien($joueur, $planete, $defenseurs);
         }
-        self::combatAerien($joueur, $planete, $defenseurs);
+        if($planete->gouverneur !== 0 && $planete->id_camp !== $joueur->id_camp && array_sum(Vaisseau::escadre($planete->id, $joueur->id)) > 0){
+            $planete->annoncerBlocus($joueur->nom, $joueur->id_camp);
+        }
     }
 
     public static function defenseActive(Planete $planete): bool {
@@ -256,11 +261,12 @@ class Combat {
         return (new Joueur($planete->gouverneur))->id_camp;
     }
 
-    private static function bonusDefenseur(Planete $planete): int {
+    public static function bonusDefenseur(Planete $planete): int {
+        $bonus = $planete->bonus === Bonus::CITADELLE ? Bonus::pourcent(Bonus::CITADELLE) : 0;
         if($planete->gouverneur === 0){
-            return $planete->bonus === Bonus::CITADELLE ? Bonus::pourcent(Bonus::CITADELLE) : 0;
+            return $bonus;
         }
-        return Menace::bonusDefense(new Joueur($planete->gouverneur), $planete);
+        return $bonus + Perso::boostHeros(new Joueur($planete->gouverneur), $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT);
     }
 
     private static function retirerDefenseurs(Planete $planete, array $bataille, Joueur $attaquant): void {

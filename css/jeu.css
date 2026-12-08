@@ -67,9 +67,10 @@
     max-width: 312px;
     margin: 0 0 16px;
     padding: 12px 16px;
+    border: 2px solid var(--md-sys-color-primary);
     border-radius: var(--md-sys-shape-corner-medium);
-    background: var(--md-sys-color-surface-container);
-    color: var(--md-sys-color-on-surface);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
@@ -77,7 +78,7 @@
     position: fixed;
     z-index: 41;
     width: max-content;
-    max-width: min(312px, calc(100vw - 16px));
+    max-width: min(312px, calc(100% - 16px));
     margin: 0;
     pointer-events: none;
 }
@@ -94,8 +95,107 @@
 
 .tuto-bulle__detail {
     margin: 4px 0 0;
-    color: var(--md-sys-color-on-surface-variant);
+    color: var(--md-sys-color-on-primary-container);
     font-size: var(--md-sys-typescale-body-medium-size);
+}
+
+.menu-plus {
+    position: relative;
+}
+
+.menu-plus > summary {
+    list-style: none;
+}
+
+.menu-plus > summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu-plus__liste {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 20;
+    min-width: 240px;
+    padding: 8px 0;
+    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    background: var(--md-sys-color-surface-container-high);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.menu-plus__liste form {
+    margin: 0;
+}
+
+.menu-plus__entree {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    font-family: inherit;
+    font-size: var(--md-sys-typescale-label-large-size);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu-plus__entree:hover,
+.menu-plus__entree:focus-visible {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.menu-plus__entree:disabled {
+    opacity: 0.38;
+    cursor: default;
+}
+
+.onglets-fiche {
+    position: sticky;
+    top: 64px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 8px;
+    border-radius: 16px;
+    background: var(--md-sys-color-surface-container-high);
+}
+
+.onglets-fiche a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: var(--md-sys-shape-corner-full);
+    color: var(--md-sys-color-on-surface);
+    font-size: var(--md-sys-typescale-label-large-size);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.onglets-fiche a:hover,
+.onglets-fiche a:focus-visible {
+    background: var(--md-sys-color-secondary-container);
+}
+
+#defense,
+#batiments,
+#academie,
+.panneau[id^="usine-"] {
+    scroll-margin-top: 136px;
+}
+
+@media (max-width: 599px) {
+    .onglets-fiche {
+        top: 56px;
+    }
 }
 
 .tuto-grise {
@@ -896,14 +996,6 @@
 
 .chiffres-cles__valeur--negatif {
     color: var(--md-sys-color-error);
-}
-
-.md3-page a.panneau--menace,
-.panneau--menace,
-.panneau--menace .chiffres-cles__titre {
-    background: var(--md-sys-color-error-container);
-    color: var(--md-sys-color-on-error-container);
-    text-decoration: none;
 }
 
 .rangee {

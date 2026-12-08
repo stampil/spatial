@@ -18,7 +18,7 @@ class Tuto {
     const ETAPE_HEROS = 15;
     const ETAPE_BONUS = 16;
     const ETAPE_DEMOLITION = 17;
-    const ETAPE_MENACE = 18;
+    const ETAPE_MENACE_RETIREE = 18;
     const ETAPE_RESTRICTOR = 19;
     const ETAPE_CONQUETE = 20;
     const ETAPE_NOMMER = 21;
@@ -65,7 +65,7 @@ class Tuto {
     const CLE_ASSASSIN = 'assassin';
     const CLE_SABOTER = 'saboter';
     const REFUS = 'Suivez d\'abord la flèche.';
-    const PAGES_D_ACTION = array('annulerProduction', 'assassiner', 'assassinerGouverneur', 'combattre', 'creerFlotte', 'debarquer', 'deplacer', 'embarquer', 'embarquerPerso', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'reparer', 'reparerDefense', 'repondreMenace', 'saboter', 'saboterBouclier');
+    const PAGES_D_ACTION = array('annulerProduction', 'assassiner', 'assassinerGouverneur', 'combattre', 'creerFlotte', 'debarquer', 'deplacer', 'embarquer', 'embarquerPerso', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier');
     const ATTENTE = 'Patientez : compte à rebours en cours.';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const SANS_PLANETE = 'Plus de planète : reprenez-en une.';
@@ -219,7 +219,6 @@ class Tuto {
                 break;
             case 'embarquerPerso':
             case 'gererFlotte':
-            case 'repondreMenace':
                 $exigences[] = array($action);
                 break;
             case 'faireDiplomatie':
@@ -455,8 +454,6 @@ class Tuto {
                 return self::routeDEspion($joueur, $mere, Perso::ROLE_SABOTEUR, self::CLE_SABOTER, 'Saboter le bouclier planétaire de '.self::planeteDeux($joueur)->nom);
             case self::ETAPE_HEROS:
                 return self::routeVersPlanete($mere, self::CLE_RECRUTER.Perso::ROLE_HEROS, 'Recruter 1 × '.Perso::ROLES[Perso::ROLE_HEROS]['nom']);
-            case self::ETAPE_MENACE:
-                return array(self::niveau('listeVaisseau', Menace::ACTION_COMBATTRE.' '.Menace::ACTION_LAISSER, 'Combattre ou laisser la flotte pirate'));
             case self::ETAPE_RESTRICTOR:
                 return self::routeDeRestrictor($joueur, $mere);
             case self::ETAPE_CONQUETE:
@@ -675,7 +672,7 @@ class Tuto {
 
     private static function vider(Joueur $joueur, array $planetes): void {
         foreach($planetes as $planete){
-            $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, bouclier=0, canon=0, troupes=0, defense_maj=? WHERE id=?";
+            $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, bouclier=0, canon=0, troupes=0, defense_maj=? WHERE id=?";
             MyPDO::getInstance()->query($query,Camp::PIRATES,Tools::now(),$planete->id);
         }
     }
@@ -814,7 +811,7 @@ class Tuto {
         if($cible === null){
             return;
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, gouverneur=0, pnj_endurance=?, flotte_ia=?, nb_bouclier_planetaire=1, nb_canon_orbital=0, bouclier=?, canon=?, troupes=?, defense_maj=NULL WHERE id=?";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=?, flotte_ia=?, nb_bouclier_planetaire=1, nb_canon_orbital=0, bouclier=?, canon=?, troupes=?, defense_maj=NULL WHERE id=?";
         MyPDO::getInstance()->query($query,Camp::PIRATES,self::GOUVERNEUR_ETOILES,self::ORBITE_CHASSEURS,Planete::bouclierDeBase($cible->slot) + Planete::BOUCLIER_PAR_STRUCTURE,Planete::canonDeBase($cible->slot),Planete::troupesDeBase($cible->slot),$cible->id);
         Decouverte::ajouter($joueur->id, $cible->id_systeme);
     }
@@ -824,20 +821,8 @@ class Tuto {
         if($cible === null){
             return;
         }
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, gouverneur=0, pnj_endurance=NULL, flotte_ia=?, nb_bouclier_planetaire=0, nb_canon_orbital=0, bouclier=0, canon=0, troupes=0, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",Camp::PIRATES,self::FLOTTE_REDUITE,Tools::now(),$cible->id);
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=?, nb_bouclier_planetaire=0, nb_canon_orbital=0, bouclier=0, canon=0, troupes=0, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",Camp::PIRATES,self::FLOTTE_REDUITE,Tools::now(),$cible->id);
         Decouverte::ajouter($joueur->id, $cible->id_systeme);
-    }
-
-    private static function lancerMenace(Joueur $joueur): void {
-        $idPlanete = Planete::premiereGouvernee($joueur->id);
-        if($idPlanete === null){
-            return;
-        }
-        $planete = new Planete($idPlanete);
-        $source = Ia::sourceLaPlusProche($joueur, $planete, array(Camp::PIRATES));
-        if($source !== null){
-            Menace::creer($joueur, $planete, $source);
-        }
     }
 
     private static function entrerDansEtape(Joueur $joueur, int $etape): void {
@@ -848,9 +833,6 @@ class Tuto {
         elseif($etape === self::ETAPE_HEROS){
             $joueur->crediter(self::PRIME_HEROS);
             Tools::addMessage(self::ETAPE_REUSSIE);
-        }
-        elseif($etape === self::ETAPE_MENACE){
-            self::lancerMenace($joueur);
         }
         elseif($etape === self::ETAPE_RESTRICTOR){
             $joueur->crediter(self::PRIME_RESTRICTOR);
@@ -926,8 +908,8 @@ class Tuto {
                 return self::planeteDeux($joueur)->nb_bouclier_planetaire === 0;
             case self::ETAPE_HEROS:
                 return self::possedePerso($joueur, Perso::ROLE_HEROS);
-            case self::ETAPE_MENACE:
-                return Menace::enCours($joueur->id) === null;
+            case self::ETAPE_MENACE_RETIREE:
+                return true;
             case self::ETAPE_CONQUETE:
                 return self::planeteDeux($joueur)->gouverneur === $joueur->id && self::planeteTrois($joueur)->gouverneur === $joueur->id;
             case self::ETAPE_NOMMER:
@@ -1152,8 +1134,6 @@ class Tuto {
                 return 'Le bouclier bloque le débarquement.';
             case self::ETAPE_HEROS:
                 return 'Il renforce combats et diplomatie.';
-            case self::ETAPE_MENACE:
-                return 'Laisser : −'.Detournement::POURCENT.ESPACE_INSECABLE.'% de revenu pendant '.Detournement::DUREE_HEURES.' h.';
             case self::ETAPE_RESTRICTOR:
                 return 'La flotte battue ne fuit plus.';
             case self::ETAPE_CONQUETE:

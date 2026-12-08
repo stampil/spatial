@@ -265,13 +265,14 @@ Minimalist duotone glyph icon, like a symbol from a duotone icon font: exactly t
 
 ## Illustrations d'événements : `evenement-<clé>` (fonds plein cadre, 16:9)
 
-3 images pour les fenêtres « une planète rejoint votre cause », « une planète se révolte » et « une planète conquise par la force ». Mêmes blocs STYLE et DESIGN ORIGINAL que les fonds, sans magenta, sans emblème de camp (le clan est affiché par le jeu).
+4 images pour les fenêtres « une planète rejoint votre cause », « une planète se révolte », « une planète conquise par la force » et « une planète sous blocus ». Mêmes blocs STYLE et DESIGN ORIGINAL que les fonds, sans magenta, sans emblème de camp (le clan est affiché par le jeu).
 
 | Fichier | Prompt |
 |---|---|
 | `evenement-rejoint` | `Wide 16:9 cinematic scene of a planet joining a cause: a crowd of settlers and workers in utilitarian jumpsuits cheering in front of a landing plaza of an industrial colony, a freshly raised banner with no symbol on a tall mast, a colonial governor shaking hands with a delegate, warm golden morning light, the planet's curved horizon and a tall orbital elevator in the background, the action in the horizontal middle band.` |
 | `evenement-revolte` | `Wide 16:9 cinematic scene of a planet in revolt: an angry crowd of colonists in worn work clothes filling the street of an industrial colony, torn down banner on the ground, burning barricades made of cargo containers, thick smoke, orange fire light against a dark blue dusk sky, the empty garrison gate behind them, the action in the horizontal middle band.` |
 | `evenement-conquise` | `Wide 16:9 cinematic scene of a planet conquered by force: armored infantry in modular dark olive and sand-colored combat gear holding the main plaza of a colony after the assault, a landing craft on the ground behind them, a pole with an unmarked flag being planted, smoke rising from damaged buildings, defeated defenders disarmed on the side, dramatic orange and blue lighting at dusk, the action in the horizontal middle band.` |
+| `evenement-blocus` | `Wide 16:9 cinematic scene of a planet under blockade: seen from low orbit, a line of hostile warships of rugged angular design holding position between the camera and a colonized planet, their running lights aimed at the planet, small cargo shuttles turned back and drifting away, the orbital docks of the colony dark and idle, cold blue planet light against the black of space, the ships spread across the horizontal middle band.` |
 
 ## Icônes de structures : `icone-<clé>`
 

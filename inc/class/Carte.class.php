@@ -25,6 +25,7 @@ class Carte {
             'stocks' => self::stocks($joueur, $systemes, $systemes),
             'flottes' => self::flottes($joueur, $systemes, $systemes),
             'enRoute' => $enRoute,
+            'autresTrajets' => self::autresTrajets($joueur, $systemes),
             'enRouteLibelle' => count($enRoute).' '.__('deplacement','deplacements',count($enRoute)),
         );
         $debarquables = self::debarquables($joueur);
@@ -227,14 +228,34 @@ class Carte {
         return array_values($trajets);
     }
 
+    private static function autresTrajets(Joueur $joueur, array $destinations): array {
+        $trajets = array();
+        $query = "SELECT v.id_planete, v.id_destination, v.depart, v.arrivee, j.nom, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur
+            WHERE v.id_joueur<>? AND v.arrivee IS NOT NULL AND v.exploration=0 AND v.id_hote IS NULL
+            GROUP BY v.id_joueur, j.nom, v.id_planete, v.id_destination, v.depart, v.arrivee";
+        foreach(MyPDO::getInstance()->query($query,$joueur->id) as $ligne){
+            array_push($trajets, self::trajet($destinations, $ligne->nombre.' '.__('vaisseau','vaisseaux',(int) $ligne->nombre).' de '.$ligne->nom, $ligne));
+        }
+        foreach(Ia::enRoute() as $trajetIa){
+            $ligne = (object) array('id_planete' => $trajetIa->id_depart, 'id_destination' => $trajetIa->id_destination, 'depart' => $trajetIa->depart, 'arrivee' => $trajetIa->arrivee);
+            array_push($trajets, self::trajet($destinations, 'Flotte '.(new Camp((int) $trajetIa->id_camp))->nom, $ligne));
+        }
+        return $trajets;
+    }
+
     private static function trajet(array $destinations, string $libelle, object $ligne, bool $expedition = false): array {
-        $de = (new Planete($ligne->id_planete))->id_systeme;
-        $vers = (new Planete($ligne->id_destination))->id_systeme;
+        $depart = new Planete((int) $ligne->id_planete);
+        $destination = new Planete((int) $ligne->id_destination);
+        $vers = $destination->id_systeme;
         return array(
             'libelle' => $libelle,
             'expedition' => $expedition,
-            'de' => $de,
+            'de' => $depart->id_systeme,
             'vers' => isset($destinations[$vers]) ? $vers : null,
+            'deX' => $depart->systeme->x,
+            'deY' => $depart->systeme->y,
+            'versX' => $destination->systeme->x,
+            'versY' => $destination->systeme->y,
             'dePlanete' => (int) $ligne->id_planete,
             'versPlanete' => (int) $ligne->id_destination,
             'depart' => $ligne->depart === null ? null : strtotime($ligne->depart),

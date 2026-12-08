@@ -3,8 +3,9 @@ $stock = Vaisseau::stock($planete->id, $Joueur->id);
 $file = Vaisseau::enFile($planete->id);
 $libres = $planete->emplacementsLibres();
 $constructions = $planete->constructionsEnCours();
+$blocus = $planete->sousBlocus();
 ?>
-<section class="panneau">
+<section class="panneau" id="batiments">
     <h2 class="panneau__titre"><?= Icone::html('emplacements') ?>Emplacements <?= $planete->batimentsTotal() ?>&nbsp;/&nbsp;<?= $planete->slot ?></h2>
     <div class="emplacements">
         <?php foreach(Batiment::CATALOGUE as $batiment => $infos){ for($i = 0; $i < $planete->nombre($batiment); $i++){ ?>
@@ -66,7 +67,7 @@ $constructions = $planete->constructionsEnCours();
     </div>
 </section>
 <?php if($planete->nombre(Batiment::ACADEMIE) > 0){ ?>
-<section class="panneau">
+<section class="panneau" id="academie">
     <h2 class="panneau__titre"><?= Icone::html('academie') ?>Académie<?= Vue::boutonRepli('academie') ?></h2>
     <div class="tuiles">
     <?php foreach(Perso::ROLES as $role => $infosRole){ ?>
@@ -96,11 +97,11 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
         continue;
     }
 ?>
-<section class="panneau">
+<section class="panneau" id="usine-<?= $usine ?>">
     <h2 class="panneau__titre"><?= Icone::html($infosUsine['icone']) ?><?= $infosUsine['nom'] ?> × <?= $planete->nombre($usine) ?> (<?= Vaisseau::nombreEnProduction($planete->id, $usine) ?> en production)<?= Vue::boutonRepli('usine-'.$usine) ?></h2>
     <?php foreach($file as $ligne){ if(Vaisseau::CATALOGUE[$ligne['type']]['usine'] !== $usine){ continue; } ?>
     <div class="file-production">
-        <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.$ligne['restants'].' '.__('restant', 'restants', $ligne['restants']).($ligne['en_pause'] ? ' · crédits insuffisants' : ''), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone'], $ligne['en_pause']) ?>
+        <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.$ligne['restants'].' '.__('restant', 'restants', $ligne['restants']).($ligne['en_pause'] ? ($blocus ? ' · blocus' : ' · crédits insuffisants') : ''), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone'], $ligne['en_pause']) ?>
         <?php if(!$ligne['reparation']){ ?>
         <form method="POST" action="?p=annulerProduction">
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
@@ -125,7 +126,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
             <input type="hidden" name="type" value="<?= $type ?>" />
             <?= csrfField() ?>
-            <?php $maximum = intdiv($Joueur->credits, $Joueur->prixVaisseau($type)); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_PRODUIRE.$type); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
+            <?php $maximum = $blocus ? 0 : intdiv($Joueur->credits, $Joueur->prixVaisseau($type)); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_PRODUIRE.$type); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
             <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à produire : '.$infos['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_PRODUIRE.$type.'"') ?>
             <?= Vue::boutonIcone('produire', 'Produire', false, 'md3-button--tonal', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_PRODUIRE.$type.'"') ?>
         </form>
