@@ -31,6 +31,12 @@ function __(string $cle, string $clePluriel, int $nombre): string{
     return $mots[$cleChoisie];
 }
 
+function elider(string $texte): string{
+    return preg_replace_callback(ELISION_MOTIF, function (array $morceaux): string {
+        return mb_substr($morceaux[1], 0, -1).'\'';
+    }, $texte);
+}
+
 function giveIP(): string{
     return $_SERVER['REMOTE_ADDR'];
 }

@@ -32,6 +32,7 @@ class Tools {
     }
     
     public static function addMessage(string $message): void{
+        $message = elider($message);
         $_SESSION[MESSAGES_KEY][] = $message;
         if(!empty($_SESSION['Sid'])){
             Journal::ajouter((int) $_SESSION['Sid'], $message);
@@ -45,6 +46,11 @@ class Tools {
     }
     
     public static function addRapport(array $rapport): void{
+        array_walk_recursive($rapport, function (&$valeur) {
+            if(is_string($valeur)){
+                $valeur = elider($valeur);
+            }
+        });
         $_SESSION[RAPPORTS_KEY][] = $rapport;
     }
     
@@ -55,6 +61,8 @@ class Tools {
     }
     
     public static function addInfo(string $titre, string $texte, ?string $illustration = null, ?int $idCamp = null): void{
+        $titre = elider($titre);
+        $texte = elider($texte);
         $_SESSION[INFOS_KEY][] = array('titre' => $titre, 'texte' => $texte, 'illustration' => $illustration, 'id_camp' => $idCamp);
         if(!empty($_SESSION['Sid'])){
             Journal::ajouter((int) $_SESSION['Sid'], $titre.' : '.$texte);
@@ -68,7 +76,7 @@ class Tools {
             return;
         }
         $query = "INSERT INTO " . MyPDO::DB_FLAG . "info_attente (id_joueur,titre,texte,illustration,id_camp,creato) VALUES (?,?,?,?,?,?)";
-        MyPDO::getInstance()->query($query,$idJoueur,$titre,$texte,$illustration,$idCamp,self::now());
+        MyPDO::getInstance()->query($query,$idJoueur,elider($titre),elider($texte),$illustration,$idCamp,self::now());
         Journal::ajouter($idJoueur, $titre.' : '.$texte);
     }
 

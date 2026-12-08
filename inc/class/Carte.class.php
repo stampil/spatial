@@ -248,7 +248,7 @@ class Carte {
         $destination = new Planete((int) $ligne->id_destination);
         $vers = $destination->id_systeme;
         return array(
-            'libelle' => $libelle,
+            'libelle' => elider($libelle),
             'expedition' => $expedition,
             'de' => $depart->id_systeme,
             'vers' => isset($destinations[$vers]) ? $vers : null,
