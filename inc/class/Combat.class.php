@@ -686,7 +686,7 @@ class Combat {
     private static function noterFrappe(array &$etapes, int $nombre, string $type, int $degats, int $bouclier, int $canon, int $riposte, int $detruits, bool $scripte, array $etat): void {
         $texte = $nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].' : '.$degats.' de dégâts';
         if($riposte > 0){
-            $texte .= ' ; riposte du canon : '.$riposte.' de dégâts, '.($scripte ? 'aucun vaisseau détruit pendant le tutoriel' : 'pertes : '.$detruits.' × '.Vaisseau::CATALOGUE[$type]['nom']);
+            $texte .= ' ; riposte du canon : '.$riposte.' de dégâts, '.($scripte ? 'aucun vaisseau détruit' : 'pertes : '.$detruits.' × '.Vaisseau::CATALOGUE[$type]['nom']);
         }
         array_push($etapes, array(
             'phase' => 'Frappe : '.Vaisseau::CATALOGUE[$type]['nom'],

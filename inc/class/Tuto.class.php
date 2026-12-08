@@ -55,8 +55,9 @@ class Tuto {
     const CLE_EMBARQUER = 'embarquer-';
     const CLE_EMBARQUER_VAISSEAU = 'embarquer-vaisseau-';
     const CLE_VOYAGER_VAISSEAU = 'voyager-vaisseau-';
-    const ATTENTE = 'Patientez : la suite arrive à la fin du compte à rebours.';
-    const SANS_PLANETE = 'Vous n\'avez plus de planète : reprenez-en une par la diplomatie.';
+    const ATTENTE = 'Patientez : compte à rebours en cours.';
+    const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
+    const SANS_PLANETE = 'Plus de planète : reprenez-en une.';
     const BOUTON_EXPLICATION = 'OK';
     const BOUTON_VALIDER = 'J\'ai compris';
     const AIDE_CREDITS = 'credits';
@@ -150,8 +151,8 @@ class Tuto {
         return 'Produire '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'];
     }
 
-    private static function consigneEmbarquer(string $type, int $nombre, string $hote): string {
-        return 'Embarquer '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].' sur : '.Vaisseau::CATALOGUE[$hote]['nom'];
+    private static function consigneEmbarquer(string $type, int $nombre): string {
+        return 'Embarquer '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'];
     }
 
     private static function cleEmbarquer(string $hote, string $type): string {
@@ -225,7 +226,7 @@ class Tuto {
             if($joueur->giveMainPerso()->action_diplomatie !== null){
                 return array();
             }
-            return array(self::niveau('listePerso', 'perso', 'Ouvrir la fiche de votre perso'), self::niveau('affichePerso', 'negocier', 'Lancer la diplomatie sur votre planète natale'));
+            return array(self::niveau('listePerso', 'perso', 'Ouvrir la fiche de votre perso'), self::niveau('affichePerso', 'negocier', 'Lancer la diplomatie'));
         }
         $idPlanete = Planete::premiereGouvernee($joueur->id);
         if($idPlanete === null){
@@ -241,7 +242,7 @@ class Tuto {
                 if(self::explorationEnCours($joueur)){
                     return self::explicationEnAttente($joueur) ? array(self::niveau($page, self::CLE_EN_ROUTE)) : array();
                 }
-                return array(self::niveau('listeVaisseau', 'chercher', 'Chercher un système voisin dans l\'inconnu'));
+                return array(self::niveau('listeVaisseau', 'chercher', 'Chercher un système voisin'));
             case self::ETAPE_PREPARATION:
                 $action = self::actionDePreparation($joueur, $mere);
                 return $action === null ? array() : self::routeVersPlanete($mere, $action['cle'], $action['consigne'], $action['requis']);
@@ -258,7 +259,7 @@ class Tuto {
                 return self::routeDeDebarquement($cible);
             case self::ETAPE_ANALYSE:
                 $deux = self::planeteDeux($joueur);
-                return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::RECONNAISSANCE, 'Envoyer le vaisseau de reconnaissance sur '.$deux->nom)), $deux);
+                return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::RECONNAISSANCE, 'Reconnaître '.$deux->nom)), $deux);
             case self::ETAPE_ORBITE:
                 $chasseursEmbarques = self::nombreDeVaisseaux($joueur, Vaisseau::CHASSEUR, true) > 0;
                 if($chasseursEmbarques){
@@ -348,17 +349,17 @@ class Tuto {
         if((Vaisseau::stockLibre((int) $espion->sur_planete, $joueur->id)[Vaisseau::TRANSPORT_PERSO] ?? 0) < 1){
             return self::routeDeProduction($mere, Vaisseau::TRANSPORT_PERSO);
         }
-        return array_merge($versLaFiche, array(self::niveau('affichePerso', 'embarquer', 'Faire monter le '.mb_strtolower(Perso::ROLES[$role]['nom']).' dans le transport')));
+        return array_merge($versLaFiche, array(self::niveau('affichePerso', 'embarquer', 'Embarquer le '.mb_strtolower(Perso::ROLES[$role]['nom']))));
     }
 
     private static function actionDEnvoi(Joueur $joueur): array {
         $troupes = self::TROUPES_REQUISES - self::nombreDeVaisseaux($joueur, Vaisseau::TROUPE, true);
         if($troupes > 0){
-            return array('cle' => self::cleEmbarquer(Vaisseau::BARGE, Vaisseau::TROUPE), 'consigne' => self::consigneEmbarquer(Vaisseau::TROUPE, $troupes, Vaisseau::BARGE), 'requis' => $troupes);
+            return array('cle' => self::cleEmbarquer(Vaisseau::BARGE, Vaisseau::TROUPE), 'consigne' => self::consigneEmbarquer(Vaisseau::TROUPE, $troupes), 'requis' => $troupes);
         }
         $chasseurs = self::CHASSEURS_REQUIS - self::nombreDeVaisseaux($joueur, Vaisseau::CHASSEUR, true);
         if($chasseurs > 0){
-            return array('cle' => self::cleEmbarquer('fregate', Vaisseau::CHASSEUR), 'consigne' => self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs, 'fregate'), 'requis' => $chasseurs);
+            return array('cle' => self::cleEmbarquer('fregate', Vaisseau::CHASSEUR), 'consigne' => self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs), 'requis' => $chasseurs);
         }
         return array('cle' => self::CLE_VOYAGER_FLOTTE, 'consigne' => 'Envoyer la flotte sur '.self::planeteCible($joueur)->nom, 'requis' => null);
     }
@@ -456,7 +457,7 @@ class Tuto {
         }
         $chasseurs = Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_CHASSEURS] - self::chasseursSurRestrictor($joueur);
         if($chasseurs > 0){
-            return array(self::niveau('listeVaisseau', self::cleEmbarquer(Vaisseau::RESTRICTOR, Vaisseau::CHASSEUR), self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs, Vaisseau::RESTRICTOR), $chasseurs));
+            return array(self::niveau('listeVaisseau', self::cleEmbarquer(Vaisseau::RESTRICTOR, Vaisseau::CHASSEUR), self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs), $chasseurs));
         }
         $trois = self::planeteTrois($joueur);
         return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$trois->nom)), $trois);
@@ -523,7 +524,7 @@ class Tuto {
         }
         if((Vaisseau::embarques((int) $barge->id)[Vaisseau::TROUPE] ?? 0) < 1){
             if((Vaisseau::stockLibre($depart->id, $joueur->id)[Vaisseau::TROUPE] ?? 0) > 0){
-                return array(self::niveau('listeVaisseau', self::clePanneauEmbarquer(Vaisseau::BARGE, Vaisseau::TROUPE).' '.self::CLE_EMBARQUER_VAISSEAU.$barge->id, self::consigneEmbarquer(Vaisseau::TROUPE, 1, Vaisseau::BARGE), 1));
+                return array(self::niveau('listeVaisseau', self::clePanneauEmbarquer(Vaisseau::BARGE, Vaisseau::TROUPE).' '.self::CLE_EMBARQUER_VAISSEAU.$barge->id, self::consigneEmbarquer(Vaisseau::TROUPE, 1), 1));
             }
             return $depart->id === $mere->id ? self::routeDeProduction($mere, Vaisseau::TROUPE) : array();
         }
@@ -664,11 +665,11 @@ class Tuto {
     private static function entrerDansEtape(Joueur $joueur, int $etape): void {
         if($etape === self::ETAPE_PREPARATION){
             $joueur->crediter(self::PRIME_CREDITS);
-            Tools::addMessage('Tutoriel : étape réussie, prime de '.self::PRIME_CREDITS.' '.__('credit', 'credits', self::PRIME_CREDITS).' pour préparer l\'assaut.');
+            Tools::addMessage(self::ETAPE_REUSSIE);
         }
         elseif($etape === self::ETAPE_HEROS){
             $joueur->crediter(self::PRIME_HEROS);
-            Tools::addMessage('Tutoriel : prime de '.self::PRIME_HEROS.' '.__('credit', 'credits', self::PRIME_HEROS).' pour recruter un héros.');
+            Tools::addMessage(self::ETAPE_REUSSIE);
         }
         elseif($etape === self::ETAPE_MENACE){
             self::lancerMenace($joueur);
@@ -676,19 +677,19 @@ class Tuto {
         elseif($etape === self::ETAPE_RESTRICTOR){
             $joueur->crediter(self::PRIME_RESTRICTOR);
             self::lancerFlotteReduite($joueur);
-            Tools::addMessage('Tutoriel : prime de '.self::PRIME_RESTRICTOR.' '.__('credit', 'credits', self::PRIME_RESTRICTOR).' pour une usine lourde et un Restrictor.');
+            Tools::addMessage(self::ETAPE_REUSSIE);
         }
         elseif($etape === self::ETAPE_CONQUETE){
             $prime = self::primeDe(Vaisseau::CATALOGUE[Vaisseau::BARGE]['prix'] + Vaisseau::CATALOGUE[Vaisseau::TROUPE]['prix']);
             self::vider($joueur, array(self::planeteDeux($joueur), self::planeteTrois($joueur)));
             $joueur->crediter($prime);
-            Tools::addMessage('Tutoriel : prime de '.$prime.' '.__('credit', 'credits', $prime).' pour une barge et une troupe d\'assaut.');
+            Tools::addMessage(self::ETAPE_REUSSIE);
         }
         elseif($etape === self::ETAPE_FERMES){
             self::remplacerParDesFermes($joueur);
             $prime = self::primeDe(self::fermesManquantes($joueur) * Batiment::CATALOGUE[Batiment::FERME]['prix']);
             $joueur->crediter($prime);
-            Tools::addMessage('Tutoriel : prime de '.$prime.' '.__('credit', 'credits', $prime).' pour construire les fermes.');
+            Tools::addMessage(self::ETAPE_REUSSIE);
         }
         elseif($etape === self::ETAPE_ANALYSE){
             self::preparerPlaneteDeux($joueur);
@@ -697,23 +698,23 @@ class Tuto {
         elseif($etape === self::ETAPE_BOMBARDEMENT){
             $prime = self::primeDe($joueur->prixVaisseau(Vaisseau::BOMBARDIER));
             $joueur->crediter($prime);
-            Tools::addMessage('Tutoriel : prime de '.$prime.' '.__('credit', 'credits', $prime).' pour un Bombardier.');
+            Tools::addMessage(self::ETAPE_REUSSIE);
         }
         elseif($etape === self::ETAPE_REPARATION){
             $prime = self::primeDe(self::coutDeRemiseEnEtat($joueur));
             $joueur->crediter($prime);
-            Tools::addMessage('Tutoriel : prime de '.$prime.' '.__('credit', 'credits', $prime).' pour réparer et renflouer la flotte.');
+            Tools::addMessage(self::ETAPE_REUSSIE);
         }
         elseif($etape === self::ETAPE_ASSASSIN){
             $joueur->crediter(self::PRIME_ASSASSIN);
-            Tools::addMessage('Tutoriel : flotte remise en état, prime de '.self::PRIME_ASSASSIN.' '.__('credit', 'credits', self::PRIME_ASSASSIN).' pour un assassin, un saboteur et leurs transports.');
+            Tools::addMessage('Tutoriel : flotte remise en état.');
         }
         elseif($etape === Joueur::TUTO_END_STEP){
             MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET fin_tuto=? WHERE id=?",Tools::now(),$joueur->id);
             Tools::addMessage('Tutoriel terminé : vous avez appris toutes les mécaniques du jeu. '.strip_tags(self::phraseRevenuParMinute($joueur)));
         }
         else{
-            Tools::addMessage('Tutoriel : étape réussie.');
+            Tools::addMessage(self::ETAPE_REUSSIE);
         }
     }
 
@@ -926,72 +927,72 @@ class Tuto {
 
     private static function texteExplication(Joueur $joueur): string {
         if($joueur->etape_tuto === self::ETAPE_EXPLORATION){
-            return 'Votre vaisseau explore l\'inconnu : ce compteur suit vos trajets en cours.';
+            return 'Votre vaisseau explore. Ce compteur suit vos trajets.';
         }
-        return 'Votre flotte est en route : suivez-la sur la Carte.';
+        return 'Votre flotte est en route. Suivez-la sur la Carte.';
     }
 
     private static function texteAValider(Joueur $joueur): string {
         if($joueur->etape_tuto === self::ETAPE_BONUS){
-            return 'Certaines planètes ont un bonus, visible sur leur fiche : il profite à leur gouverneur.';
+            return 'Certaines planètes ont un bonus. Il profite au gouverneur.';
         }
-        return 'Démolir un bâtiment libère son emplacement et rembourse '.Batiment::REFUND_PERCENT.ESPACE_INSECABLE.'% de son prix.';
+        return 'Démolir libère l\'emplacement. Remboursé à '.Batiment::REFUND_PERCENT.ESPACE_INSECABLE.'%.';
     }
 
     private static function pourquoi(Joueur $joueur): ?string {
         switch($joueur->etape_tuto){
             case 0:
-                return 'Il vous faut une planète : la diplomatie vous l\'offrira.';
+                return 'Il vous faut une planète.';
             case 1:
-                return 'Dans le tutoriel, la diplomatie réussit à coup sûr.';
+                return 'La diplomatie rallie une planète.';
             case self::ETAPE_USINE:
-                return 'L\'usine de vaisseaux légers produira vos premiers vaisseaux.';
+                return 'L\'usine produit vos vaisseaux légers.';
             case self::ETAPE_RECONNAISSANCE:
-                return 'Le vaisseau de reconnaissance explore l\'inconnu.';
+                return 'Il explore l\'inconnu.';
             case self::ETAPE_EXPLORATION:
-                return 'Il revient avec le système voisin qu\'il a trouvé.';
+                return 'Il revient avec ce qu\'il trouve.';
             case self::ETAPE_PREPARATION:
-                return 'La frégate et ses chasseurs vident l\'orbite, la barge débarque les troupes.';
+                return 'Frégate : défense. Barge : troupes.';
             case self::ETAPE_FLOTTE:
-                return 'Une flotte fait voyager ensemble la frégate et la barge.';
+                return 'Une flotte voyage d\'un bloc.';
             case self::ETAPE_ENVOI:
-                return 'À l\'arrivée, le combat contre la flotte pirate part tout seul.';
+                return 'À l\'arrivée, le combat part seul.';
             case self::ETAPE_ASSAUT:
-                return 'Les troupes débarquées tiennent la planète et stoppent sa révolte.';
+                return 'Les troupes tiennent la planète.';
             case self::ETAPE_ANALYSE:
-                return 'La reconnaissance révèle défenses, orbite et gouverneur, sans combattre.';
+                return 'Elle révèle défenses et gouverneur.';
             case self::ETAPE_ORBITE:
-                return 'Les chasseurs seuls suffisent à vider l\'orbite.';
+                return 'Les chasseurs suffisent ici.';
             case self::ETAPE_BOMBARDEMENT:
-                return 'Les gros vaisseaux détruisent le canon, le Bombardier le bouclier.';
+                return 'Canon : gros vaisseaux. Bouclier : Bombardier.';
             case self::ETAPE_REPARATION:
-                return 'Une réparation coûte une part du prix, selon les dégâts.';
+                return 'La réparation coûte selon les dégâts.';
             case self::ETAPE_ASSASSIN:
-                return 'Tant qu\'un gouverneur est en place, la planète ne peut pas être prise.';
+                return 'Un gouverneur bloque la conquête.';
             case self::ETAPE_SABOTAGE:
-                return 'Le bouclier planétaire empêche tout débarquement.';
+                return 'Le bouclier bloque le débarquement.';
             case self::ETAPE_HEROS:
-                return 'Un héros renforce combats et diplomatie sur sa planète.';
+                return 'Il renforce combats et diplomatie.';
             case self::ETAPE_MENACE:
-                return 'Combattre engage vos forces sur place ; Laisser coûte '.Detournement::POURCENT.ESPACE_INSECABLE.'% du revenu pendant '.Detournement::DUREE_HEURES.' h.';
+                return 'Laisser : −'.Detournement::POURCENT.ESPACE_INSECABLE.'% de revenu pendant '.Detournement::DUREE_HEURES.' h.';
             case self::ETAPE_RESTRICTOR:
-                return 'Le Restrictor empêche la flotte battue de s\'enfuir.';
+                return 'La flotte battue ne fuit plus.';
             case self::ETAPE_CONQUETE:
-                return 'Ces planètes sont sans défense : prenez-les avant les Pirates.';
+                return 'Prenez-les avant les Pirates.';
             case self::ETAPE_NOMMER:
-                return 'Un perso présent sur la planète permet de la renommer.';
+                return 'Un perso sur place permet de renommer.';
             case self::ETAPE_FERMES:
-                return 'Chaque ferme rapporte '.Batiment::FERME_INCOME.ESPACE_INSECABLE.'cr/h.';
+                return 'Une ferme : +'.Batiment::FERME_INCOME.ESPACE_INSECABLE.'cr/h.';
         }
         return null;
     }
 
     public static function aidesIcones(): array {
         return array(
-            self::AIDE_CREDITS => 'Crédits : votre monnaie pour bâtir, produire et recruter.',
-            self::AIDE_REVENU => 'Revenu net par heure : chaque planète rapporte '.Batiment::BASE_INCOME.ESPACE_INSECABLE.'cr/h, chaque ferme '.Batiment::FERME_INCOME.' de plus.',
-            self::AIDE_PLANETES => 'Le nombre de planètes que vous gouvernez.',
-            self::AIDE_EN_ROUTE => 'Vos déplacements de vaisseaux en cours.',
+            self::AIDE_CREDITS => 'Crédits : votre monnaie.',
+            self::AIDE_REVENU => 'Revenu par heure. Planète +'.Batiment::BASE_INCOME.', ferme +'.Batiment::FERME_INCOME.'.',
+            self::AIDE_PLANETES => 'Vos planètes.',
+            self::AIDE_EN_ROUTE => 'Vos trajets en cours.',
         );
     }
 
