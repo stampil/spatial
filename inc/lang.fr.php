@@ -57,4 +57,8 @@ return array(
     'restants' => 'restants',
     'decouverte' => 'découverte',
     'decouvertes' => 'découvertes',
+    'million' => 'million',
+    'millions' => 'millions',
+    'milliard' => 'milliard',
+    'milliards' => 'milliards',
 );

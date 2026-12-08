@@ -37,6 +37,7 @@ $mesColonies = $p->gouverneur === $Joueur->id ? Planete::listeGouvernees($Joueur
             <p class="md3-secondary">Système <?= $p->systeme->getNom() ?></p>
         </div>
     </div>
+    <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($p)) ?></p>
     <div class="pastilles">
         <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
         <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>

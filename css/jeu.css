@@ -359,6 +359,11 @@
     text-align: center;
 }
 
+.fiche__description {
+    max-width: 65ch;
+    margin: 0 auto 12px;
+}
+
 .bandeau {
     width: min(100%, 640px);
     aspect-ratio: 16 / 9;

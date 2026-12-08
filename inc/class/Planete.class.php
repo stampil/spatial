@@ -707,8 +707,12 @@ class Planete {
         return null;
     }
 
+    public static function numeroTextureDe(int $id): int {
+        return $id % self::TEXTURES + 1;
+    }
+
     public static function cheminTextureDe(int $id): string {
-        return self::DOSSIER_TEXTURES.'/'.($id % self::TEXTURES + 1).'.jpg';
+        return self::DOSSIER_TEXTURES.'/'.self::numeroTextureDe($id).'.jpg';
     }
 
     public function cheminTexture(): string {
