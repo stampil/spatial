@@ -304,6 +304,34 @@ Minimalist duotone glyph icon, like a symbol from a duotone icon font: exactly t
 | `evenement-bouclier-detruit` | `Wide 16:9 cinematic scene seen from low orbit: a heavy armored bomber with open ventral bay doors releasing a stream of glowing shield-breaker charges onto a planetary energy shield dome, the dome shattering into huge hexagonal fragments of blue light that fall and fade over a dark planet surface, shockwaves rippling across the remaining shield, the bomber's engines glowing, dramatic and realistic, the action in the horizontal middle band.` |
 | `evenement-canon-detruit` | `Wide 16:9 cinematic ground-level view on a planet surface at dusk: a planetary defense cannon emplacement about the size of a large building, a heavy armored turret with twin long barrels on a reinforced concrete and steel base, hit from above by orbital fire, the turret breaking apart in a fireball, barrels twisted and falling, burning debris scattered on the rocky ground, a few small soldiers running for cover give the scale, no spaceship visible, only streaks of fire coming down from the sky, dramatic and realistic, the action in the horizontal middle band.` |
 
+## Technologie et chasseur de primes
+
+9 images pour les paliers technologiques et les deux nouveaux rôles. Les noms « infiltrateur » et « chasseur_primes » attendent ta validation : si un nom change, seul le nom du fichier change.
+
+Portraits (blocs STYLE, DESIGN ORIGINAL et FOND MAGENTA, comme les autres `role-`) :
+
+| Fichier | Prompt |
+|---|---|
+| `role-infiltrateur` | `Waist-up portrait of a sharp-eyed female infiltrator from the year 3046 in her thirties, short dark hair tucked under a close-fitting grey cap, a plain technician's work jacket in muted olive with a fake maintenance badge on the chest, a thin data-tap cable coiled around her wrist and plugged into a small rectangular code-breaker device in her hand, a faint pale blue holographic schematic of a ship hull floating above the device, calm and alert expression, futuristic science-fiction technology, no weapon, no mask, no hood. Three-quarter view. Isolated on a perfectly flat, uniform pure magenta (#FF00FF) background filling the whole image: no room, no scenery, no props, no shadows on the background.` |
+| `role-chasseur_primes` | `Waist-up portrait of a weathered male bounty hunter from the year 3046 in his fifties, grey stubble, a deep scar across the nose, bare head with a short grey crew cut, a long patched duster coat of rust-brown composite fabric over a dented ochre chest plate, a heavy pair of magnetic restraint cuffs hanging from his belt, a compact tracking scanner strapped to his left forearm glowing amber, a coil of capture cable over one shoulder, cold patient stare, futuristic science-fiction technology, no helmet, no visor, no mask, no cape, no jetpack. Three-quarter view. Isolated on a perfectly flat, uniform pure magenta (#FF00FF) background filling the whole image: no room, no scenery, no props, no shadows on the background.` |
+
+Icônes (bloc DUOTONE de la section « Icônes de l'interface », puis bloc FOND MAGENTA, puis le prompt) :
+
+| Fichier | Prompt |
+|---|---|
+| `icone-technologie` | `A square microchip in white with short pins on all four sides, and three dark grey vertical bars of increasing height rising from its center like a level meter.` |
+| `icone-voler` | `A white hand seen from the side reaching in from the left and pinching a dark grey square microchip with short pins, pulling it away, with two short dark grey motion lines behind the hand.` |
+| `icone-capturer` | `A pair of handcuffs: the left cuff in white and the right cuff in dark grey, linked by a short thick chain of three bold links, both cuffs closed.` |
+
+Événements (fonds plein cadre, 16:9, blocs STYLE et DESIGN ORIGINAL, sans magenta ni emblème) :
+
+| Fichier | Prompt |
+|---|---|
+| `evenement-palier` | `Wide 16:9 cinematic scene of a technological breakthrough: inside a vast research hall of an orbital station, engineers in worn grey work suits gathered around a large table projecting a glowing pale blue hologram of a new heavy warship hull, scaffolding and test rigs in the background, a large window showing a planet below, warm work lights mixed with the cold glow of the hologram, hopeful and realistic, the action in the horizontal middle band.` |
+| `evenement-vol-technologie` | `Wide 16:9 cinematic scene of a technology theft at night: inside a dim research archive of an enemy station, a lone infiltrator in a plain olive technician's jacket kneeling at an open server cabinet, a thin cable plugged into it and into a small code-breaker device, a stream of pale blue holographic blueprints of a warship being copied into the device, red alarm light just starting to blink in the corridor behind her, tense and realistic, the action in the horizontal middle band.` |
+| `evenement-capture` | `Wide 16:9 cinematic scene of a bounty hunter's capture: on the boarding ramp of a rugged small transport ship parked in a dusty colony spaceport at dusk, a weathered bounty hunter in a patched rust-brown duster coat leads a captured enemy agent whose wrists are locked in heavy magnetic restraint cuffs, curious dockworkers watching from a distance, cargo containers and floodlights, gritty and realistic, the action in the horizontal middle band.` |
+| `evenement-sabotage-technologie` | `Wide 16:9 cinematic scene of a research center sabotaged: inside a high-tech research hall, rows of server racks and a large holographic design table burning and sparking after an explosion, a shattered hologram of a warship hull flickering out, smoke filling the room, emergency lights flashing red, a few technicians running out with fire extinguishers, nobody hurt in view, dramatic and realistic, the action in the horizontal middle band.` |
+
 ## Illustrations de la frise de l'accueil : `univers-<clé>` (sans magenta, 16:9, blocs STYLE et DESIGN ORIGINAL seulement)
 
 Rangées dans `img/univers/<clé>.jpg`. Les époques spatiales de la frise reprennent des images existantes (page-connection, evenement-decouverte, camp-*, combat), et l'époque Eckume reprend la cité-forteresse du site 2099.
