@@ -2,25 +2,18 @@
 
 ## À faire
 
-1. Constat en jouant (08/12) : moins d'une heure après la fin du tuto, l'IA pirate attaque pour reprendre sa planète de départ ; la garnison d'une troupe laissée par le tuto meurt en la repoussant et la planète redevient neutre.
-   « go pour tout » (08/12) : on protège le secteur du tuto pendant un temps après la fin, en plus de la garnison que laisse désormais la conquête recyclée.
-   Question : combien de temps ?
-
-2. « pour chaque planete tu lui fait une description, une partie qui bouge pas suivant son skin, mais qui en fonction de la taille généré , doit avoir des texte dynamique pour la décrire, et avec une taille de population coherente, les meme skin de planete par le modulo quand elle reviennet doivent avec des description differente, excepté pour leur composition... donc faut un générateur de description suivant plusieurs parametre dont la texture et la taille générée, integre cette description au design, » (08/12)
+1. « pour chaque planete tu lui fait une description, une partie qui bouge pas suivant son skin, mais qui en fonction de la taille généré , doit avoir des texte dynamique pour la décrire, et avec une taille de population coherente, les meme skin de planete par le modulo quand elle reviennet doivent avec des description differente, excepté pour leur composition... donc faut un générateur de description suivant plusieurs parametre dont la texture et la taille générée, integre cette description au design, » (08/12)
+   « go pour tout en recommandé », « item 2 oui population et faune seulement descriptive » (08/12)
    Compris : un générateur de description de planète.
-   - Partie fixe par texture (165 textures, choisies par id modulo 165) : la composition (surface, climat, ressources), écrite une fois pour chaque texture à partir de son prompt d'image.
-   - Partie dynamique : selon la taille générée (emplacements 1 à 16) et des tirages déterminés par l'id de la planète, des phrases variées (relief, histoire, ambiance) et une population cohérente avec la taille et la composition (un monde glacé ou toxique peuplé moins qu'un monde tempéré). Deux planètes au même skin n'ont donc pas la même description, sauf la composition.
-   - Affichée sur la fiche planète, sous le nom, dans le design existant.
-   Questions :
-   - La population est-elle seulement descriptive, ou doit-elle jouer (revenu, troupes, révolte) ?
-   - Je rédige les 165 compositions depuis les prompts d'image : je t'en montre d'abord 5 pour valider le ton et la longueur ?
-   - Aussi sur la fiche de planète de la carte, ou seulement sur la fiche planète ?
+   - Partie fixe par texture (165 textures, choisies par id modulo 165) : la composition (surface, climat, ressources). Les fichiers de img/texture ont été mélangés le 27/11 : les numéros des prompts ne correspondent plus aux fichiers, donc chaque composition s'écrit en regardant la texture elle-même.
+   - Partie dynamique : selon la taille générée (emplacements 1 à 16) et des tirages déterminés par l'id de la planète, des phrases variées (taille, relief, histoire) et une population et une faune cohérentes avec la taille et la composition (un monde glacé ou toxique peuplé moins qu'un monde tempéré). Population et faune sont seulement descriptives, elles ne jouent pas. Deux planètes au même skin n'ont donc pas la même description, sauf la composition.
+   - Affichée sur la fiche planète seulement, sous le nom, dans le design existant.
+   - Fait : le générateur, l'affichage sur la fiche et les compositions des textures 1 à 5 (hors commit : une planète d'une autre texture n'a pas encore de composition).
+   - Reste : les compositions des textures 6 à 165, après validation des exemples.
 
 ## Questions en suspens
 
-- Item 1 : durée de la protection du secteur après le tuto.
-- Prix de recrutement de l'Infiltrateur : valeur posée par moi, 150 cr (comme le Saboteur). D'accord, ou quel prix ?
-- Item 2 : les trois questions ci-dessus.
+- Item 1 : ton, longueur et chiffres de population des exemples (textures 1 à 5).
 
 ## Mis en pause
 
