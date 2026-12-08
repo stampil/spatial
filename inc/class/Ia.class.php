@@ -169,7 +169,7 @@ class Ia {
         $restants = $bataille['survivants'][Combat::ATTAQUANT][Vaisseau::CHASSEUR];
         if($bataille['vainqueur'] !== Combat::ATTAQUANT || $restants === 0){
             $defenseur->crediter($bataille['epaves']);
-            Tools::addInfoPour($defenseur->id, 'Attaque repoussée', $bataille['bilan'], Combat::ILLUSTRATION_SPATIALE, $defenseur->id_camp);
+            Tools::addInfoPour($defenseur->id, 'Attaque repoussée', $bataille['bilan'], Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $defenseur->id_camp);
             return;
         }
         list($bouclier, $canon) = Combat::infliger(Combat::forceTotale($bataille['survivants'][Combat::ATTAQUANT]), $cible->bouclier, $cible->canon);

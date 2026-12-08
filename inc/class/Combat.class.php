@@ -16,6 +16,7 @@ class Combat {
     const ILLUSTRATION_TERRESTRE = 'combat-terrestre';
     const ILLUSTRATION_BOUCLIER_DETRUIT = 'evenement-bouclier-detruit';
     const ILLUSTRATION_CANON_DETRUIT = 'evenement-canon-detruit';
+    const ILLUSTRATION_ATTAQUE_REPOUSSEE = 'evenement-attaque-repoussee';
     const RETRAITE_PERTES_POURCENT = 55;
     const ISSUE_VICTOIRE = 'victoire';
     const ISSUE_DEFAITE = 'defaite';
