@@ -26,6 +26,11 @@ class Perso {
     const ROLE_HEROS = 'heros';
     const ROLE_ASSASSIN = 'assassin';
     const ROLE_SABOTEUR = 'saboteur';
+    const ROLE_INFILTRATEUR = 'infiltrateur';
+    const ROLE_CHASSEUR = 'chasseur_primes';
+    const CAMPS_CHASSEURS = array(Camp::EMPIRE, Camp::PIRATES);
+    const ILLUSTRATION_CAPTURE = 'evenement-capture';
+    const CIBLE_AGENT = 'agent';
     const ROLE_JOUEUR = 'joueur';
     const JOUEUR = array('nom' => 'Joueur', 'icone' => 'heros', 'visuel' => self::ROLE_DIPLOMATE);
     const POLYVALENTS = array(self::ROLE_JOUEUR, self::ROLE_HEROS);
@@ -36,6 +41,8 @@ class Perso {
         self::ROLE_HEROS => array('nom' => 'Héros', 'icone' => 'heros', 'prix' => 300),
         self::ROLE_ASSASSIN => array('nom' => 'Assassin', 'icone' => 'assassin', 'prix' => 200),
         self::ROLE_SABOTEUR => array('nom' => 'Saboteur', 'icone' => 'saboter', 'prix' => 150),
+        self::ROLE_INFILTRATEUR => array('nom' => 'Infiltrateur', 'icone' => 'voler', 'prix' => 150, 'camps' => Technologie::CAMPS_VOLEURS),
+        self::ROLE_CHASSEUR => array('nom' => 'Chasseur de primes', 'icone' => 'capturer', 'prix' => 200, 'camps' => self::CAMPS_CHASSEURS),
     );
     const PRENOMS = array('Aldric', 'Maëlle', 'Soren', 'Ysolde', 'Corentin', 'Naëlle', 'Matthias', 'Liora', 'Evander', 'Thaïs', 'Kaelen', 'Ondine',
         'Raphaël', 'Isaure', 'Dorian', 'Mirelle', 'Tancrède', 'Séléné', 'Lazare', 'Anouk', 'Baptiste', 'Cassia', 'Gaspard', 'Elowen',
@@ -218,6 +225,10 @@ class Perso {
         return in_array($this->role, self::POLYVALENTS, true);
     }
 
+    public static function recrutable(string $role, int $idCamp): bool {
+        return !isset(self::ROLES[$role]['camps']) || in_array($idCamp, self::ROLES[$role]['camps'], true);
+    }
+
     public function peut(string $role): bool {
         return $this->role === $role || $this->polyvalent();
     }
@@ -310,9 +321,114 @@ class Perso {
         return null;
     }
 
-    public function chanceSabotage(Planete $planete): int {
-        $chance = self::SABOTAGE_BASE_PERCENT + intdiv(self::ASSASSINAT_PER_STAR_PERCENT * $this->etoiles(self::CARACTERISTIQUE_FORCE, self::ROLE_SABOTEUR), self::DEMIS_PAR_ETOILE) - $planete->penaliteOrbite();
+    private function chanceMission(Planete $planete, string $role): int {
+        $chance = self::SABOTAGE_BASE_PERCENT + intdiv(self::ASSASSINAT_PER_STAR_PERCENT * $this->etoiles(self::CARACTERISTIQUE_FORCE, $role), self::DEMIS_PAR_ETOILE) - $planete->penaliteOrbite();
         return max(self::ASSASSINAT_MIN_PERCENT, min($chance, self::ASSASSINAT_MAX_PERCENT));
+    }
+
+    public function chanceSabotage(Planete $planete): int {
+        return $this->chanceMission($planete, self::ROLE_SABOTEUR);
+    }
+
+    public function chanceVol(Planete $planete): int {
+        return $this->chanceMission($planete, self::ROLE_INFILTRATEUR);
+    }
+
+    public function volPossible(Planete $planete): bool {
+        if(Tuto::volScripte($this->joueur, $planete)){
+            return true;
+        }
+        if($planete->gouverneur === 0 || $planete->gouverneur === $this->joueur->id){
+            return false;
+        }
+        $gouverneur = new Joueur($planete->gouverneur);
+        return $gouverneur->id_camp !== $this->joueur->id_camp && $gouverneur->palier > $this->joueur->palier;
+    }
+
+    public function voler(): ?string {
+        $erreur = $this->verifierEspion(self::ROLE_INFILTRATEUR);
+        if($erreur !== null){
+            return $erreur;
+        }
+        if(!Technologie::vole($this->joueur)){
+            return 'Votre camp achète ses paliers à l\'académie.';
+        }
+        if($this->joueur->palier >= Technologie::PALIER_MAX){
+            return 'Vous avez déjà le dernier palier.';
+        }
+        $planete = new Planete($this->sur_planete->id);
+        if(!$this->volPossible($planete)){
+            return 'Le gouverneur de cette planète n\'a pas le palier '.($this->joueur->palier + 1).'.';
+        }
+        if(!$this->reussit($this->chanceVol($planete))){
+            $this->fail();
+            return null;
+        }
+        Technologie::monter($this->joueur);
+        Tools::addInfo('Vol de technologie', $this->nom.' a volé les plans du palier '.$this->joueur->palier.' sur '.$planete->nom.' : '.Technologie::debloques($this->joueur->palier).'.', Technologie::ILLUSTRATION_VOL, $this->joueur->id_camp);
+        return null;
+    }
+
+    public static function primeDe(Perso $cible): int {
+        return self::ROLES[$cible->role === self::ROLE_JOUEUR ? self::ROLE_HEROS : $cible->role]['prix'];
+    }
+
+    public function capturer(Perso $cible): ?string {
+        $erreur = $this->verifierChasseur();
+        if($erreur !== null){
+            return $erreur;
+        }
+        if($cible->joueur->id === $this->joueur->id){
+            return 'Impossible de viser un perso de votre camp.';
+        }
+        if($cible->sur_planete->id !== $this->sur_planete->id || $cible->arrivee !== null){
+            return "La cible n'est pas sur cette planète.";
+        }
+        if($cible->fin_mort !== null || $cible->isImprisoned()){
+            return 'La cible est déjà hors de combat.';
+        }
+        $prime = self::primeDe($cible);
+        if(!$this->joueur->payer($prime)){
+            return 'Crédits insuffisants : la prime coûte '.$prime.ESPACE_INSECABLE.'cr.';
+        }
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0 WHERE id=? AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
+        $this->bdd->query($query,Tools::nowPlus(self::RESPAWN_SECONDS),$cible->id,Tools::now());
+        if($this->bdd->lastRowCount !== 1){
+            $this->joueur->crediter($prime);
+            return 'La cible a changé de situation : recommencez.';
+        }
+        $duree = intdiv(self::RESPAWN_SECONDS, self::SECONDS_PER_MINUTE).ESPACE_INSECABLE.'min';
+        Tools::addInfo('Capture', $this->nom.' a capturé '.$cible->nom.' de '.$cible->joueur->nom.' : prison '.$duree.'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
+        Tools::addInfoPour($cible->joueur->id, 'Perso capturé', $cible->nom.' a été capturé par un chasseur de primes sur '.$this->sur_planete->nom.' : prison '.$duree.'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
+        return null;
+    }
+
+    public function capturerAgent(): ?string {
+        $erreur = $this->verifierChasseur();
+        if($erreur !== null){
+            return $erreur;
+        }
+        if($this->joueur->tuto_agent !== $this->sur_planete->id){
+            return 'Aucun agent ennemi sur cette planète.';
+        }
+        $prime = self::ROLES[self::ROLE_INFILTRATEUR]['prix'];
+        if(!$this->joueur->payer($prime)){
+            return 'Crédits insuffisants : la prime coûte '.$prime.ESPACE_INSECABLE.'cr.';
+        }
+        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET tuto_agent=NULL WHERE id=? AND tuto_agent=?",$this->joueur->id,$this->sur_planete->id);
+        Tools::addInfo('Capture', $this->nom.' a capturé l\'infiltrateur ennemi : prison '.intdiv(self::RESPAWN_SECONDS, self::SECONDS_PER_MINUTE).ESPACE_INSECABLE.'min.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
+        return null;
+    }
+
+    private function verifierChasseur(): ?string {
+        $erreur = $this->verifierEspion(self::ROLE_CHASSEUR);
+        if($erreur !== null){
+            return $erreur;
+        }
+        if(!in_array($this->joueur->id_camp, self::CAMPS_CHASSEURS, true)){
+            return 'Votre camp n\'engage pas de chasseur de primes.';
+        }
+        return null;
     }
 
     public function chanceSabotageBouclier(Planete $planete): int {

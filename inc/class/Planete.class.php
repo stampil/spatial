@@ -616,6 +616,9 @@ class Planete {
         if(!isset(Perso::ROLES[$role])){
             return 'Rôle inconnu.';
         }
+        if(!Perso::recrutable($role, $joueur->id_camp)){
+            return 'Ce rôle ne se recrute pas dans votre camp.';
+        }
         if($this->gouverneur !== $joueur->id){
             return 'Vous ne gouvernez pas cette planète.';
         }

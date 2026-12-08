@@ -26,7 +26,7 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
             <?= Vue::basculeIcone('embarquer', 'embarquer', 'Embarquer', false, 'md3-button--tonal md3-button--plus', ' data-tuto="embarquer embarquer-'.$vaisseau->type.' '.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'"') ?>
             <?php } ?>
             <?php if(array_sum($embarques) > 0){ ?>
-            <?= Vue::basculeIcone('debarquer', 'decharger', 'Débarquer', false, 'md3-button--tonal md3-button--moins', ' data-tuto="decharger"') ?>
+            <?= Vue::basculeIcone('debarquer', 'decharger', 'Débarquer', false, 'md3-button--tonal md3-button--moins', ' data-tuto="decharger '.Tuto::CLE_DECHARGER_VAISSEAU.$vaisseau->id.'"') ?>
             <?php } ?>
             <?= Vue::basculeIcone('renommer', 'renommer', 'Renommer', false, 'md3-button--tonal') ?>
         </div>

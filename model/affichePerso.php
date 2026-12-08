@@ -130,6 +130,47 @@ if($o->canAct()){
 <?php
         }
     }
+    if($o->peut(Perso::ROLE_INFILTRATEUR) && Technologie::vole($Joueur) && $Joueur->palier < Technologie::PALIER_MAX && $o->volPossible($lieu)){
+        $actions++;
+?>
+<form class="action" method="POST" action="?p=voler">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('voler', 'Voler le palier '.($Joueur->palier + 1), false, '', ' data-tuto="'.Tuto::CLE_VOLER.'"') ?>
+    <span class="md3-secondary">Palier <?= $Joueur->palier + 1 ?> · réussite <?= $o->chanceVol($lieu) ?>&nbsp;%, échec : prison ou mort</span>
+</form>
+<?php
+    }
+    if($o->peut(Perso::ROLE_CHASSEUR) && in_array($Joueur->id_camp, Perso::CAMPS_CHASSEURS, true)){
+        if($Joueur->tuto_agent === $lieu->id){
+            $actions++;
+?>
+<form class="action" method="POST" action="?p=capturer">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <input type="hidden" name="cible" value="<?= Perso::CIBLE_AGENT ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('capturer', 'Capturer', false, '', ' data-tuto="'.Tuto::CLE_CAPTURER.'"') ?>
+    <span class="md3-secondary">Infiltrateur ennemi · prime <?= Perso::ROLES[Perso::ROLE_INFILTRATEUR]['prix'] ?>&nbsp;cr</span>
+</form>
+<?php
+        }
+        foreach(Perso::ennemis($Joueur, $planete) as $ligneCible){
+            $cible = new Perso($ligneCible->id);
+            if($cible->isImprisoned()){
+                continue;
+            }
+            $actions++;
+?>
+<form class="action" method="POST" action="?p=capturer">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <input type="hidden" name="cible" value="<?= $cible->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('capturer', 'Capturer') ?>
+    <span class="md3-secondary"><?= $cible->getNom() ?> de <?= htmlspecialchars($cible->joueur->nom) ?> · prime <?= Perso::primeDe($cible) ?>&nbsp;cr, capture sûre</span>
+</form>
+<?php
+        }
+    }
     if($o->peut(Perso::ROLE_DIPLOMATE) && $planete->gouverneur === 0){
         $actions++;
 ?>

@@ -40,7 +40,7 @@ foreach($flottes as $ligne){
                     </form>
                     <?php } ?>
                     <?= Vue::lienMenu('?p=carte&systeme='.$planete->id_systeme, 'carte', 'Voir sur la carte') ?>
-                    <?= Vue::entreeMenu('button', 'ajouter', 'Modifier la flotte', ' data-bascule="composer" aria-expanded="false"') ?>
+                    <?= Vue::entreeMenu('button', 'ajouter', 'Modifier la flotte', ' data-bascule="composer" aria-expanded="false" data-tuto="'.Tuto::CLE_MODIFIER_FLOTTE.$flotte->id.'"') ?>
                     <?= Vue::entreeMenu('button', 'renommer', 'Renommer la flotte', ' data-bascule="renommer" aria-expanded="false"') ?>
                     <form method="POST" action="?p=gererFlotte">
                         <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
@@ -69,11 +69,11 @@ foreach($flottes as $ligne){
                 ?>
                 <label class="ligne-jeu">
                     <span class="ligne-jeu__info"><?= Vue::visuelVaisseau($candidat['vaisseau']->type, $Joueur->id_camp, array('vie' => Vaisseau::vie($candidat['vaisseau']), 'maximum' => Vaisseau::vieMax($candidat['vaisseau']->type))) ?><?= htmlspecialchars($candidat['vaisseau']->nom) ?></span>
-                    <input type="checkbox" name="vaisseau[]" value="<?= $candidat['vaisseau']->id ?>"<?= $candidat['membre'] ? ' checked' : '' ?> />
+                    <input type="checkbox" name="vaisseau[]" value="<?= $candidat['vaisseau']->id ?>" data-tuto="<?= Tuto::CLE_CASE_VAISSEAU.$candidat['vaisseau']->id ?>"<?= $candidat['membre'] ? ' checked data-tuto-decocher' : '' ?> />
                 </label>
                 <?php } ?>
                 <div class="ligne-jeu">
-                    <?= Vue::boutonIcone('valider', 'Valider la flotte', false, 'md3-button--tonal') ?>
+                    <?= Vue::boutonIcone('valider', 'Valider la flotte', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_VALIDER_FLOTTE.$flotte->id.'"') ?>
                 </div>
             </form>
         </div>

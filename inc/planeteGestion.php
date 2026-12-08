@@ -69,8 +69,19 @@ $blocus = $planete->sousBlocus();
 <?php if($planete->nombre(Batiment::ACADEMIE) > 0){ ?>
 <section class="panneau" id="academie">
     <h2 class="panneau__titre"><?= Icone::html('academie') ?>Académie<?= Vue::boutonRepli('academie') ?></h2>
+    <div class="ligne-jeu">
+        <span class="ligne-jeu__info"><?= Icone::html('technologie') ?>Palier <?= $Joueur->palier ?></span>
+        <?php if(Technologie::achete($Joueur) && $Joueur->palier < Technologie::PALIER_MAX){ ?>
+        <form class="action" method="POST" action="?p=acheterPalier">
+            <input type="hidden" name="planete" value="<?= $planete->id ?>" />
+            <?= csrfField() ?>
+            <?= Vue::boutonIcone('technologie', 'Acheter le palier '.($Joueur->palier + 1), false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_ACHETER_PALIER.'"') ?>
+            <span class="md3-secondary"><?= Technologie::prixDuSuivant($Joueur) ?>&nbsp;cr · <?= Technologie::debloques($Joueur->palier + 1) ?></span>
+        </form>
+        <?php } ?>
+    </div>
     <div class="tuiles">
-    <?php foreach(Perso::ROLES as $role => $infosRole){ ?>
+    <?php foreach(Perso::ROLES as $role => $infosRole){ if(!Perso::recrutable($role, $Joueur->id_camp)){ continue; } ?>
     <div class="tuile">
         <div class="ligne-jeu__info">
             <?= Vue::visuel('role', $role, $infosRole['icone']) ?>
@@ -119,6 +130,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
             <?= Vue::visuelVaisseau($type, $Joueur->id_camp) ?>
             <div>
                 <strong><?= $infos['nom'] ?></strong> × <?= $stock[$type] ?? 0 ?> en stock<br>
+                <?php if(Technologie::palierRequis($type) > $Joueur->palier){ ?><span class="md3-secondary">Palier <?= Technologie::palierRequis($type) ?> requis</span><br><?php } ?>
                 <span class="md3-secondary"><?= $Joueur->prixVaisseau($type) ?>&nbsp;cr · <?= gmdate('i:s', Tuto::vaisseauxDeDemo($Joueur, $type) > 0 ? Tuto::accelerer($planete->dureeProduction($infos['duree'])) : $planete->dureeProduction($infos['duree'])) ?></span>
             </div>
         </div>
@@ -126,7 +138,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
             <input type="hidden" name="type" value="<?= $type ?>" />
             <?= csrfField() ?>
-            <?php $maximum = $blocus ? 0 : intdiv($Joueur->credits, $Joueur->prixVaisseau($type)); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_PRODUIRE.$type); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
+            <?php $palierManquant = Technologie::palierRequis($type) > $Joueur->palier; $maximum = $blocus || $palierManquant ? 0 : intdiv($Joueur->credits, $Joueur->prixVaisseau($type)); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_PRODUIRE.$type); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
             <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à produire : '.$infos['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_PRODUIRE.$type.'"') ?>
             <?= Vue::boutonIcone('produire', 'Produire', false, 'md3-button--tonal', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_PRODUIRE.$type.'"') ?>
         </form>

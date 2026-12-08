@@ -15,6 +15,7 @@ class Vaisseau {
     const BARGE = 'barge';
     const TROUPE = 'troupe_assaut';
     const RESTRICTOR = 'restrictor';
+    const CAPITAL = 'capital';
     const BOMBARDIER = 'bombardier';
     const DESTINATION_EXPLORATION = 'explorer';
     const EXPLORATION_SECONDES = 900;
@@ -703,6 +704,9 @@ class Vaisseau {
         }
         if($planete->sousBlocus()){
             return 'Planète sous blocus : aucune unité ne peut être produite.';
+        }
+        if(Technologie::palierRequis($type) > $joueur->palier){
+            return 'Palier '.Technologie::palierRequis($type).' requis.';
         }
         $prix = $joueur->prixVaisseau($type);
         if($joueur->credits < $nombre * $prix){

@@ -22,10 +22,12 @@ class Joueur {
     public ?string $raid_maj;
     public bool $aide_icones_masquee;
     public int $tuto_explication_lue;
+    public int $palier;
+    public ?int $tuto_agent;
 
     public string $IPs;
     
-    const TUTO_END_STEP = 23;
+    const TUTO_END_STEP = 25;
     const JETON_OCTETS = 32;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
     const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente');
@@ -78,7 +80,7 @@ class Joueur {
     }
 
     private static function remettreAuDepart(int $id): void{
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0, tuto_aneantie=0 WHERE id=?",self::$credits_depart,$id);
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0, tuto_aneantie=0, palier=?, tuto_agent=NULL WHERE id=?",self::$credits_depart,Technologie::PALIER_DEPART,$id);
         self::demarrer(new Joueur($id));
     }
 
@@ -148,6 +150,8 @@ class Joueur {
         $this->raid_maj = $ret[0]->raid_maj;
         $this->aide_icones_masquee = (bool) $ret[0]->aide_icones_masquee;
         $this->tuto_explication_lue = (int) $ret[0]->tuto_explication_lue;
+        $this->palier = (int) $ret[0]->palier;
+        $this->tuto_agent = $ret[0]->tuto_agent === null ? null : (int) $ret[0]->tuto_agent;
         $this->creato = $ret[0]->creato;
         $this->lastco = $ret[0]->lastco;
 

@@ -12,7 +12,10 @@
     const DIRECTION_COLONNE = 'column';
     // The arrow is rotated around its centre: this offset puts its tip on the right edge of the rail entry.
     const DECALAGE_LATERAL = 8;
-    const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input';
+    const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, [data-tuto-decocher], #carte-retour';
+    const ATTRIBUT_A_DECOCHER = 'data-tuto-decocher';
+    const ATTRIBUT_DEPLIE = 'aria-expanded';
+    const DEPLIE = 'true';
     // The arrow bounces along its axis: the gap keeps the bubble clear of its tail.
     const ECART_BULLE = 12;
     const MARGE_BULLE = 8;
@@ -48,8 +51,8 @@
         return Number(noeud.value) >= Math.min(Number(page.dataset.tutoRequis), Number(noeud.max));
     }
 
-    function dejaCochee(noeud) {
-        return noeud.type === 'checkbox' && noeud.checked;
+    function caseReglee(noeud) {
+        return noeud.type === 'checkbox' && noeud.checked !== noeud.hasAttribute(ATTRIBUT_A_DECOCHER);
     }
 
     function champAvantLeBouton(bouton) {
@@ -62,7 +65,7 @@
 
     function premierVisible(selecteurs) {
         for (const selecteur of selecteurs) {
-            const trouve = [].slice.call(document.querySelectorAll(selecteur)).find((noeud) => visible(noeud) && !nombreAtteint(noeud) && !dejaCochee(noeud));
+            const trouve = [].slice.call(document.querySelectorAll(selecteur)).find((noeud) => visible(noeud) && !nombreAtteint(noeud) && !caseReglee(noeud));
             if (!trouve) {
                 continue;
             }
@@ -90,7 +93,9 @@
     function ouvrirLesMenus(cles) {
         cles.forEach((cle) => {
             document.querySelectorAll('details:not([open]) [data-tuto~="' + cle + '"]').forEach((noeud) => {
-                noeud.closest('details').open = true;
+                if (noeud.getAttribute(ATTRIBUT_DEPLIE) !== DEPLIE) {
+                    noeud.closest('details').open = true;
+                }
             });
         });
     }
@@ -395,6 +400,8 @@
         window.requestAnimationFrame(suivre);
     });
     document.addEventListener('input', reevaluer);
+    // A form the browser refuses to send (empty required field) never reloads the page.
+    document.addEventListener('invalid', relancer, true);
     document.addEventListener('page-rafraichie', relancer);
     document.addEventListener('sante-verifier', relancer);
     window.addEventListener('load', placer);
