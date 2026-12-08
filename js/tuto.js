@@ -16,11 +16,16 @@
     const CLASSE_BULLE_FLOTTANTE = 'tuto-bulle--flottante';
     const LIBELLE_SUIVANT = 'Suivant';
     const LIBELLE_COMPRIS = 'Compris';
+    const SELECTEUR_FORMULAIRES_ACTION = 'main.md3-page form[method="POST"]:not([data-navigation])';
+    const SELECTEUR_HORS_VERROU = '.tuto-bulle, .tuto-icones';
+    const SELECTEUR_LIENS_ORDRE = 'main.md3-page a[href*="ordre="]';
+    const CLASSE_GRISE = 'tuto-grise';
+    const CLE_INDICE_ICONE = 'tutoIndiceIcone';
     let fleche = null;
     let cible = null;
     let bulle = null;
     let bulleIcone = null;
-    let indiceIcone = 0;
+    let indiceIcone = lireIndiceIcone();
     let derniereCible = null;
     let attenteRafraichissement = false;
     let miseAJourPrevue = false;
@@ -170,6 +175,22 @@
         placerBulle(false, sousLaCible);
     }
 
+    function lireIndiceIcone() {
+        try {
+            return Number(sessionStorage.getItem(CLE_INDICE_ICONE)) || 0;
+        } catch (erreur) {
+            return 0;
+        }
+    }
+
+    function memoriserIndiceIcone() {
+        try {
+            sessionStorage.setItem(CLE_INDICE_ICONE, String(indiceIcone));
+        } catch (erreur) {
+            return;
+        }
+    }
+
     function iconesAMontrer() {
         const page = document.querySelector('main.md3-page');
         if (!page || !page.hasAttribute('data-tuto-icones')) {
@@ -192,11 +213,14 @@
         bouton.className = 'md3-button md3-button--tonal';
         bouton.textContent = derniere ? LIBELLE_COMPRIS : LIBELLE_SUIVANT;
         bouton.addEventListener('click', () => {
-            indiceIcone++;
             if (derniere) {
+                indiceIcone = 0;
+                memoriserIndiceIcone();
                 document.querySelector('.tuto-icones').requestSubmit();
                 return;
             }
+            indiceIcone++;
+            memoriserIndiceIcone();
             afficher();
         });
         actions.appendChild(bouton);
@@ -220,8 +244,35 @@
         bulleIcone = null;
     }
 
+    function porteUneCle(noeud, cles) {
+        return (noeud.getAttribute('data-tuto') || '').split(' ').some((cle) => cles.includes(cle));
+    }
+
+    function griserHorsEtape() {
+        const page = document.querySelector('main.md3-page');
+        const cles = page && page.dataset.tutoCible ? page.dataset.tutoCible.split(' ') : [];
+        document.querySelectorAll(SELECTEUR_FORMULAIRES_ACTION).forEach((formulaire) => {
+            const elements = [].slice.call(formulaire.elements);
+            if (formulaire.closest(SELECTEUR_HORS_VERROU) || elements.some((element) => porteUneCle(element, cles))) {
+                return;
+            }
+            elements.forEach((element) => {
+                if (element.type === 'submit' && !element.disabled) {
+                    element.disabled = true;
+                }
+            });
+        });
+        document.querySelectorAll(SELECTEUR_LIENS_ORDRE).forEach((lien) => {
+            if (!porteUneCle(lien, cles) && !lien.classList.contains(CLASSE_GRISE)) {
+                lien.classList.add(CLASSE_GRISE);
+                lien.setAttribute('aria-disabled', 'true');
+            }
+        });
+    }
+
     function afficher() {
         retirer();
+        griserHorsEtape();
         if (attenteRafraichissement) {
             return;
         }

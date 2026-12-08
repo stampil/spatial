@@ -5,10 +5,10 @@ if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
 $planete = new Planete((int) ($_POST['planete'] ?? 0));
 $action = giveInputString($_POST, 'action');
 
-if($action === 'debarquer'){
+if($action === Combat::ACTION_DEBARQUER){
     $erreur = Combat::debarquer($Joueur, $planete);
 }
-elseif($action === 'bombarder'){
+elseif($action === Combat::ACTION_BOMBARDER){
     $erreur = Combat::bombarder($Joueur, $planete);
 }
 else{

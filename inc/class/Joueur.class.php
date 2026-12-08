@@ -252,8 +252,11 @@ class Joueur {
         Planete::regenererDefenses();
         Planete::terminerReparationsDefense($this);
         $this->updateCredits();
-        foreach(Planete::listeGouvernees($this->id) as $ligne){
-            (new Planete($ligne->id))->updateRevolte();
+        Tuto::garantirCredits($this);
+        if(!$this->enTuto()){
+            foreach(Planete::listeGouvernees($this->id) as $ligne){
+                (new Planete($ligne->id))->updateRevolte();
+            }
         }
         Planete::resoudreConstructions($this);
         Vaisseau::resolveProduction($this);

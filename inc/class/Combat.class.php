@@ -10,6 +10,8 @@ class Combat {
     const EPAVE_VAISSEAU_POURCENT = 50;
     const ESCADRE = array('chasseur', 'fregate', 'bombardier', 'capital', 'restrictor');
     const BONUS_CHASSEUR_CAPITAL_POURCENT = 100;
+    const ACTION_DEBARQUER = 'debarquer';
+    const ACTION_BOMBARDER = 'bombarder';
     const ILLUSTRATION_SPATIALE = 'combat';
     const ILLUSTRATION_TERRESTRE = 'combat-terrestre';
     const ILLUSTRATION_BOUCLIER_DETRUIT = 'evenement-bouclier-detruit';

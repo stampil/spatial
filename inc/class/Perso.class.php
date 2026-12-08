@@ -271,7 +271,7 @@ class Perso {
         if($cible->fin_mort !== null){
             return 'La cible est déjà morte.';
         }
-        if(random_int(1, self::MAX_PERCENT) > $this->chanceAssassinat($cible)){
+        if(!$this->reussit($this->chanceAssassinat($cible))){
             $this->fail();
             return null;
         }
@@ -298,7 +298,7 @@ class Perso {
         if($planete->pnj_endurance === null){
             return "Cette planète n'a pas de gouverneur.";
         }
-        if(random_int(1, self::MAX_PERCENT) > $this->chanceAssassinatGouverneur($planete)){
+        if(!$this->reussit($this->chanceAssassinatGouverneur($planete))){
             $this->fail();
             return null;
         }
@@ -342,7 +342,7 @@ class Perso {
 
     private function terminerSabotageBouclier(): void {
         $planete = new Planete($this->sur_planete->id);
-        if(random_int(1, self::MAX_PERCENT) > $this->chanceSabotageBouclier($planete)){
+        if(!$this->reussit($this->chanceSabotageBouclier($planete))){
             $this->fail();
             return;
         }
@@ -367,7 +367,7 @@ class Perso {
         if($planete->nombre($batiment) < 1){
             return "Ce bâtiment n'existe pas sur cette planète.";
         }
-        if(random_int(1, self::MAX_PERCENT) > $this->chanceSabotage($planete)){
+        if(!$this->reussit($this->chanceSabotage($planete))){
             $this->fail();
             return null;
         }
@@ -378,6 +378,10 @@ class Perso {
         $illustration = $batiment === Batiment::CANON_ORBITAL ? self::ILLUSTRATION_SABOTAGE_CANON : self::ILLUSTRATION_SABOTAGE;
         Tools::addInfo('Sabotage réussi', $this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nom.'.', $illustration, $this->joueur->id_camp);
         return null;
+    }
+
+    private function reussit(int $chance): bool {
+        return $this->joueur->enTuto() || random_int(1, self::MAX_PERCENT) <= $chance;
     }
 
     private function verifierEspion(string $role): ?string {

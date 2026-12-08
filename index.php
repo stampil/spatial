@@ -110,7 +110,11 @@ if(!empty($_SESSION['Sid'])){
     echo Vue::illustrationPage($p);
 
     try{
-        if(is_file('model/'.$p.'.php')){
+        $refusTuto = isset($Joueur) ? Tuto::refusAction($Joueur, $p) : null;
+        if($refusTuto !== null){
+            Tools::addMessage($refusTuto);
+        }
+        elseif(is_file('model/'.$p.'.php')){
             require 'model/'.$p.'.php';
         }
         else{

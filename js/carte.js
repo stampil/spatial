@@ -453,12 +453,6 @@
         envoyer('?p=deplacer', champs, null);
     }
 
-    function lienFiche(planeteId) {
-        const noeud = document.getElementById('carte-modele-fiche').content.firstElementChild.cloneNode(true);
-        noeud.setAttribute('href', ADRESSE_PLANETE + planeteId);
-        return noeud;
-    }
-
     function formulaireDebarquement(planeteId) {
         const formulaire = document.getElementById('carte-modele-debarquement').content.firstElementChild.cloneNode(true);
         formulaire.querySelector('input[name="planete"]').value = planeteId;
@@ -466,15 +460,15 @@
     }
 
     function ouvrirPlanete(planete, systeme) {
+        if (!planete.debarquement) {
+            location.href = ADRESSE_PLANETE + planete.id;
+            return;
+        }
         marquerPlanete(planete.id);
         ouvrirFeuille(planete.nom, planete.statut, planete.couleur);
-        const actions = [lienFiche(planete.id)];
-        if (planete.debarquement) {
-            actions.unshift(formulaireDebarquement(planete.id));
-        }
         feuilleCorps.appendChild(creer('div', {classe: 'md3-row carte__ligne'}, [
             creer('span', {texte: systeme.nom}),
-            creer('span', {classe: 'carte__actions'}, actions)
+            creer('span', {classe: 'carte__actions'}, [formulaireDebarquement(planete.id)])
         ]));
     }
 

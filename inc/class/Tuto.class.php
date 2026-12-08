@@ -45,7 +45,6 @@ class Tuto {
     const CLE_VOYAGER = 'voyager-';
     const CLE_VOYAGER_VALIDER = 'voyager-valider-';
     const CLE_PLANETE = 'planete-';
-    const CLE_FICHE = 'planete-fiche';
     const CLE_DEBARQUEMENT = 'debarquement';
     const CLE_VOYAGER_FLOTTE = 'voyager-flotte';
     const CLE_PERSO = 'perso-';
@@ -55,6 +54,18 @@ class Tuto {
     const CLE_EMBARQUER = 'embarquer-';
     const CLE_EMBARQUER_VAISSEAU = 'embarquer-vaisseau-';
     const CLE_VOYAGER_VAISSEAU = 'voyager-vaisseau-';
+    const CLE_CHERCHER = 'chercher';
+    const CLE_NEGOCIER = 'negocier';
+    const CLE_EMBARQUER_PERSO = 'embarquer';
+    const CLE_EMBARQUER_VALIDER = 'embarquer-valider-';
+    const CLE_DEBARQUER_VALIDER = 'debarquer-valider';
+    const CLE_ENREGISTRER_FLOTTE = 'enregistrer-flotte';
+    const CLE_REPARER = 'reparer';
+    const CLE_RENFLOUER = 'renflouer';
+    const CLE_ASSASSIN = 'assassin';
+    const CLE_SABOTER = 'saboter';
+    const REFUS = 'Suivez d\'abord la flèche.';
+    const PAGES_D_ACTION = array('annulerProduction', 'assassiner', 'assassinerGouverneur', 'combattre', 'creerFlotte', 'debarquer', 'deplacer', 'embarquer', 'embarquerPerso', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'reparer', 'reparerDefense', 'repondreMenace', 'saboter', 'saboterBouclier');
     const ATTENTE = 'Patientez : compte à rebours en cours.';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const SANS_PLANETE = 'Plus de planète : reprenez-en une.';
@@ -135,6 +146,173 @@ class Tuto {
         return $attributs;
     }
 
+    public static function refusAction(Joueur $joueur, string $page): ?string {
+        if(!$joueur->enTuto() || !in_array($page, self::PAGES_D_ACTION, true)){
+            return null;
+        }
+        $autorisees = self::clesAutorisees($joueur);
+        $action = self::actionDemandee($page);
+        if(count($action['exigences']) === 0){
+            return self::REFUS;
+        }
+        foreach($action['exigences'] as $alternatives){
+            $permise = false;
+            foreach($alternatives as $cle){
+                if(isset($autorisees[$cle]) && ($action['nombre'] === null || $action['nombre'] <= $autorisees[$cle])){
+                    $permise = true;
+                }
+            }
+            if(!$permise){
+                return self::REFUS;
+            }
+        }
+        return null;
+    }
+
+    public static function maximumPour(Joueur $joueur, string $cle): ?int {
+        if(!$joueur->enTuto()){
+            return null;
+        }
+        return self::clesAutorisees($joueur)[$cle] ?? 0;
+    }
+
+    private static function clesAutorisees(Joueur $joueur): array {
+        $autorisees = array();
+        foreach(self::route($joueur, '') as $niveau){
+            if($niveau['cle'] === null){
+                continue;
+            }
+            foreach(explode(' ', $niveau['cle']) as $cle){
+                $autorisees[$cle] = $niveau['requis'] ?? 1;
+            }
+        }
+        return $autorisees;
+    }
+
+    private static function actionDemandee(string $page): array {
+        $exigences = array();
+        $nombre = null;
+        $action = giveInputString($_POST, 'action');
+        switch($page){
+            case 'gererBatiment':
+                if(giveInputString($_POST, 'operation') === Planete::OPERATION_CONSTRUIRE){
+                    $exigences[] = array(self::CLE_CONSTRUIRE.giveInputString($_POST, 'batiment'));
+                    $nombre = (int) giveInputString($_POST, 'nombre');
+                }
+                break;
+            case 'produire':
+                $exigences[] = array(self::CLE_PRODUIRE.giveInputString($_POST, 'type'));
+                $nombre = (int) giveInputString($_POST, 'nombre');
+                break;
+            case 'recruter':
+                $exigences[] = array(self::CLE_RECRUTER.giveInputString($_POST, 'role'));
+                break;
+            case 'deplacer':
+                $exigences = self::exigencesDuVoyage();
+                break;
+            case 'embarquer':
+                $hotes = is_array($_POST['vaisseaux'] ?? null) ? $_POST['vaisseaux'] : array($_POST['vaisseau'] ?? 0);
+                $exigences[] = array(self::CLE_EMBARQUER_VALIDER.self::typeDuVaisseau((int) reset($hotes)));
+                break;
+            case 'debarquer':
+                $exigences[] = array(self::CLE_DEBARQUER_VALIDER);
+                break;
+            case 'embarquerPerso':
+            case 'gererFlotte':
+            case 'repondreMenace':
+                $exigences[] = array($action);
+                break;
+            case 'faireDiplomatie':
+                if((int) $action === Perso::ACTION_CONQUETE){
+                    $exigences[] = array(self::CLE_NEGOCIER);
+                }
+                break;
+            case 'combattre':
+                $exigences[] = array($action === Combat::ACTION_DEBARQUER ? self::CLE_DEBARQUEMENT : $action);
+                break;
+            case 'creerFlotte':
+                $exigences[] = array(self::CLE_ENREGISTRER_FLOTTE);
+                break;
+            case 'renommerPlanete':
+                $exigences[] = array(self::CLE_RENOMMER_VALIDER);
+                break;
+            case 'reparer':
+                $exigences[] = array(self::CLE_REPARER);
+                break;
+            case 'saboter':
+                $exigences[] = array(self::CLE_SABOTER);
+                break;
+            case 'assassinerGouverneur':
+                $exigences[] = array(self::CLE_ASSASSIN);
+                break;
+        }
+        return array('exigences' => $exigences, 'nombre' => $nombre);
+    }
+
+    private static function exigencesDuVoyage(): array {
+        if(giveInputString($_POST, 'destination') === Vaisseau::DESTINATION_EXPLORATION){
+            return array(array(self::CLE_CHERCHER));
+        }
+        $exigences = array();
+        if(is_array($_POST['flotte'] ?? null) && count($_POST['flotte']) > 0){
+            $exigences[] = array(self::CLE_VOYAGER_FLOTTE);
+        }
+        $vaisseau = (int) giveInputString($_POST, 'vaisseau');
+        if($vaisseau > 0){
+            $exigences[] = array(self::CLE_VOYAGER_VAISSEAU.$vaisseau, self::CLE_VOYAGER.self::typeDuVaisseau($vaisseau));
+        }
+        foreach(is_array($_POST['nombre'] ?? null) ? $_POST['nombre'] : array() as $type => $nombre){
+            if((int) $nombre > 0){
+                $exigences[] = array(self::CLE_VOYAGER_VALIDER.$type, self::CLE_VOYAGER.$type);
+            }
+        }
+        return $exigences;
+    }
+
+    private static function typeDuVaisseau(int $vaisseauId): string {
+        $lignes = MyPDO::getInstance()->query("SELECT type FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=?",$vaisseauId);
+        return count($lignes) === 0 ? '' : $lignes[0]->type;
+    }
+
+    public static function garantirCredits(Joueur $joueur): void {
+        if(!$joueur->enTuto()){
+            return;
+        }
+        $query = "SELECT COALESCE(SUM(cout), 0) AS total FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND id_vaisseau IS NULL";
+        $besoin = (int) MyPDO::getInstance()->query($query,$joueur->id)[0]->total + self::coutDeLEtape($joueur);
+        if($joueur->credits < $besoin){
+            $joueur->crediter($besoin - $joueur->credits);
+        }
+    }
+
+    private static function coutDeLEtape(Joueur $joueur): int {
+        foreach(self::clesAutorisees($joueur) as $cle => $nombre){
+            $batiment = self::suffixe($cle, self::CLE_CONSTRUIRE);
+            if(isset(Batiment::CATALOGUE[$batiment])){
+                return $nombre * Batiment::CATALOGUE[$batiment]['prix'];
+            }
+            $type = self::suffixe($cle, self::CLE_PRODUIRE);
+            if(isset(Vaisseau::CATALOGUE[$type])){
+                return $nombre * $joueur->prixVaisseau($type);
+            }
+            $role = self::suffixe($cle, self::CLE_RECRUTER);
+            if(isset(Perso::ROLES[$role])){
+                return $joueur->prixUnite(Perso::ROLES[$role]['prix']);
+            }
+            if($cle === self::CLE_REPARER || $cle === self::CLE_RENFLOUER){
+                return self::coutDeRemiseEnEtat($joueur);
+            }
+        }
+        return 0;
+    }
+
+    private static function suffixe(string $cle, string $prefixe): string {
+        if(!str_starts_with($cle, $prefixe)){
+            return '';
+        }
+        return substr($cle, strlen($prefixe));
+    }
+
     private static function niveau(string $page, ?string $cle, ?string $consigne = null, ?int $requis = null): array {
         return array('page' => $page, 'cle' => $cle, 'consigne' => $consigne, 'requis' => $requis);
     }
@@ -160,7 +338,7 @@ class Tuto {
     }
 
     private static function clePanneauEmbarquer(string $hote, string $type): string {
-        return self::CLE_CURSEUR.self::CLE_EMBARQUER.$hote.'-'.$type.' embarquer-valider-'.$hote;
+        return self::CLE_CURSEUR.self::CLE_EMBARQUER.$hote.'-'.$type.' '.self::CLE_EMBARQUER_VALIDER.$hote;
     }
 
     private static function cleVoyager(string $type): string {
@@ -226,7 +404,7 @@ class Tuto {
             if($joueur->giveMainPerso()->action_diplomatie !== null){
                 return array();
             }
-            return array(self::niveau('listePerso', 'perso', 'Ouvrir la fiche de votre perso'), self::niveau('affichePerso', 'negocier', 'Lancer la diplomatie'));
+            return array(self::niveau('listePerso', 'perso', 'Ouvrir la fiche de votre perso'), self::niveau('affichePerso', self::CLE_NEGOCIER, 'Lancer la diplomatie'));
         }
         $idPlanete = Planete::premiereGouvernee($joueur->id);
         if($idPlanete === null){
@@ -242,12 +420,12 @@ class Tuto {
                 if(self::explorationEnCours($joueur)){
                     return self::explicationEnAttente($joueur) ? array(self::niveau($page, self::CLE_EN_ROUTE)) : array();
                 }
-                return array(self::niveau('listeVaisseau', 'chercher', 'Chercher un système voisin'));
+                return array(self::niveau('listeVaisseau', self::CLE_CHERCHER, 'Chercher un système voisin'));
             case self::ETAPE_PREPARATION:
                 $action = self::actionDePreparation($joueur, $mere);
                 return $action === null ? array() : self::routeVersPlanete($mere, $action['cle'], $action['consigne'], $action['requis']);
             case self::ETAPE_FLOTTE:
-                return array(self::niveau('listeVaisseau', 'enregistrer-flotte flotte-case creer-flotte', 'Créer une flotte avec la frégate et la barge'));
+                return array(self::niveau('listeVaisseau', self::CLE_ENREGISTRER_FLOTTE.' flotte-case creer-flotte', 'Créer une flotte avec la frégate et la barge'));
             case self::ETAPE_ENVOI:
                 if(self::trajetVersLaCibleEnCours($joueur)){
                     return self::explicationEnAttente($joueur) ? array(self::niveau('carte', null)) : array();
@@ -263,7 +441,7 @@ class Tuto {
             case self::ETAPE_ORBITE:
                 $chasseursEmbarques = self::nombreDeVaisseaux($joueur, Vaisseau::CHASSEUR, true) > 0;
                 if($chasseursEmbarques){
-                    return array(self::niveau('listeVaisseau', 'debarquer-valider decharger', 'Débarquer les chasseurs de la frégate'));
+                    return array(self::niveau('listeVaisseau', self::CLE_DEBARQUER_VALIDER.' decharger', 'Débarquer les chasseurs de la frégate'));
                 }
                 $deux = self::planeteDeux($joueur);
                 return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::CHASSEUR), 'Envoyer les chasseurs sur '.$deux->nom)), $deux);
@@ -272,13 +450,13 @@ class Tuto {
             case self::ETAPE_REPARATION:
                 return self::routeDeReparation($joueur, $mere);
             case self::ETAPE_ASSASSIN:
-                return self::routeDEspion($joueur, $mere, Perso::ROLE_ASSASSIN, 'assassin', 'Assassiner le gouverneur de '.self::planeteDeux($joueur)->nom);
+                return self::routeDEspion($joueur, $mere, Perso::ROLE_ASSASSIN, self::CLE_ASSASSIN, 'Assassiner le gouverneur de '.self::planeteDeux($joueur)->nom);
             case self::ETAPE_SABOTAGE:
-                return self::routeDEspion($joueur, $mere, Perso::ROLE_SABOTEUR, 'saboter', 'Saboter le bouclier planétaire de '.self::planeteDeux($joueur)->nom);
+                return self::routeDEspion($joueur, $mere, Perso::ROLE_SABOTEUR, self::CLE_SABOTER, 'Saboter le bouclier planétaire de '.self::planeteDeux($joueur)->nom);
             case self::ETAPE_HEROS:
                 return self::routeVersPlanete($mere, self::CLE_RECRUTER.Perso::ROLE_HEROS, 'Recruter 1 × '.Perso::ROLES[Perso::ROLE_HEROS]['nom']);
             case self::ETAPE_MENACE:
-                return array(self::niveau('listeVaisseau', 'combattre laisser', 'Combattre ou laisser la flotte pirate'));
+                return array(self::niveau('listeVaisseau', Menace::ACTION_COMBATTRE.' '.Menace::ACTION_LAISSER, 'Combattre ou laisser la flotte pirate'));
             case self::ETAPE_RESTRICTOR:
                 return self::routeDeRestrictor($joueur, $mere);
             case self::ETAPE_CONQUETE:
@@ -288,7 +466,7 @@ class Tuto {
                 return $renommable === null ? array() : self::routeVersPlanete($renommable, self::CLE_RENOMMER_VALIDER.' '.self::CLE_RENOMMER, 'Renommer '.$renommable->nom);
             case self::ETAPE_FERMES:
                 $aGarnir = self::planeteAGarnir($joueur);
-                return $aGarnir === null ? array() : self::routeVersPlanete($aGarnir, self::CLE_CONSTRUIRE.Batiment::FERME, 'Construire des fermes sur '.$aGarnir->nom);
+                return $aGarnir === null ? array() : self::routeVersPlanete($aGarnir, self::CLE_CONSTRUIRE.Batiment::FERME, 'Construire des fermes sur '.$aGarnir->nom, $aGarnir->emplacementsLibres());
         }
         return array(self::niveau($page, self::CLE_COMPRENDRE));
     }
@@ -349,7 +527,7 @@ class Tuto {
         if((Vaisseau::stockLibre((int) $espion->sur_planete, $joueur->id)[Vaisseau::TRANSPORT_PERSO] ?? 0) < 1){
             return self::routeDeProduction($mere, Vaisseau::TRANSPORT_PERSO);
         }
-        return array_merge($versLaFiche, array(self::niveau('affichePerso', 'embarquer', 'Embarquer le '.mb_strtolower(Perso::ROLES[$role]['nom']))));
+        return array_merge($versLaFiche, array(self::niveau('affichePerso', self::CLE_EMBARQUER_PERSO, 'Embarquer le '.mb_strtolower(Perso::ROLES[$role]['nom']))));
     }
 
     private static function actionDEnvoi(Joueur $joueur): array {
@@ -386,7 +564,7 @@ class Tuto {
     }
 
     private static function routeVersLeBombardement(Planete $planete, string $consigne): array {
-        return array(self::niveau('carte', self::CLE_FICHE.' systeme-'.$planete->id_systeme.' '.self::CLE_PLANETE.$planete->id, $consigne), self::niveau('affichePlanete', 'bombarder', $consigne));
+        return array(self::niveau('carte', 'systeme-'.$planete->id_systeme.' '.self::CLE_PLANETE.$planete->id, $consigne), self::niveau('affichePlanete', Combat::ACTION_BOMBARDER, $consigne));
     }
 
     private static function flotteDuTuto(Joueur $joueur): ?Flotte {
@@ -403,10 +581,10 @@ class Tuto {
             return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_FLOTTE, 'Ramener la flotte sur '.$mere->nom)), $mere);
         }
         if(count(Vaisseau::reparables($joueur, $mere)) > 0){
-            return array(self::niveau('listeVaisseau', 'reparer', 'Réparer la flotte sur '.$mere->nom));
+            return array(self::niveau('listeVaisseau', self::CLE_REPARER, 'Réparer la flotte sur '.$mere->nom));
         }
         if(count(Vaisseau::besoinsRenflouement($joueur, $flotte)) > 0){
-            return array(self::niveau('listeVaisseau', 'renflouer', 'Renflouer la flotte'));
+            return array(self::niveau('listeVaisseau', self::CLE_RENFLOUER, 'Renflouer la flotte'));
         }
         return array();
     }
@@ -711,6 +889,7 @@ class Tuto {
         }
         elseif($etape === Joueur::TUTO_END_STEP){
             MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET fin_tuto=? WHERE id=?",Tools::now(),$joueur->id);
+            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET revolte_maj=? WHERE gouverneur=?",Tools::now(),$joueur->id);
             Tools::addMessage('Tutoriel terminé : vous avez appris toutes les mécaniques du jeu. '.strip_tags(self::phraseRevenuParMinute($joueur)));
         }
         else{

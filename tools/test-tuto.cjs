@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Usage: NODE_PATH=<dir holding playwright-core> node tools/test-tuto.cjs <base url> "<mysql command prefix>" [mobile]
-// Example: node tools/test-tuto.cjs http://127.0.0.1:19873/ "mysql -h127.0.0.1 -P19872 -uroot systeme" mobile
+// Usage: NODE_PATH=<dir holding playwright-core> node tools/test-tuto.cjs <base url> "<mysql command prefix>" [mobile] [vecu]
+// Example: node tools/test-tuto.cjs http://127.0.0.1:19873/ "mysql -h127.0.0.1 -P19872 -uroot systeme" mobile vecu
 // Signs up a new player and plays the whole tutorial by following the arrow only, in a muted headless browser.
 'use strict';
 
@@ -19,9 +19,12 @@ const DUREE_MESSAGE_MS = 8000;
 const MOT_DE_PASSE = 'secret1';
 const NOM_RENOMMAGE = 'Robotia';
 const FORMAT_MOBILE = 'mobile';
+const MODE_VECU = 'vecu';
+const HEURES_VECUES = 6;
 const ECRAN_BUREAU = {width: 1400, height: 900};
 const ECRAN_MOBILE = {width: 390, height: 844};
 const ETAPE_EXPLORATION = 4;
+const SELECTEUR_ACTION_LOCALE = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, .carte__systeme, .carte__zone';
 const PLANETES_PAR_ETAPE = {
     7: ['cible'], 9: ['deux'], 10: ['deux'], 11: ['deux'], 12: ['mere'],
     13: ['deux'], 14: ['deux'], 19: ['deux', 'trois'], 20: ['deux', 'trois'],
@@ -39,9 +42,9 @@ const TYPES_PAR_ETAPE = {
     20: ['barge', 'troupe_assaut'],
 };
 
-const [base, commandeSql, format] = process.argv.slice(2);
+const [base, commandeSql, ...options] = process.argv.slice(2);
 if (!base || !commandeSql) {
-    console.error('Usage: node tools/test-tuto.cjs <base url> "<mysql command prefix>" [' + FORMAT_MOBILE + ']');
+    console.error('Usage: node tools/test-tuto.cjs <base url> "<mysql command prefix>" [' + FORMAT_MOBILE + '] [' + MODE_VECU + ']');
     process.exit(2);
 }
 
@@ -128,16 +131,24 @@ function avancerLeTemps(idJoueur) {
     sql('UPDATE perso SET fin_prison=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_prison > NOW()');
 }
 
+// A player who left the game for hours, after spending every credit elsewhere.
+function vieillir(idJoueur) {
+    sql('UPDATE joueur SET credits=0, credits_reste=0 WHERE id=' + idJoueur);
+    sql('UPDATE planete SET revolte_maj=revolte_maj - INTERVAL ' + HEURES_VECUES + ' HOUR, defense_maj=defense_maj - INTERVAL ' + HEURES_VECUES + ' HOUR'
+        + ' WHERE id_systeme IN (SELECT id_systeme FROM (SELECT id_systeme FROM planete WHERE gouverneur=' + idJoueur
+        + ' UNION SELECT id_systeme_voisin FROM joueur WHERE id=' + idJoueur + ') AS secteur)');
+}
+
 async function stabiliser(page) {
     await page.waitForLoadState('networkidle').catch(() => {});
     await page.waitForTimeout(ATTENTE_STABLE_MS);
 }
 
 // A map click sends the order and then reloads the page, which can land in the middle of a read.
-async function lireLaPage(page, lecture) {
+async function lireLaPage(page, lecture, argument) {
     for (;;) {
         try {
-            return await page.evaluate(lecture);
+            return await page.evaluate(lecture, argument);
         } catch (erreur) {
             if (!erreur.message.includes(CONTEXTE_DETRUIT)) {
                 throw erreur;
@@ -184,7 +195,7 @@ async function fermerFenetres(page, etape) {
 
 // Takes the element right under the arrow tip, as a player would, then checks it is what the page asks for.
 async function lireFleche(page) {
-    return lireLaPage(page, () => {
+    return lireLaPage(page, (selecteurLocal) => {
         const principale = document.querySelector('main.md3-page');
         const fleche = document.querySelector('.tuto-fleche');
         if (!principale || !fleche) {
@@ -230,8 +241,9 @@ async function lireFleche(page) {
             requis: principale.dataset.tutoRequis ? Number(principale.dataset.tutoRequis) : null,
             maximum: cible.type === 'number' ? Number(cible.max) : null,
             grise: cible.disabled,
+            locale: cible.matches(selecteurLocal),
         };
-    });
+    }, SELECTEUR_ACTION_LOCALE);
 }
 
 // A bubble with a button (icon tour, explanation, rule to acknowledge) is read and closed like a player would.
@@ -276,7 +288,7 @@ async function agir(page, fleche) {
 
 async function main() {
     const navigateur = await chromium.launch({channel: 'chrome', args: ['--mute-audio']});
-    const ecran = format === FORMAT_MOBILE ? ECRAN_MOBILE : ECRAN_BUREAU;
+    const ecran = options.includes(FORMAT_MOBILE) ? ECRAN_MOBILE : ECRAN_BUREAU;
     const contexte = await navigateur.newContext({viewport: ecran, reducedMotion: 'reduce'});
     await contexte.addInitScript(() => {
         localStorage.setItem('musique_muet', '1');
@@ -307,12 +319,18 @@ async function main() {
     await stabiliser(page);
 
     let sansFleche = 0;
+    let actionLocale = false;
     const repetitions = new Map();
     for (let action = 0; action < ACTIONS_MAXIMUM; action++) {
         const etape = Number(sql('SELECT etape_tuto FROM joueur WHERE id=' + idJoueur));
         if (etape >= ETAPE_FIN) {
             noter(etape, 'fin', 'tutoriel terminé', 'ok');
             break;
+        }
+        if (options.includes(MODE_VECU) && !actionLocale) {
+            vieillir(idJoueur);
+            await page.reload();
+            await stabiliser(page);
         }
         await fermerFenetres(page, etape);
         await page.waitForSelector('.tuto-fleche', {timeout: ATTENTE_FLECHE_MS}).catch(() => {});
@@ -376,6 +394,7 @@ async function main() {
         const avant = trajetsEnCours(idJoueur);
         const empreinteAvant = empreinte(idJoueur);
         await agir(page, fleche);
+        actionLocale = fleche.locale;
         verifierNouveauxTrajets(etape, avant, trajetsEnCours(idJoueur), planetes);
         if (empreinte(idJoueur) !== empreinteAvant) {
             repetitions.clear();

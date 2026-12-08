@@ -98,6 +98,11 @@
     font-size: var(--md-sys-typescale-body-medium-size);
 }
 
+.tuto-grise {
+    opacity: 0.38;
+    pointer-events: none;
+}
+
 .tuto-bulle__actions {
     display: flex;
     justify-content: flex-end;
