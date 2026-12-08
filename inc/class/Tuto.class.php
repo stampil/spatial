@@ -650,8 +650,7 @@ class Tuto {
     private static function phraseRevenuParMinute(Joueur $joueur): string {
         $revenu = $joueur->revenuNet();
         $parMinute = intdiv($revenu, Joueur::MINUTES_PAR_HEURE);
-        $gain = $parMinute > 0 ? 'environ '.$parMinute.' '.__('credit', 'credits', $parMinute).' chaque minute' : 'une fraction de crédit chaque minute, qui s\'accumule jusqu\'à faire un crédit entier';
-        return 'Le revenu affiché en haut de l\'écran est un montant par heure ('.sprintf('%+d', $revenu).ESPACE_INSECABLE.'cr/h), mais vous en gagnez l\'équivalent chaque minute : '.$gain.'.';
+        return 'Revenu : '.sprintf('%+d', $revenu).ESPACE_INSECABLE.'cr/h, versé chaque minute (environ '.$parMinute.ESPACE_INSECABLE.'cr).';
     }
 
     private static function primeDe(int $cout): int {
