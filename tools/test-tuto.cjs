@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Usage: NODE_PATH=<dir holding playwright-core> node tools/test-tuto.cjs <base url> "<mysql command prefix>" [mobile] [vecu]
-// Example: node tools/test-tuto.cjs http://127.0.0.1:19873/ "mysql -h127.0.0.1 -P19872 -uroot systeme" mobile vecu
+// Example: node tools/test-tuto.cjs http://127.0.0.1:19873/ "mysql -h127.0.0.1 -P19872 -uroot systeme" mobile vecu camp=2
 // Signs up a new player and plays the whole tutorial by following the arrow only, in a muted headless browser.
 'use strict';
 
 const {chromium} = require('playwright-core');
 const {execFileSync} = require('child_process');
 
-const ETAPE_FIN = 23;
+const ETAPE_FIN = 25;
 const ACTIONS_MAXIMUM = 400;
 const AVANCES_SANS_FLECHE_MAXIMUM = 3;
 const REPETITIONS_MAXIMUM = 4;
@@ -20,14 +20,15 @@ const MOT_DE_PASSE = 'secret1';
 const NOM_RENOMMAGE = 'Robotia';
 const FORMAT_MOBILE = 'mobile';
 const MODE_VECU = 'vecu';
+const OPTION_CAMP = 'camp=';
 const HEURES_VECUES = 6;
 const ECRAN_BUREAU = {width: 1400, height: 900};
 const ECRAN_MOBILE = {width: 390, height: 844};
 const ETAPE_EXPLORATION = 4;
-const SELECTEUR_ACTION_LOCALE = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, .carte__systeme, .carte__zone';
+const SELECTEUR_ACTION_LOCALE = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, .carte__systeme, .carte__zone, #carte-retour';
 const PLANETES_PAR_ETAPE = {
     7: ['cible'], 9: ['deux'], 10: ['deux'], 11: ['deux'], 12: ['mere'],
-    13: ['deux'], 14: ['deux'], 19: ['deux', 'trois'], 20: ['deux', 'trois'],
+    13: ['deux'], 14: ['deux'], 20: ['deux'], 21: ['deux', 'trois'], 22: ['deux', 'trois'],
 };
 const TYPES_PAR_ETAPE = {
     4: ['reconnaissance'],
@@ -38,8 +39,9 @@ const TYPES_PAR_ETAPE = {
     12: ['fregate', 'barge', 'troupe_assaut', 'chasseur'],
     13: ['transport_perso'],
     14: ['transport_perso'],
-    19: ['restrictor', 'chasseur'],
-    20: ['barge', 'troupe_assaut'],
+    20: ['transport_perso'],
+    21: ['restrictor', 'chasseur'],
+    22: ['barge', 'troupe_assaut'],
 };
 
 const [base, commandeSql, ...options] = process.argv.slice(2);
@@ -217,6 +219,9 @@ async function lireFleche(page) {
         if (touche.closest('.messages')) {
             return {masquee: 'message temporaire'};
         }
+        if (touche.closest('.md3-dialog, dialog.popin')) {
+            return {fenetre: true};
+        }
         const cible = touche.closest('[data-tuto], a[href], button, input');
         if (!cible) {
             return {erreur: 'la flèche vise ' + touche.tagName.toLowerCase() + '.' + touche.className + ', rien de cliquable'};
@@ -277,7 +282,7 @@ async function agir(page, fleche) {
         }
         await cible.click();
     }
-    await page.evaluate(() => {
+    await lireLaPage(page, () => {
         const marque = document.querySelector('[data-robot-cible]');
         if (marque) {
             marque.removeAttribute('data-robot-cible');
@@ -305,7 +310,8 @@ async function main() {
     await page.goto(base + '?p=inscription');
     await page.fill('#nom', nom);
     await page.fill('#mdp', MOT_DE_PASSE);
-    await page.locator('input[name="camp"]').first().check();
+    const campChoisi = (options.find((option) => option.startsWith(OPTION_CAMP)) || '').slice(OPTION_CAMP.length);
+    await (campChoisi === '' ? page.locator('input[name="camp"]').first() : page.locator('input[name="camp"][value="' + campChoisi + '"]')).check();
     await page.locator('form[action="index.php?p=inscrire"] [type="submit"]').click();
     await stabiliser(page);
     const idJoueur = sql("SELECT id FROM joueur WHERE nom='" + nom + "'");
@@ -353,6 +359,9 @@ async function main() {
         if (fleche !== null && fleche.masquee) {
             await page.waitForTimeout(DUREE_MESSAGE_MS);
             fleche = await lireFleche(page);
+        }
+        if (fleche !== null && fleche.fenetre) {
+            continue;
         }
         const nomPage = new URL(page.url()).searchParams.get('p') || 'accueil';
         if (fleche === null) {
