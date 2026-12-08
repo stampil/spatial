@@ -21,7 +21,7 @@ if($menace !== null){
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('canon') ?>Menace pirate<?= Vue::boutonRepli('menace') ?></h2>
-    <p>Une flotte pirate de <?= array_sum($flottePirate) ?> <?= __('vaisseau', 'vaisseaux', array_sum($flottePirate)) ?>, venue de <?= $source->getNom() ?>, menace <?= $cible->getNom() ?>. Combattez-la avec vos vaisseaux présents sur la planète, ou laissez-la détourner une part des revenus. Sans réponse sous <?= intdiv(Menace::EXPIRATION_SECONDES, Planete::SECONDS_PER_HOUR) ?> h, elle détourne.</p>
+    <p>Une flotte pirate de <?= array_sum($flottePirate) ?> <?= __('vaisseau', 'vaisseaux', array_sum($flottePirate)) ?>, venue de <?= $source->getNom() ?>, menace <?= $cible->getNom() ?>. Combattez-la avec vos vaisseaux, vos troupes et vos héros présents sur la planète, ou laissez-la détourner <?= Detournement::POURCENT ?>&nbsp;% des revenus de la planète pendant <?= Detournement::DUREE_HEURES ?>&nbsp;h. Sans réponse sous <?= intdiv(Menace::EXPIRATION_SECONDES, Planete::SECONDS_PER_HOUR) ?> h, elle détourne.</p>
     <?= Vue::composition($flottePirate, Camp::PIRATES, Vaisseau::viesPleines($flottePirate)) ?>
     <div class="md3-actions">
         <?php foreach(array(Menace::ACTION_COMBATTRE => 'Combattre', Menace::ACTION_LAISSER => 'Laisser') as $action => $libelle){ ?>

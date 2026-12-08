@@ -92,7 +92,8 @@ function empreinte(idJoueur) {
         + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + '),'
         + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND id_hote IS NOT NULL),'
         + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND arrivee IS NOT NULL),'
-        + ' (SELECT COUNT(*) FROM perso WHERE id_joueur=' + idJoueur + '))');
+        + ' (SELECT COUNT(*) FROM perso WHERE id_joueur=' + idJoueur + '),'
+        + ' (SELECT SUM(nb_usine_vaiss_leger + nb_usine_vaiss_moyen + nb_usine_vaiss_lourd + nb_usine_ressource + nb_academie) FROM planete WHERE gouverneur=' + idJoueur + '))');
 }
 
 function verifierNouveauxTrajets(etape, avant, apres, planetes) {
@@ -233,6 +234,18 @@ async function lireFleche(page) {
     });
 }
 
+// A bubble with a button (icon tour, explanation, rule to acknowledge) is read and closed like a player would.
+async function lireBulle(page) {
+    return lireLaPage(page, () => {
+        const bouton = [...document.querySelectorAll('.tuto-bulle button')].find((noeud) => noeud.getBoundingClientRect().width > 0);
+        if (!bouton) {
+            return null;
+        }
+        bouton.setAttribute('data-robot-bulle', '1');
+        return bouton.closest('.tuto-bulle').querySelector('.tuto-bulle__consigne').textContent.trim().slice(0, 40) + ' [' + bouton.textContent.trim() + ']';
+    });
+}
+
 async function agir(page, fleche) {
     const cible = page.locator('[data-robot-cible="1"]').first();
     if (fleche.nombre) {
@@ -304,6 +317,20 @@ async function main() {
         await fermerFenetres(page, etape);
         await page.waitForSelector('.tuto-fleche', {timeout: ATTENTE_FLECHE_MS}).catch(() => {});
         await page.waitForTimeout(ATTENTE_DEFILEMENT_MS);
+        const bulle = await lireBulle(page);
+        if (bulle !== null) {
+            const pageBulle = new URL(page.url()).searchParams.get('p') || 'accueil';
+            const cle = etape + '|' + pageBulle + '|' + bulle;
+            repetitions.set(cle, (repetitions.get(cle) || 0) + 1);
+            if (repetitions.get(cle) > REPETITIONS_MAXIMUM) {
+                noter(etape, pageBulle, 'bulle : ' + bulle, 'FAIL : même bulle répétée sans progrès');
+                break;
+            }
+            noter(etape, pageBulle, 'bulle : ' + bulle, 'ok');
+            await page.locator('[data-robot-bulle="1"]').first().click();
+            await stabiliser(page);
+            continue;
+        }
         let fleche = await lireFleche(page);
         if (fleche !== null && fleche.masquee) {
             await page.waitForTimeout(DUREE_MESSAGE_MS);

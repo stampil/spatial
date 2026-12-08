@@ -87,6 +87,11 @@ class Vaisseau {
         return $stock;
     }
 
+    public static function nombreSurPlanete(int $planeteId, int $joueurId, string $type): int {
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND type=?";
+        return (int) MyPDO::getInstance()->query($query,$planeteId,$joueurId,$type)[0]->nombre;
+    }
+
     public static function stockLibre(int $planeteId, int $joueurId): array {
         $query = "SELECT type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL GROUP BY type";
         $stock = array();
@@ -677,14 +682,54 @@ class Vaisseau {
         if($planete->nombre($usine) < 1){
             return "Cette planète n'a pas l'usine nécessaire.";
         }
-        if(!$joueur->payer($nombre * $joueur->prixVaisseau($type))){
+        $prix = $joueur->prixVaisseau($type);
+        if($joueur->credits < $nombre * $prix){
             return 'Crédits insuffisants.';
         }
         $duree = $planete->dureeProduction($infos['duree']);
         $demo = min($nombre, Tuto::vaisseauxDeDemo($joueur, $type));
-        self::mettreEnFile($joueur, $planete, $type, $demo, Tuto::accelerer($duree));
-        self::mettreEnFile($joueur, $planete, $type, $nombre - $demo, $duree);
+        self::mettreEnFile($joueur, $planete, $type, $demo, Tuto::accelerer($duree), $prix);
+        self::mettreEnFile($joueur, $planete, $type, $nombre - $demo, $duree, $prix);
         return null;
+    }
+
+    public static function annulerProduction(Joueur $joueur, Planete $planete, string $type): ?string {
+        if(!isset(self::CATALOGUE[$type])){
+            return 'Type de vaisseau inconnu.';
+        }
+        $query = "DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND id_planete=? AND type=? AND id_vaisseau IS NULL AND id_hote IS NULL";
+        $db = MyPDO::getInstance();
+        $db->query($query,$joueur->id,$planete->id,$type);
+        if($db->lastRowCount === 0){
+            return 'Aucune production de ce type en cours.';
+        }
+        self::replanifier($planete, self::CATALOGUE[$type]['usine']);
+        return null;
+    }
+
+    private static function replanifier(Planete $planete, string $usine): void {
+        $types = self::typesDeLUsine($usine);
+        $marques = implode(',', array_fill(0, count($types), '?'));
+        $query = "SELECT id, fin, duree FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=? AND type IN ($marques) ORDER BY fin";
+        $voies = array_fill(0, $planete->nombre($usine), time());
+        foreach(MyPDO::getInstance()->query($query,$planete->id,...$types) as $ligne){
+            sort($voies);
+            $fin = strtotime($ligne->fin);
+            if($fin - (int) $ligne->duree <= time()){
+                $voies[0] = $fin;
+                continue;
+            }
+            $voies[0] += (int) $ligne->duree;
+            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "production SET fin=? WHERE id=?",Tools::formatDate($voies[0]),$ligne->id);
+        }
+    }
+
+    private static function mettreEnPause(object $ligne): void {
+        $types = self::typesDeLUsine(self::CATALOGUE[$ligne->type]['usine']);
+        $marques = implode(',', array_fill(0, count($types), '?'));
+        $retard = time() - strtotime($ligne->fin);
+        $query = "UPDATE " . MyPDO::DB_FLAG . "production SET fin=DATE_ADD(fin, INTERVAL ? SECOND) WHERE id_planete=? AND type IN ($marques)";
+        MyPDO::getInstance()->query($query,$retard,$ligne->id_planete,...$types);
     }
 
     public static function reparables(Joueur $joueur, Planete $planete): array {
@@ -814,16 +859,16 @@ class Vaisseau {
             $reparation = $ligne->id_vaisseau !== null;
             $cle = ($reparation ? self::CLE_REPARATION : '').$ligne->type;
             if(!isset($file[$cle])){
-                $file[$cle] = array('type' => $ligne->type, 'restants' => 0, 'fin' => $ligne->fin, 'reparation' => $reparation, 'duree' => (int) $ligne->duree);
+                $file[$cle] = array('type' => $ligne->type, 'restants' => 0, 'fin' => $ligne->fin, 'reparation' => $reparation, 'duree' => (int) $ligne->duree, 'en_pause' => strtotime($ligne->fin) <= time());
             }
             $file[$cle]['restants']++;
         }
         return array_values($file);
     }
 
-    private static function mettreEnFile(Joueur $joueur, Planete $planete, string $type, int $nombre, int $duree): void {
+    private static function mettreEnFile(Joueur $joueur, Planete $planete, string $type, int $nombre, int $duree, int $prix): void {
         foreach(self::finsDeFile($planete, self::CATALOGUE[$type]['usine'], $nombre, $duree) as $fin){
-            MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin,duree) VALUES (?,?,?,?,?)",$joueur->id,$planete->id,$type,$fin,$duree);
+            MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin,cout,duree) VALUES (?,?,?,?,?,?)",$joueur->id,$planete->id,$type,$fin,$prix,$duree);
         }
     }
 
@@ -871,11 +916,25 @@ class Vaisseau {
 
     public static function resolveProduction(Joueur $joueur): void {
         $db = MyPDO::getInstance();
-        $query = "SELECT * FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND fin<=?";
+        $query = "SELECT * FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND fin<=? ORDER BY fin";
         $prets = array();
+        $enPause = array();
         foreach($db->query($query,$joueur->id,Tools::now()) as $ligne){
+            $chaine = $ligne->id_planete.'-'.self::CATALOGUE[$ligne->type]['usine'];
+            if(isset($enPause[$chaine])){
+                continue;
+            }
+            $aPayer = $ligne->id_vaisseau === null ? (int) $ligne->cout : 0;
+            if($aPayer > 0 && !$joueur->payer($aPayer)){
+                self::mettreEnPause($ligne);
+                $enPause[$chaine] = true;
+                continue;
+            }
             $db->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id=?",$ligne->id);
             if($db->lastRowCount !== 1){
+                if($aPayer > 0){
+                    $joueur->crediter($aPayer);
+                }
                 continue;
             }
             if($ligne->id_vaisseau !== null){

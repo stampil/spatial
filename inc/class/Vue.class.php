@@ -17,6 +17,7 @@ class Vue {
     const EXTENSION_OBJET = 'webp';
     const EXTENSION_FOND = 'jpg';
     const REPLI_REDUIRE = 'Réduire';
+    const EN_PAUSE = 'En pause';
     const CADRE_BANDEAU = 'cadre-datapad';
     const CURSEUR_ID_CRANS = 'curseur-crans-';
     const EMBLEMES = array(
@@ -120,7 +121,7 @@ class Vue {
     }
 
     public static function boutonRepli(string $cle): string {
-        return '<button type="button" class="repli" data-repli="'.htmlspecialchars($cle).'" aria-expanded="true" aria-label="'.self::REPLI_REDUIRE.'">'.Icone::html('ajouter').'</button>';
+        return '<button type="button" class="repli" data-repli="'.htmlspecialchars($cle).'" aria-expanded="true" aria-label="'.self::REPLI_REDUIRE.'">'.Icone::html('repli').'</button>';
     }
 
     public static function filAriane(array $etapes): string {
@@ -170,13 +171,15 @@ class Vue {
             .'</div>';
     }
 
-    public static function progression(string $nom, int $restant, int $duree, string $icone): string {
+    public static function progression(string $nom, int $restant, int $duree, string $icone, bool $enPause = false): string {
         $restant = max(0, $restant);
         $part = $duree <= 0 ? self::PERCENT : max(0, min(self::PERCENT, intdiv(($duree - $restant) * self::PERCENT, $duree)));
-        return '<div class="jauge jauge--progression" role="progressbar" aria-label="'.htmlspecialchars($nom).'" data-restant="'.$restant.'" data-duree="'.$duree.'">'
+        $suivi = $enPause ? '' : ' data-restant="'.$restant.'" data-duree="'.$duree.'"';
+        $valeur = $enPause ? self::EN_PAUSE : gmdate($restant >= 3600 ? 'G:i:s' : 'i:s', $restant);
+        return '<div class="jauge jauge--progression" role="progressbar" aria-label="'.htmlspecialchars($nom).'"'.$suivi.'>'
             .'<span class="jauge__nom">'.Icone::html($icone).'<span class="jauge__texte">'.htmlspecialchars($nom).'</span></span>'
             .'<span class="jauge__piste"><span class="jauge__remplissage" style="width:'.$part.'%"></span></span>'
-            .'<span class="jauge__valeur">'.gmdate($restant >= 3600 ? 'G:i:s' : 'i:s', $restant).'</span>'
+            .'<span class="jauge__valeur">'.$valeur.'</span>'
             .'</div>';
     }
 

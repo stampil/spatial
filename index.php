@@ -90,16 +90,10 @@ if(!empty($_SESSION['Sid'])){
     ?>
     <main class="md3-page"<?= isset($Joueur) ? Tuto::attributsFleche($Joueur, $p) : '' ?>>
     <?php
-    if(isset($Joueur) && $Joueur->etape_tuto >= Tuto::ETAPE_USINE && $Joueur->enTuto()){
+    if(isset($Joueur) && $Joueur->enTuto()){
         require 'inc/tuto.php';
     }
     $messages = Tools::takeMessages();
-    if(isset($Joueur) && $_SERVER['REQUEST_METHOD'] === 'GET'){
-        $consigne = Tuto::consigneNouvelle($Joueur, $p);
-        if($consigne !== null){
-            $messages[] = $consigne;
-        }
-    }
     if(count($messages) > 0){
         echo '<div class="messages" role="status" aria-live="polite">';
         foreach($messages as $message){

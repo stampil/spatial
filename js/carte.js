@@ -92,6 +92,7 @@
     const adaptablesPlanetes = [];
     const compteurs = [];
     const marqueurs = [];
+    const marqueursSysteme = [];
     let vue = {x: 0, y: 0, echelle: 1};
     let vueGalaxie = null;
     let systemeOuvert = null;
@@ -200,6 +201,7 @@
         (systemeOuvert === null ? adaptables : adaptablesPlanetes).forEach((fonction) => {
             fonction(vue.echelle);
         });
+        placerMarqueurs();
     }
 
     function taille() {
@@ -338,13 +340,8 @@
         });
     }
 
-    function dessinerTrajet(trajet) {
-        if (trajet.expedition || trajet.vers === null || !positions[trajet.de] || !positions[trajet.vers]) {
-            return;
-        }
-        const depart = positions[trajet.de];
-        const arrivee = positions[trajet.vers];
-        calqueLignes.appendChild(creerSvg('line', {
+    function tracerTrajet(trajet, depart, arrivee, calqueRoutes, calqueVaisseaux, liste) {
+        calqueRoutes.appendChild(creerSvg('line', {
             'class': 'carte__route',
             x1: depart.x, y1: depart.y, x2: arrivee.x, y2: arrivee.y
         }));
@@ -352,19 +349,48 @@
             return;
         }
         const fleche = creerSvg('polygon', {'class': 'carte__vaisseau', points: '0,-7 6,6 -6,6', 'data-infobulle': trajet.libelle});
-        calqueMarqueurs.appendChild(fleche);
-        marqueurs.push({trajet: trajet, fleche: fleche, depart: depart, arrivee: arrivee});
+        const compte = creerSvg('text', {'class': 'carte__nom', 'text-anchor': 'middle'});
+        calqueVaisseaux.appendChild(fleche);
+        calqueVaisseaux.appendChild(compte);
+        liste.push({trajet: trajet, fleche: fleche, compte: compte, depart: depart, arrivee: arrivee});
+    }
+
+    function dessinerTrajet(trajet) {
+        if (trajet.expedition || trajet.vers === null || trajet.vers === trajet.de || !positions[trajet.de] || !positions[trajet.vers]) {
+            return;
+        }
+        tracerTrajet(trajet, positions[trajet.de], positions[trajet.vers], calqueLignes, calqueMarqueurs, marqueurs);
+    }
+
+    function dessinerTrajetsDuSysteme(systemeId, calqueRoutes, calqueVaisseaux) {
+        marqueursSysteme.length = 0;
+        DONNEES.enRoute.forEach((trajet) => {
+            if (trajet.expedition || trajet.de !== systemeId || trajet.vers !== systemeId) {
+                return;
+            }
+            const depart = positionsPlanetes[trajet.dePlanete];
+            const arrivee = positionsPlanetes[trajet.versPlanete];
+            if (!depart || !arrivee) {
+                return;
+            }
+            tracerTrajet(trajet, depart, arrivee, calqueRoutes, calqueVaisseaux, marqueursSysteme);
+        });
     }
 
     function placerMarqueurs() {
         const present = maintenant();
-        marqueurs.forEach((marqueur) => {
+        marqueurs.concat(marqueursSysteme).forEach((marqueur) => {
             const trajet = marqueur.trajet;
             const avancement = Math.min(1, Math.max(0, (present - trajet.depart) / (trajet.arrivee - trajet.depart)));
             const x = marqueur.depart.x + (marqueur.arrivee.x - marqueur.depart.x) * avancement;
             const y = marqueur.depart.y + (marqueur.arrivee.y - marqueur.depart.y) * avancement;
             const angle = Math.atan2(marqueur.arrivee.y - marqueur.depart.y, marqueur.arrivee.x - marqueur.depart.x) * DEGRES_DEMI_TOUR / Math.PI + DECALAGE_ANGLE_FLECHE;
             marqueur.fleche.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + (1 / vue.echelle) + ')');
+            marqueur.compte.textContent = formaterDuree(trajet.arrivee - present);
+            marqueur.compte.setAttribute('x', x);
+            marqueur.compte.setAttribute('y', y + DECALAGE_NOM / vue.echelle);
+            marqueur.compte.setAttribute('font-size', TAILLE_POLICE_NOM / vue.echelle);
+            marqueur.compte.setAttribute('stroke-width', CONTOUR_NOM / vue.echelle);
         });
     }
 
@@ -676,9 +702,14 @@
             calquePlanetes.appendChild(creerSvg('circle', {'class': 'carte__orbite', cx: 0, cy: 0, r: Math.hypot(planete.x, planete.y)}));
         });
         calquePlanetes.appendChild(creerSvg('circle', {cx: 0, cy: 0, r: RAYON_LUEUR_ETOILE, fill: 'url(#' + DEGRADE_ETOILE + ')'}));
+        const routes = creerSvg('g');
+        calquePlanetes.appendChild(routes);
         systeme.planetes.forEach((planete) => {
             dessinerPlanete(planete, systeme, definitions);
         });
+        const vaisseaux = creerSvg('g');
+        calquePlanetes.appendChild(vaisseaux);
+        dessinerTrajetsDuSysteme(systeme.id, routes, vaisseaux);
     }
 
     function ouvrirSysteme(systemeId) {

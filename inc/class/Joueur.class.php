@@ -178,14 +178,17 @@ class Joueur {
     }
 
     public function revenuDetaille(): array {
-        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'bonus' => 0);
+        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'pirates' => 0, 'bonus' => 0);
         foreach(Planete::listeGouvernees($this->id) as $ligne){
             $planete = new Planete($ligne->id);
+            $fermes = $planete->revenuDesFermes();
+            $maintenance = $planete->maintenance();
             $detail['base'] += Batiment::BASE_INCOME;
-            $detail['fermes'] += $planete->revenuDesFermes();
-            $detail['maintenance'] += $planete->maintenance();
+            $detail['fermes'] += $fermes;
+            $detail['maintenance'] += $maintenance;
+            $detail['pirates'] += $planete->revenuDetourne(Batiment::BASE_INCOME + $fermes - $maintenance);
         }
-        $revenu = $detail['base'] + $detail['fermes'] - $detail['maintenance'];
+        $revenu = $detail['base'] + $detail['fermes'] - $detail['maintenance'] - $detail['pirates'];
         if($revenu > 0 && $this->aBonus(Bonus::MARCHE)){
             $detail['bonus'] = intdiv($revenu * Bonus::pourcent(Bonus::MARCHE), Bonus::PERCENT);
         }

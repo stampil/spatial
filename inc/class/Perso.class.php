@@ -26,6 +26,9 @@ class Perso {
     const ROLE_HEROS = 'heros';
     const ROLE_ASSASSIN = 'assassin';
     const ROLE_SABOTEUR = 'saboteur';
+    const ROLE_JOUEUR = 'joueur';
+    const JOUEUR = array('nom' => 'Joueur', 'icone' => 'heros', 'visuel' => self::ROLE_DIPLOMATE);
+    const POLYVALENTS = array(self::ROLE_JOUEUR, self::ROLE_HEROS);
     const ILLUSTRATION_SABOTAGE = 'evenement-sabotage';
     const ILLUSTRATION_SABOTAGE_CANON = 'evenement-sabotage-canon';
     const ROLES = array(
@@ -107,8 +110,8 @@ class Perso {
     }
 
     public static function create(Joueur $Joueur): int {
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "perso (id_joueur,nom,PV,FO,diplomatie,sur_planete,creato) VALUES(?,?,?,?,?,?,now()) ";
-        MyPDO::getInstance()->query($query,...array_merge(array($Joueur->id,$Joueur->nom),self::demiEtoilesAleatoires(),array(0)));
+        $query = "INSERT INTO " . MyPDO::DB_FLAG . "perso (id_joueur,nom,role,PV,FO,diplomatie,sur_planete,creato) VALUES(?,?,?,?,?,?,?,now()) ";
+        MyPDO::getInstance()->query($query,...array_merge(array($Joueur->id,$Joueur->nom,self::ROLE_JOUEUR),self::demiEtoilesAleatoires(),array(0)));
 
         $id_perso =  MyPDO::getInstance()->lastInsertId();
         
@@ -196,7 +199,34 @@ class Perso {
     }
     
     public function getRole(): string {
-        return self::ROLES[$this->role]['nom'];
+        return $this->infosRole()['nom'];
+    }
+
+    public function infosRole(): array {
+        if($this->role === self::ROLE_JOUEUR){
+            return self::JOUEUR;
+        }
+        return self::ROLES[$this->role];
+    }
+
+    public function visuel(): string {
+        $cle = $this->role === self::ROLE_JOUEUR ? self::JOUEUR['visuel'] : $this->role;
+        return Vue::visuel('role', $cle, $this->infosRole()['icone']);
+    }
+
+    public function polyvalent(): bool {
+        return in_array($this->role, self::POLYVALENTS, true);
+    }
+
+    public function peut(string $role): bool {
+        return $this->role === $role || $this->polyvalent();
+    }
+
+    private function etoiles(string $caracteristique, string $specialite): int {
+        if($this->role === $specialite){
+            return self::MAX_STARS * self::DEMIS_PAR_ETOILE;
+        }
+        return $this->$caracteristique;
     }
 
     public static function boostHeros(Joueur $joueur, Planete $planete, string $caracteristique, int $pourcentParEtoile): int {
@@ -208,22 +238,29 @@ class Perso {
         return intdiv($boost * $pourcentParEtoile, self::DEMIS_PAR_ETOILE);
     }
 
+    public static function forceDesHeros(Joueur $joueur, Planete $planete): int {
+        $query = "SELECT FO FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND sur_planete=? AND role=? AND fin_mort IS NULL AND embarque=0 AND arrivee IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
+        $force = 0;
+        foreach(MyPDO::getInstance()->query($query,$joueur->id,$planete->id,self::ROLE_HEROS,Tools::now()) as $ligne){
+            $force += intdiv((int) $ligne->FO, self::DEMIS_PAR_ETOILE);
+        }
+        return $force;
+    }
+
     public static function ennemis(Joueur $joueur, Planete $planete): array {
         $query = "SELECT id FROM " . MyPDO::DB_FLAG . "perso WHERE sur_planete=? AND id_joueur<>? AND fin_mort IS NULL AND arrivee IS NULL ORDER BY id";
         return MyPDO::getInstance()->query($query,$planete->id,$joueur->id);
     }
 
     public function chanceAssassinat(Perso $cible): int {
-        $chance = self::ASSASSINAT_BASE_PERCENT + intdiv(self::ASSASSINAT_PER_STAR_PERCENT * ($this->FO - $cible->PV), self::DEMIS_PAR_ETOILE);
+        $chance = self::ASSASSINAT_BASE_PERCENT + intdiv(self::ASSASSINAT_PER_STAR_PERCENT * ($this->etoiles(self::CARACTERISTIQUE_FORCE, self::ROLE_ASSASSIN) - $cible->PV), self::DEMIS_PAR_ETOILE);
         return max(self::ASSASSINAT_MIN_PERCENT, min($chance, self::ASSASSINAT_MAX_PERCENT));
     }
 
     public function assassiner(Perso $cible): ?string {
-        if($this->role !== self::ROLE_ASSASSIN){
-            return "Seul un assassin peut assassiner.";
-        }
-        if(!$this->canAct()){
-            return 'Ce perso ne peut pas agir maintenant.';
+        $erreur = $this->verifierEspion(self::ROLE_ASSASSIN);
+        if($erreur !== null){
+            return $erreur;
         }
         if($cible->joueur->id === $this->joueur->id){
             return 'Impossible de viser un perso de votre camp.';
@@ -248,7 +285,7 @@ class Perso {
     }
 
     public function chanceAssassinatGouverneur(Planete $planete): int {
-        $chance = self::ASSASSINAT_BASE_PERCENT + intdiv(self::ASSASSINAT_PER_STAR_PERCENT * ($this->FO - $planete->pnj_endurance * self::DEMIS_PAR_ETOILE), self::DEMIS_PAR_ETOILE) - $planete->penaliteOrbite();
+        $chance = self::ASSASSINAT_BASE_PERCENT + intdiv(self::ASSASSINAT_PER_STAR_PERCENT * ($this->etoiles(self::CARACTERISTIQUE_FORCE, self::ROLE_ASSASSIN) - $planete->pnj_endurance * self::DEMIS_PAR_ETOILE), self::DEMIS_PAR_ETOILE) - $planete->penaliteOrbite();
         return max(self::ASSASSINAT_MIN_PERCENT, min($chance, self::ASSASSINAT_MAX_PERCENT));
     }
 
@@ -274,7 +311,7 @@ class Perso {
     }
 
     public function chanceSabotage(Planete $planete): int {
-        $chance = self::SABOTAGE_BASE_PERCENT + intdiv(self::ASSASSINAT_PER_STAR_PERCENT * $this->FO, self::DEMIS_PAR_ETOILE) - $planete->penaliteOrbite();
+        $chance = self::SABOTAGE_BASE_PERCENT + intdiv(self::ASSASSINAT_PER_STAR_PERCENT * $this->etoiles(self::CARACTERISTIQUE_FORCE, self::ROLE_SABOTEUR), self::DEMIS_PAR_ETOILE) - $planete->penaliteOrbite();
         return max(self::ASSASSINAT_MIN_PERCENT, min($chance, self::ASSASSINAT_MAX_PERCENT));
     }
 
@@ -344,8 +381,8 @@ class Perso {
     }
 
     private function verifierEspion(string $role): ?string {
-        if($this->role !== $role){
-            return 'Seul un '.mb_strtolower(self::ROLES[$role]['nom']).' peut mener cette action.';
+        if(!$this->peut($role)){
+            return 'Seul un '.mb_strtolower(self::ROLES[$role]['nom']).', un héros ou le joueur peut mener cette action.';
         }
         if(!$this->canAct()){
             return 'Ce perso ne peut pas agir maintenant.';
@@ -427,14 +464,14 @@ class Perso {
     }
 
     public function dureeDiplomatie(): int {
-        return intdiv(self::DIPLOMATIE_SECONDS * self::DEMIS_PAR_ETOILE, $this->diplomatie);
+        return intdiv(self::DIPLOMATIE_SECONDS * self::DEMIS_PAR_ETOILE, $this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE));
     }
 
     public function chanceDeSucces(Joueur $joueur): int {
         if($joueur->etape_tuto < Joueur::TUTO_END_STEP){
             return self::MAX_PERCENT;
         }
-        $chance = self::SUCCESS_BASE_PERCENT + intdiv(self::SUCCESS_PER_DIPLOMATIE_PERCENT * $this->diplomatie, self::DEMIS_PAR_ETOILE);
+        $chance = self::SUCCESS_BASE_PERCENT + intdiv(self::SUCCESS_PER_DIPLOMATIE_PERCENT * $this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE), self::DEMIS_PAR_ETOILE);
         $chance += self::boostHeros($joueur, $this->sur_planete, self::CARACTERISTIQUE_DIPLOMATIE, self::HEROS_SUCCESS_PER_STAR_PERCENT);
         return min($chance, self::MAX_PERCENT);
     }
@@ -443,8 +480,8 @@ class Perso {
         if($action !== self::ACTION_CONQUETE && $action !== self::ACTION_APAISER){
             return 'Action de diplomatie inconnue.';
         }
-        if($this->role !== self::ROLE_DIPLOMATE){
-            return 'Seul un diplomate mène une diplomatie.';
+        if(!$this->peut(self::ROLE_DIPLOMATE)){
+            return 'Seul un diplomate, un héros ou le joueur mène une diplomatie.';
         }
         if($this->fin_mort !== null){
             return 'Ce perso est mort.';
@@ -508,7 +545,7 @@ class Perso {
             return;
         }
         if($action === self::ACTION_APAISER){
-            $planete->apaiser(intdiv($this->diplomatie * self::APAISER_PER_DIPLOMATIE, self::DEMIS_PAR_ETOILE));
+            $planete->apaiser(intdiv($this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE) * self::APAISER_PER_DIPLOMATIE, self::DEMIS_PAR_ETOILE));
             Tools::addMessage($this->nom.' a apaisé la révolte sur '.$planete->nom.'.');
             return;
         }

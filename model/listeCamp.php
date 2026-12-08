@@ -63,7 +63,7 @@ foreach(Camp::liste() as $ligne){
     <div class="joueurs-camp">
         <?php foreach(array_slice($classes, 0, CAMP_TOP_JOUEURS) as $rang => $ligne){ $classe = new Joueur($ligne['id']); $persoPrincipal = $classe->giveMainPerso(); ?>
         <div class="joueur-camp">
-            <div class="avatar" style="--accent:<?= htmlspecialchars($camp->couleur) ?>"><?= Vue::visuel('role', $persoPrincipal->role, Perso::ROLES[$persoPrincipal->role]['icone']) ?></div>
+            <div class="avatar" style="--accent:<?= htmlspecialchars($camp->couleur) ?>"><?= $persoPrincipal->visuel() ?></div>
             <div>
                 <h3 class="fiche__nom"><a href="?p=afficheJoueur&id_joueur=<?= $classe->id ?>"><?= htmlspecialchars($classe->nom) ?></a></h3>
                 <div class="pastilles">

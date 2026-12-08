@@ -60,7 +60,7 @@ class Menace {
             self::combattre($joueur, $planete, new Planete($ret[0]->id_source));
         }
         else{
-            Detournement::appliquer($joueur, $planete);
+            Detournement::appliquer($planete);
         }
         return null;
     }
@@ -76,9 +76,20 @@ class Menace {
         }
         Tools::addMessage($bataille['bilan']);
         Tools::addRapport($bataille['rapport']);
-        if($bataille['vainqueur'] === Combat::ATTAQUANT){
-            Detournement::appliquer($joueur, $planete);
+        if($bataille['vainqueur'] !== Combat::ATTAQUANT){
+            return;
         }
+        $resistance = self::resistanceAuSol($joueur, $planete);
+        if($resistance > 0 && Combat::alea($resistance) > Combat::alea(Combat::forceTotale($bataille['survivants'][Combat::ATTAQUANT]))){
+            Tools::addMessage('Vos troupes et vos héros sur '.$planete->nom.' repoussent les Pirates au sol : ils ne détournent rien.');
+            return;
+        }
+        Detournement::appliquer($planete);
+    }
+
+    private static function resistanceAuSol(Joueur $joueur, Planete $planete): int {
+        $troupes = $planete->troupes + Vaisseau::nombreSurPlanete($planete->id, $joueur->id, Vaisseau::TROUPE);
+        return $troupes * Vaisseau::CATALOGUE[Vaisseau::TROUPE]['force'] + Perso::forceDesHeros($joueur, $planete);
     }
 
     public static function bonusDefense(Joueur $joueur, Planete $planete): int {

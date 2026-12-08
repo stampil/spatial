@@ -37,6 +37,7 @@ class Icone {
         'troupe' => '<path d="M6 10l6-5 6 5M6 16l6-5 6 5"/>',
         'emplacements' => '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
         'ajouter' => '<path d="M12 5v14M5 12h14"/>',
+        'repli' => '<path class="repli__trait" d="M12 5v14"/><path d="M5 12h14"/>',
         'construire' => '<path d="M15 4a4 4 0 0 0-4 5l-7 7 3 3 7-7a4 4 0 0 0 5-4l-3 2-2-2 2-3z"/>',
         'saboter' => '<path d="M4 20l8-8"/><path d="M14 4l6 6-3 1-2 4-3-3 4-2z"/><path d="M3 6l3 3M6 3l3 3"/>',
         'restrictor' => '<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',

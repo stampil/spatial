@@ -55,7 +55,14 @@ class Tuto {
     const CLE_EMBARQUER = 'embarquer-';
     const CLE_EMBARQUER_VAISSEAU = 'embarquer-vaisseau-';
     const CLE_VOYAGER_VAISSEAU = 'voyager-vaisseau-';
-    const SESSION_CONSIGNE = 'tuto_consigne';
+    const ATTENTE = 'Patientez : la suite arrive à la fin du compte à rebours.';
+    const SANS_PLANETE = 'Vous n\'avez plus de planète : reprenez-en une par la diplomatie.';
+    const BOUTON_EXPLICATION = 'OK';
+    const BOUTON_VALIDER = 'J\'ai compris';
+    const AIDE_CREDITS = 'credits';
+    const AIDE_REVENU = 'revenu';
+    const AIDE_PLANETES = 'planetes';
+    const AIDE_EN_ROUTE = 'en-route';
 
     public static function avancer(Joueur $joueur): void {
         if($joueur->etape_tuto >= self::ETAPE_USINE && $joueur->enTuto() && $joueur->id_systeme_voisin === null){
@@ -112,11 +119,12 @@ class Tuto {
         if(!$joueur->enTuto()){
             return '';
         }
+        $icones = self::iconesAMontrer($joueur) ? ' data-tuto-icones' : '';
         $route = self::route($joueur, $page);
         if(count($route) === 0){
-            return '';
+            return $icones;
         }
-        $attributs = isset(MENU_PLAYER[$route[0]['page']]) ? ' data-tuto-menu="'.$route[0]['page'].'"' : '';
+        $attributs = $icones.(isset(MENU_PLAYER[$route[0]['page']]) ? ' data-tuto-menu="'.$route[0]['page'].'"' : '');
         foreach(array_reverse($route) as $niveau){
             if($niveau['page'] === $page){
                 $requis = $niveau['requis'] === null ? '' : ' data-tuto-requis="'.$niveau['requis'].'"';
@@ -124,23 +132,6 @@ class Tuto {
             }
         }
         return $attributs;
-    }
-
-    public static function consigneNouvelle(Joueur $joueur, string $page): ?string {
-        if(!$joueur->enTuto()){
-            return null;
-        }
-        $consigne = null;
-        foreach(self::route($joueur, $page) as $niveau){
-            if($consigne === null && $niveau['consigne'] !== null){
-                $consigne = $niveau['consigne'];
-            }
-        }
-        if($consigne === null || $consigne === ($_SESSION[self::SESSION_CONSIGNE] ?? null)){
-            return null;
-        }
-        $_SESSION[self::SESSION_CONSIGNE] = $consigne;
-        return $consigne;
     }
 
     private static function niveau(string $page, ?string $cle, ?string $consigne = null, ?int $requis = null): array {
@@ -228,10 +219,13 @@ class Tuto {
 
     private static function route(Joueur $joueur, string $page): array {
         if($joueur->etape_tuto === 0){
-            return array(self::niveau('listePerso', null));
+            return array(self::niveau('listePerso', null, 'Ouvrir vos persos'));
         }
         if($joueur->etape_tuto === 1){
-            return array(self::niveau('listePerso', 'perso'), self::niveau('affichePerso', 'negocier'));
+            if($joueur->giveMainPerso()->action_diplomatie !== null){
+                return array();
+            }
+            return array(self::niveau('listePerso', 'perso', 'Ouvrir la fiche de votre perso'), self::niveau('affichePerso', 'negocier', 'Lancer la diplomatie sur votre planète natale'));
         }
         $idPlanete = Planete::premiereGouvernee($joueur->id);
         if($idPlanete === null){
@@ -295,7 +289,7 @@ class Tuto {
                 $aGarnir = self::planeteAGarnir($joueur);
                 return $aGarnir === null ? array() : self::routeVersPlanete($aGarnir, self::CLE_CONSTRUIRE.Batiment::FERME, 'Construire des fermes sur '.$aGarnir->nom);
         }
-        return array(self::niveau($page, self::CLE_COMPRENDRE, 'Lire la mission « '.self::titre($joueur).' » puis valider « J\'ai compris »'));
+        return array(self::niveau($page, self::CLE_COMPRENDRE));
     }
 
     private static function routeDeDebarquement(Planete $cible): array {
@@ -901,136 +895,108 @@ class Tuto {
         return new Planete(MyPDO::getInstance()->query($query,$joueur->id_systeme_voisin)[0]->id);
     }
 
-    public static function titre(Joueur $joueur): string {
+    public static function bulle(Joueur $joueur, string $page): ?array {
+        if(!$joueur->enTuto()){
+            return null;
+        }
+        if(self::explicationEnAttente($joueur)){
+            return array('consigne' => self::texteExplication($joueur), 'detail' => null, 'bouton' => self::BOUTON_EXPLICATION);
+        }
+        if(in_array($joueur->etape_tuto, self::ETAPES_A_VALIDER, true)){
+            return array('consigne' => self::texteAValider($joueur), 'detail' => null, 'bouton' => self::BOUTON_VALIDER);
+        }
+        if($joueur->etape_tuto >= self::ETAPE_USINE && Planete::premiereGouvernee($joueur->id) === null){
+            return array('consigne' => self::SANS_PLANETE, 'detail' => null, 'bouton' => null);
+        }
+        $route = self::route($joueur, $page);
+        $consigne = null;
+        foreach($route as $niveau){
+            if($consigne === null && $niveau['consigne'] !== null){
+                $consigne = $niveau['consigne'];
+            }
+        }
+        foreach(array_reverse($route) as $niveau){
+            if($niveau['page'] === $page && $niveau['consigne'] !== null){
+                $consigne = $niveau['consigne'];
+                break;
+            }
+        }
+        return array('consigne' => $consigne ?? self::ATTENTE, 'detail' => self::pourquoi($joueur), 'bouton' => null);
+    }
+
+    private static function texteExplication(Joueur $joueur): string {
+        if($joueur->etape_tuto === self::ETAPE_EXPLORATION){
+            return 'Votre vaisseau explore l\'inconnu : ce compteur suit vos trajets en cours.';
+        }
+        return 'Votre flotte est en route : suivez-la sur la Carte.';
+    }
+
+    private static function texteAValider(Joueur $joueur): string {
+        if($joueur->etape_tuto === self::ETAPE_BONUS){
+            return 'Certaines planètes ont un bonus, visible sur leur fiche : il profite à leur gouverneur.';
+        }
+        return 'Démolir un bâtiment libère son emplacement et rembourse '.Batiment::REFUND_PERCENT.ESPACE_INSECABLE.'% de son prix.';
+    }
+
+    private static function pourquoi(Joueur $joueur): ?string {
         switch($joueur->etape_tuto){
+            case 0:
+                return 'Il vous faut une planète : la diplomatie vous l\'offrira.';
+            case 1:
+                return 'Dans le tutoriel, la diplomatie réussit à coup sûr.';
             case self::ETAPE_USINE:
-                return 'Construire une usine';
+                return 'L\'usine de vaisseaux légers produira vos premiers vaisseaux.';
             case self::ETAPE_RECONNAISSANCE:
-                return 'Produire un vaisseau de reconnaissance';
+                return 'Le vaisseau de reconnaissance explore l\'inconnu.';
             case self::ETAPE_EXPLORATION:
-                return 'Partir dans l\'inconnu';
+                return 'Il revient avec le système voisin qu\'il a trouvé.';
             case self::ETAPE_PREPARATION:
-                return 'Préparer l\'assaut';
+                return 'La frégate et ses chasseurs vident l\'orbite, la barge débarque les troupes.';
             case self::ETAPE_FLOTTE:
-                return 'Former une flotte';
+                return 'Une flotte fait voyager ensemble la frégate et la barge.';
             case self::ETAPE_ENVOI:
-                return 'Envoyer la flotte';
+                return 'À l\'arrivée, le combat contre la flotte pirate part tout seul.';
             case self::ETAPE_ASSAUT:
-                return 'Prendre et tenir la planète pirate';
+                return 'Les troupes débarquées tiennent la planète et stoppent sa révolte.';
             case self::ETAPE_ANALYSE:
-                return 'Reconnaître la planète voisine';
+                return 'La reconnaissance révèle défenses, orbite et gouverneur, sans combattre.';
             case self::ETAPE_ORBITE:
-                return 'Dégager l\'orbite';
+                return 'Les chasseurs seuls suffisent à vider l\'orbite.';
             case self::ETAPE_BOMBARDEMENT:
-                return 'Bombarder la défense';
+                return 'Les gros vaisseaux détruisent le canon, le Bombardier le bouclier.';
             case self::ETAPE_REPARATION:
-                return 'Réparer et renflouer la flotte';
+                return 'Une réparation coûte une part du prix, selon les dégâts.';
             case self::ETAPE_ASSASSIN:
-                return 'Assassiner le gouverneur';
+                return 'Tant qu\'un gouverneur est en place, la planète ne peut pas être prise.';
             case self::ETAPE_SABOTAGE:
-                return 'Saboter le bouclier planétaire';
+                return 'Le bouclier planétaire empêche tout débarquement.';
             case self::ETAPE_HEROS:
-                return 'Recruter un héros';
-            case self::ETAPE_BONUS:
-                return 'Les bonus de planète';
-            case self::ETAPE_DEMOLITION:
-                return 'Démolir un bâtiment';
+                return 'Un héros renforce combats et diplomatie sur sa planète.';
             case self::ETAPE_MENACE:
-                return 'Répondre à une menace pirate';
+                return 'Combattre engage vos forces sur place ; Laisser coûte '.Detournement::POURCENT.ESPACE_INSECABLE.'% du revenu pendant '.Detournement::DUREE_HEURES.' h.';
             case self::ETAPE_RESTRICTOR:
-                return 'Anéantir une flotte avec un Restrictor';
+                return 'Le Restrictor empêche la flotte battue de s\'enfuir.';
             case self::ETAPE_CONQUETE:
-                return 'Prendre les deux planètes restantes';
+                return 'Ces planètes sont sans défense : prenez-les avant les Pirates.';
             case self::ETAPE_NOMMER:
-                return 'Nommer une planète';
+                return 'Un perso présent sur la planète permet de la renommer.';
             case self::ETAPE_FERMES:
-                return 'Des fermes partout';
+                return 'Chaque ferme rapporte '.Batiment::FERME_INCOME.ESPACE_INSECABLE.'cr/h.';
         }
-        return '';
+        return null;
     }
 
-    public static function texte(Joueur $joueur): string {
-        $idPlanete = Planete::premiereGouvernee($joueur->id);
-        if($idPlanete === null){
-            return 'Vous n\'avez plus de planète : conquérez-en une par la diplomatie pour poursuivre le tutoriel.';
-        }
-        $planete = new Planete($idPlanete);
-        switch($joueur->etape_tuto){
-            case self::ETAPE_USINE:
-                return 'Votre planète '.$planete->getNom().' peut accueillir des bâtiments. Allez dans le menu Colonies, ouvrez sa fiche et construisez une usine de vaisseaux légers (curseur sur 1, puis Construire). Une construction prend un peu de temps : pour cette mission, sa durée est divisée par '.self::DIVISEUR_DUREES_DEMO.'.';
-            case self::ETAPE_RECONNAISSANCE:
-                return 'Sur la fiche de '.$planete->getNom().', l\'usine de vaisseaux légers peut produire un vaisseau de reconnaissance. Lancez sa production : pour cette mission, sa durée est divisée par '.self::DIVISEUR_DUREES_DEMO.'.';
-            case self::ETAPE_EXPLORATION:
-                if(self::explicationEnAttente($joueur)){
-                    return 'Votre vaisseau de reconnaissance est parti dans l\'inconnu : il est en transit. Le compteur « en route » en haut de l\'écran, à côté de la fusée, compte les déplacements de vaisseaux en cours. Quand le vaisseau reviendra avec ce qu\'il a trouvé, le tutoriel continuera.';
-                }
-                return 'Un système voisin, encore inconnu, existe près du vôtre. Allez dans le menu Flottes : sur '.$planete->getNom().', '.self::action('chercher', 'Chercher').' envoie votre vaisseau de reconnaissance chercher un système dans l\'inconnu, et il revient avec ce qu\'il a trouvé. Pendant le tutoriel il réussit à coup sûr ; plus tard il peut ne rien trouver, voire ne pas revenir.';
-            case self::ETAPE_PREPARATION:
-                return 'Le système voisin est découvert : sa planète '.self::planeteCible($joueur)->getNom().' est aux mains des Pirates. Préparez l\'assaut sur la fiche de '.$planete->getNom().' : construisez une usine de vaisseaux moyens et une académie, puis produisez '.self::FREGATES_REQUISES.' '.__('fregate', 'fregates', self::FREGATES_REQUISES).', '.self::BARGES_REQUISES.' '.__('barge', 'barges', self::BARGES_REQUISES).', '.self::TROUPES_REQUISES.' '.__('troupe', 'troupes', self::TROUPES_REQUISES).' d\'assaut et '.self::CHASSEURS_REQUIS.' '.__('chasseur', 'chasseurs', self::CHASSEURS_REQUIS).' (réglez le curseur avant '.self::action('produire', 'Produire').' : les unités sortent une par une). La frégate détruit la défense avec les chasseurs qu\'elle embarque ('.Vaisseau::CATALOGUE['fregate']['chasseurs'].' au plus) ; seule la barge débarque les troupes, et seules les troupes embarquées dans une barge débarquent ('.Vaisseau::CATALOGUE['barge']['troupes'].' au plus). Vous les embarquerez vous-même.';
-            case self::ETAPE_FLOTTE:
-                return 'Une flotte regroupe vos vaisseaux moyens et lourds (frégate, barge, capital). Allez dans le menu Flottes : sur l\'encart de '.$planete->getNom().', '.self::action('creer_flotte', 'Créer une flotte').' (en haut à droite) vous laisse cocher la frégate et la barge, puis '.self::action('valider', 'Enregistrer').'.';
-            case self::ETAPE_ENVOI:
-                if(self::explicationEnAttente($joueur)){
-                    return 'Le trajet vers '.self::planeteCible($joueur)->getNom().' est long. Ouvrez le menu Carte pour le suivre en direct : votre flotte avance sur un trajet en pointillés entre les deux systèmes. En attendant : sans analyse par un vaisseau de reconnaissance ('.self::action('reconnaitre', 'Reconnaître').'), on ne sait pas si une planète est protégée par un bouclier et un canon, ni si des flottes la gardent en orbite. Si elle en a, vous devrez les combattre avant de pouvoir débarquer.';
-                }
-                return 'Dans le menu Flottes, ouvrez '.self::action('embarquer', 'Embarquer').' sur la barge de votre flotte : réglez le curseur des troupes sur '.self::TROUPES_REQUISES.' '.__('troupe', 'troupes', self::TROUPES_REQUISES).' et validez ; sur la frégate, réglez celui des chasseurs sur '.self::CHASSEURS_REQUIS.' et validez. Un seul bouton valide tous les curseurs du panneau, et un curseur laissé à 0 n\'embarque rien. Ensuite '.self::action('voyager', 'Voyager').' sur votre flotte : touchez le système voisin, puis la planète '.self::planeteCible($joueur)->getNom().' : le voyage part aussitôt. À l\'arrivée, la flotte pirate en orbite engage la vôtre automatiquement : le combat aérien n\'est pas un choix.';
-            case self::ETAPE_ASSAUT:
-                return 'Votre flotte est arrivée : le combat aérien contre la flotte pirate en orbite de '.self::planeteCible($joueur)->getNom().' s\'est déclenché tout seul, les chasseurs embarqués sur la frégate combattent avec elle. Le rapport de bataille s\'ouvre à l\'arrivée : "Résoudre" le déroule en direct. Pendant le tutoriel vous le gagnez d\'avance. Cette planète n\'a ni bouclier ni canon : une fois l\'orbite dégagée, touchez la planète sur la carte et '.self::action('debarquement', 'Débarquer').' les troupes de vos barges. Les troupes débarquées deviennent l\'armée d\'occupation : tant qu\'elles sont présentes, la révolte de la planète ne progresse plus. Si l\'assaut échoue, produisez de nouvelles troupes et recommencez.';
-            case self::ETAPE_ANALYSE:
-                $deux = self::planeteDeux($joueur);
-                return 'Planète capturée et tenue. Inutile de faire de la diplomatie ni de la rallier à votre cause : tant que votre garnison y reste, ses bâtiments produisent, avec un léger malus de temps ('.Planete::MALUS_OCCUPATION_POURCENT.ESPACE_INSECABLE.'%). Si la garnison disparaît ou est détruite, la planète redevient neutre, élit un gouverneur une fois sur deux et reconstruit ses défenses. Plus tard, un diplomate pourra apaiser sa révolte jusqu\'à 0 % : elle sera alors pleinement acquise et votre garnison pourra partir. Place à la planète voisine '.($deux === null ? '' : $deux->getNom()).' : elle a un gouverneur. Envoyez-y votre vaisseau de reconnaissance (menu Flottes, '.self::action('reconnaitre', 'Reconnaître').') : une reconnaissance ne déclenche aucun combat (un joueur adverse peut pourtant l\'attaquer) et, à l\'arrivée, elle analyse la planète : garnison, vaisseaux en orbite, bâtiments et gouverneur, qui restaient inconnus.';
-            case self::ETAPE_ORBITE:
-                return 'L\'analyse montre un gouverneur, un bouclier planétaire et seulement '.self::ORBITE_CHASSEURS.' chasseur en orbite. Les chasseurs de votre frégate sont à bord : dans le menu Flottes, ouvrez '.self::action('decharger', 'Débarquer').' sur la frégate, poussez le curseur des chasseurs au maximum et validez : ils descendent de la frégate. Dans un même système, les vaisseaux légers peuvent se déplacer seuls : envoyez uniquement les chasseurs sur la planète voisine ('.self::action('voyager', 'Voyager').'), l\'arrivée déclenche le combat aérien. Les chasseurs ne combattent que dans l\'espace : ils ne touchent ni au bouclier ni au canon de la planète. Une orbite vide réduit fortement les chances que l\'espion se fasse attraper : chaque vaisseau en orbite retire '.Perso::PENALITE_ORBITE_PAR_VAISSEAU_POURCENT.ESPACE_INSECABLE.'% à ses chances.';
-            case self::ETAPE_BOMBARDEMENT:
-                $deux = self::planeteDeux($joueur);
-                return 'Vous dominez l\'espace aérien de '.$deux->getNom().', mais son bouclier et son canon sont intacts : le combat aérien ne les touche pas. Une fois l\'espace dominé, les gros vaisseaux (frégate, capital, Restrictor) bombardent le canon ; le bouclier, lui, ne cède qu\'au Bombardier, un vaisseau spécialisé (usine de vaisseaux moyens), ou, bien plus lentement, au sabotage d\'un assassin. C\'est risqué : à chaque frappe, tant qu\'il n\'est pas détruit, le canon riposte avec '.Combat::RIPOSTE_CANON_MULTIPLICATEUR.' fois sa valeur en dégâts. Le bombardement ne part pas tout seul : envoyez d\'abord votre flotte sur '.$deux->getNom().' ('.self::action('voyager', 'Voyager').'), puis, sur la fiche de la planète, '.self::action('bombardier', 'Bombarder').' pour détruire le canon. Produisez ensuite un Bombardier sur '.$planete->getNom().' (une prime le couvre), envoyez-le sur la planète et bombardez de nouveau pour faire tomber le bouclier. Pendant le tutoriel, la riposte ne détruit rien.';
-            case self::ETAPE_REPARATION:
-                return 'Défense détruite, mais le canon a riposté : votre frégate est abîmée, comme le montre la barre de vie au-dessus de son image. Un vaisseau se répare sur une planète que vous gouvernez et qui a l\'usine de sa catégorie (frégate : usine de vaisseaux moyens) ; la réparation coûte la moitié de son prix et prend la moitié de son temps de production, au prorata des dégâts. Ramenez la flotte sur '.$planete->getNom().' ('.self::action('voyager', 'Voyager').'), puis '.self::action('reparer', 'Réparer').'. Ensuite, '.self::action('renflouer', 'Renflouer la flotte').' produit les chasseurs et les troupes d\'assaut qui manquent dans ses vaisseaux : chacun embarque tout seul à sa sortie d\'usine. Une prime couvre les frais.';
-            case self::ETAPE_ASSASSIN:
-                return 'Tant qu\'un gouverneur est en place, on ne peut ni gouverner la planète ni baisser sa révolte : il faut l\'éliminer. Recrutez un assassin à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_ASSASSIN]['prix'].ESPACE_INSECABLE.'cr), produisez un transport personnel, faites-y monter l\'assassin (sa fiche, '.self::action('embarquer', 'Monter dans un transport').'), envoyez le transport sur la planète voisine ('.self::action('voyager', 'Voyager').', même système), puis '.self::action('assassin', 'Assassiner').' le gouverneur depuis la fiche de l\'assassin.';
-            case self::ETAPE_SABOTAGE:
-                return 'Le gouverneur est éliminé, mais le bouclier planétaire interdit encore tout débarquement de troupes : tant qu\'il existe, la flotte ne peut pas débarquer. L\'assassin ne sabote pas : c\'est le métier du saboteur. Recrutez un saboteur à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_SABOTEUR]['prix'].ESPACE_INSECABLE.'cr), produisez un second transport personnel, faites-y monter le saboteur, envoyez-le sur la planète voisine, puis '.self::action('saboter', 'Saboter').' le bouclier planétaire depuis sa fiche.';
-            case self::ETAPE_HEROS:
-                return 'Recrutez maintenant un héros à l\'académie de '.$planete->getNom().' ('.Perso::ROLES[Perso::ROLE_HEROS]['prix'].ESPACE_INSECABLE.'cr). Présent sur une planète, il ajoute '.Perso::HEROS_SUCCESS_PER_STAR_PERCENT.ESPACE_INSECABLE.'% de chances de réussite par étoile de diplomatie aux diplomates qui s\'y trouvent, et '.Combat::HEROS_BONUS_PAR_ETOILE_POURCENT.ESPACE_INSECABLE.'% de défense par étoile de force face aux menaces pirates.';
-            case self::ETAPE_BONUS:
-                return 'Certaines planètes portent un bonus, visible sur leur fiche, qui profite à leur gouverneur : '.self::texteBonus().' Quand vous avez compris, validez.';
-            case self::ETAPE_DEMOLITION:
-                return 'Sur la fiche d\'une de vos planètes, '.self::action('demolir', 'Démolir').' supprime un bâtiment et rembourse '.Batiment::REFUND_PERCENT.ESPACE_INSECABLE.'% de son prix : l\'emplacement redevient libre. C\'est impossible tant qu\'une production occupe toutes les usines de ce type. Quand vous avez compris, validez.';
-            case self::ETAPE_MENACE:
-                return 'Une flotte pirate menace '.$planete->getNom().'. Allez dans le menu Flottes : '.self::action('combattre', 'Combattre').' l\'oppose à vos vaisseaux présents sur la planète (bonus des héros et de la citadelle) ; '.self::action('laisser', 'Laisser').' laisse les Pirates détourner '.Detournement::POURCENT.ESPACE_INSECABLE.'% de '.Detournement::DUREE_HEURES.' h de revenus. Sans réponse sous '.intdiv(Menace::EXPIRATION_SECONDES, Planete::SECONDS_PER_HOUR).' h, ils détournent. Répondez pour continuer.';
-            case self::ETAPE_RESTRICTOR:
-                $cible = self::planeteTrois($joueur);
-                $deux = self::planeteDeux($joueur);
-                return 'Une flotte pirate réduite ('.self::FLOTTE_REDUITE.' '.__('chasseur', 'chasseurs', self::FLOTTE_REDUITE).') est stationnée sur '.($cible === null ? 'une planète voisine' : $cible->getNom()).'. Une flotte battue s\'enfuit vers la planète alliée ou neutre la plus proche : le Restrictor l\'en empêche, tant qu\'il vit dans votre flotte. Construisez une usine de vaisseaux lourds sur '.$planete->getNom().' et produisez un Restrictor ('.Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR]['prix'].ESPACE_INSECABLE.'cr) : il embarque '.Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_CHASSEURS].' '.__('chasseur', 'chasseurs', Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_CHASSEURS]).' et '.Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_TROUPES].' '.__('troupe', 'troupes', Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_TROUPES]).' d\'assaut. Menu Flottes : '.self::action('voyager', 'Voyager').' avec lui sur '.($deux === null ? 'la planète voisine' : $deux->getNom()).', déjà nettoyée, où vos chasseurs vous attendent. Là, '.self::action('embarquer', 'Embarquer').' les '.Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_CHASSEURS].' chasseurs sur le Restrictor (curseur des chasseurs sur '.Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_CHASSEURS].', celui des troupes à 0, puis validez), et '.self::action('voyager', 'Voyager').' sur '.($cible === null ? 'la planète pirate' : $cible->getNom()).' : l\'arrivée déclenche le combat tout seul, et pendant le tutoriel vous le gagnez d\'avance.';
-            case self::ETAPE_CONQUETE:
-                $deux = self::planeteDeux($joueur);
-                $trois = self::planeteTrois($joueur);
-                return $deux->getNom().' et '.$trois->getNom().' ne sont plus défendues, mais personne ne les gouverne : les Pirates peuvent encore les reprendre. Prenez-les, comme la première. Menu Flottes : produisez une barge et une troupe d\'assaut sur '.$planete->getNom().' (prime comprise), '.self::action('embarquer', 'Embarquer').' la troupe dans la barge, puis '.self::action('voyager', 'Voyager').' sur '.$deux->getNom().' et '.self::action('debarquement', 'Débarquer').'. Une troupe de renfort vous y attend ensuite : embarquez-la, voyagez sur '.$trois->getNom().' et débarquez. Une barge débarque toutes ses troupes sur une seule planète, d\'où le renfort ; pendant le tutoriel, le débarquement est gagné d\'avance.';
-            case self::ETAPE_NOMMER:
-                return 'Vous gouvernez les trois planètes du système voisin. Un gouverneur dont un perso se trouve sur la planète peut la renommer : ouvrez la fiche d\'une planète où l\'un de vos persos est présent (l\'assassin est resté sur '.self::planeteDeux($joueur)->getNom().') et '.self::action('renommer', 'Renommer la planète').'. Si le gouverneur perd la planète, elle reprend son nom d\'origine.';
-            case self::ETAPE_FERMES:
-                return 'Chaque ferme rapporte '.Batiment::FERME_INCOME.ESPACE_INSECABLE.'cr/h pour '.Batiment::CATALOGUE[Batiment::FERME]['maintenance'].ESPACE_INSECABLE.'cr/h de maintenance. Une prime couvre le coût : sur chacune de vos trois planètes du système voisin (menu Colonies, puis la fiche de la planète), construisez des fermes sur tous les emplacements (curseur au maximum, puis Construire), rien d\'autre ; elles arrivent après leur durée de construction. '.self::phraseRevenuParMinute($joueur);
-        }
-        return '';
+    public static function aidesIcones(): array {
+        return array(
+            self::AIDE_CREDITS => 'Crédits : votre monnaie pour bâtir, produire et recruter.',
+            self::AIDE_REVENU => 'Revenu net par heure : chaque planète rapporte '.Batiment::BASE_INCOME.ESPACE_INSECABLE.'cr/h, chaque ferme '.Batiment::FERME_INCOME.' de plus.',
+            self::AIDE_PLANETES => 'Le nombre de planètes que vous gouvernez.',
+            self::AIDE_EN_ROUTE => 'Vos déplacements de vaisseaux en cours.',
+        );
     }
 
-    private static function action(string $icone, string $libelle): string {
-        return '<span class="tuto-action">'.Icone::html($icone, Vue::ICONE_TEXTE_TAILLE).' '.htmlspecialchars($libelle).'</span>';
-    }
-
-    private static function texteBonus(): string {
-        $bonus = array();
-        foreach(array_keys(Bonus::CATALOGUE) as $cle){
-            array_push($bonus, Bonus::libelle($cle).' ('.Bonus::description($cle).')');
-        }
-        return implode(' ; ', $bonus).'.';
-    }
-
-    public static function texteIcones(): string {
-        return 'Crédits : votre monnaie, dépensée en bâtiments, vaisseaux, troupes et recrutements. '
-            .'Cr/h : votre revenu net par heure. Chaque planète rapporte '.Batiment::BASE_INCOME.ESPACE_INSECABLE.'cr/h, chaque ferme '.Batiment::FERME_INCOME.' de plus ; hors tutoriel, chaque bâtiment coûte sa maintenance, et un revenu négatif interdit de construire. Construisez des fermes, démolissez l\'inutile. '
-            .'Planètes (sur grand écran ; sur téléphone, voyez le QG) : le nombre de planètes que vous gouvernez ; conquérez-en par la force ou la diplomatie. '
-            .'En route : le nombre de déplacements de vaisseaux en cours, visibles sur la page Flottes.';
+    public static function iconesAMontrer(Joueur $joueur): bool {
+        return $joueur->enTuto() && $joueur->etape_tuto >= self::ETAPE_USINE && !$joueur->aide_icones_masquee;
     }
 
 }

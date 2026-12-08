@@ -235,6 +235,8 @@ class Carte {
             'expedition' => $expedition,
             'de' => $de,
             'vers' => isset($destinations[$vers]) ? $vers : null,
+            'dePlanete' => (int) $ligne->id_planete,
+            'versPlanete' => (int) $ligne->id_destination,
             'depart' => $ligne->depart === null ? null : strtotime($ligne->depart),
             'arrivee' => strtotime($ligne->arrivee),
         );

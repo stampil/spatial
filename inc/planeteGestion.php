@@ -99,7 +99,17 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html($infosUsine['icone']) ?><?= $infosUsine['nom'] ?> × <?= $planete->nombre($usine) ?> (<?= Vaisseau::nombreEnProduction($planete->id, $usine) ?> en production)<?= Vue::boutonRepli('usine-'.$usine) ?></h2>
     <?php foreach($file as $ligne){ if(Vaisseau::CATALOGUE[$ligne['type']]['usine'] !== $usine){ continue; } ?>
-    <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.$ligne['restants'].' '.__('restant', 'restants', $ligne['restants']), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone']) ?>
+    <div class="file-production">
+        <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.$ligne['restants'].' '.__('restant', 'restants', $ligne['restants']).($ligne['en_pause'] ? ' · crédits insuffisants' : ''), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone'], $ligne['en_pause']) ?>
+        <?php if(!$ligne['reparation']){ ?>
+        <form method="POST" action="?p=annulerProduction">
+            <input type="hidden" name="planete" value="<?= $planete->id ?>" />
+            <input type="hidden" name="type" value="<?= $ligne['type'] ?>" />
+            <?= csrfField() ?>
+            <?= Vue::boutonIcone('fermer', 'Annuler', false, 'md3-button--tonal') ?>
+        </form>
+        <?php } ?>
+    </div>
     <?php } ?>
     <div class="tuiles">
     <?php foreach($types as $type){ $infos = Vaisseau::CATALOGUE[$type]; ?>

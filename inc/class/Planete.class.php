@@ -464,7 +464,19 @@ class Planete {
     }
 
     public function revenuNet(): int {
-        return Batiment::BASE_INCOME + $this->revenuDesFermes() - $this->maintenance();
+        $brut = Batiment::BASE_INCOME + $this->revenuDesFermes() - $this->maintenance();
+        return $brut - $this->revenuDetourne($brut);
+    }
+
+    public function detournee(): bool {
+        return $this->detournement_fin !== null && $this->detournement_fin > Tools::now();
+    }
+
+    public function revenuDetourne(int $brut): int {
+        if($brut <= 0 || !$this->detournee()){
+            return 0;
+        }
+        return intdiv($brut * Detournement::POURCENT, Detournement::PERCENT);
     }
 
     public function revenuDesFermes(): int {

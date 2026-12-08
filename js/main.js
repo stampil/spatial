@@ -80,6 +80,7 @@ $(function(){
     var SECONDES_HEURE = 3600;
     var POURCENT = 100;
     var SELECTEURS_REMPLACES = ['main.md3-page', '.hud'];
+    var SELECTEUR_RAPPORT = '.md3-dialog';
     var derniereMiseAJour = 0;
     var rafraichissementEnCours = null;
 
@@ -105,12 +106,18 @@ $(function(){
         $('.jauge[data-restant]').each(function() {
             $(this).data('debut', Date.now());
         });
+        if (document.querySelector(SELECTEUR_RAPPORT) === null) {
+            ouvrirEvenements();
+        }
+        restaurerReplis();
+    }
+
+    function ouvrirEvenements() {
         $('dialog[data-auto]').each(function() {
             if (!this.open) {
                 this.showModal();
             }
         });
-        restaurerReplis();
     }
 
     var CLE_REPLI = 'repli:';
@@ -413,6 +420,7 @@ $(function(){
         avancerCredits();
     }, MILLISECONDES);
 
+    document.addEventListener('rapports-termines', ouvrirEvenements);
     initialiserPage();
 
 });

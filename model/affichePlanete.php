@@ -40,7 +40,7 @@ $mesColonies = $p->gouverneur === $Joueur->id ? Planete::listeGouvernees($Joueur
     <div class="pastilles">
         <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
         <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
-        <?php if($p->detournement_fin !== null && $p->detournement_fin > Tools::now()){ echo Vue::pastille('Revenus détournés', 'alerte'); } ?>
+        <?php if($p->detournee()){ echo Vue::pastille('Revenus détournés', 'alerte'); } ?>
     </div>
     <p>Gouverneur : <?= $p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
     <?php if($p->gouverneur === $Joueur->id){ $raisonRenommage = $p->raisonNonRenommable($Joueur); ?>

@@ -85,6 +85,7 @@
     function jouer(indice) {
         if (indice >= dialogues.length) {
             document.body.classList.remove('md3-dialog-ouvert');
+            document.dispatchEvent(new Event('rapports-termines'));
             return;
         }
         const dialogue = dialogues[indice];

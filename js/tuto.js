@@ -4,18 +4,26 @@
     const MARGE_ECRAN = 96;
     const HAUT_ENTETE = 120;
     const DEFILEMENT_FLUIDE = 'smooth';
-    const DEFILEMENT_IMMEDIAT = 'instant';
     const SELECTEUR_RAIL = '.rail';
     const DIRECTION_COLONNE = 'column';
     // The arrow is rotated around its centre: this offset puts its tip on the right edge of the rail entry.
     const DECALAGE_LATERAL = 8;
     const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input';
+    // The arrow bounces along its axis: the gap keeps the bubble clear of its tail.
+    const ECART_BULLE = 12;
+    const MARGE_BULLE = 8;
+    const CLASSE_BULLE = 'tuto-bulle';
+    const CLASSE_BULLE_FLOTTANTE = 'tuto-bulle--flottante';
+    const LIBELLE_SUIVANT = 'Suivant';
+    const LIBELLE_COMPRIS = 'Compris';
     let fleche = null;
     let cible = null;
+    let bulle = null;
+    let bulleIcone = null;
+    let indiceIcone = 0;
     let derniereCible = null;
     let attenteRafraichissement = false;
     let miseAJourPrevue = false;
-    let explicationMontree = false;
     let observateur = null;
 
     function visible(noeud) {
@@ -98,9 +106,50 @@
         return rail !== null && getComputedStyle(rail).flexDirection === DIRECTION_COLONNE;
     }
 
+    function bulleFlottante() {
+        return bulle !== null && !bulle.contains(cible);
+    }
+
+    function poserBulleDansLaPage() {
+        if (!bulle) {
+            return;
+        }
+        bulle.classList.remove(CLASSE_BULLE_FLOTTANTE);
+        bulle.style.left = '';
+        bulle.style.top = '';
+    }
+
+    function borner(valeur, minimum, maximum) {
+        return Math.max(minimum, Math.min(valeur, maximum));
+    }
+
+    function placerBulle(versLaGauche, versLeHaut) {
+        if (!bulleFlottante()) {
+            poserBulleDansLaPage();
+            return;
+        }
+        const gauche = parseFloat(fleche.style.left);
+        const haut = parseFloat(fleche.style.top);
+        const largeur = bulle.offsetWidth;
+        const hauteur = bulle.offsetHeight;
+        let x = gauche + fleche.offsetWidth / 2 - largeur / 2;
+        let y = haut - hauteur - ECART_BULLE;
+        if (versLaGauche) {
+            x = gauche + fleche.offsetWidth / 2 + fleche.offsetHeight / 2 + ECART_BULLE;
+            y = haut + fleche.offsetHeight / 2 - hauteur / 2;
+        } else if (versLeHaut) {
+            y = haut + fleche.offsetHeight + ECART_BULLE;
+        }
+        bulle.style.left = borner(x, MARGE_BULLE, window.innerWidth - largeur - MARGE_BULLE) + 'px';
+        bulle.style.top = borner(y, MARGE_BULLE, window.innerHeight - hauteur - MARGE_BULLE) + 'px';
+    }
+
     function placer() {
         if (!fleche || !cible) {
             return;
+        }
+        if (bulleFlottante()) {
+            bulle.classList.add(CLASSE_BULLE_FLOTTANTE);
         }
         const rectangle = cible.getBoundingClientRect();
         const versLaGauche = dansLeRailVertical(cible);
@@ -109,21 +158,66 @@
             fleche.classList.remove('tuto-fleche--vers-le-haut');
             fleche.style.left = (rectangle.right + DECALAGE_LATERAL) + 'px';
             fleche.style.top = (rectangle.top + rectangle.height / 2 - fleche.offsetHeight / 2) + 'px';
+            placerBulle(true, false);
             return;
         }
         const hauteurFleche = fleche.offsetHeight;
-        const sousLaCible = rectangle.top < HAUT_ENTETE;
+        const hauteurBulle = bulleFlottante() ? bulle.offsetHeight + ECART_BULLE : 0;
+        const sousLaCible = rectangle.top - hauteurBulle < HAUT_ENTETE;
         fleche.classList.toggle('tuto-fleche--vers-le-haut', sousLaCible);
         fleche.style.left = (rectangle.left + rectangle.width / 2 - fleche.offsetWidth / 2) + 'px';
         fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche) + 'px';
+        placerBulle(false, sousLaCible);
+    }
+
+    function iconesAMontrer() {
+        const page = document.querySelector('main.md3-page');
+        if (!page || !page.hasAttribute('data-tuto-icones')) {
+            return [];
+        }
+        return [].slice.call(document.querySelectorAll('.hud [data-tuto-aide]')).filter(visible);
+    }
+
+    function creerBulleIcone(icone, derniere) {
+        const noeud = document.createElement('div');
+        noeud.className = CLASSE_BULLE + ' ' + CLASSE_BULLE_FLOTTANTE;
+        noeud.setAttribute('role', 'note');
+        const texte = document.createElement('p');
+        texte.className = 'tuto-bulle__consigne';
+        texte.textContent = icone.dataset.tutoAide;
+        const actions = document.createElement('div');
+        actions.className = 'tuto-bulle__actions';
+        const bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.className = 'md3-button md3-button--tonal';
+        bouton.textContent = derniere ? LIBELLE_COMPRIS : LIBELLE_SUIVANT;
+        bouton.addEventListener('click', () => {
+            indiceIcone++;
+            if (derniere) {
+                document.querySelector('.tuto-icones').requestSubmit();
+                return;
+            }
+            afficher();
+        });
+        actions.appendChild(bouton);
+        noeud.appendChild(texte);
+        noeud.appendChild(actions);
+        document.body.appendChild(noeud);
+        return noeud;
     }
 
     function retirer() {
         if (fleche) {
             fleche.remove();
         }
+        if (bulleIcone) {
+            bulleIcone.remove();
+        }
+        poserBulleDansLaPage();
         fleche = null;
         cible = null;
+        bulle = null;
+        bulleIcone = null;
     }
 
     function afficher() {
@@ -131,8 +225,21 @@
         if (attenteRafraichissement) {
             return;
         }
-        cible = chercherCible();
+        const icones = iconesAMontrer();
+        const bulleDeLaPage = document.querySelector('main.md3-page .' + CLASSE_BULLE);
+        if (indiceIcone < icones.length) {
+            cible = icones[indiceIcone];
+            bulleIcone = creerBulleIcone(cible, indiceIcone === icones.length - 1);
+            bulle = bulleIcone;
+        } else {
+            cible = chercherCible();
+            bulle = bulleDeLaPage;
+        }
+        if (bulleDeLaPage) {
+            bulleDeLaPage.hidden = bulle !== bulleDeLaPage;
+        }
         if (!cible) {
+            poserBulleDansLaPage();
             return;
         }
         fleche = document.createElement('div');
@@ -175,33 +282,23 @@
             observateur.disconnect();
         }
         if (page) {
-            observateur = new MutationObserver(reevaluer);
+            observateur = new MutationObserver((mutations) => {
+                if (mutations.some((mutation) => !mutation.target.closest('.' + CLASSE_BULLE))) {
+                    reevaluer();
+                }
+            });
             observateur.observe(page, {attributes: true, attributeFilter: ['hidden', 'class', 'disabled'], subtree: true});
         }
-    }
-
-    function montrerExplication() {
-        const bloc = document.querySelector('.mission[data-explication]');
-        if (!bloc) {
-            explicationMontree = false;
-            return;
-        }
-        if (explicationMontree) {
-            return;
-        }
-        explicationMontree = true;
-        window.scrollTo({top: 0, behavior: DEFILEMENT_IMMEDIAT});
     }
 
     function relancer() {
         attenteRafraichissement = false;
         surveiller();
-        montrerExplication();
         afficher();
     }
 
     document.addEventListener('click', (evenement) => {
-        if (!cible || !cible.contains(evenement.target)) {
+        if (!cible || bulleIcone || !cible.contains(evenement.target)) {
             return;
         }
         if (cible.matches(ATTRIBUTS_SANS_RECHARGEMENT)) {
