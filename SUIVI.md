@@ -48,9 +48,15 @@
      - chasseur de primes : « Recruter 1 × Chasseur de primes », puis « Capturer l'infiltrateur ennemi », bulle « Payez la prime : la capture est sûre. »
      - fin du tuto : événement « Sabotage » : « Des saboteurs ont détruit vos plans : retour au palier 1. »
 
+8. « je fait rien tu les récupere depuis mon dossier téléchargemnt » (08/12)
+   Fait : les 10 images de Téléchargements sont détourées et rangées dans img/ (l'infiltrateur femme du premier essai est écartée) ; le script range désormais tout `evenement-*` comme fond plein cadre. Reste : evenement-palier montre plusieurs femmes dans la foule ; son prompt dit maintenant « male engineers », à régénérer.
+
+9. Constat en jouant (08/12) : moins d'une heure après la fin du tuto, l'IA pirate attaque pour reprendre sa planète de départ ; la garnison d'une troupe laissée par le tuto meurt en la repoussant et Nouvelle Aube redevient neutre ; Upsilon 1 est sous blocus.
+   Question : on protège le secteur du tuto quelques heures après la fin (combien ?), en plus de la vraie garnison que donnera la conquête recyclée (item 4) ?
+
 ## Questions en suspens
 
-- Les questions des items 5, 6 et 7 ci-dessus.
+- Les questions des items 5, 6, 7 et 9 ci-dessus.
 
 ## Mis en pause
 

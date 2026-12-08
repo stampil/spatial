@@ -9,7 +9,8 @@ import numpy
 from PIL import Image
 
 OBJETS = ('vaisseau', 'batiment', 'role', 'bonus', 'logo', 'icone')
-FONDS = {'camp-pirates': 'camp/pirates', 'camp-empire': 'camp/empire', 'camp-rebellion': 'camp/rebellion', 'carte': 'carte', 'accueil': 'accueil', 'combat': 'combat', 'combat-terrestre': 'combat-terrestre', 'evenement-rejoint': 'evenement-rejoint', 'evenement-revolte': 'evenement-revolte', 'evenement-conquise': 'evenement-conquise', 'evenement-decouverte': 'evenement-decouverte', 'evenement-rien': 'evenement-rien', 'evenement-perdu': 'evenement-perdu', 'evenement-analyse': 'evenement-analyse'}
+DOSSIER_EVENEMENTS = 'evenement'
+FONDS = {'camp-pirates': 'camp/pirates', 'camp-empire': 'camp/empire', 'camp-rebellion': 'camp/rebellion', 'carte': 'carte', 'accueil': 'accueil', 'combat': 'combat', 'combat-terrestre': 'combat-terrestre'}
 FONDS.update({'page-' + page: 'page/' + page for page in ('tableauBord', 'listePlanete', 'listeVaisseau', 'listePerso', 'classement', 'listeCamp', 'inscription', 'connection', 'journal')})
 EXTENSIONS = ('.png', '.jpg', '.jpeg', '.webp')
 COTE_OBJET = 512
@@ -117,14 +118,14 @@ def traiter(chemin, nom, destination):
         cadrer(image, COTES_PETITS.get(dossier, COTE_OBJET)).save(sortie, quality=QUALITE_WEBP, method=6)
         print('  %s -> %s' % (nom, sortie))
         return True
-    if base in FONDS:
+    if base in FONDS or dossier == DOSSIER_EVENEMENTS:
         image = Image.open(chemin).convert('RGB')
         hauteur_voulue = round(image.width / RATIO_FOND)
         if image.height > hauteur_voulue:
             haut = (image.height - hauteur_voulue) // 2
             image = image.crop((0, haut, image.width, haut + hauteur_voulue))
         image = image.resize((LARGEUR_FOND, round(image.height * LARGEUR_FOND / image.width)), Image.LANCZOS)
-        sortie = os.path.join(destination, FONDS[base] + '.jpg')
+        sortie = os.path.join(destination, FONDS.get(base, base) + '.jpg')
         os.makedirs(os.path.dirname(sortie), exist_ok=True)
         image.save(sortie, quality=QUALITE_JPEG, optimize=True)
         print('  %s -> %s' % (nom, sortie))
