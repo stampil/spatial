@@ -199,7 +199,7 @@ class Ia {
         $ancienGouverneur = $cible->gouverneur;
         $cible->reprendreParIa($camp->id, max(1, $troupes - $cible->troupes), $chasseurs);
         $texte = $cible->nom.' a été reprise par '.$camp->nom.'.';
-        Tools::addInfoPour($ancienGouverneur, 'Planète reprise', $texte, Planete::ILLUSTRATION_REVOLTE, $camp->id);
+        Tools::addInfoPour($ancienGouverneur, 'Planète reprise', $texte, Planete::ILLUSTRATION_REPRISE, $camp->id);
         Journal::ajouter($ancienGouverneur, $texte);
         return true;
     }

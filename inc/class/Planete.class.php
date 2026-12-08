@@ -43,6 +43,8 @@ class Planete {
     const ILLUSTRATION_CONQUISE = 'evenement-conquise';
     const ILLUSTRATION_BLOCUS = 'evenement-blocus';
     const ILLUSTRATION_BLOCUS_LEVE = 'evenement-blocus-leve';
+    const ILLUSTRATION_ECHAPPE = 'evenement-echappe';
+    const ILLUSTRATION_REPRISE = 'evenement-reprise';
     const BLOCUS_REVENU_POURCENT = 50;
     const REGENERATION_POURCENT_PAR_HEURE = 10;
     const REGENERATION_MINIMUM_PAR_HEURE = 1;
@@ -768,7 +770,7 @@ class Planete {
         if($this->occupee && !$occupee){
             $camp = $this->id_camp;
             $this->redevenirNeutre();
-            Tools::addInfo('Une planète vous échappe', $this->nom.' n\'a plus de garnison : elle redevient neutre.', self::ILLUSTRATION_REVOLTE, $camp);
+            Tools::addInfo('Une planète vous échappe', $this->nom.' n\'a plus de garnison : elle redevient neutre.', self::ILLUSTRATION_ECHAPPE, $camp);
             return;
         }
         if($this->revolte_maj === null){
