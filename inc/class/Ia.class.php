@@ -109,10 +109,11 @@ class Ia {
 
     private static function cible(Planete $source, string $condition, array $valeurs): ?Planete {
         $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.gouverneur
-            WHERE p.id_systeme=? AND j.fin_tuto IS NOT NULL AND j.id_camp<>? AND p.flotte_adverse=0 " . $condition . "
+            WHERE p.id_systeme=? AND j.fin_tuto<=? AND j.id_camp<>? AND p.flotte_adverse=0 " . $condition . "
             AND p.id NOT IN (SELECT id_destination FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE id_camp=?)
             ORDER BY p.id LIMIT 1";
-        return self::premiere(MyPDO::getInstance()->query($query,...array_merge(array($source->id_systeme, $source->id_camp), $valeurs, array($source->id_camp))));
+        $finDeProtection = Tools::formatDate(time() - Joueur::PROTECTION_APRES_TUTO_SECONDES);
+        return self::premiere(MyPDO::getInstance()->query($query,...array_merge(array($source->id_systeme, $finDeProtection, $source->id_camp), $valeurs, array($source->id_camp))));
     }
 
     private static function premiere(array $lignes): ?Planete {
