@@ -249,7 +249,7 @@ class Systeme {
 
     // The first player to chart a system may name it, only from the discovery notice.
     public static function offrirNommage(Joueur $joueur, Systeme $systeme): ?int {
-        if($joueur->enTuto() || Decouverte::premierDecouvreur($systeme->id) !== $joueur->id){
+        if(Decouverte::premierDecouvreur($systeme->id) !== $joueur->id){
             return null;
         }
         $_SESSION[NOMMAGES_KEY][$systeme->id] = true;

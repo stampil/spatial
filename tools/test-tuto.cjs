@@ -165,6 +165,12 @@ async function fermerFenetres(page, etape) {
         const titre = await lireLaPage(page, () => {
             const information = document.querySelector('dialog.popin[open]');
             if (information) {
+                const nommage = information.querySelector('input[name="nom"]');
+                if (nommage) {
+                    nommage.value = 'Robot ' + information.querySelector('input[name="systeme"]').value;
+                    nommage.form.requestSubmit();
+                    return information.getAttribute('aria-label') + ' (nommer ' + nommage.value + ')';
+                }
                 information.querySelector('form[method="dialog"] button').click();
                 return information.getAttribute('aria-label') + ' (fermer)';
             }
@@ -190,6 +196,9 @@ async function fermerFenetres(page, etape) {
         }
         if (titre.endsWith('(fermer)')) {
             noter(etape, 'fenêtre', titre.replace(' (fermer)', ''), 'vue');
+        }
+        if (titre.includes('(nommer ')) {
+            noter(etape, 'fenêtre', titre, 'nommé');
         }
         await page.waitForTimeout(ATTENTE_STABLE_MS);
     }
