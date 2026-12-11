@@ -3,8 +3,10 @@
 
     const INTERVALLE_MS = 5000;
     const FONDU_MS = 300;
-    const PART_ACTIONS_PEUPLE = 0.2;
-    const PART_REVERS = 0.2;
+    // The outcome is drawn at launch: a success tells few setbacks, a failure mostly setbacks.
+    const PARTS_REUSSITE = {peuple: 0.2, revers: 0.1};
+    const PARTS_ECHEC = {peuple: 0.1, revers: 0.6};
+    const ATTRIBUT_REUSSITE = 'data-recit-reussi';
     const PART_REVERS_PEUPLE = 0.3;
     const SINGULIER = 0;
     const PLURIEL = 1;
@@ -88,6 +90,7 @@
         'Une banderole hostile à {nom} pend sur la façade du palais.',
     ];
     let dernierePhrase = '';
+    let dernierEtaitRevers = false;
 
     function auHasard(liste) {
         return liste[Math.floor(Math.random() * liste.length)];
@@ -122,29 +125,31 @@
         return majuscule(interlocuteur.texte) + ' ' + remplir(forme, nom) + ' ' + auHasard(CIRCONSTANCES) + '.';
     }
 
-    function phrase(nom) {
+    function phrase(nom, reussie) {
+        const parts = reussie ? PARTS_REUSSITE : PARTS_ECHEC;
         const tirage = Math.random();
-        if (tirage < PART_ACTIONS_PEUPLE) {
-            return nom + ' ' + auHasard(ACTIONS_PEUPLE) + '.';
+        if (tirage < parts.peuple) {
+            return {texte: nom + ' ' + auHasard(ACTIONS_PEUPLE) + '.', revers: false};
         }
-        if (tirage < PART_ACTIONS_PEUPLE + PART_REVERS) {
-            return revers(nom);
+        if (tirage < parts.peuple + parts.revers) {
+            return {texte: revers(nom), revers: true};
         }
-        return demarche(nom);
+        return {texte: demarche(nom), revers: false};
     }
 
-    function nouvellePhrase(nom) {
-        let texte = phrase(nom);
-        while (texte === dernierePhrase) {
-            texte = phrase(nom);
+    function nouvellePhrase(nom, reussie) {
+        let tiree = phrase(nom, reussie);
+        while (tiree.texte === dernierePhrase || (reussie && tiree.revers && dernierEtaitRevers)) {
+            tiree = phrase(nom, reussie);
         }
-        dernierePhrase = texte;
-        return texte;
+        dernierePhrase = tiree.texte;
+        dernierEtaitRevers = tiree.revers;
+        return tiree.texte;
     }
 
     function raconter(avecFondu) {
         document.querySelectorAll('[data-recit-diplomatie]').forEach((recit) => {
-            const texte = nouvellePhrase(recit.dataset.recitDiplomatie);
+            const texte = nouvellePhrase(recit.dataset.recitDiplomatie, recit.hasAttribute(ATTRIBUT_REUSSITE));
             if (!avecFondu) {
                 recit.textContent = texte;
                 return;

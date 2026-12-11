@@ -90,6 +90,7 @@ class Perso {
     public ?string $fin_prison;
     public ?string $fin_mort;
     public ?int $action_diplomatie;
+    public bool $diplomatie_reussie;
     public string $role;
     public bool $embarque;
     public ?int $id_destination;
@@ -191,6 +192,7 @@ class Perso {
         $this->fin_prison = $ret[0]->fin_prison;
         $this->fin_mort = $ret[0]->fin_mort;
         $this->action_diplomatie = $ret[0]->action_diplomatie;
+        $this->diplomatie_reussie = (bool) $ret[0]->diplomatie_reussie;
         $this->role = $ret[0]->role;
         $this->embarque = (bool) $ret[0]->embarque;
         $this->id_destination = $ret[0]->id_destination;
@@ -639,8 +641,13 @@ class Perso {
         if($action === self::ACTION_APAISER && ($this->sur_planete->gouverneur !== $this->joueur->id || $this->sur_planete->perc_revolte === 0)){
             return "Cette planète n'a pas besoin d'être apaisée.";
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=?, fin_diplomatie=? WHERE id=? AND action_diplomatie IS NULL";
-        $this->bdd->query($query,$action,Tools::nowPlus($this->dureeDiplomatie()),$this->id);
+        // The outcome is drawn at launch so that the story told during the wait leads to it.
+        $reussie = true;
+        if($action === self::ACTION_CONQUETE){
+            $reussie = random_int(1, self::MAX_PERCENT) <= $this->chanceDeSucces($this->joueur);
+        }
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=?, fin_diplomatie=?, diplomatie_reussie=? WHERE id=? AND action_diplomatie IS NULL";
+        $this->bdd->query($query,$action,Tools::nowPlus($this->dureeDiplomatie()),(int) $reussie,$this->id);
         if($this->bdd->lastRowCount !== 1){
             return 'Une diplomatie est déjà en cours.';
         }
@@ -684,7 +691,7 @@ class Perso {
             Tools::addMessage($this->nom.' a apaisé la révolte sur '.$planete->nom.'.');
             return;
         }
-        if(random_int(1, self::MAX_PERCENT) > $this->chanceDeSucces($joueur)){
+        if(!$this->diplomatie_reussie){
             $this->fail();
             return;
         }
