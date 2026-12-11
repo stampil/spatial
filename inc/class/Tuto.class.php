@@ -64,7 +64,6 @@ class Tuto {
     const CLE_NEGOCIER = 'negocier';
     const CLE_EMBARQUER_PERSO = 'embarquer';
     const CLE_EMBARQUER_VALIDER = 'embarquer-valider-';
-    const CLE_DEBARQUER_VALIDER = 'debarquer-valider';
     const CLE_ENREGISTRER_FLOTTE = 'enregistrer-flotte';
     const CLE_MODIFIER_FLOTTE = 'modifier-flotte-';
     const CLE_VALIDER_FLOTTE = 'valider-flotte-';
@@ -78,7 +77,7 @@ class Tuto {
     const CLE_CAPTURER = 'capturer';
     const REFUS = 'Suivez d\'abord la flèche.';
     const PARAMETRES_DE_FICHE = array('affichePlanete' => 'id_planete', 'affichePerso' => 'id');
-    const PAGES_D_ACTION = array('acheterPalier', 'annulerProduction', 'assassiner', 'capturer', 'assassinerGouverneur', 'combattre', 'creerFlotte', 'debarquer', 'deplacer', 'embarquer', 'embarquerPerso', 'faireDiplomatie', 'gererBatiment', 'nommerSysteme', 'gererFlotte', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier', 'voler');
+    const PAGES_D_ACTION = array('acheterPalier', 'annulerProduction', 'assassiner', 'capturer', 'assassinerGouverneur', 'combattre', 'creerFlotte', 'deplacer', 'embarquer', 'embarquerPerso', 'faireDiplomatie', 'gererBatiment', 'nommerSysteme', 'gererFlotte', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier', 'voler');
     const ATTENTE = 'Patientez : compte à rebours en cours.';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const SANS_PLANETE = 'Plus de planète : reprenez-en une.';
@@ -234,9 +233,6 @@ class Tuto {
             case 'embarquer':
                 $hotes = is_array($_POST['vaisseaux'] ?? null) ? $_POST['vaisseaux'] : array($_POST['vaisseau'] ?? 0);
                 $exigences[] = array(self::CLE_EMBARQUER_VALIDER.self::typeDuVaisseau((int) reset($hotes)));
-                break;
-            case 'debarquer':
-                $exigences[] = array(self::CLE_DEBARQUER_VALIDER);
                 break;
             case 'embarquerPerso':
             case 'gererFlotte':
