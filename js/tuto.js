@@ -48,7 +48,7 @@
         if (noeud.type !== 'number' || !page || !page.dataset.tutoRequis) {
             return false;
         }
-        return Number(noeud.value) >= Math.min(Number(page.dataset.tutoRequis), Number(noeud.max));
+        return Number(noeud.value) === Math.min(Number(page.dataset.tutoRequis), Number(noeud.max));
     }
 
     function caseReglee(noeud) {

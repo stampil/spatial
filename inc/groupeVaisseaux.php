@@ -29,52 +29,25 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
             </span>
         </div>
         <div class="actions-icones">
-            <?php if($peutEmbarquer){ ?>
-            <?= Vue::basculeIcone('embarquer', 'embarquer', 'Embarquer', false, 'md3-button--tonal md3-button--plus') ?>
-            <?php } ?>
-            <?php if(array_sum($embarquesTotal) > 0){ ?>
-            <?= Vue::basculeIcone('debarquer', 'decharger', 'Débarquer', false, 'md3-button--tonal md3-button--moins') ?>
-            <?php } ?>
             <?= Vue::basculeIcone('liste', 'chercher', 'Voir les '.count($membres).' vaisseaux', false, 'md3-button--tonal') ?>
         </div>
     </div>
     <?php if($peutEmbarquer){ ?>
-    <div class="panneau-action" data-panneau="embarquer" hidden>
-        <form class="systeme-details__corps" method="POST" action="?p=embarquer" data-curseurs-non-nuls>
-            <?php foreach($identifiants as $identifiant){ ?>
-            <input type="hidden" name="vaisseaux[]" value="<?= $identifiant ?>" />
-            <?php } ?>
-            <?= csrfField() ?>
-            <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0){ continue; } $place = max(0, min($capaciteTotale[$typeEmbarque] - $embarquesTotal[$typeEmbarque], $libresGroupe[$typeEmbarque] ?? 0)); ?>
-            <div class="ligne-jeu">
-                <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$typeEmbarque]['icone']) ?><?= Vaisseau::CATALOGUE[$typeEmbarque]['nom'] ?></span>
-                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $place, 0, 'Nombre à embarquer sur le groupe : '.Vaisseau::CATALOGUE[$typeEmbarque]['nom']) ?>
-            </div>
-            <?php } ?>
-            <div class="ligne-jeu">
-                <?= Vue::boutonIcone('embarquer', 'Embarquer', false, 'md3-button--tonal md3-button--plus', ' disabled') ?>
-            </div>
-        </form>
-    </div>
-    <?php } ?>
-    <?php if(array_sum($embarquesTotal) > 0){ ?>
-    <div class="panneau-action" data-panneau="debarquer" hidden>
-        <form class="systeme-details__corps" method="POST" action="?p=debarquer" data-curseurs-non-nuls>
-            <?php foreach($identifiants as $identifiant){ ?>
-            <input type="hidden" name="vaisseaux[]" value="<?= $identifiant ?>" />
-            <?php } ?>
-            <?= csrfField() ?>
+    <form class="chargement" method="POST" action="?p=embarquer" data-curseurs-modifies>
+        <?php foreach($identifiants as $identifiant){ ?>
+        <input type="hidden" name="vaisseaux[]" value="<?= $identifiant ?>" />
+        <?php } ?>
+        <?= csrfField() ?>
+        <div class="chargement__lignes">
             <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0){ continue; } ?>
             <div class="ligne-jeu">
                 <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$typeEmbarque]['icone']) ?><?= Vaisseau::CATALOGUE[$typeEmbarque]['nom'] ?></span>
-                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $embarquesTotal[$typeEmbarque], 0, 'Nombre à débarquer du groupe : '.Vaisseau::CATALOGUE[$typeEmbarque]['nom']) ?>
+                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, min($capaciteTotale[$typeEmbarque], $embarquesTotal[$typeEmbarque] + ($libresGroupe[$typeEmbarque] ?? 0)), $embarquesTotal[$typeEmbarque], 'À bord du groupe : '.Vaisseau::CATALOGUE[$typeEmbarque]['nom']) ?>
             </div>
             <?php } ?>
-            <div class="ligne-jeu">
-                <?= Vue::boutonIcone('decharger', 'Débarquer', false, 'md3-button--tonal md3-button--moins', ' disabled') ?>
-            </div>
-        </form>
-    </div>
+        </div>
+        <?= Vue::boutonIcone('valider', 'Valider', false, 'md3-button--tonal', ' disabled') ?>
+    </form>
     <?php } ?>
     <div class="panneau-action groupe-vaisseau__liste" data-panneau="liste" hidden>
         <?php foreach($membres as $vaisseau){ $avecVoyage = false; $avecCase = false; require 'inc/vaisseauNomme.php'; } ?>

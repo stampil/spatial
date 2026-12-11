@@ -241,10 +241,23 @@ $(function(){
         $(formulaire).find(':submit').prop('disabled', total === 0);
     }
 
+    function majCurseursModifies(formulaire) {
+        var modifie = false;
+        $(formulaire).find('.curseur__piste').each(function() {
+            if (this.value !== this.defaultValue) {
+                modifie = true;
+            }
+        });
+        $(formulaire).find(':submit').prop('disabled', !modifie);
+    }
+
     function libererFormulaire(formulaire) {
         $(formulaire).find(':submit').prop('disabled', false);
         if (formulaire.hasAttribute('data-curseurs-non-nuls')) {
             majCurseursNonNuls(formulaire);
+        }
+        if (formulaire.hasAttribute('data-curseurs-modifies')) {
+            majCurseursModifies(formulaire);
         }
         window.Occupation.liberer($(formulaire).data('principal'));
         delete formulaire.dataset.occupe;
@@ -347,6 +360,9 @@ $(function(){
     });
     $(document).on('input', 'form[data-curseurs-non-nuls] .curseur__piste', function() {
         majCurseursNonNuls(this.form);
+    });
+    $(document).on('input', 'form[data-curseurs-modifies] .curseur__piste', function() {
+        majCurseursModifies(this.form);
     });
 
     function placerCurseur(saisie, valeur) {

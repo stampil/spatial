@@ -563,6 +563,57 @@ class Vaisseau {
         return null;
     }
 
+    public static function charger(Joueur $joueur, int $hoteId, array $cibles): ?string {
+        return self::chargerVers(self::embarques($hoteId), $cibles, function (array $nombres) use ($joueur, $hoteId): ?string {
+            return self::debarquer($joueur, $hoteId, $nombres);
+        }, function (array $nombres) use ($joueur, $hoteId): ?string {
+            return self::embarquer($joueur, $hoteId, $nombres);
+        });
+    }
+
+    public static function chargerGroupe(Joueur $joueur, array $hoteIds, array $cibles): ?string {
+        $aBord = array();
+        foreach($hoteIds as $hoteId){
+            foreach(self::embarques($hoteId) as $type => $nombre){
+                $aBord[$type] = ($aBord[$type] ?? 0) + $nombre;
+            }
+        }
+        return self::chargerVers($aBord, $cibles, function (array $nombres) use ($joueur, $hoteIds): ?string {
+            return self::debarquerGroupe($joueur, $hoteIds, $nombres);
+        }, function (array $nombres) use ($joueur, $hoteIds): ?string {
+            return self::embarquerGroupe($joueur, $hoteIds, $nombres);
+        });
+    }
+
+    // Each slider gives the count wanted on board: what is in excess lands, what is missing boards.
+    private static function chargerVers(array $aBord, array $cibles, callable $debarquer, callable $embarquer): ?string {
+        $aEmbarquer = array();
+        $aDebarquer = array();
+        foreach(array_keys(self::CAPACITES_EMBARQUABLES) as $type){
+            $ecart = $cibles[$type] - ($aBord[$type] ?? 0);
+            $aEmbarquer[$type] = max(0, $ecart);
+            $aDebarquer[$type] = max(0, -$ecart);
+        }
+        if(array_sum($aEmbarquer) + array_sum($aDebarquer) === 0){
+            return 'Aucun changement à bord.';
+        }
+        if(array_sum($aDebarquer) > 0){
+            $erreur = $debarquer($aDebarquer);
+            if($erreur !== null){
+                return $erreur;
+            }
+            Tools::addMessage('Débarquement : '.self::resume($aDebarquer).'.');
+        }
+        if(array_sum($aEmbarquer) > 0){
+            $erreur = $embarquer($aEmbarquer);
+            if($erreur !== null){
+                return $erreur;
+            }
+            Tools::addMessage('Embarquement : '.self::resume($aEmbarquer).'.');
+        }
+        return null;
+    }
+
     public static function resume(array $nombres): string {
         $morceaux = array();
         foreach($nombres as $type => $nombre){

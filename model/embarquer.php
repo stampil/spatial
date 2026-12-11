@@ -2,17 +2,19 @@
 if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
     exit('Jeton invalide');
 }
-$nombres = array();
+$cibles = array();
 foreach(array_keys(Vaisseau::CAPACITES_EMBARQUABLES) as $type){
-    $nombres[$type] = (int) ($_POST['nombre'][$type] ?? 0);
+    $cibles[$type] = (int) ($_POST['nombre'][$type] ?? 0);
 }
 if(is_array($_POST['vaisseaux'] ?? null)){
-    $erreur = Vaisseau::embarquerGroupe($Joueur, array_map('intval', $_POST['vaisseaux']), $nombres);
+    $erreur = Vaisseau::chargerGroupe($Joueur, array_map('intval', $_POST['vaisseaux']), $cibles);
 }
 else{
-    $erreur = Vaisseau::embarquer($Joueur, (int) ($_POST['vaisseau'] ?? 0), $nombres);
+    $erreur = Vaisseau::charger($Joueur, (int) ($_POST['vaisseau'] ?? 0), $cibles);
 }
-Tools::addMessage($erreur ?? 'Embarquement : '.Vaisseau::resume($nombres).'.');
+if($erreur !== null){
+    Tools::addMessage($erreur);
+}
 
 ?>
 
