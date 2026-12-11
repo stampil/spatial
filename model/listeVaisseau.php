@@ -186,7 +186,7 @@ foreach(array_keys($posees) as $planeteId){
     </div>
     <?php } ?>
     <?php if(($types[Vaisseau::TROUPE] ?? 0) > 0){ ?>
-    <p class="md3-secondary hors-creation"><?= Icone::html(Vaisseau::CATALOGUE[Vaisseau::TROUPE]['icone']) ?><?= Vaisseau::CATALOGUE[Vaisseau::TROUPE]['nom'] ?> × <?= $types[Vaisseau::TROUPE] ?> : à embarquer sur un vaisseau pour voyager.</p>
+    <p class="md3-secondary hors-creation"><?= Icone::html(Vaisseau::CATALOGUE[Vaisseau::TROUPE]['icone']) ?><?= Vaisseau::CATALOGUE[Vaisseau::TROUPE]['nom'] ?> × <?= $types[Vaisseau::TROUPE] ?></p>
     <?php } ?>
 </section>
 <?php } ?>
