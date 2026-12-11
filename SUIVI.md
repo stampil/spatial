@@ -2,12 +2,11 @@
 
 ## À faire
 
-1. Vu en testant (11/12), même règle que « n'explique pas sur les ui ce que sa fait » : sous la liste des vaisseaux d'une planète, la ligne des troupes libres dit « Troupe d'assaut × 3 : à embarquer sur un vaisseau pour voyager. »
-   Question : je retire « : à embarquer sur un vaisseau pour voyager » pour ne garder que « Troupe d'assaut × 3 » ?
+Rien en cours.
 
 ## Questions en suspens
 
-- Item 1 : retirer la fin explicative de la ligne des troupes libres ?
+Aucune.
 
 ## Mis en pause
 
