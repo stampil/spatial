@@ -1695,6 +1695,10 @@
     --rotation: 90deg;
 }
 
+.tuto-fleche--sur-rapport {
+    z-index: 101;
+}
+
 @keyframes tuto-rebond {
     from {
         transform: rotate(var(--rotation)) translateY(-6px);

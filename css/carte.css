@@ -307,7 +307,6 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
     display: flex;
     flex-direction: column;
     max-height: 62%;
-    border-top: 3px solid var(--carte-accent, transparent);
     border-radius: 28px 28px 0 0;
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
@@ -363,11 +362,6 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
     border-top: 0;
 }
 
-.carte__actions {
-    display: flex;
-    gap: 8px;
-}
-
 .carte__valeur {
     min-width: 3ch;
     text-align: center;
@@ -389,8 +383,6 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
         left: auto;
         width: 380px;
         max-height: none;
-        border-top: 0;
-        border-left: 3px solid var(--carte-accent, transparent);
         border-radius: 28px 0 0 28px;
     }
 

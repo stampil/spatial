@@ -12,7 +12,11 @@
     const DIRECTION_COLONNE = 'column';
     // The arrow is rotated around its centre: this offset puts its tip on the right edge of the rail entry.
     const DECALAGE_LATERAL = 8;
-    const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, [data-tuto-decocher], #carte-retour';
+    const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, [data-tuto-decocher], #carte-retour, .rapport__resoudre, .rapport__fermer';
+    const SELECTEUR_RAPPORT = '.md3-dialog';
+    // While a report plays, its own controls come first: the next step waits behind it.
+    const SELECTEUR_BOUTONS_RAPPORT = '.rapport__resoudre, .rapport__fermer';
+    const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
     const ATTRIBUT_A_DECOCHER = 'data-tuto-decocher';
     const ATTRIBUT_DEPLIE = 'aria-expanded';
     const DEPLIE = 'true';
@@ -305,7 +309,11 @@
         }
         const icones = iconesAMontrer();
         const bulleDeLaPage = document.querySelector('main.md3-page .' + CLASSE_BULLE);
-        if (indiceIcone < icones.length) {
+        const rapport = [].slice.call(document.querySelectorAll(SELECTEUR_RAPPORT)).find((noeud) => !noeud.hidden);
+        if (rapport) {
+            cible = [].slice.call(rapport.querySelectorAll(SELECTEUR_BOUTONS_RAPPORT)).find(visible) || null;
+            bulle = null;
+        } else if (indiceIcone < icones.length) {
             cible = icones[indiceIcone];
             bulleIcone = creerBulleIcone(cible, indiceIcone === icones.length - 1);
             bulle = bulleIcone;
@@ -322,6 +330,9 @@
         }
         fleche = document.createElement('div');
         fleche.className = 'tuto-fleche';
+        if (rapport) {
+            fleche.classList.add(CLASSE_FLECHE_SUR_RAPPORT);
+        }
         fleche.setAttribute('aria-hidden', 'true');
         document.body.appendChild(fleche);
         const rectangle = cible.getBoundingClientRect();

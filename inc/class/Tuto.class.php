@@ -518,7 +518,7 @@ class Tuto {
     }
 
     private static function routeDeDebarquement(Planete $cible): array {
-        return array(self::niveau('carte', self::CLE_DEBARQUEMENT.' '.self::clesDeCarte($cible), 'Débarquer les troupes sur '.$cible->nom), self::niveau('affichePlanete', self::CLE_DEBARQUEMENT, null, null, $cible->id));
+        return array(self::niveau('carte', self::clesDeCarte($cible), 'Débarquer les troupes sur '.$cible->nom), self::niveau('affichePlanete', self::CLE_DEBARQUEMENT, null, null, $cible->id));
     }
 
     // The galaxy button comes last: the arrow falls back on it only when the player opened another system.

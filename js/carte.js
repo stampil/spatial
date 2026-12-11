@@ -398,10 +398,9 @@
         return DONNEES.stocks.find((stock) => stock.planete === planeteId) || null;
     }
 
-    function ouvrirFeuille(titre, sousTitre, couleur) {
+    function ouvrirFeuille(titre, sousTitre) {
         feuilleTitre.textContent = titre;
         feuilleSousTitre.textContent = sousTitre;
-        feuille.style.setProperty('--carte-accent', couleur || 'transparent');
         feuilleCorps.textContent = '';
         feuille.hidden = false;
         feuilleCorps.scrollTop = 0;
@@ -453,23 +452,16 @@
         envoyer('?p=deplacer', champs, null);
     }
 
-    function formulaireDebarquement(planeteId) {
-        const formulaire = document.getElementById('carte-modele-debarquement').content.firstElementChild.cloneNode(true);
-        formulaire.querySelector('input[name="planete"]').value = planeteId;
-        return formulaire;
-    }
-
-    function ouvrirPlanete(planete, systeme) {
-        if (!planete.debarquement) {
-            location.href = ADRESSE_PLANETE + planete.id;
+    function debarquer(planeteId) {
+        if (envoiEnCours) {
             return;
         }
-        marquerPlanete(planete.id);
-        ouvrirFeuille(planete.nom, planete.statut, planete.couleur);
-        feuilleCorps.appendChild(creer('div', {classe: 'md3-row carte__ligne'}, [
-            creer('span', {texte: systeme.nom}),
-            creer('span', {classe: 'carte__actions'}, [formulaireDebarquement(planete.id)])
-        ]));
+        envoiEnCours = true;
+        marquerPlanete(planeteId);
+        const formulaire = document.getElementById('carte-modele-debarquement').content.firstElementChild.cloneNode(true);
+        formulaire.querySelector('input[name="planete"]').value = planeteId;
+        document.body.appendChild(formulaire);
+        formulaire.submit();
     }
 
     function estDestination(planete) {
@@ -493,9 +485,13 @@
         bandeauSuite.hidden = false;
     }
 
-    function choisirPlanete(planete, systeme) {
+    function choisirPlanete(planete) {
+        if (!estDestination(planete) && planete.debarquement) {
+            debarquer(planete.id);
+            return;
+        }
         if (!estDestination(planete)) {
-            ouvrirPlanete(planete, systeme);
+            location.href = ADRESSE_PLANETE + planete.id;
             return;
         }
         if (envoiEnCours) {
@@ -652,7 +648,7 @@
         groupe.addEventListener('keydown', (evenement) => {
             if (evenement.key === TOUCHE_ENTREE || evenement.key === TOUCHE_ESPACE) {
                 evenement.preventDefault();
-                choisirPlanete(planete, systeme);
+                choisirPlanete(planete);
             }
         });
         groupe.addEventListener('pointerenter', () => montrerTrajet(planete, systeme));
@@ -730,7 +726,7 @@
 
     function toucherPlanete(planeteId) {
         const systeme = systemes[systemeOuvert];
-        choisirPlanete(systeme.planetes.find((planete) => planete.id === planeteId), systeme);
+        choisirPlanete(systeme.planetes.find((planete) => planete.id === planeteId));
     }
 
     function nomDuSysteme(systemeId) {
@@ -740,7 +736,7 @@
     function ouvrirTrajets() {
         compteurs.length = 0;
         marquerSelection(null);
-        ouvrirFeuille('Flottes en route', DONNEES.enRouteLibelle, null);
+        ouvrirFeuille('Flottes en route', DONNEES.enRouteLibelle);
         DONNEES.enRoute.forEach((trajet) => {
             const duree = creer('span', {classe: 'carte__valeur'});
             compteurs.push({trajet: trajet, noeud: duree});

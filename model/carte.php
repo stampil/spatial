@@ -33,7 +33,7 @@
         </header>
         <div class="carte__feuille-corps" id="carte-feuille-corps"></div>
     </aside>
-    <template id="carte-modele-debarquement"><form method="POST" action="?p=combattre" data-navigation><input type="hidden" name="planete" value="" /><input type="hidden" name="action" value="debarquer" /><?= csrfField() ?><?= Vue::boutonIcone('debarquement', 'Débarquer', false, '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?></form></template>
+    <template id="carte-modele-debarquement"><form method="POST" action="?p=combattre" data-navigation><input type="hidden" name="planete" value="" /><input type="hidden" name="action" value="debarquer" /><?= csrfField() ?></form></template>
 </div>
 <?php $recents = array_slice(Journal::page($Joueur->id, 1)['evenements'], 0, CARTE_JOURNAL_LIGNES); ?>
 <?php if(count($recents) > 0){ ?>
