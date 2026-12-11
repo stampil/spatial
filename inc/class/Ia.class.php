@@ -1,0 +1,224 @@
+<?php
+
+class Ia {
+
+    const CAMPS = array(Camp::PIRATES, Camp::EMPIRE, Camp::REBELLION);
+    const DECISION_SECONDES = Planete::SECONDS_PER_HOUR;
+    const PLANETES_PAR_PASSAGE = 5;
+    const CHASSEURS_MINIMUM_ENVOI = 2;
+    const PART_ENVOYEE_POURCENT = 50;
+    const BLOCUS_HEURES = 6;
+    const PERCENT = 100;
+
+    public static function jouer(): void {
+        self::resoudreArrivees();
+        self::leverLesBlocusAnciens();
+        foreach(self::planetesADecider() as $ligne){
+            if(self::reserverDecision((int) $ligne->id)){
+                self::decider(new Planete((int) $ligne->id));
+            }
+        }
+    }
+
+    public static function sourceLaPlusProche(Joueur $joueur, Planete $cible, array $camps = self::CAMPS): ?object {
+        $marques = implode(',', array_fill(0, count($camps), '?'));
+        $query = "SELECT p.id, p.nom, p.slot, p.id_camp FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "systeme s ON s.id=p.id_systeme
+            WHERE p.gouverneur=0 AND p.id_camp IN ($marques) AND p.id_camp<>? AND p.bouclier+p.canon>0
+            ORDER BY (s.x-?)*(s.x-?)+(s.y-?)*(s.y-?), p.id LIMIT 1";
+        $x = $cible->systeme->x;
+        $y = $cible->systeme->y;
+        $ret = MyPDO::getInstance()->query($query,...array_merge($camps, array($joueur->id_camp, $x, $x, $y, $y)));
+        return $ret[0] ?? null;
+    }
+
+    public static function enRoute(): array {
+        return MyPDO::getInstance()->query("SELECT * FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE arrivee>? ORDER BY arrivee",Tools::now());
+    }
+
+    public static function briserBlocus(Joueur $joueur, Planete $planete): void {
+        $camp = new Camp((int) $planete->camp_adverse);
+        $bataille = Combat::bataille('Blocus '.$camp->nom.' sur '.$planete->nom, array(
+            Combat::ATTAQUANT => array('nom' => $joueur->nom, 'id_camp' => $joueur->id_camp, 'flotte' => Vaisseau::flotteDeCombat($planete->id, $joueur->id), 'bonus' => Combat::bonusDefenseur($planete)),
+            Combat::DEFENSEUR => array('nom' => $camp->nom, 'id_camp' => $camp->id, 'flotte' => Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse)), 'bonus' => 0),
+        ), Combat::ATTAQUANT);
+        Vaisseau::enregistrerCombat($joueur->id, $bataille['flottes'][Combat::ATTAQUANT], $bataille['morts'][Combat::ATTAQUANT]);
+        $restants = $bataille['survivants'][Combat::DEFENSEUR][Vaisseau::CHASSEUR];
+        $db = MyPDO::getInstance();
+        if($bataille['vainqueur'] === Combat::ATTAQUANT){
+            $joueur->crediter($bataille['epaves']);
+        }
+        if($restants === 0){
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=?",$planete->id);
+            Tools::addMessage('Blocus levé sur '.$planete->nom.'.');
+        }
+        else{
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=? WHERE id=?",$restants,$planete->id);
+        }
+        Tools::addMessage($bataille['bilan']);
+        Tools::addRapport($bataille['rapport']);
+    }
+
+    private static function planetesADecider(): array {
+        $marques = implode(',', array_fill(0, count(self::CAMPS), '?'));
+        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete
+            WHERE gouverneur=0 AND id_camp IN ($marques) AND (ia_decision IS NULL OR ia_decision<=?)
+            AND id_systeme NOT IN (SELECT id_systeme_voisin FROM " . MyPDO::DB_FLAG . "joueur WHERE etape_tuto<? AND id_systeme_voisin IS NOT NULL)
+            ORDER BY ia_decision, id LIMIT " . self::PLANETES_PAR_PASSAGE;
+        return MyPDO::getInstance()->query($query,...array_merge(self::CAMPS, array(self::limiteDeDecision(), Joueur::TUTO_END_STEP)));
+    }
+
+    private static function limiteDeDecision(): string {
+        return Tools::formatDate(time() - dureeDuJeu(self::DECISION_SECONDES));
+    }
+
+    private static function reserverDecision(int $planeteId): bool {
+        $db = MyPDO::getInstance();
+        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET ia_decision=? WHERE id=? AND (ia_decision IS NULL OR ia_decision<=?)",Tools::now(),$planeteId,self::limiteDeDecision());
+        return $db->lastRowCount === 1;
+    }
+
+    private static function decider(Planete $source): void {
+        if($source->flotte_ia < self::CHASSEURS_MINIMUM_ENVOI || self::trajetEnCoursDepuis($source)){
+            return;
+        }
+        $cible = self::cibleDeReprise($source);
+        $troupes = intdiv($source->troupes * self::PART_ENVOYEE_POURCENT, self::PERCENT);
+        if($cible === null){
+            $cible = self::cibleDeRaid($source);
+            $troupes = 0;
+        }
+        if($cible === null){
+            return;
+        }
+        $chasseurs = max(self::CHASSEURS_MINIMUM_ENVOI, intdiv($source->flotte_ia * self::PART_ENVOYEE_POURCENT, self::PERCENT));
+        self::envoyer($source, $cible, $chasseurs, $troupes);
+    }
+
+    private static function trajetEnCoursDepuis(Planete $source): bool {
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE id_depart=?";
+        return (int) MyPDO::getInstance()->query($query,$source->id)[0]->nombre > 0;
+    }
+
+    private static function cibleDeReprise(Planete $source): ?Planete {
+        return self::cible($source, "AND p.camp_origine=?", array($source->id_camp));
+    }
+
+    private static function cibleDeRaid(Planete $source): ?Planete {
+        return self::cible($source, "", array());
+    }
+
+    private static function cible(Planete $source, string $condition, array $valeurs): ?Planete {
+        $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.gouverneur
+            WHERE p.id_systeme=? AND j.fin_tuto<=? AND j.id_camp<>? AND p.flotte_adverse=0 " . $condition . "
+            AND p.id NOT IN (SELECT id_destination FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE id_camp=?)
+            ORDER BY p.id LIMIT 1";
+        $finDeProtection = Tools::formatDate(time() - Joueur::PROTECTION_APRES_TUTO_SECONDES);
+        return self::premiere(MyPDO::getInstance()->query($query,...array_merge(array($source->id_systeme, $finDeProtection, $source->id_camp), $valeurs, array($source->id_camp))));
+    }
+
+    private static function premiere(array $lignes): ?Planete {
+        return count($lignes) === 0 ? null : new Planete((int) $lignes[0]->id);
+    }
+
+    private static function envoyer(Planete $source, Planete $cible, int $chasseurs, int $troupes): void {
+        $db = MyPDO::getInstance();
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_ia=flotte_ia-?, troupes=troupes-?, defense_maj=COALESCE(defense_maj, ?) WHERE id=? AND flotte_ia>=? AND troupes>=?";
+        $db->query($query,$chasseurs,$troupes,Tools::now(),$source->id,$chasseurs,$troupes);
+        if($db->lastRowCount !== 1){
+            return;
+        }
+        self::lancer((int) $source->id_camp, $source, $cible, $chasseurs, $troupes);
+    }
+
+    private static function lancer(int $camp, Planete $depart, Planete $destination, int $chasseurs, int $troupes): void {
+        $base = Vaisseau::secondesDeBase($depart, $destination);
+        $duree = Vaisseau::dureeEntre(Vaisseau::CHASSEUR, $base, 0, false);
+        if($troupes > 0){
+            $duree = max($duree, Vaisseau::dureeEntre(Vaisseau::TROUPE, $base, 0, false));
+        }
+        $query = "INSERT INTO " . MyPDO::DB_FLAG . "trajet_ia (id_camp,id_depart,id_destination,chasseurs,troupes,depart,arrivee) VALUES (?,?,?,?,?,?,?)";
+        MyPDO::getInstance()->query($query,$camp,$depart->id,$destination->id,$chasseurs,$troupes,Tools::now(),Tools::nowPlus($duree));
+    }
+
+    private static function resoudreArrivees(): void {
+        $db = MyPDO::getInstance();
+        foreach($db->query("SELECT * FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE arrivee<=? ORDER BY arrivee",Tools::now()) as $trajet){
+            $db->query("DELETE FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE id=?",$trajet->id);
+            if($db->lastRowCount === 1){
+                self::arriver($trajet);
+            }
+        }
+    }
+
+    private static function arriver(object $trajet): void {
+        $cible = new Planete((int) $trajet->id_destination);
+        $camp = new Camp((int) $trajet->id_camp);
+        if($cible->gouverneur === 0){
+            if($cible->id_camp === $camp->id){
+                $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_ia=flotte_ia+?, troupes=troupes+? WHERE id=?";
+                MyPDO::getInstance()->query($query,(int) $trajet->chasseurs,(int) $trajet->troupes,$cible->id);
+            }
+            return;
+        }
+        $defenseur = new Joueur($cible->gouverneur);
+        $bataille = Combat::bataille('Attaque '.$camp->nom.' sur '.$cible->nom, array(
+            Combat::ATTAQUANT => array('nom' => $camp->nom, 'id_camp' => $camp->id, 'flotte' => Combat::flotteIA(array(Vaisseau::CHASSEUR => (int) $trajet->chasseurs)), 'bonus' => 0),
+            Combat::DEFENSEUR => array('nom' => $defenseur->nom, 'id_camp' => $defenseur->id_camp, 'flotte' => Vaisseau::flotteDeCombat($cible->id, $defenseur->id), 'bonus' => Combat::bonusDefenseur($cible)),
+        ), Combat::DEFENSEUR);
+        Vaisseau::enregistrerCombat($defenseur->id, $bataille['flottes'][Combat::DEFENSEUR], $bataille['morts'][Combat::DEFENSEUR]);
+        Journal::ajouter($defenseur->id, $bataille['bilan']);
+        $restants = $bataille['survivants'][Combat::ATTAQUANT][Vaisseau::CHASSEUR];
+        if($bataille['vainqueur'] !== Combat::ATTAQUANT || $restants === 0){
+            $defenseur->crediter($bataille['epaves']);
+            Tools::addInfoPour($defenseur->id, 'Attaque repoussée', $bataille['bilan'], Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $defenseur->id_camp);
+            return;
+        }
+        list($bouclier, $canon) = Combat::infliger(Combat::forceTotale($bataille['survivants'][Combat::ATTAQUANT]), $cible->bouclier, $cible->canon);
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=?, canon=? WHERE id=?",$bouclier,$canon,$cible->id);
+        Combat::annoncerDefensesDetruites($cible, $bouclier, $canon, '', null, 'une attaque '.$camp->nom);
+        if((int) $trajet->troupes > 0 && $bouclier + $canon === 0 && self::reprendre($cible, $camp, (int) $trajet->troupes, $restants)){
+            return;
+        }
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=flotte_adverse+?, camp_adverse=?, blocus_source=?, blocus_debut=COALESCE(blocus_debut, ?) WHERE id=?";
+        MyPDO::getInstance()->query($query,$restants,$camp->id,(int) $trajet->id_depart,Tools::now(),$cible->id);
+        if($cible->flotte_adverse === 0){
+            $cible->annoncerBlocus($camp->nom, $camp->id);
+        }
+    }
+
+    private static function reprendre(Planete $cible, Camp $camp, int $troupes, int $chasseurs): bool {
+        if($cible->nb_bouclier_planetaire > 0 || $cible->camp_origine !== $camp->id){
+            return false;
+        }
+        $force = Vaisseau::CATALOGUE[Vaisseau::TROUPE]['force'];
+        $attaque = Combat::alea($troupes * $force);
+        if($attaque <= $cible->troupes * $force){
+            $abattues = min($cible->troupes, intdiv($attaque, $force));
+            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET troupes=troupes-? WHERE id=?",$abattues,$cible->id);
+            return false;
+        }
+        $ancienGouverneur = $cible->gouverneur;
+        $cible->reprendreParIa($camp->id, max(1, $troupes - $cible->troupes), $chasseurs);
+        $texte = $cible->nom.' a été reprise par '.$camp->nom.'.';
+        Tools::addInfoPour($ancienGouverneur, 'Planète reprise', $texte, Planete::ILLUSTRATION_REPRISE, $camp->id);
+        Journal::ajouter($ancienGouverneur, $texte);
+        return true;
+    }
+
+    private static function leverLesBlocusAnciens(): void {
+        $db = MyPDO::getInstance();
+        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE flotte_adverse>0 AND blocus_debut<=?";
+        foreach($db->query($query,Tools::formatDate(time() - dureeDuJeu(self::BLOCUS_HEURES * Planete::SECONDS_PER_HOUR))) as $ligne){
+            $planete = new Planete((int) $ligne->id);
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=? AND flotte_adverse=?",$planete->id,$planete->flotte_adverse);
+            if($db->lastRowCount !== 1){
+                continue;
+            }
+            if($planete->blocus_source !== null){
+                self::lancer((int) $planete->camp_adverse, $planete, new Planete($planete->blocus_source), $planete->flotte_adverse, 0);
+            }
+            Tools::addInfoPour($planete->gouverneur, 'Blocus levé', 'La flotte '.(new Camp((int) $planete->camp_adverse))->nom.' quitte '.$planete->nom.'.', Planete::ILLUSTRATION_BLOCUS_LEVE, $planete->camp_adverse);
+        }
+    }
+
+}

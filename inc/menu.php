@@ -1,53 +1,52 @@
 <?php
-if(isset($Joueur)){
-    $homePage = HOME_PAGE;
-    $menuPages = MENU_PLAYER;
-    if($Joueur->etape_tuto == 0){
-        $menuPages = array();
-    }
-}
-else{
-    $homePage = GUEST_HOME_PAGE;
-    $menuPages = MENU_GUEST;
-}
 $activePage = PAGE_PARENTS[$p] ?? $p;
-$navClasse = isset($Joueur) ? ' md3-top-app-bar__nav--large' : '';
+if(!isset($Joueur)){
 ?>
 <header class="md3-top-app-bar">
     <div class="md3-top-app-bar__lead">
-        <?php if(isset(PAGE_PARENTS[$p])){ ?>
-        <a class="md3-icon-link" href="?p=<?= PAGE_PARENTS[$p] ?>" aria-label="Retour">&larr;</a>
-        <?php } ?>
-        <a class="md3-top-app-bar__title" href="?p=<?= $homePage ?>"><?= APP_TITLE ?></a>
+        <a class="md3-top-app-bar__title marque" href="?p=<?= GUEST_HOME_PAGE ?>"><img class="marque__logo" src="<?= MARQUE_LOGO ?>" alt="" width="60" height="60" decoding="async"><span><?= MARQUE_NOM ?><small><?= MARQUE_SOUS_TITRE ?></small></span></a>
+        <span class="sante" id="sante" role="status" aria-live="polite" hidden><span class="sante__point" aria-hidden="true"></span><span class="sante__texte"></span></span>
     </div>
-    <nav class="md3-top-app-bar__nav<?= $navClasse ?>" aria-label="Navigation principale">
-        <?php foreach($menuPages as $page => $label){ ?>
+    <nav class="md3-top-app-bar__nav" aria-label="Navigation principale">
+        <?php foreach(MENU_GUEST as $page => $label){ ?>
         <a class="md3-nav-link<?= $page === $activePage ? ' md3-nav-link--active' : '' ?>" href="?p=<?= $page ?>"<?= $page === $activePage ? ' aria-current="page"' : '' ?>><?= $label ?></a>
         <?php } ?>
-        <?php if(isset($Joueur)){ ?>
-        <a class="md3-nav-link" href="?p=<?= LOGOUT_PAGE ?>"><?= LOGOUT_LABEL ?></a>
-        <?php } ?>
     </nav>
-    <?php if(isset($Joueur)){ ?>
-    <div class="md3-top-app-bar__compact">
-        <details class="md3-menu">
-            <summary aria-label="<?= MENU_ICON_LABEL ?>"><?= Icone::html('menu') ?></summary>
-            <div class="md3-menu__liste">
-                <?php foreach(array_diff_key($menuPages, MENU_BAS) as $page => $label){ ?>
-                <a href="?p=<?= $page ?>"><?= $label ?></a>
-                <?php } ?>
-                <a href="?p=<?= LOGOUT_PAGE ?>"><?= LOGOUT_LABEL ?></a>
-            </div>
-        </details>
-    </div>
-    <?php } ?>
 </header>
-<?php if(isset($Joueur) && count($menuPages) > 0){ ?>
-<nav class="md3-navigation-bar" aria-label="Navigation principale">
-    <?php foreach(MENU_BAS as $page => $icone){ ?>
-    <a class="md3-navigation-bar__item<?= $page === $activePage ? ' md3-navigation-bar__item--active' : '' ?>" href="?p=<?= $page ?>"<?= $page === $activePage ? ' aria-current="page"' : '' ?>>
-        <span class="md3-navigation-bar__indicator"><?= Icone::html($icone) ?></span>
-        <?= $menuPages[$page] ?>
+<?php
+}
+else{
+    $camp = new Camp($Joueur->id_camp);
+    $libelles = array_replace(MENU_PLAYER, MENU_LIBELLES_COURTS);
+    $pagesDuMenu = array_diff_key(MENU_PLAYER, array_flip(MENU_BAS));
+    $administrateur = $Joueur->peutReinitialiser();
+?>
+<header class="barre">
+    <?php if(isset(PAGE_PARENTS[$p])){ ?>
+    <a class="md3-icon-link" href="?p=<?= PAGE_PARENTS[$p] ?>" aria-label="Retour">&larr;</a>
+    <?php } ?>
+    <a class="barre__marque" href="?p=<?= HOME_PAGE ?>"><img src="<?= MARQUE_LOGO ?>" alt="<?= APP_TITLE ?>" width="32" height="32" decoding="async"><span class="barre__nom"><?= APP_TITLE ?></span></a>
+    <?php if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){ require 'inc/hud.php'; } ?>
+    <span class="sante" id="sante" role="status" aria-live="polite" hidden><span class="sante__point" aria-hidden="true"></span><span class="sante__texte"></span></span>
+    <span class="barre__joueur"><span class="md3-camp-dot" style="background:<?= htmlspecialchars($camp->couleur) ?>" aria-hidden="true"></span><span class="barre__nom"><?= htmlspecialchars($Joueur->nom) ?> · <?= htmlspecialchars($camp->nom) ?></span></span>
+    <button type="button" class="md3-icon-link musique" aria-label="<?= MUSIQUE_LABEL ?>" aria-pressed="true"><span class="musique__son"><?= Icone::html('son') ?></span><span class="musique__muet"><?= Icone::html('muet') ?></span></button>
+    <audio class="musique__piste" src="<?= MUSIQUE_FICHIER ?>" loop preload="auto"></audio>
+    <details class="md3-menu<?= $administrateur ? '' : ' md3-menu--compact' ?>">
+        <summary aria-label="<?= MENU_ICON_LABEL ?>"><?= Icone::html('menu') ?></summary>
+        <div class="md3-menu__liste">
+            <?php foreach($pagesDuMenu as $page => $label){ ?>
+            <a class="md3-menu__page" href="?p=<?= $page ?>"><?= $label ?></a>
+            <?php } ?>
+            <?php if($administrateur){ echo Vue::boutonsReset(); } ?>
+        </div>
+    </details>
+</header>
+<nav class="rail" aria-label="Navigation principale">
+    <?php foreach($libelles as $page => $label){ ?>
+    <?php $ordreCompact = array_search($page, MENU_BAS, true); ?>
+    <a class="onglet<?= $ordreCompact === false ? ' onglet--bureau' : '' ?><?= $page === $activePage ? ' onglet--actif' : '' ?>" href="?p=<?= $page ?>"<?= $ordreCompact === false ? '' : ' style="--ordre-compact:'.$ordreCompact.'"' ?><?= $page === $activePage ? ' aria-current="page"' : '' ?>>
+        <span class="onglet__indicateur"><?php if(isset(MENU_ICONES[$page])){ echo Icone::html(MENU_ICONES[$page]); } else { echo Vue::emblemeCamp($Joueur->id_camp, Vue::ICONE_VAISSEAU_TAILLE); } ?></span>
+        <?= $label ?>
     </a>
     <?php } ?>
 </nav>

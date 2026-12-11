@@ -1,0 +1,172 @@
+(function () {
+    'use strict';
+
+    const INTERVALLE_MS = 5000;
+    const FONDU_MS = 300;
+    // The outcome is drawn at launch: a success tells few setbacks, a failure mostly setbacks.
+    const PARTS_REUSSITE = {peuple: 0.2, revers: 0.1};
+    const PARTS_ECHEC = {peuple: 0.1, revers: 0.6};
+    const ATTRIBUT_REUSSITE = 'data-recit-reussi';
+    const PART_REVERS_PEUPLE = 0.3;
+    const SINGULIER = 0;
+    const PLURIEL = 1;
+    const VOYELLES = 'aeiouyàâäéèêëîïôöùûüAEIOUYÀÂÄÉÈÊËÎÏÔÖÙÛÜ';
+    const CLASSE_CACHE = 'recit-diplomatie--cache';
+    const VERBES = [
+        'rencontre', 'reçoit', 'soudoie', 'flatte', 'rassure', 'courtise', 'convainc', 'amadoue', 'sonde',
+        'invite à dîner', 'menace à demi-mot', 'écoute longuement', 'félicite', 'consulte discrètement',
+        'séduit', 'ménage', 'accueille', 'corrompt', 'cajole', 'persuade', 'interroge', 'complimente',
+    ];
+    const INTERLOCUTEURS = [
+        {texte: 'un haut fonctionnaire', pluriel: false},
+        {texte: 'une délégation de mineurs', pluriel: false},
+        {texte: 'le conseil planétaire', pluriel: false},
+        {texte: 'les chefs de guilde', pluriel: true},
+        {texte: 'un vieux gouverneur de province', pluriel: false},
+        {texte: 'les syndics des docks', pluriel: true},
+        {texte: 'une prêtresse du culte local', pluriel: false},
+        {texte: 'les marchands du spatioport', pluriel: true},
+        {texte: 'un général à la retraite', pluriel: false},
+        {texte: 'la rédactrice de la gazette locale', pluriel: false},
+        {texte: 'les anciens du village minier', pluriel: true},
+        {texte: 'un banquier influent', pluriel: false},
+        {texte: 'la capitaine de la milice', pluriel: false},
+        {texte: 'les contrebandiers du quartier bas', pluriel: true},
+        {texte: 'un juge réputé incorruptible', pluriel: false},
+        {texte: 'les ingénieurs de la centrale', pluriel: true},
+        {texte: 'une famille de notables', pluriel: false},
+        {texte: 'le chef des douanes', pluriel: false},
+        {texte: 'les fermiers des plaines', pluriel: true},
+        {texte: 'un poète très écouté', pluriel: false},
+        {texte: 'la cheffe des syndicats agricoles', pluriel: false},
+        {texte: 'les pilotes du port orbital', pluriel: true},
+        {texte: 'un archiviste du palais', pluriel: false},
+        {texte: 'les vétérans de la milice', pluriel: true},
+        {texte: 'une architecte de la capitale', pluriel: false},
+    ];
+    const CIRCONSTANCES = [
+        'dans les salons du palais', 'à l\'abri des regards', 'au marché central', 'devant la foule',
+        'au cours d\'un banquet', 'dans un bar du spatioport', 'lors d\'une audience privée',
+        'sous l\'œil des caméras', 'sur les quais du port orbital', 'dans une serre du jardin botanique',
+        'au bord du lac de la capitale', 'pendant une partie de cartes', 'dans un wagon du train de nuit',
+        'au sommet de la tour des communications', 'lors d\'une réception officielle',
+        'dans les coulisses du théâtre', 'autour d\'un feu de camp', 'en marge d\'une cérémonie',
+        'dans une cantine ouvrière', 'au fond d\'une mine désaffectée',
+    ];
+    const ACTIONS_PEUPLE = [
+        'offre du pain au peuple', 'distribue des rations dans les quartiers pauvres',
+        'fait un discours sur la place centrale', 'serre des mains au marché', 'inaugure un dispensaire',
+        'promet de baisser les taxes portuaires', 'finance la réparation de l\'aqueduc',
+        'fait livrer des vivres aux mineurs', 'visite une école et écoute les enfants',
+        'fait réparer les lampadaires du vieux quartier', 'paie une tournée générale au spatioport',
+        'organise un concert gratuit', 'fait distribuer des couvertures avant l\'hiver',
+        'promet des routes commerciales sûres', 'écoute les doléances des habitants',
+        'goûte la cuisine locale devant la foule', 'fait pavoiser la ville aux couleurs du camp',
+        'assiste à un match de la ligue locale', 'fait rouvrir le marché de nuit', 'plante un arbre devant la mairie',
+    ];
+    const REVERS = [
+        ['refuse de recevoir {nom}', 'refusent de recevoir {nom}'],
+        ['fait attendre {nom} des heures', 'font attendre {nom} des heures'],
+        ['claque la porte au nez {de_nom}', 'claquent la porte au nez {de_nom}'],
+        ['se moque ouvertement {de_nom}', 'se moquent ouvertement {de_nom}'],
+        ['rejette les offres {de_nom}', 'rejettent les offres {de_nom}'],
+        ['accuse {nom} de corruption', 'accusent {nom} de corruption'],
+        ['réclame toujours plus à {nom}', 'réclament toujours plus à {nom}'],
+        ['ignore les promesses {de_nom}', 'ignorent les promesses {de_nom}'],
+        ['renvoie {nom} sans un mot', 'renvoient {nom} sans un mot'],
+        ['fait fouiller {nom} par la garde', 'font fouiller {nom} par la garde'],
+        ['soupçonne {nom} de travailler pour l\'ennemi', 'soupçonnent {nom} de travailler pour l\'ennemi'],
+        ['rit au nez {de_nom}', 'rient au nez {de_nom}'],
+        ['coupe court à l\'entretien avec {nom}', 'coupent court à l\'entretien avec {nom}'],
+        ['menace de dénoncer {nom}', 'menacent de dénoncer {nom}'],
+        ['oublie le rendez-vous avec {nom}', 'oublient le rendez-vous avec {nom}'],
+    ];
+    const REVERS_PEUPLE = [
+        'La foule siffle {nom}.', 'Des œufs pourris volent vers {nom} au marché.',
+        'Une émeute éclate pendant le discours {de_nom}.', 'Les tracts {de_nom} finissent dans le caniveau.',
+        'Personne ne vient au rassemblement organisé par {nom}.',
+        'Un journaliste ridiculise {nom} à la une de la gazette.', 'Les dockers se mettent en grève contre {nom}.',
+        'Un vieux mineur crache aux pieds {de_nom}.', 'Les enfants imitent {nom} en se moquant.',
+        'Une banderole hostile à {nom} pend sur la façade du palais.',
+    ];
+    let dernierePhrase = '';
+    let dernierEtaitRevers = false;
+
+    function auHasard(liste) {
+        return liste[Math.floor(Math.random() * liste.length)];
+    }
+
+    function majuscule(texte) {
+        return texte.charAt(0).toUpperCase() + texte.slice(1);
+    }
+
+    function deNom(nom) {
+        if (VOYELLES.includes(nom.charAt(0))) {
+            return 'd\'' + nom;
+        }
+        return 'de ' + nom;
+    }
+
+    function remplir(modele, nom) {
+        return modele.replace('{de_nom}', () => deNom(nom)).replace('{nom}', () => nom);
+    }
+
+    function demarche(nom) {
+        return nom + ' ' + auHasard(VERBES) + ' ' + auHasard(INTERLOCUTEURS).texte + ' ' + auHasard(CIRCONSTANCES) + '.';
+    }
+
+    function revers(nom) {
+        if (Math.random() < PART_REVERS_PEUPLE) {
+            return remplir(auHasard(REVERS_PEUPLE), nom);
+        }
+        const interlocuteur = auHasard(INTERLOCUTEURS);
+        const formes = auHasard(REVERS);
+        const forme = interlocuteur.pluriel ? formes[PLURIEL] : formes[SINGULIER];
+        return majuscule(interlocuteur.texte) + ' ' + remplir(forme, nom) + ' ' + auHasard(CIRCONSTANCES) + '.';
+    }
+
+    function phrase(nom, reussie) {
+        const parts = reussie ? PARTS_REUSSITE : PARTS_ECHEC;
+        const tirage = Math.random();
+        if (tirage < parts.peuple) {
+            return {texte: nom + ' ' + auHasard(ACTIONS_PEUPLE) + '.', revers: false};
+        }
+        if (tirage < parts.peuple + parts.revers) {
+            return {texte: revers(nom), revers: true};
+        }
+        return {texte: demarche(nom), revers: false};
+    }
+
+    function nouvellePhrase(nom, reussie) {
+        let tiree = phrase(nom, reussie);
+        while (tiree.texte === dernierePhrase || (reussie && tiree.revers && dernierEtaitRevers)) {
+            tiree = phrase(nom, reussie);
+        }
+        dernierePhrase = tiree.texte;
+        dernierEtaitRevers = tiree.revers;
+        return tiree.texte;
+    }
+
+    function raconter(avecFondu) {
+        document.querySelectorAll('[data-recit-diplomatie]').forEach((recit) => {
+            const texte = nouvellePhrase(recit.dataset.recitDiplomatie, recit.hasAttribute(ATTRIBUT_REUSSITE));
+            if (!avecFondu) {
+                recit.textContent = texte;
+                return;
+            }
+            recit.classList.add(CLASSE_CACHE);
+            window.setTimeout(() => {
+                recit.textContent = texte;
+                recit.classList.remove(CLASSE_CACHE);
+            }, FONDU_MS);
+        });
+    }
+
+    raconter(false);
+    document.addEventListener('page-rafraichie', () => {
+        raconter(false);
+    });
+    window.setInterval(() => {
+        raconter(true);
+    }, INTERVALLE_MS);
+})();

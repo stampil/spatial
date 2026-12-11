@@ -23,6 +23,11 @@ class Classement {
         return $classement;
     }
 
+    public static function planetesNeutres(): int {
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_camp IS NULL";
+        return (int) MyPDO::getInstance()->query($query)[0]->nombre;
+    }
+
     public static function camps(): array {
         $planetes = array();
         $query = "SELECT id_camp, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_camp IS NOT NULL GROUP BY id_camp";

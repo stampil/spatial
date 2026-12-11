@@ -11,20 +11,9 @@ $couleur = (new Camp($o->joueur->id_camp))->couleur;
 $etat = Perso::ETATS[$o->etat()];
 ?>
 
-<?php
-if($Joueur->etape_tuto==1){
-?>
-<details class="mission" open>
-    <summary><?= Icone::html('mission') ?>Mission : les caractéristiques de votre perso</summary>
-    <p class="mission__texte">Il a <?= $o->diplomatie ?>/<?= Perso::MAX_STARS ?> étoile<?= $o->diplomatie > 1 ? 's' : '' ?> en diplomatie. Un perso avec une faible diplomatie mettra plus de temps, voire pourra se faire emprisonner ou tuer plus facilement lors de ses missions. Dans ce tuto, nous n'irons pas dans ces extrêmes. Les actions de votre perso s'affichent de manière contextuelle, par exemple, si vous avez un vaisseau sur la même planète, une action "monter dans le vaisseau" apparaîtra.</p>
-</details>
-<?php   
-}
-?>
-
 <section class="panneau" style="--accent:<?= htmlspecialchars($couleur) ?>">
     <div class="fiche__tete">
-        <div class="avatar" style="--accent:<?= htmlspecialchars($couleur) ?>"><?= Icone::html(Perso::ROLES[$o->role]['icone']) ?></div>
+        <div class="avatar" style="--accent:<?= htmlspecialchars($couleur) ?>"><?= $o->visuel() ?></div>
         <div>
             <h1 class="fiche__nom"><?= htmlspecialchars($o->nom) ?></h1>
             <div class="pastilles">
@@ -33,9 +22,11 @@ if($Joueur->etape_tuto==1){
             </div>
         </div>
     </div>
-    <?= Vue::jauge('Force', $o->FO, Perso::MAX_STARS, 'force') ?>
-    <?= Vue::jauge('Endurance', $o->PV, Perso::MAX_STARS, 'endurance') ?>
-    <?= Vue::jauge('Diplomatie', $o->diplomatie, Perso::MAX_STARS, 'diplomatie') ?>
+    <?php if($o->polyvalent()){ ?>
+    <?= Vue::etoiles('Force', $o->FO, Perso::MAX_STARS, 'force') ?>
+    <?= Vue::etoiles('Endurance', $o->PV, Perso::MAX_STARS, 'endurance') ?>
+    <?= Vue::etoiles('Diplomatie', $o->diplomatie, Perso::MAX_STARS, 'diplomatie') ?>
+    <?php } ?>
 </section>
 
 <section class="panneau">
@@ -48,7 +39,7 @@ if($o->fin_mort !== null){
 }
 elseif($o->isImprisoned()){
 ?>
-<p>Emprisonné : libéré dans <span data-countdown="<?= htmlspecialchars($o->fin_prison) ?>"></span></p>
+<p>Emprisonné : fin de peine dans <span data-countdown="<?= htmlspecialchars($o->fin_peine) ?>"></span> · évasion <?= $o->chanceEvasion() ?>&nbsp;% par heure</p>
 <?php
 }
 elseif($o->arrivee !== null){
@@ -64,7 +55,10 @@ elseif($o->embarque){
 }
 elseif($o->action_diplomatie !== null){
 ?>
-<p>Fin de la diplomatie : <span data-countdown="<?= htmlspecialchars($o->fin_diplomatie) ?>"></span></p>
+<p><?= $o->action_diplomatie === Perso::ACTION_SABOTAGE_BOUCLIER ? 'Fin du sabotage du bouclier' : 'Fin de la diplomatie' ?> : <span data-countdown="<?= htmlspecialchars($o->fin_diplomatie) ?>"></span></p>
+<?php if($o->action_diplomatie !== Perso::ACTION_SABOTAGE_BOUCLIER){ ?>
+<p class="recit-diplomatie" data-recit-diplomatie="<?= htmlspecialchars($o->nom) ?>"<?= $o->diplomatie_reussie ? ' data-recit-reussi' : '' ?> aria-hidden="true"></p>
+<?php } ?>
 <?php
 }
 else{
@@ -75,67 +69,145 @@ else{
 ?>
 </section>
 
-<section class="panneau">
+<section class="panneau" id="actions">
     <h2 class="panneau__titre"><?= Icone::html('actions') ?>Actions</h2>
 <?php
 if($o->canAct()){
     $planete = $o->sur_planete;
-    if($o->role === Perso::ROLE_HEROS){
+    $lieu = new Planete($planete->id);
+    $actions = 0;
+    if($o->peut(Perso::ROLE_ASSASSIN)){
+        if($lieu->pnj_endurance !== null){
+            $actions++;
 ?>
-Un héros n'agit pas seul : sa présence renforce vos combats sur cette planète (force) et vos diplomates qui y travaillent (diplomatie).
-<?php
-    }
-    elseif($o->role === Perso::ROLE_ASSASSIN){
-        $cibles = Perso::ennemis($Joueur, $planete);
-        if(count($cibles) === 0){
-?>
-Aucune cible sur <?= $planete->getNom() ?>.
+<form class="action" method="POST" action="?p=assassinerGouverneur">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('assassin', 'Assassiner', false, '', ' data-tuto="assassin"') ?>
+    <span class="md3-secondary">Gouverneur de <?= htmlspecialchars($lieu->nom) ?> (<?= $lieu->pnj_endurance ?> <?= __('etoile', 'etoiles', $lieu->pnj_endurance) ?>) · réussite <?= $o->chanceAssassinatGouverneur($lieu) ?>&nbsp;%, orbite gardée : −<?= $lieu->penaliteOrbite() ?>&nbsp;%</span>
+</form>
 <?php
         }
-        foreach($cibles as $ligneCible){
+        foreach(Perso::ennemis($Joueur, $planete) as $ligneCible){
             $cible = new Perso($ligneCible->id);
+            $actions++;
 ?>
-<form method="POST" action="?p=assassiner">
+<form class="action" method="POST" action="?p=assassiner">
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
     <input type="hidden" name="cible" value="<?= $cible->id ?>" />
     <?= csrfField() ?>
-    <input type="submit" value="Assassiner" /> <?= $cible->getNom() ?> de <?= htmlspecialchars($cible->joueur->nom) ?> (chance de réussite <?= $o->chanceAssassinat($cible) ?> %, en cas d'échec : prison ou mort)
+    <?= Vue::boutonIcone('assassin', 'Assassiner') ?>
+    <span class="md3-secondary"><?= $cible->getNom() ?> de <?= htmlspecialchars($cible->joueur->nom) ?> (chance de réussite <?= $o->chanceAssassinat($cible) ?>&nbsp;%, en cas d'échec : prison ou mort)</span>
 </form>
 <?php
         }
     }
-    elseif($planete->gouverneur === 0){
+    if($o->peut(Perso::ROLE_SABOTEUR) && $lieu->gouverneur !== $Joueur->id){
+        if($lieu->bouclier > 0){
+            $actions++;
 ?>
-<form method="POST" action="?p=faireDiplomatie">
+<form class="action" method="POST" action="?p=saboterBouclier">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('bouclier', 'Saboter le bouclier', false, '', ' data-tuto="saboter-bouclier"') ?>
+    <span class="md3-secondary">Bouclier <?= $lieu->bouclier ?> · <?= Tools::dureeLisible(Perso::dureeSabotageBouclier()) ?> · réussite <?= $o->chanceSabotageBouclier($lieu) ?>&nbsp;%, échec : capture</span>
+</form>
+<?php
+        }
+        foreach(Batiment::CATALOGUE as $batiment => $infosBatiment){
+            if($lieu->nombre($batiment) === 0){
+                continue;
+            }
+            $actions++;
+?>
+<form class="action" method="POST" action="?p=saboter">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <input type="hidden" name="batiment" value="<?= $batiment ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('saboter', 'Saboter', false, '', ' data-tuto="saboter"') ?>
+    <span class="md3-secondary"><?= htmlspecialchars($infosBatiment['nom'].' × '.$lieu->nombre($batiment)) ?> · réussite <?= $o->chanceSabotage($lieu) ?>&nbsp;%</span>
+</form>
+<?php
+        }
+    }
+    if($o->peut(Perso::ROLE_INFILTRATEUR) && Technologie::vole($Joueur) && $Joueur->palier < Technologie::PALIER_MAX && $o->volPossible($lieu)){
+        $actions++;
+?>
+<form class="action" method="POST" action="?p=voler">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('voler', 'Voler le palier '.($Joueur->palier + 1), false, '', ' data-tuto="'.Tuto::CLE_VOLER.'"') ?>
+    <span class="md3-secondary">Palier <?= $Joueur->palier + 1 ?> · réussite <?= $o->chanceVol($lieu) ?>&nbsp;%, échec : prison ou mort</span>
+</form>
+<?php
+    }
+    if($o->peut(Perso::ROLE_CHASSEUR) && in_array($Joueur->id_camp, Perso::CAMPS_CHASSEURS, true)){
+        if($Joueur->tuto_agent === $lieu->id){
+            $actions++;
+?>
+<form class="action" method="POST" action="?p=capturer">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <input type="hidden" name="cible" value="<?= Perso::CIBLE_AGENT ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('capturer', 'Capturer', false, '', ' data-tuto="'.Tuto::CLE_CAPTURER.'"') ?>
+    <span class="md3-secondary">Infiltrateur ennemi · prime <?= Perso::ROLES[Perso::ROLE_INFILTRATEUR]['prix'] ?>&nbsp;cr</span>
+</form>
+<?php
+        }
+        foreach(Perso::ennemis($Joueur, $planete) as $ligneCible){
+            $cible = new Perso($ligneCible->id);
+            if($cible->isImprisoned()){
+                continue;
+            }
+            $actions++;
+?>
+<form class="action" method="POST" action="?p=capturer">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <input type="hidden" name="cible" value="<?= $cible->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('capturer', 'Capturer') ?>
+    <span class="md3-secondary"><?= $cible->getNom() ?> de <?= htmlspecialchars($cible->joueur->nom) ?> · prime <?= Perso::primeDe($cible) ?>&nbsp;cr, capture sûre</span>
+</form>
+<?php
+        }
+    }
+    if($o->peut(Perso::ROLE_DIPLOMATE) && $planete->gouverneur === 0){
+        $actions++;
+?>
+<form class="action" method="POST" action="?p=faireDiplomatie">
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
     <input type="hidden" name="action" value="<?= Perso::ACTION_CONQUETE ?>" />
     <?= csrfField() ?>
-    <input type="submit" value="Faire de la diplomatie" /> sur <?= $planete->getNom() ?> (durée <?= gmdate('i:s', $o->dureeDiplomatie()) ?>, chance de réussite <?= $o->chanceDeSucces($Joueur) ?> %)
+    <?= Vue::boutonIcone('negocier', 'Faire de la diplomatie', false, '', ' data-tuto="negocier"') ?>
+    <span class="md3-secondary">sur <?= $planete->getNom() ?></span>
 </form>
 <?php
     }
-    elseif($planete->gouverneur === $Joueur->id && $planete->perc_revolte > 0){
+    elseif($o->peut(Perso::ROLE_DIPLOMATE) && $planete->gouverneur === $Joueur->id && $planete->perc_revolte > 0){
+        $actions++;
 ?>
-<form method="POST" action="?p=faireDiplomatie">
+<form class="action" method="POST" action="?p=faireDiplomatie">
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
     <input type="hidden" name="action" value="<?= Perso::ACTION_APAISER ?>" />
     <?= csrfField() ?>
-    <input type="submit" class="md3-button md3-button--tonal" value="Apaiser la révolte" /> sur <?= $planete->getNom() ?> (durée <?= gmdate('i:s', $o->dureeDiplomatie()) ?>)
+    <?= Vue::boutonIcone('apaiser', 'Apaiser la révolte', false, 'md3-button--tonal') ?>
+    <span class="md3-secondary">sur <?= $planete->getNom() ?></span>
 </form>
 <?php
     }
-    else{
+    if($actions === 0){
 ?>
 Aucune action possible sur <?= $planete->getNom() ?>.
 <?php
     }
     if(Perso::placesLibres($Joueur, $planete) > 0){
 ?>
-<form method="POST" action="?p=embarquerPerso">
+<form class="action" method="POST" action="?p=embarquerPerso">
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
     <input type="hidden" name="action" value="embarquer" />
     <?= csrfField() ?>
-    <input type="submit" class="md3-button md3-button--tonal" value="Monter dans un transport" /> sur <?= $planete->getNom() ?>
+    <?= Vue::boutonIcone('embarquer', 'Monter dans un transport', false, 'md3-button--tonal md3-button--plus', ' data-tuto="embarquer"') ?>
+    <span class="md3-secondary">sur <?= $planete->getNom() ?></span>
 </form>
 <?php
     }
@@ -146,7 +218,7 @@ elseif($o->embarque){
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
     <input type="hidden" name="action" value="descendre" />
     <?= csrfField() ?>
-    <input type="submit" class="md3-button md3-button--outlined" value="Descendre du transport" />
+    <?= Vue::boutonIcone('decharger', 'Descendre du transport', false, 'md3-button--tonal md3-button--moins') ?>
 </form>
 <?php
 }

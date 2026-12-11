@@ -3,8 +3,13 @@
 
     const DELAI_ETAPE = 1400;
     const POURCENT = 100;
+    const GROUPE_MINIMUM = 2;
+    const ESPACE_INSECABLE = '\u00A0';
+    const ISSUES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite'};
     const TOUCHE_ECHAP = 'Escape';
-    const dialogues = Array.from(document.querySelectorAll('.md3-dialog'));
+    const CLASSE_PERDU = 'combat__groupe--perdu';
+    const TITRE_PERTES = 'Vaisseaux perdus';
+    let dialogues = [];
     const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function creer(nom, classe, texte) {
@@ -16,9 +21,71 @@
         return noeud;
     }
 
+    function depuisHtml(html) {
+        const modele = document.createElement('template');
+        modele.innerHTML = html;
+        return modele.content;
+    }
+
+    function creerGroupe(visuel) {
+        const groupe = creer('span', 'visuel-vaisseau combat__groupe');
+        const vie = creer('span', 'vie');
+        const remplissage = creer('span', 'vie__remplissage');
+        const compteur = creer('span', 'combat__compteur');
+        vie.appendChild(remplissage);
+        groupe.appendChild(vie);
+        groupe.appendChild(depuisHtml(visuel));
+        groupe.appendChild(compteur);
+        return {noeud: groupe, vie: vie, remplissage: remplissage, compteur: compteur};
+    }
+
+    function majGroupe(groupe, etat) {
+        const part = (etat.vie / etat.maximum) * POURCENT;
+        groupe.remplissage.style.width = part + '%';
+        groupe.compteur.textContent = etat.nombre;
+        groupe.compteur.hidden = etat.nombre < GROUPE_MINIMUM;
+    }
+
+    function construireCombat(combat, conteneurBarres) {
+        const vue = creer('div', 'combat');
+        conteneurBarres.before(vue);
+        const groupes = {};
+        const noms = {};
+        const camps = Object.keys(combat.camps);
+        const ordre = [combat.gauche].concat(camps.filter((camp) => camp !== combat.gauche));
+        ordre.forEach((camp, position) => {
+            if (position > 0) {
+                vue.appendChild(creer('div', 'combat__separation'));
+            }
+            const colonne = creer('div', position === 0 ? 'combat__camp' : 'combat__camp combat__camp--droite');
+            noms[camp] = creer('p', 'combat__nom', combat.camps[camp].nom);
+            colonne.appendChild(noms[camp]);
+            const vaisseaux = creer('div', 'combat__vaisseaux');
+            groupes[camp] = {};
+            Object.keys(combat.initial[camp]).forEach((type) => {
+                const groupe = creerGroupe(combat.camps[camp].visuels[type]);
+                majGroupe(groupe, combat.initial[camp][type]);
+                vaisseaux.appendChild(groupe.noeud);
+                groupes[camp][type] = groupe;
+            });
+            colonne.appendChild(vaisseaux);
+            vue.appendChild(colonne);
+        });
+        if (ordre.length === 1) {
+            vue.appendChild(creer('div', 'combat__separation'));
+            const defense = creer('div', 'combat__camp combat__camp--droite');
+            defense.appendChild(conteneurBarres);
+            vue.appendChild(defense);
+        } else {
+            conteneurBarres.remove();
+        }
+        return {groupes: groupes, noms: noms};
+    }
+
     function jouer(indice) {
         if (indice >= dialogues.length) {
             document.body.classList.remove('md3-dialog-ouvert');
+            document.dispatchEvent(new Event('rapports-termines'));
             return;
         }
         const dialogue = dialogues[indice];
@@ -27,10 +94,13 @@
         const journal = dialogue.querySelector('.rapport__journal');
         const bilan = dialogue.querySelector('.rapport__bilan');
         const passer = dialogue.querySelector('.rapport__passer');
+        const resoudre = dialogue.querySelector('.rapport__resoudre');
         const fermer = dialogue.querySelector('.rapport__fermer');
         const barres = {};
         const minuteurs = [];
         let termine = false;
+        let demarre = false;
+        let montrees = 0;
 
         rapport.barres.forEach((barre) => {
             const remplissage = creer('div', 'rapport__remplissage rapport__remplissage--' + barre.cle);
@@ -45,19 +115,93 @@
             barres[barre.cle] = {maximum: barre.maximum, remplissage: remplissage, valeur: valeur};
             appliquer(barre.cle, barre.maximum);
         });
+        const vueCombat = rapport.combat ? construireCombat(rapport.combat, conteneurBarres) : {groupes: {}, noms: {}};
+        const groupes = vueCombat.groupes;
+
+        function majCamp(camp, etat) {
+            Object.keys(groupes[camp]).forEach((type) => {
+                if (etat[type] === undefined) {
+                    groupes[camp][type].noeud.remove();
+                    delete groupes[camp][type];
+                    return;
+                }
+                majGroupe(groupes[camp][type], etat[type]);
+            });
+        }
+
+        function montrerIssues() {
+            if (!rapport.combat.issue) {
+                return;
+            }
+            Object.keys(rapport.combat.issue).forEach((camp) => {
+                const issue = rapport.combat.issue[camp];
+                vueCombat.noms[camp].appendChild(creer('span', 'combat__issue combat__issue--' + issue, ISSUES[issue]));
+            });
+        }
+
+        function colonnePertes(camp, droite) {
+            const colonne = creer('div', droite ? 'combat__camp combat__camp--droite' : 'combat__camp');
+            colonne.appendChild(creer('p', 'combat__nom', rapport.combat.camps[camp].nom));
+            const issue = rapport.combat.issue ? rapport.combat.issue[camp] : undefined;
+            const vaisseaux = creer('div', 'combat__vaisseaux');
+            Object.keys(rapport.pertes[camp]).forEach((type) => {
+                const nombre = rapport.pertes[camp][type];
+                if (nombre === 0) {
+                    return;
+                }
+                const perte = creer('span', 'visuel-vaisseau combat__groupe ' + CLASSE_PERDU);
+                perte.appendChild(depuisHtml(rapport.combat.camps[camp].visuels[type]));
+                perte.appendChild(creer('span', 'combat__compteur', String(nombre)));
+                vaisseaux.appendChild(perte);
+            });
+            if (vaisseaux.children.length === 0) {
+                vaisseaux.appendChild(creer('span', 'combat__aucune', 'Aucune perte'));
+            }
+            colonne.appendChild(vaisseaux);
+            if (issue === 'victoire' && rapport.combat.epaves > 0) {
+                colonne.appendChild(creer('span', 'combat__epaves', '+' + rapport.combat.epaves + ESPACE_INSECABLE + 'cr'));
+            }
+            return colonne;
+        }
+
+        function montrerPertes() {
+            const bloc = creer('div', 'rapport__pertes');
+            bloc.appendChild(creer('h3', 'rapport__pertes-titre', TITRE_PERTES));
+            const grille = creer('div', 'combat');
+            const camps = Object.keys(rapport.combat.camps);
+            const ordre = [rapport.combat.gauche].concat(camps.filter((camp) => camp !== rapport.combat.gauche));
+            ordre.forEach((camp, position) => {
+                if (position > 0) {
+                    grille.appendChild(creer('div', 'combat__separation'));
+                }
+                grille.appendChild(colonnePertes(camp, position > 0));
+            });
+            bloc.appendChild(grille);
+            bilan.before(bloc);
+        }
 
         function appliquer(cle, valeur) {
             const barre = barres[cle];
             const part = barre.maximum === 0 ? 0 : (valeur / barre.maximum) * POURCENT;
             barre.remplissage.style.width = part + '%';
-            barre.valeur.textContent = valeur + ' / ' + barre.maximum;
+            barre.valeur.textContent = valeur + ESPACE_INSECABLE + '/' + ESPACE_INSECABLE + barre.maximum;
         }
 
         function montrerEtape(etape) {
-            journal.appendChild(creer('li', '', etape.texte));
+            if (rapport.combat) {
+                journal.replaceChildren(creer('li', 'rapport__phase', etape.phase));
+            } else {
+                journal.appendChild(creer('li', '', etape.texte));
+            }
+            montrees++;
             Object.keys(etape.valeurs).forEach((cle) => {
                 appliquer(cle, etape.valeurs[cle]);
             });
+            if (etape.etat) {
+                Object.keys(etape.etat).forEach((camp) => {
+                    majCamp(camp, etape.etat[camp]);
+                });
+            }
         }
 
         function conclure() {
@@ -66,11 +210,24 @@
             }
             termine = true;
             minuteurs.forEach(clearTimeout);
-            while (journal.children.length < rapport.etapes.length) {
-                montrerEtape(rapport.etapes[journal.children.length]);
+            while (montrees < rapport.etapes.length) {
+                montrerEtape(rapport.etapes[montrees]);
             }
-            bilan.textContent = rapport.bilan;
-            bilan.hidden = false;
+            if (rapport.combat) {
+                journal.hidden = true;
+                montrerIssues();
+                montrerPertes();
+            } else {
+                bilan.textContent = rapport.bilan;
+                bilan.hidden = false;
+            }
+            const camp = dialogue.querySelector('.rapport__camp');
+            if (camp) {
+                camp.hidden = false;
+            }
+            if (rapport.illustration_finale) {
+                dialogue.querySelector('.datapad__ecran, .bandeau').style.backgroundImage = 'url(' + rapport.illustration_finale + ')';
+            }
             passer.hidden = true;
             fermer.hidden = false;
             fermer.focus();
@@ -82,9 +239,29 @@
             jouer(indice + 1);
         }
 
+        function demarrer() {
+            if (demarre) {
+                return;
+            }
+            demarre = true;
+            resoudre.hidden = true;
+            passer.hidden = false;
+            passer.focus();
+            if (mouvementReduit) {
+                conclure();
+                return;
+            }
+            rapport.etapes.forEach((etape, position) => {
+                minuteurs.push(setTimeout(() => montrerEtape(etape), DELAI_ETAPE * (position + 1)));
+            });
+            minuteurs.push(setTimeout(conclure, DELAI_ETAPE * (rapport.etapes.length + 1)));
+        }
+
         function surTouche(evenement) {
             if (evenement.key === TOUCHE_ECHAP) {
-                if (termine) {
+                if (!demarre) {
+                    demarrer();
+                } else if (termine) {
                     fermerDialogue();
                 } else {
                     conclure();
@@ -92,24 +269,22 @@
             }
         }
 
+        resoudre.addEventListener('click', demarrer);
         passer.addEventListener('click', conclure);
         fermer.addEventListener('click', fermerDialogue);
         document.addEventListener('keydown', surTouche);
         dialogue.hidden = false;
         document.body.classList.add('md3-dialog-ouvert');
-        passer.focus();
+        resoudre.focus();
+    }
 
-        if (mouvementReduit) {
-            conclure();
-            return;
+    function lancer() {
+        dialogues = Array.from(document.querySelectorAll('.md3-dialog'));
+        if (dialogues.length > 0) {
+            jouer(0);
         }
-        rapport.etapes.forEach((etape, position) => {
-            minuteurs.push(setTimeout(() => montrerEtape(etape), DELAI_ETAPE * (position + 1)));
-        });
-        minuteurs.push(setTimeout(conclure, DELAI_ETAPE * (rapport.etapes.length + 1)));
     }
 
-    if (dialogues.length > 0) {
-        jouer(0);
-    }
+    document.addEventListener('page-rafraichie', lancer);
+    lancer();
 })();

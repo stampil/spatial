@@ -1,0 +1,659 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maquette ECKUME 3046</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,700&amp;family=Literata:opsz,wght@7..72,600;7..72,700&amp;display=swap" rel="stylesheet">
+<style>
+/* Poste de commandement : barre de ressources en haut, rail à gauche, panneaux ; sous 600 px, barre de navigation en bas. */
+:root{
+  color-scheme:dark;
+  --primaire:#D0BCFF;--sur-primaire:#381E72;--primaire-cont:#4F378B;--sur-primaire-cont:#EADDFF;
+  --secondaire-cont:#4A4458;--sur-secondaire-cont:#E8DEF8;
+  --surface:#141218;--sur-surface:#E6E0E9;--sur-surface-var:#CAC4D0;
+  --cont-bas:#0F0D13;--cont:#211F26;--cont-haut:#2B2930;
+  --contour:#938F99;--contour-var:#49454F;
+  --erreur:#F2B8B5;--erreur-cont:#8C1D18;--sur-erreur-cont:#F9DEDC;
+  --vie:#6DD58C;
+  --voile:rgba(20,18,24,.85);
+  --empire:#1565C0;--pirates:#B3261C;--rebellion:#2E7D32;--neutre:#79747E;
+  --police:'Roboto Flex',Roboto,system-ui,sans-serif;
+  --police-titre:Literata,Georgia,serif;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--surface);color:var(--sur-surface);font-family:var(--police);font-size:14px}
+a{color:var(--primaire);text-decoration:none}
+a:hover{color:var(--sur-primaire-cont)}
+:focus-visible{outline:2px solid var(--primaire);outline-offset:2px}
+h1{margin:0;font:700 28px/1.2 var(--police-titre);text-wrap:balance}
+
+.jeu{height:100%;display:flex;flex-direction:column}
+.barre{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 16px;background:var(--cont);border-bottom:1px solid var(--contour-var)}
+.marque{display:flex;align-items:center;gap:10px;font:700 18px var(--police-titre);letter-spacing:.04em;margin-right:8px}
+.marque img{width:32px;height:32px;border-radius:8px}
+.ressource{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 10px;border-radius:9999px;background:var(--cont-haut);font-size:14px;white-space:nowrap}
+.ressource img{width:22px;height:22px}
+.ressource b{font-size:16px;font-variant-numeric:tabular-nums}
+.ressource small{color:var(--sur-surface-var);font-size:12px}
+.joueur{margin-left:auto;display:flex;align-items:center;gap:10px}
+.plus{color:var(--vie)}
+.moins{color:var(--erreur)}
+.point{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+
+.corps{flex:1 1 auto;min-height:0;display:flex}
+.rail{flex:0 0 88px;display:flex;flex-direction:column;gap:4px;padding:12px 8px;background:var(--cont);border-right:1px solid var(--contour-var);overflow-y:auto}
+.onglet{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:56px;padding:6px 0;color:var(--sur-surface-var);font-size:12px;font-weight:500}
+.onglet:hover{color:var(--sur-surface)}
+.pastille{display:flex;align-items:center;justify-content:center;width:56px;height:32px;border-radius:9999px}
+.onglet img{width:22px;height:22px;opacity:.85}
+.onglet--actif{color:var(--sur-surface)}
+.onglet--actif .pastille{background:var(--secondaire-cont)}
+.onglet--actif img{opacity:1}
+.scene{flex:1 1 auto;min-width:0;overflow-y:auto;padding:16px}
+.vue{display:flex;flex-direction:column;gap:16px}
+.entete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.rangee{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+
+.panneau{background:var(--cont);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.titre-panneau{margin:0;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sur-surface-var)}
+.titre-panneau img{width:18px;height:18px}
+.nom{font:700 22px var(--police-titre)}
+.secondaire{font-size:13px;color:var(--sur-surface-var)}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:9999px;border:0;font:500 14px var(--police);cursor:pointer;white-space:nowrap}
+.bouton img{width:18px;height:18px}
+.bouton--plein{background:var(--primaire);color:var(--sur-primaire)}
+.bouton--plein:hover{color:var(--sur-primaire)}
+.bouton--plein img{filter:invert(1) brightness(.25)}
+.bouton--tonal{background:var(--secondaire-cont);color:var(--sur-secondaire-cont)}
+.bouton--tonal:hover{color:var(--sur-secondaire-cont)}
+.bouton--texte{background:none;color:var(--primaire);padding:0 12px}
+.boutons{display:flex;flex-wrap:wrap;gap:8px}
+.jauge{height:6px;border-radius:9999px;background:var(--cont-haut);overflow:hidden}
+.jauge > div{height:100%;border-radius:9999px;background:var(--primaire)}
+.globe{display:inline-block;flex:0 0 auto;border-radius:50%;background-size:200% 100%;box-shadow:inset -8px -4px 14px rgba(0,0,0,.75)}
+.mobile-seul{display:none}
+
+/* Carte */
+.carte{position:relative;height:min(560px,62vh);border-radius:16px;overflow:hidden;background:var(--cont-bas) url('../img/carte.jpg') center / cover;border:1px solid var(--contour-var)}
+.carte svg{position:absolute;inset:0;width:100%;height:100%}
+.systeme{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:44px;min-height:44px;background:none;border:0;padding:4px;cursor:pointer;color:var(--sur-surface);font:500 13px var(--police)}
+.etoile{display:inline-block;flex:0 0 auto;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 4px rgba(20,18,24,.6),0 0 18px 4px currentColor}
+.etiquette{padding:2px 8px;border-radius:9999px;background:var(--voile);white-space:nowrap}
+.legende{position:absolute;left:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:12px;padding:8px 12px;border-radius:12px;background:var(--voile);font-size:12px;color:var(--sur-surface-var)}
+.legende span{display:flex;align-items:center;gap:6px}
+.mission-carte{position:absolute;top:12px;left:12px;right:12px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:var(--voile);font-size:13px;line-height:18px}
+.mission-carte img{width:20px;height:20px}
+.planetes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.planetes li{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;border-radius:12px;background:var(--cont-haut)}
+.planetes .globe{width:32px;height:32px}
+.planetes .nom-planete{flex:1 1 auto;font-weight:500}
+.planetes .proprio{min-width:72px;text-align:right;font-size:12px;color:var(--sur-surface-var)}
+.journal-court{flex-direction:row;flex-wrap:wrap;align-items:center;gap:16px}
+
+/* QG */
+.chiffres-cles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.chiffre{font:700 32px var(--police);font-variant-numeric:tabular-nums}
+.panneau--menace{background:var(--erreur-cont)}
+.panneau--menace,.panneau--menace .titre-panneau,.panneau--menace .secondaire{color:var(--sur-erreur-cont)}
+.defilant{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:500;color:var(--sur-surface-var);padding:8px 10px;border-bottom:1px solid var(--contour-var)}
+td{padding:10px;border-bottom:1px solid var(--cont-haut);white-space:nowrap}
+td a{display:flex;align-items:center;gap:10px}
+td .globe{width:28px;height:28px}
+.ligne{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;border-radius:12px;background:var(--cont-haut)}
+.ligne img{width:36px;height:36px;object-fit:contain}
+.ligne > div{flex:1 1 auto;display:flex;flex-direction:column;gap:6px}
+.ligne b{font-variant-numeric:tabular-nums}
+.journal{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;line-height:20px}
+.heure{color:var(--sur-surface-var);font-variant-numeric:tabular-nums}
+.panneau--camp{position:relative;overflow:hidden}
+.panneau--camp > *{position:relative}
+.panneau--camp > img.fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25}
+
+/* Colonies */
+.vue--colonies{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+.mes-colonies{flex:1 1 200px;max-width:240px;display:flex;flex-direction:column;gap:4px}
+.mes-colonies .titre-panneau{padding:0 10px 8px}
+.colonie{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border-radius:12px;color:var(--sur-surface)}
+.colonie:hover{color:var(--sur-surface);background:var(--cont)}
+.colonie .globe{width:32px;height:32px}
+.colonie .revenu{margin-left:auto;font-size:12px}
+.colonie--active,.colonie--active:hover{background:var(--secondaire-cont)}
+.detail-colonie{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.fiche-planete{flex-direction:row;flex-wrap:wrap;align-items:center;gap:24px;padding:20px}
+.globe--grand{width:120px;height:120px;box-shadow:inset -24px -10px 36px rgba(0,0,0,.8),0 0 40px rgba(208,188,255,.15)}
+.fiche-planete h1{font-size:32px}
+.fiche-planete .ressource{height:32px}
+.file{flex:1 1 280px;display:flex;flex-direction:column;gap:10px}
+.production{display:flex;align-items:center;gap:10px}
+.production img{width:32px;height:32px;object-fit:contain}
+.production > div{flex:1 1 auto;display:flex;flex-direction:column;gap:6px}
+.production .jauge{background:var(--surface)}
+.onglets-section{display:flex;gap:4px;border-bottom:1px solid var(--contour-var);overflow-x:auto}
+.onglets-section button{padding:12px 16px;background:none;border:0;border-bottom:3px solid transparent;font:500 14px var(--police);color:var(--sur-surface-var);white-space:nowrap;cursor:pointer}
+.onglets-section button[aria-selected="true"]{color:var(--primaire);border-color:var(--primaire)}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tuile{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:var(--cont-haut)}
+.tuile img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:var(--surface)}
+.tuile strong{font-size:15px}
+.tuile small{font-size:12px;color:var(--sur-surface-var)}
+.compte{align-self:flex-start;padding:2px 10px;border-radius:9999px;background:var(--primaire-cont);color:var(--sur-primaire-cont);font-size:12px;font-weight:700}
+.compte--vide{background:var(--cont-haut);color:var(--sur-surface-var);border:1px solid var(--contour-var)}
+
+/* Flottes */
+.flotte{flex:1 1 440px}
+.tete-flotte{display:flex;align-items:center;gap:12px}
+.tete-flotte > div{flex:1 1 auto;display:flex;flex-direction:column}
+.badge{padding:4px 12px;border-radius:9999px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge--quai{background:var(--cont-haut);color:var(--vie)}
+.badge--route{background:var(--primaire-cont);color:var(--sur-primaire-cont)}
+.stats{display:flex;flex-wrap:wrap;gap:24px}
+.stat{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--sur-surface-var)}
+.stat b{font-size:18px;color:var(--sur-surface);font-variant-numeric:tabular-nums}
+.vaisseau{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:var(--cont-haut)}
+.vaisseau > img{width:56px;height:56px;object-fit:contain}
+.vaisseau > div{flex:1 1 auto;display:flex;flex-direction:column;gap:6px}
+.cargaison{display:flex;flex-wrap:wrap;gap:6px}
+.cargaison span{display:flex;align-items:center;gap:4px;padding:2px 8px;border-radius:9999px;background:var(--surface);font-size:12px;color:var(--sur-surface-var)}
+.cargaison img{width:18px;height:18px}
+.vie{height:4px;border-radius:9999px;background:var(--surface);overflow:hidden}
+.vie > div{height:100%;background:var(--vie)}
+.hangar{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.case{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:12px;background:var(--cont-haut);font-size:13px;text-align:center}
+.case img{width:64px;height:64px;object-fit:contain}
+.case b{font-size:20px;font-variant-numeric:tabular-nums}
+
+/* Persos */
+.recrutement{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fiches{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.perso{display:flex;flex-direction:column;border-radius:16px;background:var(--cont);overflow:hidden}
+.portrait{position:relative;height:180px;background:var(--cont-haut)}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:top}
+.portrait--grise img{opacity:.5}
+.etat{position:absolute;top:12px;left:12px;padding:4px 12px;border-radius:9999px;font-size:12px;font-weight:700;background:var(--voile)}
+.fiche-perso{display:flex;flex-direction:column;gap:10px;padding:16px}
+.fiche-perso .nom{font-size:20px}
+.carac{display:grid;grid-template-columns:96px 1fr;align-items:center;font-size:13px;color:var(--sur-surface-var)}
+.etoiles{color:var(--primaire);letter-spacing:2px;font-size:16px}
+.etoiles span{color:var(--contour-var)}
+
+/* Camps */
+.repartition{display:flex;height:16px;border-radius:9999px;overflow:hidden}
+.camps{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.camp{display:flex;flex-direction:column;border-radius:16px;background:var(--cont);overflow:hidden}
+.camp--joueur{outline:2px solid var(--empire)}
+.banniere{position:relative;height:160px}
+.banniere img.fond{width:100%;height:100%;object-fit:cover}
+.banniere img.embleme{position:absolute;left:16px;bottom:-28px;width:64px;height:64px;border-radius:16px;background:var(--surface);padding:6px;box-sizing:border-box}
+.contenu-camp{display:flex;flex-direction:column;gap:12px;padding:40px 16px 16px}
+.chiffres-camp{display:flex;gap:24px}
+.chiffres-camp span{display:flex;flex-direction:column;font-size:12px;color:var(--sur-surface-var)}
+.chiffres-camp b{font-size:22px;color:var(--sur-surface);font-variant-numeric:tabular-nums}
+.votre-camp{padding:2px 10px;border-radius:9999px;background:var(--empire);font-size:12px;font-weight:700}
+.joueurs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.joueurs li{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:10px;background:var(--cont-haut)}
+.joueurs li b{width:20px;color:var(--sur-surface-var);font-variant-numeric:tabular-nums}
+.joueurs li small{margin-left:auto;color:var(--sur-surface-var);font-size:12px}
+
+/* Vue compacte MD3 : barre de navigation en bas, contenu sur une colonne. */
+@media (max-width:599px){
+  .bureau-seul{display:none!important}
+  .mobile-seul{display:flex}
+  h1{font-size:24px}
+  .barre{flex-wrap:nowrap;gap:6px;padding:8px 12px}
+  .marque{margin-right:0}
+  .marque img{width:28px;height:28px;border-radius:6px}
+  .ressource{height:32px;gap:4px;padding:0 10px 0 6px;font-size:13px}
+  .ressource img{width:18px;height:18px}
+  .ressource b{font-size:13px}
+  .corps{flex-direction:column}
+  .rail{order:2;flex:0 0 auto;flex-direction:row;gap:0;padding:0;border-right:0;border-top:1px solid var(--contour-var);overflow:visible}
+  .onglet{flex:1 1 0;justify-content:center;min-height:80px;padding:0}
+  .onglet--qg{order:5}
+  .scene{padding:16px 16px 24px}
+
+  .vue--carte{gap:0;margin:-16px -16px -24px;min-height:calc(100% + 40px);background:var(--cont)}
+  .carte{flex:1 1 auto;height:auto;min-height:300px;border:0;border-radius:0}
+
+  .chiffres-cles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .chiffre{font-size:24px}
+  .rangee > .panneau{flex-basis:100%}
+
+  .mes-colonies{flex:1 1 100%;max-width:none;flex-direction:row;gap:8px;overflow-x:auto}
+  .mes-colonies .titre-panneau{display:none}
+  .colonie{flex:0 0 auto;min-height:40px;padding:0 14px 0 6px;border-radius:9999px;background:var(--cont-haut)}
+  .colonie .globe{width:28px;height:28px}
+  .colonie .revenu{display:none}
+  .fiche-planete{gap:16px;padding:16px}
+  .globe--grand{width:88px;height:88px}
+  .fiche-planete h1{font-size:26px}
+  .tuiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tuile{padding:10px;background:var(--cont)}
+  .tuile img{aspect-ratio:1.4}
+  .tuile .bouton{min-height:40px;padding:0 12px}
+
+  .vue--flottes{padding-bottom:72px}
+  .flotte .bouton{flex:1 1 0}
+  .stats{gap:18px}
+  .creer-flotte{position:fixed;z-index:2;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));height:56px;padding:0 20px 0 16px;border-radius:16px;background:var(--primaire-cont);color:var(--sur-primaire-cont);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+  .creer-flotte img{filter:none;width:24px;height:24px}
+
+  .recrutement{flex-wrap:nowrap;overflow-x:auto}
+  .fiches{grid-template-columns:minmax(0,1fr)}
+  .portrait{height:140px}
+
+  .camps{grid-template-columns:minmax(0,1fr)}
+  .banniere{height:120px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .systeme .etoile{transition:transform .2s cubic-bezier(.2,0,0,1)}
+  .systeme:hover .etoile{transform:scale(1.2)}
+}
+</style>
+
+<div class="jeu">
+  <header class="barre">
+    <div class="marque"><img src="../img/logo-eckume.webp" alt="ECKUME 3046"><span class="bureau-seul">ECKUME 3046</span></div>
+    <div class="ressource" title="Crédits"><img src="../img/icone/credits.webp" alt="Crédits"><b>1 240</b><small class="bureau-seul">crédits · +46 dans 0:42</small></div>
+    <div class="ressource" title="Revenu net"><img src="../img/icone/revenu.webp" alt="Revenu"><b class="plus">+46</b><small>cr/h</small></div>
+    <div class="ressource bureau-seul" title="Colonies"><img src="../img/icone/planetes.webp" alt=""><b>4</b><small>colonies</small></div>
+    <div class="ressource" title="Vaisseaux en route"><img src="../img/icone/fusee.webp" alt="En route"><b>3</b><small class="bureau-seul">en route</small></div>
+    <div class="joueur" title="Lord Vartus · Empire"><span class="point" style="background: var(--empire)"></span><span class="bureau-seul">Lord Vartus · Empire</span></div>
+  </header>
+
+  <div class="corps">
+    <nav class="rail" aria-label="Navigation">
+      <a class="onglet" href="#carte" data-cible="carte"><span class="pastille"><img src="../img/icone/carte.webp" alt=""></span>Carte</a>
+      <a class="onglet onglet--qg" href="#qg" data-cible="qg"><span class="pastille"><img src="../img/icone/quartier.webp" alt=""></span>QG</a>
+      <a class="onglet" href="#colonies" data-cible="colonies"><span class="pastille"><img src="../img/icone/planetes.webp" alt=""></span>Colonies</a>
+      <a class="onglet" href="#flottes" data-cible="flottes"><span class="pastille"><img src="../img/icone/fusee.webp" alt=""></span>Flottes</a>
+      <a class="onglet" href="#persos" data-cible="persos"><span class="pastille"><img src="../img/icone/persos.webp" alt=""></span>Persos</a>
+      <a class="onglet bureau-seul" href="#camps" data-cible="camps"><span class="pastille"><img src="../img/logo/empire.webp" alt=""></span>Camps</a>
+      <a class="onglet bureau-seul" href="#qg"><span class="pastille"><img src="../img/icone/journal.webp" alt=""></span>Journal</a>
+    </nav>
+
+    <main class="scene">
+      <section class="vue vue--carte" data-vue="carte">
+        <div class="entete bureau-seul">
+          <h1>Carte galactique</h1>
+          <div class="boutons">
+            <button class="bouton bouton--tonal" type="button">Mes systèmes</button>
+            <button class="bouton bouton--tonal" type="button">Flottes en vol</button>
+          </div>
+        </div>
+        <div class="carte" id="carte-galactique">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="28" y1="62" x2="52" y2="38" stroke="var(--primaire)" stroke-width="0.3" stroke-dasharray="1.2 1" vector-effect="non-scaling-stroke"></line>
+            <line x1="28" y1="62" x2="44" y2="78" stroke="var(--primaire)" stroke-width="0.3" stroke-dasharray="1.2 1" vector-effect="non-scaling-stroke"></line>
+            <line x1="52" y1="38" x2="74" y2="30" stroke="var(--erreur)" stroke-width="0.3" stroke-dasharray="1.2 1" vector-effect="non-scaling-stroke"></line>
+          </svg>
+          <img src="../img/icone/fusee.webp" alt="Flotte en route" style="position: absolute; left: 40%; top: 50%; width: 22px; height: 22px; transform: translate(-50%,-50%) rotate(-45deg)">
+          <div class="mission-carte"><img src="../img/icone/voyager.webp" alt=""><span>Mission : envoyer la flotte sur la planète cible.</span></div>
+          <div class="legende bureau-seul">
+            <span><span class="point" style="background: var(--empire)"></span>Empire (vous)</span>
+            <span><span class="point" style="background: var(--pirates)"></span>Pirates</span>
+            <span><span class="point" style="background: var(--rebellion)"></span>Rébellion</span>
+            <span><span class="point" style="background: var(--neutre)"></span>Neutre</span>
+            <span><span style="width: 18px; border-top: 2px dashed var(--primaire)"></span>Trajet</span>
+          </div>
+        </div>
+        <div class="panneau journal-court bureau-seul">
+          <h2 class="titre-panneau">Journal</h2>
+          <span><b>10:42</b> · 1 × Vaisseau de reconnaissance : arrivée sur Lambda 2.</span>
+          <span class="secondaire"><b>10:31</b> · Système découvert : Alpha-3543.</span>
+          <a href="#qg" style="margin-left: auto; font-weight: 500">Tout le journal</a>
+        </div>
+      </section>
+
+      <section class="vue" data-vue="systeme" hidden>
+        <a href="#carte" style="font-weight: 500">‹ Carte</a>
+        <div class="entete">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span class="etoile" id="systeme-etoile"></span>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h1 id="systeme-nom"></h1>
+              <span class="secondaire" id="systeme-statut"></span>
+            </div>
+          </div>
+          <div class="boutons">
+            <a class="bouton bouton--plein" href="#flottes"><img src="../img/icone/voyager.webp" alt="">Envoyer une flotte</a>
+            <a class="bouton bouton--tonal" href="#colonies">Voir la colonie</a>
+          </div>
+        </div>
+        <div class="panneau" id="systeme-panneau">
+          <h2 class="titre-panneau">Planètes</h2>
+          <ul class="planetes" id="systeme-planetes"></ul>
+        </div>
+      </section>
+
+      <section class="vue" data-vue="qg" hidden>
+        <h1>Quartier général</h1>
+        <div class="chiffres-cles">
+          <div class="panneau"><span class="titre-panneau">Revenu net</span><span class="chiffre plus">+46 cr/h</span><span class="secondaire">Fermes +75 · base +40 · maintenance −69</span></div>
+          <div class="panneau"><span class="titre-panneau">Colonies</span><span class="chiffre">4</span><span class="secondaire">dans 2 systèmes</span></div>
+          <div class="panneau"><span class="titre-panneau">Force de frappe</span><span class="chiffre">185</span><span class="secondaire">12 vaisseaux · 20 troupes</span></div>
+          <div class="panneau panneau--menace"><span class="titre-panneau">Menace</span><span class="chiffre">Pirates</span><span class="secondaire">Flotte en approche de Lambda 2</span></div>
+        </div>
+        <div class="rangee">
+          <section class="panneau" style="flex: 2 1 520px">
+            <h2 class="titre-panneau"><img src="../img/icone/planetes.webp" alt="">Colonies</h2>
+            <div class="defilant">
+              <table>
+                <thead><tr><th>Planète</th><th>Revenu</th><th>Emplacements</th><th>Défense</th><th>En cours</th></tr></thead>
+                <tbody>
+                  <tr><td><a href="#colonies"><span class="globe" style="background-image: url('../img/texture/100.jpg')"></span>Tau 1</a></td><td class="plus">+38</td><td>6 / 8</td><td>Bouclier · Canon</td><td>Frégate · 1:12</td></tr>
+                  <tr><td><a href="#colonies"><span class="globe" style="background-image: url('../img/texture/101.jpg')"></span>Tau 2</a></td><td class="plus">+21</td><td>3 / 6</td><td>—</td><td>Ferme · 0:40</td></tr>
+                  <tr><td><a href="#colonies"><span class="globe" style="background-image: url('../img/texture/102.jpg')"></span>Tau 3</a></td><td class="plus">+4</td><td>1 / 5</td><td>—</td><td class="secondaire">Rien</td></tr>
+                  <tr><td><a href="#colonies"><span class="globe" style="background-image: url('../img/texture/103.jpg')"></span>Lambda 2</a></td><td class="moins">−17</td><td>2 / 7</td><td>Bouclier</td><td>Chasseur ×4 · 0:55</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panneau" style="flex: 1 1 320px">
+            <h2 class="titre-panneau"><img src="../img/icone/fusee.webp" alt="">En route</h2>
+            <div class="ligne"><img src="../img/vaisseau/fregate.webp" alt=""><div><span>Flotte Aurore → Lambda 3</span><div class="jauge"><div style="width: 64%"></div></div></div><b>2:10</b></div>
+            <div class="ligne"><img src="../img/vaisseau/reconnaissance.webp" alt=""><div><span>Reconnaissance → exploration</span><div class="jauge"><div style="width: 30%"></div></div></div><b>10:30</b></div>
+            <div class="ligne"><img src="../img/vaisseau/barge.webp" alt=""><div><span>Barge → Alpha-3543 1</span><div class="jauge"><div style="width: 12%"></div></div></div><b>6:02</b></div>
+            <a href="#flottes" style="font-weight: 500">Toutes les flottes</a>
+          </section>
+          <section class="panneau" style="flex: 1 1 320px">
+            <h2 class="titre-panneau"><img src="../img/icone/journal.webp" alt="">Journal</h2>
+            <ul class="journal">
+              <li><span class="heure">10:42</span> · 1 × Vaisseau de reconnaissance : arrivée sur Lambda 2.</li>
+              <li><span class="heure">10:31</span> · Système découvert : Alpha-3543.</li>
+              <li><span class="heure">09:58</span> · 4 × Chasseur prêt sur Tau 1.</li>
+              <li><span class="heure">09:12</span> · Une planète rejoint votre cause : Lambda 2.</li>
+            </ul>
+          </section>
+          <section class="panneau panneau--camp" style="flex: 1 1 320px">
+            <img class="fond" src="../img/camp/empire.jpg" alt="">
+            <div style="display: flex; align-items: center; gap: 12px"><img src="../img/logo/empire.webp" alt="" style="width: 48px; height: 48px"><strong class="nom">Empire</strong></div>
+            <p style="margin: 0"><strong>Avantage :</strong> Unités à -20 %, toujours visible sur la carte.</p>
+            <a href="#camps" style="font-weight: 500">Voir les camps</a>
+          </section>
+        </div>
+      </section>
+
+      <section class="vue vue--colonies" data-vue="colonies" hidden>
+        <nav class="mes-colonies" aria-label="Mes colonies">
+          <h2 class="titre-panneau">Mes colonies</h2>
+          <a class="colonie colonie--active" href="#colonies"><span class="globe" style="background-image: url('../img/texture/100.jpg')"></span>Tau 1<span class="revenu plus">+38</span></a>
+          <a class="colonie" href="#colonies"><span class="globe" style="background-image: url('../img/texture/101.jpg')"></span>Tau 2<span class="revenu plus">+21</span></a>
+          <a class="colonie" href="#colonies"><span class="globe" style="background-image: url('../img/texture/102.jpg')"></span>Tau 3<span class="revenu plus">+4</span></a>
+          <a class="colonie" href="#colonies"><span class="globe" style="background-image: url('../img/texture/103.jpg')"></span>Lambda 2<span class="revenu moins">−17</span></a>
+        </nav>
+        <div class="detail-colonie">
+          <section class="panneau fiche-planete">
+            <span class="globe globe--grand" style="background-image: url('../img/texture/100.jpg')"></span>
+            <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 6px">
+              <span class="secondaire">Système Tau · Empire</span>
+              <h1>Tau 1</h1>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px">
+                <span class="ressource"><img src="../img/icone/revenu.webp" alt=""><b class="plus">+38</b><small>cr/h</small></span>
+                <span class="ressource"><img src="../img/icone/construire.webp" alt=""><b>6 / 8</b><small>emplacements</small></span>
+                <span class="ressource"><img src="../img/icone/bouclier.webp" alt=""><b>1</b><small>bouclier</small></span>
+                <span class="ressource"><img src="../img/icone/canon.webp" alt=""><b>1</b><small>canon</small></span>
+              </div>
+            </div>
+            <div class="file">
+              <h2 class="titre-panneau">File d'attente</h2>
+              <div class="production"><img src="../img/vaisseau/fregate.webp" alt=""><div>Frégate<div class="jauge"><div style="width: 20%"></div></div></div><b>1:12</b></div>
+              <div class="production"><img src="../img/vaisseau/chasseur.webp" alt=""><div>Chasseur ×4<div class="jauge"><div style="width: 0%"></div></div></div><b>2:00</b></div>
+            </div>
+          </section>
+          <div class="onglets-section" role="tablist" aria-label="Sections de la colonie">
+            <button type="button" role="tab" aria-selected="true">Construire</button>
+            <button type="button" role="tab" aria-selected="false">Chantier naval</button>
+            <button type="button" role="tab" aria-selected="false">Académie</button>
+            <button type="button" role="tab" aria-selected="false">Défense</button>
+          </div>
+          <div class="tuiles">
+            <div class="tuile"><img src="../img/batiment/usine_legere.webp" alt=""><span class="compte">×2</span><strong>Usine de vaisseaux légers</strong><small>100 cr · 1:00 · entretien 2 cr/h</small><button class="bouton bouton--plein" type="button">Construire</button></div>
+            <div class="tuile"><img src="../img/batiment/usine_moyenne.webp" alt=""><span class="compte">×1</span><strong>Usine de vaisseaux moyens</strong><small>200 cr · 2:00 · entretien 4 cr/h</small><button class="bouton bouton--plein" type="button">Construire</button></div>
+            <div class="tuile"><img src="../img/batiment/usine_lourde.webp" alt=""><span class="compte compte--vide">×0</span><strong>Usine de vaisseaux lourds</strong><small>400 cr · 4:00 · entretien 8 cr/h</small><button class="bouton bouton--plein" type="button">Construire</button></div>
+            <div class="tuile"><img src="../img/batiment/ferme.webp" alt=""><span class="compte">×2</span><strong>Ferme</strong><small>150 cr · 1:00 · +25 cr/h, entretien 3</small><button class="bouton bouton--plein" type="button">Construire</button></div>
+            <div class="tuile"><img src="../img/batiment/academie.webp" alt=""><span class="compte">×1</span><strong>Académie</strong><small>250 cr · 2:00 · entretien 5 cr/h</small><button class="bouton bouton--plein" type="button">Construire</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="vue vue--flottes" data-vue="flottes" hidden>
+        <div class="entete">
+          <h1>Flottes</h1>
+          <button class="bouton bouton--plein creer-flotte" type="button"><img src="../img/icone/flotte.webp" alt="">Créer une flotte</button>
+        </div>
+        <div class="rangee">
+          <section class="panneau flotte">
+            <div class="tete-flotte">
+              <div><strong class="nom">Flotte Aurore</strong><span class="secondaire">En orbite de Tau 1 · prête</span></div>
+              <span class="badge badge--quai">À quai</span>
+            </div>
+            <div class="stats"><span class="stat"><b>45</b>force</span><span class="stat"><b>100</b>vitesse</span><span class="stat"><b>10 / 20</b>troupes</span><span class="stat"><b>3 / 3</b>chasseurs</span></div>
+            <div class="vaisseau"><img src="../img/vaisseau/fregate.webp" alt=""><div><strong>Frégate Vigilante</strong><div class="cargaison"><span><img src="../img/vaisseau/chasseur.webp" alt="">3 chasseurs</span></div><div class="vie"><div style="width: 100%"></div></div></div></div>
+            <div class="vaisseau"><img src="../img/vaisseau/barge.webp" alt=""><div><strong>Barge Tenace</strong><div class="cargaison"><span><img src="../img/vaisseau/troupe_assaut.webp" alt="">10 troupes</span></div><div class="vie"><div style="width: 70%"></div></div></div></div>
+            <div class="boutons">
+              <a class="bouton bouton--plein" href="#carte"><img src="../img/icone/voyager.webp" alt="">Voyager</a>
+              <button class="bouton bouton--tonal" type="button">Embarquer</button>
+              <button class="bouton bouton--texte bureau-seul" type="button">Recomposer</button>
+              <button class="bouton bouton--texte bureau-seul" type="button">Dissoudre</button>
+            </div>
+          </section>
+          <section class="panneau flotte">
+            <div class="tete-flotte">
+              <div><strong class="nom">Flotte Éclipse</strong><span class="secondaire">Tau 1 → Lambda 3 · attaque</span></div>
+              <span class="badge badge--route">En route · 2:10</span>
+            </div>
+            <div class="jauge" style="height: 8px"><div style="width: 64%"></div></div>
+            <div class="stats"><span class="stat"><b>70</b>force</span><span class="stat"><b>100</b>vitesse</span><span class="stat"><b>20</b>troupes</span></div>
+            <div class="vaisseau"><img src="../img/vaisseau/fregate.webp" alt=""><div><strong>Frégate Ardente</strong><div class="cargaison"><span><img src="../img/vaisseau/chasseur.webp" alt="">3 chasseurs</span><span><img src="../img/vaisseau/troupe_assaut.webp" alt="">10 troupes</span></div><div class="vie"><div style="width: 100%"></div></div></div></div>
+            <div class="vaisseau"><img src="../img/vaisseau/capital.webp" alt=""><div><strong>Capital Souverain</strong><div class="cargaison"><span><img src="../img/vaisseau/troupe_assaut.webp" alt="">10 troupes</span></div><div class="vie"><div style="width: 90%"></div></div></div></div>
+          </section>
+        </div>
+        <section class="panneau">
+          <h2 class="titre-panneau"><img src="../img/icone/fusee.webp" alt="">Hors flotte · Tau 1</h2>
+          <div class="hangar">
+            <div class="case"><img src="../img/vaisseau/chasseur.webp" alt=""><b>4</b>Chasseur</div>
+            <div class="case"><img src="../img/vaisseau/reconnaissance.webp" alt=""><b>1</b>Reconnaissance</div>
+            <div class="case"><img src="../img/vaisseau/troupe_assaut.webp" alt=""><b>10</b>Troupe d'assaut</div>
+            <div class="case"><img src="../img/vaisseau/fregate.webp" alt=""><b>0</b>Frégate</div>
+            <div class="case"><img src="../img/vaisseau/barge.webp" alt=""><b>0</b>Barge</div>
+          </div>
+          <div class="boutons">
+            <button class="bouton bouton--tonal" type="button"><img src="../img/vaisseau/reconnaissance.webp" alt="">Explorer</button>
+            <button class="bouton bouton--tonal" type="button">Ajouter à une flotte</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="vue" data-vue="persos" hidden>
+        <div class="entete">
+          <h1>Persos</h1>
+          <div class="recrutement">
+            <span class="secondaire">Recruter :</span>
+            <button class="bouton bouton--tonal" type="button">Diplomate · 100 cr</button>
+            <button class="bouton bouton--tonal" type="button">Saboteur · 150 cr</button>
+            <button class="bouton bouton--tonal" type="button">Assassin · 200 cr</button>
+            <button class="bouton bouton--tonal" type="button">Héros · 300 cr</button>
+          </div>
+        </div>
+        <div class="fiches">
+          <article class="perso">
+            <div class="portrait"><img src="../img/role/diplomate.webp" alt=""><span class="etat plus">Libre</span></div>
+            <div class="fiche-perso">
+              <div><strong class="nom">Maëlle Valcourt</strong><div class="secondaire">Diplomate · sur Tau 1</div></div>
+              <div class="carac">Force<span class="etoiles">★<span>★★★★</span></span></div>
+              <div class="carac">Endurance<span class="etoiles">★★<span>★★★</span></span></div>
+              <div class="carac">Diplomatie<span class="etoiles">★★★★<span>★</span></span></div>
+              <div class="boutons"><button class="bouton bouton--plein" type="button">Négocier</button><button class="bouton bouton--tonal" type="button">Voyager</button></div>
+            </div>
+          </article>
+          <article class="perso">
+            <div class="portrait"><img src="../img/role/heros.webp" alt=""><span class="etat">Embarqué</span></div>
+            <div class="fiche-perso">
+              <div><strong class="nom">Soren Kestrel</strong><div class="secondaire">Héros · Flotte Éclipse</div></div>
+              <div class="carac">Force<span class="etoiles">★★★★<span>★</span></span></div>
+              <div class="carac">Endurance<span class="etoiles">★★★<span>★★</span></span></div>
+              <div class="carac">Diplomatie<span class="etoiles">★<span>★★★★</span></span></div>
+              <div class="boutons"><button class="bouton bouton--tonal" type="button">Débarquer</button></div>
+            </div>
+          </article>
+          <article class="perso">
+            <div class="portrait"><img src="../img/role/assassin.webp" alt=""><span class="etat">En mission · 4:20</span></div>
+            <div class="fiche-perso">
+              <div><strong class="nom">Ysolde Thorne</strong><div class="secondaire">Assassin · sur Lambda 3</div></div>
+              <div class="carac">Force<span class="etoiles">★★★<span>★★</span></span></div>
+              <div class="carac">Endurance<span class="etoiles">★★★<span>★★</span></span></div>
+              <div class="carac">Diplomatie<span class="etoiles">★<span>★★★★</span></span></div>
+              <div class="jauge"><div style="width: 45%"></div></div>
+            </div>
+          </article>
+          <article class="perso">
+            <div class="portrait portrait--grise"><img src="../img/role/saboteur.webp" alt=""><span class="etat moins">Emprisonné · 8:15</span></div>
+            <div class="fiche-perso">
+              <div><strong class="nom">Corentin Delorme</strong><div class="secondaire">Saboteur · prison de Beta 2</div></div>
+              <div class="carac">Force<span class="etoiles">★★<span>★★★</span></span></div>
+              <div class="carac">Endurance<span class="etoiles">★★★<span>★★</span></span></div>
+              <div class="carac">Diplomatie<span class="etoiles">★★<span>★★★</span></span></div>
+              <div class="secondaire">Libéré à 11:02</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="vue" data-vue="camps" hidden>
+        <a class="mobile-seul" href="#qg" style="font-weight: 500">‹ Quartier général</a>
+        <h1>Camps</h1>
+        <section class="panneau" style="gap: 8px">
+          <h2 class="titre-panneau">Contrôle de la galaxie</h2>
+          <div class="repartition">
+            <div style="width: 38%; background: var(--empire)"></div>
+            <div style="width: 27%; background: var(--pirates)"></div>
+            <div style="width: 15%; background: var(--rebellion)"></div>
+            <div style="width: 20%; background: var(--neutre)"></div>
+          </div>
+          <div class="secondaire" style="display: flex; flex-wrap: wrap; gap: 16px"><span>Empire 38 %</span><span>Pirates 27 %</span><span>Rébellion 15 %</span><span>Neutre 20 %</span></div>
+        </section>
+        <div class="camps">
+          <article class="camp camp--joueur">
+            <div class="banniere"><img class="fond" src="../img/camp/empire.jpg" alt=""><img class="embleme" src="../img/logo/empire.webp" alt=""></div>
+            <div class="contenu-camp">
+              <div style="display: flex; align-items: center; gap: 8px"><strong class="nom">Empire</strong><span class="votre-camp">Votre camp</span></div>
+              <p style="margin: 0; line-height: 20px">Unités à -20 %, toujours visible sur la carte.</p>
+              <div class="chiffres-camp"><span><b>14</b>joueurs</span><span><b>52</b>planètes</span></div>
+              <h3 class="titre-panneau">Top 5</h3>
+              <ol class="joueurs"><li><b>1</b>Lord Vartus<small>11 colonies</small></li><li><b>2</b>Detrios<small>9 colonies</small></li><li><b>3</b>[JOUEUR]<small>7 colonies</small></li><li><b>4</b>[JOUEUR]<small>6 colonies</small></li><li><b>5</b>[JOUEUR]<small>4 colonies</small></li></ol>
+            </div>
+          </article>
+          <article class="camp">
+            <div class="banniere"><img class="fond" src="../img/camp/pirates.jpg" alt=""><img class="embleme" src="../img/logo/pirates.webp" alt=""></div>
+            <div class="contenu-camp">
+              <strong class="nom">Pirates</strong>
+              <p style="margin: 0; line-height: 20px">Détourne les ressources des planètes sans les conquérir.</p>
+              <div class="chiffres-camp"><span><b>9</b>joueurs</span><span><b>37</b>planètes</span></div>
+              <h3 class="titre-panneau">Top 5</h3>
+              <ol class="joueurs"><li><b>1</b>Stampil<small>10 colonies</small></li><li><b>2</b>[JOUEUR]<small>8 colonies</small></li><li><b>3</b>[JOUEUR]<small>6 colonies</small></li><li><b>4</b>[JOUEUR]<small>5 colonies</small></li><li><b>5</b>[JOUEUR]<small>3 colonies</small></li></ol>
+            </div>
+          </article>
+          <article class="camp">
+            <div class="banniere"><img class="fond" src="../img/camp/rebellion.jpg" alt=""><img class="embleme" src="../img/logo/rebellion.webp" alt=""></div>
+            <div class="contenu-camp">
+              <strong class="nom">Rébellion</strong>
+              <p style="margin: 0; line-height: 20px">Invisible sur la carte tant qu'on ne l'a pas découverte.</p>
+              <div class="chiffres-camp"><span><b>6</b>joueurs</span><span><b>21</b>planètes</span></div>
+              <h3 class="titre-panneau">Top 5</h3>
+              <ol class="joueurs"><li><b>1</b>[JOUEUR]<small>7 colonies</small></li><li><b>2</b>[JOUEUR]<small>5 colonies</small></li><li><b>3</b>[JOUEUR]<small>4 colonies</small></li><li><b>4</b>[JOUEUR]<small>3 colonies</small></li><li><b>5</b>[JOUEUR]<small>2 colonies</small></li></ol>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+const VUES = ['carte', 'qg', 'colonies', 'flottes', 'persos', 'camps'];
+const VUE_PAR_DEFAUT = 'carte';
+const COULEURS_CAMP = { empire: 'var(--empire)', pirates: 'var(--pirates)', rebellion: 'var(--rebellion)', neutre: 'var(--neutre)' };
+const TEXTURES = ['../img/texture/100.jpg', '../img/texture/101.jpg', '../img/texture/102.jpg', '../img/texture/103.jpg'];
+const SYSTEMES = [
+  { id: 'tau', nom: 'Tau', x: 28, y: 62, camp: 'empire', statut: 'Système mère · 3 planètes à vous', planetes: [['Tau 1', 'empire', 'Vous'], ['Tau 2', 'empire', 'Vous'], ['Tau 3', 'empire', 'Vous']] },
+  { id: 'lambda', nom: 'Lambda', x: 52, y: 38, camp: 'empire', statut: 'Disputé · 1 planète sur 5', planetes: [['Lambda 1', 'neutre', 'Neutre'], ['Lambda 2', 'empire', 'Vous'], ['Lambda 3', 'pirates', 'Pirates'], ['Lambda 4', 'neutre', 'Neutre'], ['Lambda 5', 'rebellion', 'Rébellion']] },
+  { id: 'beta', nom: 'Beta', x: 74, y: 30, camp: 'pirates', statut: 'Contrôlé par les Pirates', planetes: [['Beta 1', 'pirates', 'Pirates'], ['Beta 2', 'pirates', 'Pirates'], ['Beta 3', 'neutre', 'Neutre'], ['Beta 4', 'pirates', 'Pirates']] },
+  { id: 'alpha', nom: 'Alpha-3543', x: 44, y: 78, camp: 'neutre', statut: 'Découvert · non exploré', planetes: [['Alpha-3543 1', 'neutre', 'Neutre'], ['Alpha-3543 2', 'neutre', 'Neutre']] },
+  { id: 'beta1483', nom: 'Beta-1483', x: 80, y: 70, camp: 'rebellion', statut: 'Contrôlé par la Rébellion', planetes: [['Beta-1483 1', 'rebellion', 'Rébellion'], ['Beta-1483 2', 'rebellion', 'Rébellion']] },
+  { id: 'inconnu', nom: '?', x: 16, y: 24, camp: 'neutre', statut: 'Inconnu · à explorer', planetes: [] }
+];
+const PREFIXE_SYSTEME = 'systeme-';
+const VUE_SYSTEME = 'systeme';
+
+const carte = document.getElementById('carte-galactique');
+
+function remplirSysteme(systeme) {
+  const etoile = document.getElementById('systeme-etoile');
+  etoile.style.background = COULEURS_CAMP[systeme.camp];
+  etoile.style.color = COULEURS_CAMP[systeme.camp];
+  document.getElementById('systeme-nom').textContent = systeme.nom;
+  document.getElementById('systeme-statut').textContent = systeme.statut;
+  document.getElementById('systeme-panneau').hidden = systeme.planetes.length === 0;
+  const liste = document.getElementById('systeme-planetes');
+  liste.replaceChildren();
+  systeme.planetes.forEach((planete, index) => {
+    const ligne = document.createElement('li');
+    const globe = document.createElement('span');
+    globe.className = 'globe';
+    globe.style.backgroundImage = "url('" + TEXTURES[index % TEXTURES.length] + "')";
+    const nom = document.createElement('span');
+    nom.className = 'nom-planete';
+    nom.textContent = planete[0];
+    const point = document.createElement('span');
+    point.className = 'point';
+    point.style.background = COULEURS_CAMP[planete[1]];
+    const proprio = document.createElement('span');
+    proprio.className = 'proprio';
+    proprio.textContent = planete[2];
+    ligne.append(globe, nom, point, proprio);
+    liste.append(ligne);
+  });
+}
+
+for (const systeme of SYSTEMES) {
+  const lien = document.createElement('a');
+  lien.className = 'systeme';
+  lien.href = '#' + PREFIXE_SYSTEME + systeme.id;
+  lien.style.left = systeme.x + '%';
+  lien.style.top = systeme.y + '%';
+  const etoile = document.createElement('span');
+  etoile.className = 'etoile';
+  etoile.style.background = COULEURS_CAMP[systeme.camp];
+  etoile.style.color = COULEURS_CAMP[systeme.camp];
+  const etiquette = document.createElement('span');
+  etiquette.className = 'etiquette';
+  etiquette.textContent = systeme.nom;
+  lien.append(etoile, etiquette);
+  carte.append(lien);
+}
+
+function afficherVue() {
+  const demande = location.hash.slice(1);
+  let vue = VUE_PAR_DEFAUT;
+  let onglet = VUE_PAR_DEFAUT;
+  const systeme = SYSTEMES.find((candidat) => PREFIXE_SYSTEME + candidat.id === demande);
+  if (systeme) {
+    remplirSysteme(systeme);
+    vue = VUE_SYSTEME;
+  } else if (VUES.includes(demande)) {
+    vue = demande;
+    onglet = demande;
+  }
+  for (const section of document.querySelectorAll('[data-vue]')) {
+    section.hidden = section.dataset.vue !== vue;
+  }
+  for (const lien of document.querySelectorAll('.onglet')) {
+    lien.classList.toggle('onglet--actif', lien.dataset.cible === onglet);
+  }
+  document.querySelector('.scene').scrollTop = 0;
+}
+window.addEventListener('hashchange', afficherVue);
+afficherVue();
+</script>
