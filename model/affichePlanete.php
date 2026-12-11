@@ -29,44 +29,46 @@ $mesColonies = $p->gouverneur === $Joueur->id ? Planete::listeGouvernees($Joueur
 <div class="colonies__detail">
 <?php } ?>
 <?= Vue::filAriane(array(array(PAGES_TITRES['carte'], '?p=carte&systeme='.$p->id_systeme), array($p->systeme->nom, '?p=afficheSysteme&id_systeme='.$p->id_systeme), array($p->nom, null))) ?>
-<section class="panneau" style="--accent:<?= htmlspecialchars($couleur) ?>">
-    <div class="fiche__tete fiche__tete--hero">
+<section class="panneau fiche-planete" style="--accent:<?= htmlspecialchars($couleur) ?>">
+    <div class="fiche-planete__entete">
         <div class="avatar avatar--planete avatar--planete-grand" style="background-image:url(<?= $p->cheminTexture() ?>)"></div>
-        <div>
-            <h1 class="fiche__nom"><?= htmlspecialchars($p->nom) ?></h1>
-            <p class="md3-secondary">Système <?= $p->systeme->getNom() ?></p>
-        </div>
-    </div>
-    <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($p)) ?></p>
-    <div class="pastilles">
-        <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
-        <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
-        <?php if($p->sousBlocus()){ echo Vue::pastille('Sous blocus', 'alerte'); } ?>
-    </div>
-    <p>Gouverneur : <?= $p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
-    <?php if($p->gouverneur === $Joueur->id){ $raisonRenommage = $p->raisonNonRenommable($Joueur); ?>
-    <?php if($raisonRenommage !== null){ ?>
-    <div class="actions-icones">
-        <span class="infobulle-porteur" data-infobulle="<?= htmlspecialchars($raisonRenommage) ?>"><?= Vue::commandeIcone('renommer', 'Renommer la planète', 'md3-button--tonal', ' disabled') ?></span>
-    </div>
-    <?php } else { ?>
-    <div data-bloc>
-        <div class="actions-icones">
-            <?= Vue::basculeIcone('renommer', 'renommer', 'Renommer la planète', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_RENOMMER.'"') ?>
-        </div>
-        <div class="panneau-action" data-panneau="renommer" hidden>
-            <form class="systeme-details__corps" method="POST" action="?p=renommerPlanete">
-                <input type="hidden" name="planete" value="<?= $p->id ?>" />
-                <?= csrfField() ?>
-                <div class="ligne-jeu">
-                    <input type="text" class="md3-text" name="nom" maxlength="<?= Planete::NOM_LONGUEUR_MAX ?>" value="<?= htmlspecialchars($p->nom) ?>" required aria-label="Nom de la planète" />
-                    <?= Vue::boutonIcone('valider', 'Renommer la planète', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_RENOMMER_VALIDER.'"') ?>
+        <div class="fiche-planete__infos">
+            <div class="fiche-planete__titre">
+                <h1 class="fiche__nom"><?= htmlspecialchars($p->nom) ?></h1>
+                <p class="md3-secondary">Système <?= $p->systeme->getNom() ?></p>
+            </div>
+            <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($p)) ?></p>
+            <div class="pastilles">
+                <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
+                <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
+                <?php if($p->sousBlocus()){ echo Vue::pastille('Sous blocus', 'alerte'); } ?>
+            </div>
+            <p>Gouverneur : <?= $p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
+            <?php if($p->gouverneur === $Joueur->id){ $raisonRenommage = $p->raisonNonRenommable($Joueur); ?>
+            <?php if($raisonRenommage !== null){ ?>
+            <div class="actions-icones">
+                <span class="infobulle-porteur" data-infobulle="<?= htmlspecialchars($raisonRenommage) ?>"><?= Vue::commandeIcone('renommer', 'Renommer la planète', 'md3-button--tonal', ' disabled') ?></span>
+            </div>
+            <?php } else { ?>
+            <div data-bloc>
+                <div class="actions-icones">
+                    <?= Vue::basculeIcone('renommer', 'renommer', 'Renommer la planète', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_RENOMMER.'"') ?>
                 </div>
-            </form>
+                <div class="panneau-action" data-panneau="renommer" hidden>
+                    <form class="systeme-details__corps" method="POST" action="?p=renommerPlanete">
+                        <input type="hidden" name="planete" value="<?= $p->id ?>" />
+                        <?= csrfField() ?>
+                        <div class="ligne-jeu">
+                            <input type="text" class="md3-text" name="nom" maxlength="<?= Planete::NOM_LONGUEUR_MAX ?>" value="<?= htmlspecialchars($p->nom) ?>" required aria-label="Nom de la planète" />
+                            <?= Vue::boutonIcone('valider', 'Renommer la planète', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_RENOMMER_VALIDER.'"') ?>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <?php } ?>
+            <?php } ?>
         </div>
     </div>
-    <?php } ?>
-    <?php } ?>
     <?php if($p->bonus !== null){ ?>
     <div class="ligne-jeu__info">
         <?= Vue::visuel('bonus', $p->bonus) ?>

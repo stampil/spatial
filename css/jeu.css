@@ -348,14 +348,46 @@
     }
 }
 
-.fiche__tete--hero {
+.fiche-planete {
+    container-type: inline-size;
+}
+
+.fiche-planete__entete {
+    display: flex;
     flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.fiche-planete__infos {
+    align-self: stretch;
+    min-width: 0;
+}
+
+.fiche-planete__titre {
     text-align: center;
 }
 
-.fiche__description {
+.fiche-planete__infos .fiche__description {
     max-width: 65ch;
-    margin: 0 auto 12px;
+    margin: 12px 0;
+}
+
+@container (min-width: 600px) {
+    .fiche-planete__entete {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 24px;
+    }
+
+    .fiche-planete__infos {
+        flex: 1;
+    }
+
+    .fiche-planete__titre {
+        text-align: left;
+    }
 }
 
 .bandeau {
