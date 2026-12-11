@@ -37,6 +37,10 @@ function elider(string $texte): string{
     }, $texte);
 }
 
+function dureeDuJeu(int $secondes): int{
+    return intdiv($secondes, VITESSE_JEU);
+}
+
 function giveIP(): string{
     return $_SERVER['REMOTE_ADDR'];
 }

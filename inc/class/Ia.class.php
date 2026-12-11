@@ -68,7 +68,7 @@ class Ia {
     }
 
     private static function limiteDeDecision(): string {
-        return Tools::formatDate(time() - self::DECISION_SECONDES);
+        return Tools::formatDate(time() - dureeDuJeu(self::DECISION_SECONDES));
     }
 
     private static function reserverDecision(int $planeteId): bool {
@@ -208,7 +208,7 @@ class Ia {
     private static function leverLesBlocusAnciens(): void {
         $db = MyPDO::getInstance();
         $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE flotte_adverse>0 AND blocus_debut<=?";
-        foreach($db->query($query,Tools::formatDate(time() - self::BLOCUS_HEURES * Planete::SECONDS_PER_HOUR)) as $ligne){
+        foreach($db->query($query,Tools::formatDate(time() - dureeDuJeu(self::BLOCUS_HEURES * Planete::SECONDS_PER_HOUR))) as $ligne){
             $planete = new Planete((int) $ligne->id);
             $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=? AND flotte_adverse=?",$planete->id,$planete->flotte_adverse);
             if($db->lastRowCount !== 1){

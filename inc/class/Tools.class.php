@@ -18,6 +18,7 @@ class Tools {
     }
     
     const DATE_FORMAT = 'Y-m-d H:i:s';
+    const SECONDES_PAR_MINUTE = 60;
 
     public static function formatDate(int $timestamp): string{
         return date(self::DATE_FORMAT, $timestamp);
@@ -29,6 +30,18 @@ class Tools {
     
     public static function nowPlus(int $seconds): string{
         return self::formatDate(time() + $seconds);
+    }
+
+    public static function dureeLisible(int $secondes): string{
+        $minutes = intdiv($secondes, self::SECONDES_PAR_MINUTE);
+        $reste = $secondes % self::SECONDES_PAR_MINUTE;
+        if($minutes === 0){
+            return $reste.ESPACE_INSECABLE.'s';
+        }
+        if($reste === 0){
+            return $minutes.ESPACE_INSECABLE.'min';
+        }
+        return $minutes.ESPACE_INSECABLE.'min '.$reste.ESPACE_INSECABLE.'s';
     }
     
     public static function addMessage(string $message): void{

@@ -29,6 +29,8 @@ const APP_TITLE = MARQUE_NOM.' '.UNIVERS_ANNEE_JEU;
 const CAMP_TOP_JOUEURS = 5;
 const ESPACE_INSECABLE = "\u{00A0}";
 const ELISION_MOTIF = '/(?<![\p{L}\'’-])(le|la|de|je|me|te|se|ne|que) +(?=[aeiouàâäéèêëîïôöùûü])/iu';
+// Every waiting time of the game (builds, trips, missions, AI) is divided by this pace; hourly rates are not.
+const VITESSE_JEU = 4;
 const MARQUE_SOUS_TITRE = UNIVERS_ANNEE_JEU.' · JEU DE GESTION 4X';
 const MENU_PLAYER = array('carte' => 'Carte', 'tableauBord' => 'Quartier général', 'listePlanete' => 'Colonies', 'listeVaisseau' => 'Flottes', 'listePerso' => 'Persos', 'listeCamp' => 'Camps', 'journal' => 'Journal');
 const PAGES_TITRES = MENU_PLAYER + MENU_GUEST + array('afficheSysteme' => 'Système', 'affichePlanete' => 'Planète', 'affichePerso' => 'Perso', 'afficheJoueur' => 'Joueur', 'tuto_0' => 'Bienvenue');

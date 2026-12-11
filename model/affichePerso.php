@@ -110,7 +110,7 @@ if($o->canAct()){
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
     <?= csrfField() ?>
     <?= Vue::boutonIcone('bouclier', 'Saboter le bouclier', false, '', ' data-tuto="saboter-bouclier"') ?>
-    <span class="md3-secondary">Bouclier <?= $lieu->bouclier ?> · <?= intdiv(Perso::SABOTAGE_BOUCLIER_SECONDS, Perso::SECONDS_PER_MINUTE) ?>&nbsp;min · réussite <?= $o->chanceSabotageBouclier($lieu) ?>&nbsp;%, échec : capture</span>
+    <span class="md3-secondary">Bouclier <?= $lieu->bouclier ?> · <?= Tools::dureeLisible(Perso::dureeSabotageBouclier()) ?> · réussite <?= $o->chanceSabotageBouclier($lieu) ?>&nbsp;%, échec : capture</span>
 </form>
 <?php
         }

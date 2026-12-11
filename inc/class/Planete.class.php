@@ -253,7 +253,7 @@ class Planete {
     }
 
     public function dureeReparationDefense(): int{
-        return $this->pointsDefenseManquants() * self::REPARATION_DEFENSE_SECONDES_PAR_POINT;
+        return dureeDuJeu($this->pointsDefenseManquants() * self::REPARATION_DEFENSE_SECONDES_PAR_POINT);
     }
 
     public function reparerDefense(Joueur $joueur): ?string{
@@ -756,6 +756,7 @@ class Planete {
     }
 
     public function dureeProduction(int $duree): int {
+        $duree = dureeDuJeu($duree);
         if($this->occupee){
             return intdiv($duree * (self::PERCENT + self::MALUS_OCCUPATION_POURCENT), self::PERCENT);
         }

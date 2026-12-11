@@ -207,7 +207,7 @@ class Vaisseau {
     }
 
     public static function dureeEntre(string $type, int $baseSecondes, int $reductionPourcent, bool $demo): int {
-        $duree = intdiv($baseSecondes * self::CATALOGUE[$type]['vitesse'] * (self::PERCENT - $reductionPourcent), self::PERCENT * self::PERCENT);
+        $duree = dureeDuJeu(intdiv($baseSecondes * self::CATALOGUE[$type]['vitesse'] * (self::PERCENT - $reductionPourcent), self::PERCENT * self::PERCENT));
         if($demo){
             return Tuto::accelerer($duree);
         }
@@ -218,7 +218,7 @@ class Vaisseau {
         if($demo){
             return self::EXPLORATION_TUTO_SECONDES;
         }
-        return intdiv(self::EXPLORATION_SECONDES * self::CATALOGUE[self::RECONNAISSANCE]['vitesse'], self::PERCENT);
+        return dureeDuJeu(intdiv(self::EXPLORATION_SECONDES * self::CATALOGUE[self::RECONNAISSANCE]['vitesse'], self::PERCENT));
     }
 
     public static function explorer(Joueur $joueur, Planete $depart, int $nombre): ?string {

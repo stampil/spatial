@@ -21,7 +21,6 @@ class Perso {
     const PRISON_SECONDS = 600;
     const RESPAWN_SECONDS = 1800;
     const APAISER_PER_DIPLOMATIE = 5;
-    const SECONDS_PER_MINUTE = 60;
     const ROLE_DIPLOMATE = 'diplomate';
     const ROLE_HEROS = 'heros';
     const ROLE_ASSASSIN = 'assassin';
@@ -287,7 +286,7 @@ class Perso {
             return null;
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0 WHERE id=? AND fin_mort IS NULL";
-        $this->bdd->query($query,Tools::nowPlus(self::RESPAWN_SECONDS),$cible->id);
+        $this->bdd->query($query,Tools::nowPlus(self::dureeRetour()),$cible->id);
         if($this->bdd->lastRowCount !== 1){
             return 'La cible a été tuée entre-temps.';
         }
@@ -392,12 +391,12 @@ class Perso {
             return 'Crédits insuffisants : la prime coûte '.$prime.ESPACE_INSECABLE.'cr.';
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0 WHERE id=? AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
-        $this->bdd->query($query,Tools::nowPlus(self::RESPAWN_SECONDS),$cible->id,Tools::now());
+        $this->bdd->query($query,Tools::nowPlus(self::dureeRetour()),$cible->id,Tools::now());
         if($this->bdd->lastRowCount !== 1){
             $this->joueur->crediter($prime);
             return 'La cible a changé de situation : recommencez.';
         }
-        $duree = intdiv(self::RESPAWN_SECONDS, self::SECONDS_PER_MINUTE).ESPACE_INSECABLE.'min';
+        $duree = Tools::dureeLisible(self::dureeRetour());
         Tools::addInfo('Capture', $this->nom.' a capturé '.$cible->nom.' de '.$cible->joueur->nom.' : prison '.$duree.'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
         Tools::addInfoPour($cible->joueur->id, 'Perso capturé', $cible->nom.' a été capturé par un chasseur de primes sur '.$this->sur_planete->nom.' : prison '.$duree.'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
         return null;
@@ -416,7 +415,7 @@ class Perso {
             return 'Crédits insuffisants : la prime coûte '.$prime.ESPACE_INSECABLE.'cr.';
         }
         $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET tuto_agent=NULL WHERE id=? AND tuto_agent=?",$this->joueur->id,$this->sur_planete->id);
-        Tools::addInfo('Capture', $this->nom.' a capturé l\'infiltrateur ennemi : prison '.intdiv(self::RESPAWN_SECONDS, self::SECONDS_PER_MINUTE).ESPACE_INSECABLE.'min.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
+        Tools::addInfo('Capture', $this->nom.' a capturé l\'infiltrateur ennemi : prison '.Tools::dureeLisible(self::dureeRetour()).'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
         return null;
     }
 
@@ -448,11 +447,11 @@ class Perso {
             return "Cette planète n'a plus de bouclier.";
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=?, fin_diplomatie=? WHERE id=? AND action_diplomatie IS NULL";
-        $this->bdd->query($query,self::ACTION_SABOTAGE_BOUCLIER,Tools::nowPlus(self::SABOTAGE_BOUCLIER_SECONDS),$this->id);
+        $this->bdd->query($query,self::ACTION_SABOTAGE_BOUCLIER,Tools::nowPlus(self::dureeSabotageBouclier()),$this->id);
         if($this->bdd->lastRowCount !== 1){
             return 'Ce perso est déjà occupé.';
         }
-        Tools::addMessage($this->nom.' commence le sabotage du bouclier de '.$planete->nom.' : '.intdiv(self::SABOTAGE_BOUCLIER_SECONDS, self::SECONDS_PER_MINUTE).ESPACE_INSECABLE.'minutes, réussite '.$this->chanceSabotageBouclier($planete).ESPACE_INSECABLE.'%.');
+        Tools::addMessage($this->nom.' commence le sabotage du bouclier de '.$planete->nom.' : '.Tools::dureeLisible(self::dureeSabotageBouclier()).', réussite '.$this->chanceSabotageBouclier($planete).ESPACE_INSECABLE.'%.');
         return null;
     }
 
@@ -584,7 +583,23 @@ class Perso {
     }
 
     public function dureeDiplomatie(): int {
-        return intdiv(self::DIPLOMATIE_SECONDS * self::DEMIS_PAR_ETOILE, $this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE));
+        $duree = dureeDuJeu(intdiv(self::DIPLOMATIE_SECONDS * self::DEMIS_PAR_ETOILE, $this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE)));
+        if(Tuto::diplomatieDeDemo($this->joueur)){
+            return Tuto::accelerer($duree);
+        }
+        return $duree;
+    }
+
+    public static function dureePrison(): int {
+        return dureeDuJeu(self::PRISON_SECONDS);
+    }
+
+    public static function dureeRetour(): int {
+        return dureeDuJeu(self::RESPAWN_SECONDS);
+    }
+
+    public static function dureeSabotageBouclier(): int {
+        return dureeDuJeu(self::SABOTAGE_BOUCLIER_SECONDS);
     }
 
     public function chanceDeSucces(Joueur $joueur): int {
@@ -688,13 +703,13 @@ class Perso {
     private function fail(): void {
         if(random_int(1, self::MAX_PERCENT) <= self::PRISON_SHARE_PERCENT){
             $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=? WHERE id=?";
-            $this->bdd->query($query,Tools::nowPlus(self::PRISON_SECONDS),$this->id);
-            Tools::addMessage($this->nom.' a échoué et a été emprisonné pendant '.intdiv(self::PRISON_SECONDS, self::SECONDS_PER_MINUTE).' '.__('minute', 'minutes', intdiv(self::PRISON_SECONDS, self::SECONDS_PER_MINUTE)).'.');
+            $this->bdd->query($query,Tools::nowPlus(self::dureePrison()),$this->id);
+            Tools::addMessage($this->nom.' a échoué et a été emprisonné pendant '.Tools::dureeLisible(self::dureePrison()).'.');
             return;
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=? WHERE id=?";
-        $this->bdd->query($query,Tools::nowPlus(self::RESPAWN_SECONDS),$this->id);
-        Tools::addMessage($this->nom.' a échoué et a été tué. Un nouveau perso arrivera dans '.intdiv(self::RESPAWN_SECONDS, self::SECONDS_PER_MINUTE).' '.__('minute', 'minutes', intdiv(self::RESPAWN_SECONDS, self::SECONDS_PER_MINUTE)).'.');
+        $this->bdd->query($query,Tools::nowPlus(self::dureeRetour()),$this->id);
+        Tools::addMessage($this->nom.' a échoué et a été tué. Un nouveau perso arrivera dans '.Tools::dureeLisible(self::dureeRetour()).'.');
     }
 
     private function respawn(): void {

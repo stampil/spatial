@@ -2,6 +2,7 @@
 
 class Tuto {
 
+    const ETAPE_DIPLOMATIE = 1;
     const ETAPE_USINE = 2;
     const ETAPE_RECONNAISSANCE = 3;
     const ETAPE_EXPLORATION = 4;
@@ -27,6 +28,7 @@ class Tuto {
     const ETAPE_FERMES = 24;
     const ETAPES_A_VALIDER = array(self::ETAPE_BONUS, self::ETAPE_DEMOLITION);
     const DIVISEUR_DUREES_DEMO = 5;
+    const BATIMENTS_DE_DEMO = array(self::ETAPE_USINE => array(Batiment::USINE_LEGERE), self::ETAPE_PREPARATION => array(Batiment::USINE_MOYENNE, Batiment::ACADEMIE), self::ETAPE_RESTRICTOR => array(Batiment::USINE_LOURDE));
     const PRIME_HEROS = 350;
     const PRIME_CREDITS = 800;
     const PRIME_ASSASSIN = 450;
@@ -437,7 +439,7 @@ class Tuto {
         if($joueur->etape_tuto === 0){
             return array(self::niveau('listePerso', null, 'Ouvrir vos persos'));
         }
-        if($joueur->etape_tuto === 1){
+        if($joueur->etape_tuto === self::ETAPE_DIPLOMATIE){
             if($joueur->giveMainPerso()->action_diplomatie !== null){
                 return array();
             }
@@ -1077,7 +1079,7 @@ class Tuto {
         if(!$joueur->enTuto()){
             return 0;
         }
-        if($joueur->etape_tuto === self::ETAPE_USINE && $batiment === Batiment::USINE_LEGERE){
+        if(in_array($batiment, self::BATIMENTS_DE_DEMO[$joueur->etape_tuto] ?? array(), true)){
             return max(0, 1 - $planete->nombre($batiment) - $planete->nombreEnConstruction($batiment));
         }
         if($joueur->etape_tuto === self::ETAPE_FERMES && $batiment === Batiment::FERME && self::estDuSecteur($joueur, $planete)){
@@ -1098,6 +1100,10 @@ class Tuto {
         $possedes = (int) $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND type=?",$joueur->id,$type)[0]->nombre;
         $enProduction = (int) $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND type=? AND id_vaisseau IS NULL AND id_hote IS NULL",$joueur->id,$type)[0]->nombre;
         return max(0, $demandes[$type] - $possedes - $enProduction);
+    }
+
+    public static function diplomatieDeDemo(Joueur $joueur): bool {
+        return $joueur->enTuto() && $joueur->etape_tuto === self::ETAPE_DIPLOMATIE;
     }
 
     public static function reparationDeDemo(Joueur $joueur): bool {
