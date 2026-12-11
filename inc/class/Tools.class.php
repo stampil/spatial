@@ -19,6 +19,7 @@ class Tools {
     
     const DATE_FORMAT = 'Y-m-d H:i:s';
     const SECONDES_PAR_MINUTE = 60;
+    const SECONDES_PAR_HEURE = 3600;
 
     public static function formatDate(int $timestamp): string{
         return date(self::DATE_FORMAT, $timestamp);
@@ -33,15 +34,20 @@ class Tools {
     }
 
     public static function dureeLisible(int $secondes): string{
-        $minutes = intdiv($secondes, self::SECONDES_PAR_MINUTE);
+        $heures = intdiv($secondes, self::SECONDES_PAR_HEURE);
+        $minutes = intdiv($secondes % self::SECONDES_PAR_HEURE, self::SECONDES_PAR_MINUTE);
         $reste = $secondes % self::SECONDES_PAR_MINUTE;
-        if($minutes === 0){
-            return $reste.ESPACE_INSECABLE.'s';
+        $morceaux = array();
+        if($heures > 0){
+            $morceaux[] = $heures.ESPACE_INSECABLE.'h';
         }
-        if($reste === 0){
-            return $minutes.ESPACE_INSECABLE.'min';
+        if($minutes > 0){
+            $morceaux[] = $minutes.ESPACE_INSECABLE.'min';
         }
-        return $minutes.ESPACE_INSECABLE.'min '.$reste.ESPACE_INSECABLE.'s';
+        if($reste > 0){
+            $morceaux[] = $reste.ESPACE_INSECABLE.'s';
+        }
+        return implode(' ', $morceaux);
     }
     
     public static function addMessage(string $message): void{

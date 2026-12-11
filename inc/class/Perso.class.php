@@ -18,7 +18,10 @@ class Perso {
     const SUCCESS_BASE_PERCENT = 50;
     const SUCCESS_PER_DIPLOMATIE_PERCENT = 10;
     const PRISON_SHARE_PERCENT = 75;
-    const PRISON_SECONDS = 600;
+    const PRISON_SECONDS = 24 * 3600;
+    const EVASION_ESSAI_SECONDES = 3600;
+    const EVASION_BASE_POURCENT = 1;
+    const EVASION_POURCENT_PAR_ETOILE = 1;
     const RESPAWN_SECONDS = 1800;
     const APAISER_PER_DIPLOMATIE = 5;
     const ROLE_DIPLOMATE = 'diplomate';
@@ -88,6 +91,7 @@ class Perso {
     public ?string $fin_diplomatie;
     public ?string $fin_voyage_planetaire;
     public ?string $fin_prison;
+    public ?string $fin_peine;
     public ?string $fin_mort;
     public ?int $action_diplomatie;
     public bool $diplomatie_reussie;
@@ -190,6 +194,7 @@ class Perso {
         $this->fin_diplomatie = $ret[0]->fin_diplomatie;  
         $this->fin_voyage_planetaire = $ret[0]->fin_voyage_planetaire;  
         $this->fin_prison = $ret[0]->fin_prison;
+        $this->fin_peine = $ret[0]->fin_peine;
         $this->fin_mort = $ret[0]->fin_mort;
         $this->action_diplomatie = $ret[0]->action_diplomatie;
         $this->diplomatie_reussie = (bool) $ret[0]->diplomatie_reussie;
@@ -392,13 +397,13 @@ class Perso {
         if(!$this->joueur->payer($prime)){
             return 'Crédits insuffisants : la prime coûte '.$prime.ESPACE_INSECABLE.'cr.';
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0 WHERE id=? AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
-        $this->bdd->query($query,Tools::nowPlus(self::dureeRetour()),$cible->id,Tools::now());
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=?, fin_peine=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0 WHERE id=? AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
+        $this->bdd->query($query,Tools::nowPlus($cible->secondesAvantSortie()),Tools::nowPlus(self::PRISON_SECONDS),$cible->id,Tools::now());
         if($this->bdd->lastRowCount !== 1){
             $this->joueur->crediter($prime);
             return 'La cible a changé de situation : recommencez.';
         }
-        $duree = Tools::dureeLisible(self::dureeRetour());
+        $duree = Tools::dureeLisible(self::PRISON_SECONDS);
         Tools::addInfo('Capture', $this->nom.' a capturé '.$cible->nom.' de '.$cible->joueur->nom.' : prison '.$duree.'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
         Tools::addInfoPour($cible->joueur->id, 'Perso capturé', $cible->nom.' a été capturé par un chasseur de primes sur '.$this->sur_planete->nom.' : prison '.$duree.'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
         return null;
@@ -417,7 +422,7 @@ class Perso {
             return 'Crédits insuffisants : la prime coûte '.$prime.ESPACE_INSECABLE.'cr.';
         }
         $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET tuto_agent=NULL WHERE id=? AND tuto_agent=?",$this->joueur->id,$this->sur_planete->id);
-        Tools::addInfo('Capture', $this->nom.' a capturé l\'infiltrateur ennemi : prison '.Tools::dureeLisible(self::dureeRetour()).'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
+        Tools::addInfo('Capture', $this->nom.' a capturé l\'infiltrateur ennemi : prison '.Tools::dureeLisible(self::PRISON_SECONDS).'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
         return null;
     }
 
@@ -592,10 +597,6 @@ class Perso {
         return $duree;
     }
 
-    public static function dureePrison(): int {
-        return dureeDuJeu(self::PRISON_SECONDS);
-    }
-
     public static function dureeRetour(): int {
         return dureeDuJeu(self::RESPAWN_SECONDS);
     }
@@ -658,12 +659,45 @@ class Perso {
         if($this->fin_mort !== null && Tools::isFinCompteRebours($this->fin_mort)){
             $this->respawn();
         }
+        elseif($this->fin_mort === null && $this->fin_prison !== null && Tools::isFinCompteRebours($this->fin_prison)){
+            $this->sortirDePrison();
+        }
         elseif($this->arrivee !== null && Tools::isFinCompteRebours($this->arrivee)){
             $this->arriver();
         }
         elseif($this->action_diplomatie !== null && Tools::isFinCompteRebours($this->fin_diplomatie)){
             $this->finishDiplomatie($joueur);
         }
+    }
+
+    public function chanceEvasion(): int {
+        return self::EVASION_BASE_POURCENT + intdiv((int) $this->FO + (int) $this->PV, self::DEMIS_PAR_ETOILE) * self::EVASION_POURCENT_PAR_ETOILE;
+    }
+
+    // The escape hour is drawn at sentencing, one roll per hour of the sentence, so the release time is fixed upfront.
+    private function secondesAvantSortie(): int {
+        $essais = intdiv(self::PRISON_SECONDS, self::EVASION_ESSAI_SECONDES);
+        for($essai = 1; $essai < $essais; $essai++){
+            if(random_int(1, self::MAX_PERCENT) <= $this->chanceEvasion()){
+                return $essai * self::EVASION_ESSAI_SECONDES;
+            }
+        }
+        return self::PRISON_SECONDS;
+    }
+
+    private function sortirDePrison(): void {
+        $evade = strtotime($this->fin_prison) < strtotime($this->fin_peine);
+        $planete = new Planete(Planete::premiereGouvernee($this->joueur->id) ?? $this->sur_planete->id);
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=NULL, fin_peine=NULL, sur_planete=? WHERE id=? AND fin_prison IS NOT NULL";
+        $this->bdd->query($query,$planete->id,$this->id);
+        if($this->bdd->lastRowCount !== 1){
+            return;
+        }
+        if($evade){
+            Tools::addMessage($this->nom.' s\'est évadé et rejoint '.$planete->nom.'.');
+            return;
+        }
+        Tools::addMessage($this->nom.' sort de prison et rejoint '.$planete->nom.'.');
     }
 
     private function arriver(): void {
@@ -709,9 +743,9 @@ class Perso {
 
     private function fail(): void {
         if(random_int(1, self::MAX_PERCENT) <= self::PRISON_SHARE_PERCENT){
-            $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=? WHERE id=?";
-            $this->bdd->query($query,Tools::nowPlus(self::dureePrison()),$this->id);
-            Tools::addMessage($this->nom.' a échoué et a été emprisonné pendant '.Tools::dureeLisible(self::dureePrison()).'.');
+            $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=?, fin_peine=? WHERE id=?";
+            $this->bdd->query($query,Tools::nowPlus($this->secondesAvantSortie()),Tools::nowPlus(self::PRISON_SECONDS),$this->id);
+            Tools::addMessage($this->nom.' a échoué et a été emprisonné pour '.Tools::dureeLisible(self::PRISON_SECONDS).'.');
             return;
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=? WHERE id=?";
@@ -721,7 +755,7 @@ class Perso {
 
     private function respawn(): void {
         $planeteId = Planete::premiereGouvernee($this->joueur->id) ?? $this->sur_planete->id;
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=NULL, fin_prison=NULL, embarque=0, PV=?, FO=?, diplomatie=?, sur_planete=? WHERE id=? AND fin_mort IS NOT NULL";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=NULL, fin_prison=NULL, fin_peine=NULL, embarque=0, PV=?, FO=?, diplomatie=?, sur_planete=? WHERE id=? AND fin_mort IS NOT NULL";
         $this->bdd->query($query,...array_merge(self::demiEtoilesAleatoires(),array($planeteId,$this->id)));
         if($this->bdd->lastRowCount === 1){
             Tools::addMessage('Un nouveau perso, '.$this->nom.', est arrivé.');

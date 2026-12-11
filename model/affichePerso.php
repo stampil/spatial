@@ -39,7 +39,7 @@ if($o->fin_mort !== null){
 }
 elseif($o->isImprisoned()){
 ?>
-<p>Emprisonné : libéré dans <span data-countdown="<?= htmlspecialchars($o->fin_prison) ?>"></span></p>
+<p>Emprisonné : fin de peine dans <span data-countdown="<?= htmlspecialchars($o->fin_peine) ?>"></span> · évasion <?= $o->chanceEvasion() ?>&nbsp;% par heure</p>
 <?php
 }
 elseif($o->arrivee !== null){
