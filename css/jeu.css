@@ -93,12 +93,6 @@
     font-weight: 500;
 }
 
-.tuto-bulle__detail {
-    margin: 4px 0 0;
-    color: var(--md-sys-color-on-primary-container);
-    font-size: var(--md-sys-typescale-body-medium-size);
-}
-
 .menu-plus {
     position: relative;
 }

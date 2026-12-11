@@ -1205,13 +1205,13 @@ class Tuto {
             return null;
         }
         if(self::explicationEnAttente($joueur)){
-            return array('consigne' => self::texteExplication($joueur), 'detail' => null, 'bouton' => self::BOUTON_EXPLICATION);
+            return array('consigne' => self::texteExplication($joueur), 'bouton' => self::BOUTON_EXPLICATION);
         }
         if(in_array($joueur->etape_tuto, self::ETAPES_A_VALIDER, true)){
-            return array('consigne' => self::texteAValider($joueur), 'detail' => null, 'bouton' => self::BOUTON_VALIDER);
+            return array('consigne' => self::texteAValider($joueur), 'bouton' => self::BOUTON_VALIDER);
         }
         if($joueur->etape_tuto >= self::ETAPE_USINE && Planete::premiereGouvernee($joueur->id) === null){
-            return array('consigne' => self::SANS_PLANETE, 'detail' => null, 'bouton' => null);
+            return array('consigne' => self::SANS_PLANETE, 'bouton' => null);
         }
         $route = self::route($joueur, $page);
         $consigne = null;
@@ -1226,7 +1226,7 @@ class Tuto {
                 break;
             }
         }
-        return array('consigne' => $consigne ?? self::ATTENTE, 'detail' => self::pourquoi($joueur), 'bouton' => null);
+        return array('consigne' => $consigne ?? self::ATTENTE, 'bouton' => null);
     }
 
     private static function texteExplication(Joueur $joueur): string {
@@ -1241,54 +1241,6 @@ class Tuto {
             return 'Certaines planètes ont un bonus. Il profite au gouverneur.';
         }
         return 'Démolir libère l\'emplacement. Remboursé à '.Batiment::REFUND_PERCENT.ESPACE_INSECABLE.'%.';
-    }
-
-    private static function pourquoi(Joueur $joueur): ?string {
-        switch($joueur->etape_tuto){
-            case 0:
-                return 'Il vous faut une planète.';
-            case 1:
-                return 'La diplomatie rallie une planète.';
-            case self::ETAPE_USINE:
-                return 'L\'usine produit vos vaisseaux légers.';
-            case self::ETAPE_RECONNAISSANCE:
-                return 'Il explore l\'inconnu.';
-            case self::ETAPE_EXPLORATION:
-                return 'Il revient avec ce qu\'il trouve.';
-            case self::ETAPE_PREPARATION:
-                return 'Frégate : défense. Barge : troupes.';
-            case self::ETAPE_FLOTTE:
-                return 'Une flotte voyage d\'un bloc.';
-            case self::ETAPE_ASSAUT:
-                return 'Les troupes tiennent la planète.';
-            case self::ETAPE_ANALYSE:
-                return 'Elle révèle défenses et gouverneur.';
-            case self::ETAPE_ORBITE:
-                return 'Les chasseurs suffisent ici.';
-            case self::ETAPE_BOMBARDEMENT:
-                return 'Canon : gros vaisseaux. Bouclier : Bombardier.';
-            case self::ETAPE_REPARATION:
-                return 'La réparation coûte selon les dégâts.';
-            case self::ETAPE_ASSASSIN:
-                return 'Un gouverneur bloque la conquête.';
-            case self::ETAPE_SABOTAGE:
-                return 'Le bouclier bloque le débarquement.';
-            case self::ETAPE_CHASSEUR:
-                return 'Payez la prime : la capture est sûre.';
-            case self::ETAPE_HEROS:
-                return 'Il renforce combats et diplomatie.';
-            case self::ETAPE_PALIER:
-                return Technologie::achete($joueur) ? 'Le palier 2 débloque le vaisseau capital.' : 'L\'infiltrateur vole la technologie ennemie.';
-            case self::ETAPE_RESTRICTOR:
-                return 'La flotte battue ne fuit plus.';
-            case self::ETAPE_CONQUETE:
-                return 'Prenez-les avant les Pirates.';
-            case self::ETAPE_NOMMER:
-                return 'Un perso sur place permet de renommer.';
-            case self::ETAPE_FERMES:
-                return 'Une ferme : +'.Batiment::FERME_INCOME.ESPACE_INSECABLE.'cr/h.';
-        }
-        return null;
     }
 
     public static function aidesIcones(): array {

@@ -2,9 +2,6 @@
 <?php if($bulle !== null){ ?>
 <div class="tuto-bulle" role="note">
     <p class="tuto-bulle__consigne"><?= htmlspecialchars(elider($bulle['consigne'])) ?></p>
-    <?php if($bulle['detail'] !== null){ ?>
-    <p class="tuto-bulle__detail"><?= htmlspecialchars(elider($bulle['detail'])) ?></p>
-    <?php } ?>
     <?php if($bulle['bouton'] === Tuto::BOUTON_EXPLICATION){ ?>
     <form class="tuto-bulle__actions" method="POST" action="?p=tutoExplicationLue">
         <?= csrfField() ?>
