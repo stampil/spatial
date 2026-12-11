@@ -1102,10 +1102,6 @@ class Tuto {
         return max(0, $demandes[$type] - $possedes - $enProduction);
     }
 
-    public static function diplomatieDeDemo(Joueur $joueur): bool {
-        return $joueur->enTuto() && $joueur->etape_tuto === self::ETAPE_DIPLOMATIE;
-    }
-
     public static function reparationDeDemo(Joueur $joueur): bool {
         return $joueur->enTuto() && $joueur->etape_tuto === self::ETAPE_REPARATION;
     }

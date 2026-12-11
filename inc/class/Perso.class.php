@@ -590,11 +590,7 @@ class Perso {
     }
 
     public function dureeDiplomatie(): int {
-        $duree = dureeDuJeu(intdiv(self::DIPLOMATIE_SECONDS * self::DEMIS_PAR_ETOILE, $this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE)));
-        if(Tuto::diplomatieDeDemo($this->joueur)){
-            return Tuto::accelerer($duree);
-        }
-        return $duree;
+        return dureeDuJeu(intdiv(self::DIPLOMATIE_SECONDS * self::DEMIS_PAR_ETOILE, $this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE)));
     }
 
     public static function dureeRetour(): int {
