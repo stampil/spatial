@@ -1258,8 +1258,6 @@ class Tuto {
                 return 'Frégate : défense. Barge : troupes.';
             case self::ETAPE_FLOTTE:
                 return 'Une flotte voyage d\'un bloc.';
-            case self::ETAPE_ENVOI:
-                return 'À l\'arrivée, le combat part seul.';
             case self::ETAPE_ASSAUT:
                 return 'Les troupes tiennent la planète.';
             case self::ETAPE_ANALYSE:
