@@ -247,6 +247,49 @@ class Systeme {
         return $this->getIdCampPour($observateur);
     }
 
+    // The first player to chart a system may name it, only from the discovery notice.
+    public static function offrirNommage(Joueur $joueur, Systeme $systeme): ?int {
+        if($joueur->enTuto() || Decouverte::premierDecouvreur($systeme->id) !== $joueur->id){
+            return null;
+        }
+        $_SESSION[NOMMAGES_KEY][$systeme->id] = true;
+        return $systeme->id;
+    }
+
+    public function gouverneTout(Joueur $joueur): bool {
+        foreach($this->planetes as $ligne){
+            if((int) $ligne->gouverneur !== $joueur->id){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public function renommer(Joueur $joueur, string $nom): ?string {
+        $nom = trim($nom);
+        if($nom === '' || mb_strlen($nom) > Planete::NOM_LONGUEUR_MAX){
+            return 'Le nom du système doit faire entre 1 et '.Planete::NOM_LONGUEUR_MAX.' caractères.';
+        }
+        if(!Moderation::estAccepte($nom)){
+            return Moderation::MESSAGE_REFUSE;
+        }
+        if(!isset($_SESSION[NOMMAGES_KEY][$this->id]) && !$this->gouverneTout($joueur)){
+            return 'Vous ne pouvez pas renommer ce système.';
+        }
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "systeme WHERE LOWER(nom)=LOWER(?) AND id<>?";
+        if((int) $this->bdd->query($query,$nom,$this->id)[0]->nombre > 0){
+            return 'Un système porte déjà ce nom.';
+        }
+        $this->nom = $nom;
+        $this->save();
+        $this->renoncerAuNommage();
+        return null;
+    }
+
+    public function renoncerAuNommage(): void {
+        unset($_SESSION[NOMMAGES_KEY][$this->id]);
+    }
+
     public function getNom(): string {
         return '<a href="?p=afficheSysteme&id_systeme='.$this->id.'" class="nomSysteme">'.htmlspecialchars($this->nom).'</a> '.Camp::libelle($this->campAffiche());
     }     

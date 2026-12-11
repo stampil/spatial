@@ -15,6 +15,7 @@ const CSRF_KEY = 'csrf_token';
 const MESSAGES_KEY = 'messages';
 const RAPPORTS_KEY = 'rapports';
 const INFOS_KEY = 'infos';
+const NOMMAGES_KEY = 'nommages';
 const CSRF_TOKEN_BYTES = 32;
 const HOME_PAGE = 'carte';
 const GUEST_HOME_PAGE = 'welcome';

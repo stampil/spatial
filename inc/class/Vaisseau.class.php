@@ -265,7 +265,7 @@ class Vaisseau {
             $planete = new Planete($ligne->id_planete);
             $systeme = self::decouverteDeLExpedition($joueur, $planete);
             if($systeme !== null){
-                Tools::addInfo('Système découvert', $systeme->nom.' ('.count($systeme->planetes).' '.__('planete','planetes',count($systeme->planetes)).')', self::ILLUSTRATION_DECOUVERTE);
+                Tools::addInfo('Système découvert', $systeme->nom.' ('.count($systeme->planetes).' '.__('planete','planetes',count($systeme->planetes)).')', self::ILLUSTRATION_DECOUVERTE, null, Systeme::offrirNommage($joueur, $systeme));
             }
             else{
                 Tools::addInfo('Rien trouvé', 'Votre vaisseau de reconnaissance est revenu sur '.$planete->nom.' sans rien trouver.', self::ILLUSTRATION_RIEN);
@@ -662,7 +662,7 @@ class Vaisseau {
                         if($systemeNeuf){
                             $analyse = $planete->nom.' : fiche complète relevée, système '.$planete->systeme->nom.' exploré, '.count($planete->systeme->planetes).' '.__('planete','planetes',count($planete->systeme->planetes)).' '.__('decouverte','decouvertes',count($planete->systeme->planetes)).'.';
                         }
-                        Tools::addInfo('Planète analysée', $analyse, self::ILLUSTRATION_ANALYSE);
+                        Tools::addInfo('Planète analysée', $analyse, self::ILLUSTRATION_ANALYSE, null, $systemeNeuf ? Systeme::offrirNommage($joueur, $planete->systeme) : null);
                     }
                 }
             }

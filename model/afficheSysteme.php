@@ -25,7 +25,26 @@ foreach(Flotte::liste($Joueur->id) as $ligne){
     <?= Vue::pastille($nomCamp) ?>
     <?= Vue::pastille(count($systeme->planetes).' '.__('planete', 'planetes', count($systeme->planetes))) ?>
 </div>
+<?php if($systeme->gouverneTout($Joueur)){ ?>
+<div data-bloc>
+    <div class="actions-icones">
+        <?= Vue::lienIcone('?p=carte&systeme='.$systeme->id, 'carte', 'Voir sur la carte', false, 'md3-button--tonal') ?>
+        <?= Vue::basculeIcone('renommer', 'renommer', 'Renommer le système', false, 'md3-button--tonal') ?>
+    </div>
+    <div class="panneau-action" data-panneau="renommer" hidden>
+        <form class="systeme-details__corps" method="POST" action="?p=nommerSysteme">
+            <input type="hidden" name="systeme" value="<?= $systeme->id ?>" />
+            <?= csrfField() ?>
+            <div class="ligne-jeu">
+                <input type="text" class="md3-text" name="nom" maxlength="<?= Planete::NOM_LONGUEUR_MAX ?>" value="<?= htmlspecialchars($systeme->nom) ?>" required aria-label="Nom du système" />
+                <?= Vue::boutonIcone('valider', 'Renommer le système', false, 'md3-button--tonal') ?>
+            </div>
+        </form>
+    </div>
+</div>
+<?php } else { ?>
 <p><?= Vue::lienIcone('?p=carte&systeme='.$systeme->id, 'carte', 'Voir sur la carte', false, 'md3-button--tonal') ?></p>
+<?php } ?>
 <div class="fiches">
 <?php
 foreach($systeme->planetes as $ligne){

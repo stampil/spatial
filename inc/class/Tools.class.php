@@ -79,10 +79,10 @@ class Tools {
         return $rapports;
     }
     
-    public static function addInfo(string $titre, string $texte, ?string $illustration = null, ?int $idCamp = null): void{
+    public static function addInfo(string $titre, string $texte, ?string $illustration = null, ?int $idCamp = null, ?int $systemeANommer = null): void{
         $titre = elider($titre);
         $texte = elider($texte);
-        $_SESSION[INFOS_KEY][] = array('titre' => $titre, 'texte' => $texte, 'illustration' => $illustration, 'id_camp' => $idCamp);
+        $_SESSION[INFOS_KEY][] = array('titre' => $titre, 'texte' => $texte, 'illustration' => $illustration, 'id_camp' => $idCamp, 'nommage' => $systemeANommer);
         if(!empty($_SESSION['Sid'])){
             Journal::ajouter((int) $_SESSION['Sid'], $titre.' : '.$texte);
         }
