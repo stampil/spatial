@@ -59,13 +59,13 @@
         if (!bouton.form) {
             return null;
         }
-        const champs = [].slice.call(bouton.form.querySelectorAll('.curseur__valeur')).filter((champ) => visible(champ) && !champ.disabled);
+        const champs = [].slice.call(bouton.form.querySelectorAll('.curseur__valeur')).filter((champ) => visible(champ) && !champ.disabled && !champ.readOnly);
         return champs.find((champ) => Number(champ.value) === 0) || champs[0] || null;
     }
 
     function premierVisible(selecteurs) {
         for (const selecteur of selecteurs) {
-            const trouve = [].slice.call(document.querySelectorAll(selecteur)).find((noeud) => visible(noeud) && !nombreAtteint(noeud) && !caseReglee(noeud));
+            const trouve = [].slice.call(document.querySelectorAll(selecteur)).find((noeud) => visible(noeud) && !noeud.readOnly && !nombreAtteint(noeud) && !caseReglee(noeud));
             if (!trouve) {
                 continue;
             }

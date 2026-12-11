@@ -198,9 +198,16 @@ class Vue {
             }
             $marques .= '</datalist>';
         }
+        $piste = '<input type="range" class="curseur__piste" name="'.htmlspecialchars($nom).'"'.$bornes.$liste.' aria-label="'.htmlspecialchars($libelle).'" />'.$marques;
+        $verrou = '';
+        // A single possible value gets no track: browsers draw it with the thumb on the left, as if at zero.
+        if($crans === 0 && $maximum > 0){
+            $piste = '<input type="hidden" class="curseur__piste" name="'.htmlspecialchars($nom).'" value="'.$valeur.'" />';
+            $verrou = ' readonly';
+        }
         return '<span class="curseur" style="--crans:'.$crans.'">'
-            .'<input type="range" class="curseur__piste" name="'.htmlspecialchars($nom).'"'.$bornes.$liste.' aria-label="'.htmlspecialchars($libelle).'" />'.$marques
-            .'<input type="number" class="md3-number curseur__valeur"'.$bornes.' inputmode="numeric" aria-label="'.htmlspecialchars($libelle).'"'.$attributs.' /><span class="curseur__maximum">/'.ESPACE_INSECABLE.$maximum.'</span>'
+            .$piste
+            .'<input type="number" class="md3-number curseur__valeur"'.$bornes.$verrou.' inputmode="numeric" aria-label="'.htmlspecialchars($libelle).'"'.$attributs.' /><span class="curseur__maximum">/'.ESPACE_INSECABLE.$maximum.'</span>'
             .'</span>';
     }
 
