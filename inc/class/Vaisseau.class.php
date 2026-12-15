@@ -22,6 +22,9 @@ class Vaisseau {
     const EXPLORATION_TUTO_SECONDES = 15;
     const EXPLORATION_PERTE_POURCENT = 20;
     const EXPLORATION_DECOUVERTE_POURCENT = 50;
+    const ISSUE_TROUVE = 'trouve';
+    const ISSUE_RIEN = 'rien';
+    const ISSUE_PERDU = 'perdu';
     const TRANSPORT_PERSO = 'transport_perso';
     const CAPACITE_TRANSPORT_PERSO = 2;
     const NOM_LONGUEUR_MAX = 32;
@@ -191,7 +194,8 @@ class Vaisseau {
     }
 
     public static function enRoute(int $joueurId): array {
-        $query = "SELECT id_planete, id_destination, type, depart, arrivee, exploration, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND arrivee IS NOT NULL AND id_flotte IS NULL AND id_hote IS NULL GROUP BY id_planete, id_destination, type, depart, arrivee, exploration ORDER BY arrivee";
+        // Each scout keeps its own line: its story follows its own outcome.
+        $query = "SELECT id_planete, id_destination, type, depart, arrivee, exploration, MAX(issue_exploration) AS issue_exploration, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND arrivee IS NOT NULL AND id_flotte IS NULL AND id_hote IS NULL GROUP BY id_planete, id_destination, type, depart, arrivee, exploration, CASE WHEN exploration=1 THEN id END ORDER BY arrivee";
         return MyPDO::getInstance()->query($query,$joueurId);
     }
 
@@ -241,17 +245,38 @@ class Vaisseau {
 
     private static function lancerExpeditions(Joueur $joueur, Planete $depart, int $nombre, int $duree): int {
         $db = MyPDO::getInstance();
-        $query = "UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_destination=id_planete, depart=?, arrivee=?, exploration=1 WHERE id_joueur=? AND id_planete=? AND type=? AND arrivee IS NULL AND id_flotte IS NULL ORDER BY id LIMIT " . $nombre;
-        $db->query($query,Tools::now(),Tools::nowPlus($duree),$joueur->id,$depart->id,self::RECONNAISSANCE);
-        return $db->lastRowCount;
+        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_planete=? AND type=? AND arrivee IS NULL AND id_flotte IS NULL ORDER BY id LIMIT " . $nombre;
+        $lances = 0;
+        foreach($db->query($query,$joueur->id,$depart->id,self::RECONNAISSANCE) as $ligne){
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_destination=id_planete, depart=?, arrivee=?, exploration=1, issue_exploration=? WHERE id=? AND arrivee IS NULL AND id_flotte IS NULL",Tools::now(),Tools::nowPlus($duree),self::issueDExpedition($joueur),$ligne->id);
+            $lances += $db->lastRowCount;
+        }
+        return $lances;
+    }
+
+    // Drawn at launch so the story told during the trip can follow it.
+    private static function issueDExpedition(Joueur $joueur): string {
+        if(self::voisinDuTutoInconnu($joueur)){
+            return self::ISSUE_TROUVE;
+        }
+        if(!$joueur->enTuto() && random_int(1, self::PERCENT) <= self::EXPLORATION_PERTE_POURCENT){
+            return self::ISSUE_PERDU;
+        }
+        if(random_int(1, self::PERCENT) <= self::EXPLORATION_DECOUVERTE_POURCENT){
+            return self::ISSUE_TROUVE;
+        }
+        return self::ISSUE_RIEN;
+    }
+
+    private static function voisinDuTutoInconnu(Joueur $joueur): bool {
+        return $joueur->enTuto() && $joueur->id_systeme_voisin !== null && !Decouverte::existe($joueur->id, $joueur->id_systeme_voisin);
     }
 
     public static function resoudreExpeditions(Joueur $joueur): void {
         $db = MyPDO::getInstance();
-        $perte = $joueur->enTuto() ? 0 : self::EXPLORATION_PERTE_POURCENT;
-        $query = "SELECT id, id_planete FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND exploration=1 AND arrivee<=? ORDER BY id";
+        $query = "SELECT id, id_planete, issue_exploration FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND exploration=1 AND arrivee<=? ORDER BY id";
         foreach($db->query($query,$joueur->id,Tools::now()) as $ligne){
-            if(random_int(1, self::PERCENT) <= $perte){
+            if($ligne->issue_exploration === self::ISSUE_PERDU){
                 $db->query("DELETE FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=? AND exploration=1",$ligne->id);
                 if($db->lastRowCount === 1){
                     Tools::addInfo('Signal perdu', 'Plus de nouvelles de votre vaisseau de reconnaissance : perdu à jamais.', self::ILLUSTRATION_PERDU);
@@ -263,8 +288,8 @@ class Vaisseau {
                 continue;
             }
             $planete = new Planete($ligne->id_planete);
-            $systeme = self::decouverteDeLExpedition($joueur, $planete);
-            if($systeme !== null){
+            if($ligne->issue_exploration === self::ISSUE_TROUVE){
+                $systeme = self::decouverteDeLExpedition($joueur, $planete);
                 Tools::addInfo('Système découvert', $systeme->nom.' ('.count($systeme->planetes).' '.__('planete','planetes',count($systeme->planetes)).')', self::ILLUSTRATION_DECOUVERTE, null, Systeme::offrirNommage($joueur, $systeme));
             }
             else{
@@ -273,15 +298,12 @@ class Vaisseau {
         }
     }
 
-    private static function decouverteDeLExpedition(Joueur $joueur, Planete $depart): ?Systeme {
-        if($joueur->enTuto() && $joueur->id_systeme_voisin !== null && !Decouverte::existe($joueur->id, $joueur->id_systeme_voisin)){
+    private static function decouverteDeLExpedition(Joueur $joueur, Planete $depart): Systeme {
+        if(self::voisinDuTutoInconnu($joueur)){
             Decouverte::ajouter($joueur->id, $joueur->id_systeme_voisin);
             return new Systeme($joueur->id_systeme_voisin);
         }
-        if(random_int(1, self::PERCENT) <= self::EXPLORATION_DECOUVERTE_POURCENT){
-            return Systeme::decouvrir($joueur, $depart->systeme);
-        }
-        return null;
+        return Systeme::decouvrir($joueur, $depart->systeme);
     }
 
     public static function typesDeFlotte(): array {

@@ -64,6 +64,55 @@ window.Requete = (function() {
     return {demander: demander};
 })();
 
+window.Recit = (function() {
+    var INTERVALLE_MS = 5000;
+    var FONDU_MS = 300;
+    var CLASSE_CACHE = 'recit--cache';
+    var dernieres = new WeakMap();
+
+    function auHasard(liste) {
+        return liste[Math.floor(Math.random() * liste.length)];
+    }
+
+    // A favourable outcome never tells two setbacks in a row.
+    function suivante(recit, tirer, favorable) {
+        var precedente = dernieres.get(recit) || {texte: '', revers: false};
+        var tiree = tirer(recit);
+        while (tiree.texte === precedente.texte || (favorable(recit) && tiree.revers && precedente.revers)) {
+            tiree = tirer(recit);
+        }
+        dernieres.set(recit, tiree);
+        return tiree.texte;
+    }
+
+    function raconter(selecteur, tirer, favorable, avecFondu) {
+        document.querySelectorAll(selecteur).forEach(function(recit) {
+            var texte = suivante(recit, tirer, favorable);
+            if (!avecFondu) {
+                recit.textContent = texte;
+                return;
+            }
+            recit.classList.add(CLASSE_CACHE);
+            window.setTimeout(function() {
+                recit.textContent = texte;
+                recit.classList.remove(CLASSE_CACHE);
+            }, FONDU_MS);
+        });
+    }
+
+    function demarrer(selecteur, tirer, favorable) {
+        raconter(selecteur, tirer, favorable, false);
+        document.addEventListener('page-rafraichie', function() {
+            raconter(selecteur, tirer, favorable, false);
+        });
+        window.setInterval(function() {
+            raconter(selecteur, tirer, favorable, true);
+        }, INTERVALLE_MS);
+    }
+
+    return {auHasard: auHasard, demarrer: demarrer};
+})();
+
 $(function(){
 
     var DELAI_MESSAGE = 8000;

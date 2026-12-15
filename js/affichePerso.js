@@ -1,8 +1,6 @@
 (function () {
     'use strict';
 
-    const INTERVALLE_MS = 5000;
-    const FONDU_MS = 300;
     // The outcome is drawn at launch: a success tells few setbacks, a failure mostly setbacks.
     const PARTS_REUSSITE = {peuple: 0.2, revers: 0.1};
     const PARTS_ECHEC = {peuple: 0.1, revers: 0.6};
@@ -11,7 +9,6 @@
     const SINGULIER = 0;
     const PLURIEL = 1;
     const VOYELLES = 'aeiouyàâäéèêëîïôöùûüAEIOUYÀÂÄÉÈÊËÎÏÔÖÙÛÜ';
-    const CLASSE_CACHE = 'recit-diplomatie--cache';
     const VERBES = [
         'rencontre', 'reçoit', 'soudoie', 'flatte', 'rassure', 'courtise', 'convainc', 'amadoue', 'sonde',
         'invite à dîner', 'menace à demi-mot', 'écoute longuement', 'félicite', 'consulte discrètement',
@@ -89,12 +86,7 @@
         'Un vieux mineur crache aux pieds {de_nom}.', 'Les enfants imitent {nom} en se moquant.',
         'Une banderole hostile à {nom} pend sur la façade du palais.',
     ];
-    let dernierePhrase = '';
-    let dernierEtaitRevers = false;
-
-    function auHasard(liste) {
-        return liste[Math.floor(Math.random() * liste.length)];
-    }
+    const auHasard = window.Recit.auHasard;
 
     function majuscule(texte) {
         return texte.charAt(0).toUpperCase() + texte.slice(1);
@@ -137,36 +129,9 @@
         return {texte: demarche(nom), revers: false};
     }
 
-    function nouvellePhrase(nom, reussie) {
-        let tiree = phrase(nom, reussie);
-        while (tiree.texte === dernierePhrase || (reussie && tiree.revers && dernierEtaitRevers)) {
-            tiree = phrase(nom, reussie);
-        }
-        dernierePhrase = tiree.texte;
-        dernierEtaitRevers = tiree.revers;
-        return tiree.texte;
-    }
-
-    function raconter(avecFondu) {
-        document.querySelectorAll('[data-recit-diplomatie]').forEach((recit) => {
-            const texte = nouvellePhrase(recit.dataset.recitDiplomatie, recit.hasAttribute(ATTRIBUT_REUSSITE));
-            if (!avecFondu) {
-                recit.textContent = texte;
-                return;
-            }
-            recit.classList.add(CLASSE_CACHE);
-            window.setTimeout(() => {
-                recit.textContent = texte;
-                recit.classList.remove(CLASSE_CACHE);
-            }, FONDU_MS);
-        });
-    }
-
-    raconter(false);
-    document.addEventListener('page-rafraichie', () => {
-        raconter(false);
-    });
-    window.setInterval(() => {
-        raconter(true);
-    }, INTERVALLE_MS);
+    window.Recit.demarrer(
+        '[data-recit-diplomatie]',
+        (recit) => phrase(recit.dataset.recitDiplomatie, recit.hasAttribute(ATTRIBUT_REUSSITE)),
+        (recit) => recit.hasAttribute(ATTRIBUT_REUSSITE)
+    );
 })();
