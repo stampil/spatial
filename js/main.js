@@ -420,6 +420,10 @@ $(function(){
         piste.dispatchEvent(new Event('input', {bubbles: true}));
     }
 
+    // Typing replaces the count: appending to it ("3" then "0" gives 30) ends clamped back to the maximum.
+    $(document).on('focus', '.curseur__valeur', function() {
+        this.select();
+    });
     $(document).on('input', '.curseur__valeur', function() {
         var valeur = Number(this.value);
         if (this.value !== '' && Number.isInteger(valeur) && valeur >= Number(this.min) && valeur <= Number(this.max)) {
