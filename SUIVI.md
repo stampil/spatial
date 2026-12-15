@@ -2,7 +2,7 @@
 
 ## À faire
 
-1. « tuto bloquer ici bordel, rejoe le dans navigateur et asure toi qu'il se finisse et fix publie » (11/12, capture « Débarquer les chasseurs de la frégate ») : il reste à rejouer cette étape à la souris, comme un joueur, et à corriger le blocage.
+Rien en cours.
 
 ## Questions en suspens
 
