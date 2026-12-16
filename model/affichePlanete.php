@@ -141,16 +141,13 @@ if($proprietaire){
 </section>
 <?php
 if($p->gouverneur !== $Joueur->id){
-    $defenseActive = Combat::defenseActive($p);
     $troupes = Vaisseau::troupesEnBarge($p->id, $Joueur->id);
-    $debarquement = $troupes > 0 && !$defenseActive;
+    $debarquement = Combat::debarquementPossible($Joueur, $p);
     $bombardement = Combat::raisonPasDeBombardement($Joueur, $p) === null;
+    if($debarquement || $bombardement){
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('canon') ?>Opérations</h2>
-    <?php if(!$debarquement && !$bombardement){ ?>
-    <p class="md3-secondary"><?= $defenseActive ? 'Le combat aérien se lance tout seul quand votre flotte arrive face à des vaisseaux ennemis. Une fois l\'orbite libre, bombardez la défense depuis ce panneau avec vos vaisseaux lourds et vos bombardiers, puis débarquez les troupes quand elle est tombée.' : 'Aucune opération possible : envoyez des vaisseaux sur cette planète depuis la carte.' ?></p>
-    <?php } ?>
     <div class="md3-actions">
     <?php if($bombardement){ ?>
         <form class="action" method="POST" action="?p=combattre">
@@ -158,7 +155,6 @@ if($p->gouverneur !== $Joueur->id){
             <input type="hidden" name="action" value="bombarder" />
             <?= csrfField() ?>
             <?= Vue::boutonIcone('bombardier', 'Bombarder', false, '', ' data-tuto="bombarder"') ?>
-            <span class="md3-secondary">Frégate, capital et Restrictor frappent le canon, le Bombardier le bouclier. Le canon riposte à chaque frappe : <?= Combat::RIPOSTE_CANON_MULTIPLICATEUR ?> fois sa valeur en dégâts.</span>
         </form>
     <?php } ?>
     <?php if($debarquement){ ?>
@@ -173,6 +169,7 @@ if($p->gouverneur !== $Joueur->id){
     </div>
 </section>
 <?php
+    }
 }
 else{
     $planete = $p;

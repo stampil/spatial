@@ -34,6 +34,7 @@
     const SECONDES_MINUTE = 60;
     const SECONDES_HEURE = 3600;
     const ADRESSE_FLOTTES = '?p=listeVaisseau';
+    const ADRESSE_CARTE = '?p=carte';
     const MESSAGE_ECHEC_ENVOI_AVANT = 'Ordre non confirmé (';
     const MESSAGE_ECHEC_ENVOI_APRES = ') : vérifiez la page Flottes avant de recommencer.';
     const ADRESSE_PLANETE = '?p=affichePlanete&id_planete=';
@@ -159,7 +160,7 @@
             });
         });
         window.Requete.demander(adresse, {method: 'POST', body: corps, credentials: 'same-origin'}).then(() => {
-            location.replace(ADRESSE_FLOTTES);
+            location.replace(DONNEES.suivreLesVoyages ? ADRESSE_CARTE : ADRESSE_FLOTTES);
         }).catch((erreur) => {
             envoiEnCours = false;
             window.Occupation.liberer(declencheur);
@@ -932,6 +933,11 @@
     }
     if (DONNEES.ordre !== null) {
         reprendreOrdre(DONNEES.ordre);
+    }
+    // The tutorial watches every trip: a trip inside one system is only drawn in that system's view.
+    const voyageLocal = DONNEES.enRoute.find((trajet) => !trajet.expedition && trajet.de === trajet.vers);
+    if (DONNEES.suivreLesVoyages && DONNEES.ordre === null && voyageLocal) {
+        ouvrirSysteme(voyageLocal.de);
     }
     tic();
     setInterval(tic, MILLISECONDES);

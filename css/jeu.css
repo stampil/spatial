@@ -481,6 +481,10 @@
     transition: width 0.9s cubic-bezier(0.2, 0, 0, 1);
 }
 
+.combat__groupe .vie__remplissage--immediat {
+    transition: none;
+}
+
 .combat__compteur {
     position: absolute;
     z-index: 2;

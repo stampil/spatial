@@ -389,6 +389,11 @@ class Tuto {
         return self::trajetEnCoursVers($joueur, self::planeteCible($joueur));
     }
 
+    // While ships travel, the countdown waits on the map, where their move is drawn.
+    private static function routeDuVoyage(): array {
+        return array(self::niveau('carte', null));
+    }
+
     private static function trajetEnCoursVers(Joueur $joueur, Planete $destination): bool {
         $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_destination=? AND exploration=0 AND arrivee IS NOT NULL";
         return (int) MyPDO::getInstance()->query($query,$joueur->id,$destination->id)[0]->nombre > 0;
@@ -463,7 +468,7 @@ class Tuto {
                 return array(self::niveau('listeVaisseau', self::CLE_ENREGISTRER_FLOTTE.' flotte-case creer-flotte', 'Créer une flotte avec la frégate et la barge'));
             case self::ETAPE_ENVOI:
                 if(self::trajetVersLaCibleEnCours($joueur)){
-                    return self::explicationEnAttente($joueur) ? array(self::niveau('carte', null)) : array();
+                    return self::routeDuVoyage();
                 }
                 $action = self::actionDEnvoi($joueur);
                 return self::routeVersLaCarte(array(self::niveau('listeVaisseau', $action['cle'], $action['consigne'], $action['requis'])), $action['cle'] === self::CLE_VOYAGER_FLOTTE ? self::planeteCible($joueur) : null);
@@ -473,17 +478,17 @@ class Tuto {
             case self::ETAPE_ANALYSE:
                 $deux = self::planeteDeux($joueur);
                 if(self::trajetEnCoursVers($joueur, $deux)){
-                    return array();
+                    return self::routeDuVoyage();
                 }
                 return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::RECONNAISSANCE, 'Reconnaître '.$deux->nom)), $deux);
             case self::ETAPE_ORBITE:
                 $chasseursEmbarques = self::nombreDeVaisseaux($joueur, Vaisseau::CHASSEUR, true) > 0;
                 if($chasseursEmbarques){
-                    return array(self::niveau('listeVaisseau', self::cleChargement('fregate', Vaisseau::CHASSEUR), 'Débarquer les chasseurs de la frégate', 0));
+                    return array(self::niveau('listeVaisseau', self::cleChargement('fregate', Vaisseau::CHASSEUR), 'Passer les chasseurs de la frégate à 0', 0));
                 }
                 $deux = self::planeteDeux($joueur);
                 if(self::trajetEnCoursVers($joueur, $deux)){
-                    return array();
+                    return self::routeDuVoyage();
                 }
                 return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::CHASSEUR), 'Envoyer les chasseurs sur '.$deux->nom)), $deux);
             case self::ETAPE_BOMBARDEMENT:
@@ -614,12 +619,12 @@ class Tuto {
     private static function routeDeBombardement(Joueur $joueur, Planete $mere): array {
         $deux = self::planeteDeux($joueur);
         if(self::trajetEnCoursVers($joueur, $deux)){
-            return array();
+            return self::routeDuVoyage();
         }
         $bombardementPret = Combat::raisonPasDeBombardement($joueur, $deux) === null;
         if($deux->canon > 0){
             if($bombardementPret){
-                return self::routeVersLeBombardement($deux, 'Bombarder le canon de '.$deux->nom);
+                return self::routeVersLeBombardement('Bombarder le canon de '.$deux->nom);
             }
             return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_FLOTTE, 'Envoyer la flotte sur '.$deux->nom)), $deux);
         }
@@ -627,13 +632,13 @@ class Tuto {
             return self::routeDeProduction($mere, Vaisseau::BOMBARDIER);
         }
         if($bombardementPret){
-            return self::routeVersLeBombardement($deux, 'Bombarder le bouclier de '.$deux->nom);
+            return self::routeVersLeBombardement('Bombarder le bouclier de '.$deux->nom);
         }
         return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::BOMBARDIER), 'Envoyer le Bombardier sur '.$deux->nom)), $deux);
     }
 
-    private static function routeVersLeBombardement(Planete $planete, string $consigne): array {
-        return array(self::niveau('carte', self::clesDeCarte($planete), $consigne), self::niveau('affichePlanete', Combat::ACTION_BOMBARDER, $consigne, null, $planete->id));
+    private static function routeVersLeBombardement(string $consigne): array {
+        return array(self::niveau('listeVaisseau', Combat::ACTION_BOMBARDER, $consigne));
     }
 
     private static function flotteDuTuto(Joueur $joueur): ?Flotte {
@@ -701,7 +706,7 @@ class Tuto {
         $deux = self::planeteDeux($joueur);
         $trois = self::planeteTrois($joueur);
         if(self::trajetEnCoursVers($joueur, $deux) || self::trajetEnCoursVers($joueur, $trois)){
-            return array();
+            return self::routeDuVoyage();
         }
         if(!self::restrictorSur($joueur, $deux)){
             return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$deux->nom)), $deux);
@@ -789,7 +794,7 @@ class Tuto {
             return self::routeDeDebarquement($cible);
         }
         if(self::trajetEnCoursVers($joueur, $cible)){
-            return array();
+            return self::routeDuVoyage();
         }
         $barges = self::barges($joueur);
         if(count($barges) === 0){

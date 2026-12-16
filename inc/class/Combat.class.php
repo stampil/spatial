@@ -20,6 +20,7 @@ class Combat {
     const RETRAITE_PERTES_POURCENT = 55;
     const ISSUE_VICTOIRE = 'victoire';
     const ISSUE_DEFAITE = 'defaite';
+    const PHASE_ASSAUT = 'Assaut';
     const ISSUE_RETRAITE = 'retraite';
     const ATTAQUANT = 'attaquant';
     const DEFENSEUR = 'defenseur';
@@ -121,7 +122,7 @@ class Combat {
             $detruits = count($coup['morts']);
             $morts = array_merge($morts, $coup['morts']);
             $pertes[$type] += $detruits;
-            self::noterFrappe($etapes, $nombres[$type], $type, $degats, $bouclier, $canon, $riposte, $detruits, $scripte, self::etat(self::seulementLourds($flotte)));
+            self::noterFrappe($etapes, $nombres[$type], $type, $degats, $bouclier, $canon, $riposte, $detruits, $scripte, self::etat(self::seulementLourds($flotte)), $pertes);
             $restant = $cible === self::BOUCLIER ? $bouclier : $canon;
             $bonus = $restant === 0 ? self::BONUS_PHASE_POURCENT : 0;
         }
@@ -240,8 +241,20 @@ class Combat {
         return $combat;
     }
 
+    // Troops carry no wounds between fights: every one shows a full bar until it falls.
+    private static function etatTroupes(int $nombre): array {
+        if($nombre === 0){
+            return array();
+        }
+        return array(Vaisseau::TROUPE => array('nombre' => $nombre, 'vie' => Vaisseau::vieMax(Vaisseau::TROUPE), 'maximum' => Vaisseau::vieMax(Vaisseau::TROUPE)));
+    }
+
     public static function defenseActive(Planete $planete): bool {
         return $planete->bouclier + $planete->canon > 0 || array_sum(self::defenseurs($planete)) > 0;
+    }
+
+    public static function debarquementPossible(Joueur $joueur, Planete $planete): bool {
+        return $planete->gouverneur !== $joueur->id && Vaisseau::troupesEnBarge($planete->id, $joueur->id) > 0 && !self::defenseActive($planete);
     }
 
     public static function defenseurs(Planete $planete): array {
@@ -327,6 +340,9 @@ class Combat {
             $attaque = max($attaque, $planete->troupes * $force + 1);
         }
         $conquete = false;
+        $garnisonInitiale = $planete->troupes;
+        $nomDefenseur = self::nomDefenseur($planete);
+        $campDefenseur = self::campDefenseur($planete);
         if($attaque > $planete->troupes * $force){
             $survivants = max(1, $troupes - $planete->troupes);
             if(!$planete->capturer($joueur, $survivants)){
@@ -345,11 +361,34 @@ class Combat {
             $garnison = $planete->troupes - $abattues;
         }
         Tools::addMessage($message);
+        $troupesRestantes = $conquete ? $survivants : 0;
+        $pertes = array(
+            self::ATTAQUANT => array(Vaisseau::TROUPE => $troupes - $troupesRestantes),
+            self::DEFENSEUR => array(Vaisseau::TROUPE => $garnisonInitiale - $garnison),
+        );
         $rapport = array(
             'titre' => 'Débarquement sur '.$planete->nom,
             'illustration' => self::ILLUSTRATION_TERRESTRE,
-            'barres' => array(array('cle' => 'troupes', 'nom' => 'Garnison', 'maximum' => $planete->troupes)),
-            'etapes' => array(array('texte' => $troupes.' '.__('troupe','troupes',$troupes).' d\'assaut : '.$attaque.' de force', 'valeurs' => array('troupes' => $garnison))),
+            'barres' => array(),
+            'combat' => array(
+                'gauche' => self::ATTAQUANT,
+                'camps' => array(
+                    self::ATTAQUANT => array('nom' => $joueur->nom, 'visuels' => array(Vaisseau::TROUPE => Vue::visuelVaisseau(Vaisseau::TROUPE, $joueur->id_camp))),
+                    self::DEFENSEUR => array('nom' => $nomDefenseur, 'visuels' => array(Vaisseau::TROUPE => Vue::visuelVaisseau(Vaisseau::TROUPE, $campDefenseur))),
+                ),
+                'initial' => array(self::ATTAQUANT => self::etatTroupes($troupes), self::DEFENSEUR => self::etatTroupes($garnisonInitiale)),
+                'issue' => array(
+                    self::ATTAQUANT => $conquete ? self::ISSUE_VICTOIRE : self::ISSUE_DEFAITE,
+                    self::DEFENSEUR => $conquete ? self::ISSUE_DEFAITE : self::ISSUE_VICTOIRE,
+                ),
+            ),
+            'etapes' => array(array(
+                'phase' => self::PHASE_ASSAUT,
+                'valeurs' => array(),
+                'etat' => array(self::ATTAQUANT => self::etatTroupes($troupesRestantes), self::DEFENSEUR => self::etatTroupes($garnison)),
+                'pertes' => $pertes,
+            )),
+            'pertes' => $pertes,
             'bilan' => $message,
         );
         if($conquete){
@@ -417,7 +456,7 @@ class Combat {
             elseif($degats[self::DEFENSEUR] > $degats[self::ATTAQUANT]){
                 $bonusDePhase[self::DEFENSEUR] = self::BONUS_PHASE_POURCENT;
             }
-            array_push($etapes, array('phase' => Vaisseau::CATALOGUE[$type]['nom'], 'texte' => Vaisseau::CATALOGUE[$type]['nom'], 'valeurs' => array(), 'etat' => $etat));
+            array_push($etapes, array('phase' => Vaisseau::CATALOGUE[$type]['nom'], 'texte' => Vaisseau::CATALOGUE[$type]['nom'], 'valeurs' => array(), 'etat' => $etat, 'pertes' => $pertes));
         }
 
         $forceAttaquant = self::forceTotale(self::compter($flottes[self::ATTAQUANT]));
@@ -698,7 +737,7 @@ class Combat {
         return $lourds;
     }
 
-    private static function noterFrappe(array &$etapes, int $nombre, string $type, int $degats, int $bouclier, int $canon, int $riposte, int $detruits, bool $scripte, array $etat): void {
+    private static function noterFrappe(array &$etapes, int $nombre, string $type, int $degats, int $bouclier, int $canon, int $riposte, int $detruits, bool $scripte, array $etat, array $pertes): void {
         $texte = $nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].' : '.$degats.' de dégâts';
         if($riposte > 0){
             $texte .= ' ; riposte du canon : '.$riposte.' de dégâts, '.($scripte ? 'aucun vaisseau détruit' : 'pertes : '.$detruits.' × '.Vaisseau::CATALOGUE[$type]['nom']);
@@ -708,6 +747,7 @@ class Combat {
             'texte' => $texte,
             'valeurs' => array(self::BOUCLIER => $bouclier, self::CANON => $canon),
             'etat' => array(self::ATTAQUANT => $etat),
+            'pertes' => array(self::ATTAQUANT => $pertes),
         ));
     }
 

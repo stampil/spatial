@@ -2,13 +2,17 @@
     'use strict';
 
     const DELAI_ETAPE = 1400;
+    // Each destroyed ship drains its bar, then leaves the count and joins the losses.
+    const DUREE_DESTRUCTION = 600;
+    const CLASSE_SANS_TRANSITION = 'vie__remplissage--immediat';
+    const VIE_PLEINE = 100;
     const POURCENT = 100;
     const GROUPE_MINIMUM = 2;
     const ESPACE_INSECABLE = '\u00A0';
     const ISSUES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite'};
     const TOUCHE_ECHAP = 'Escape';
     const CLASSE_PERDU = 'combat__groupe--perdu';
-    const TITRE_PERTES = 'Vaisseaux perdus';
+    const TITRE_PERTES = 'Pertes';
     let dialogues = [];
     const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -39,11 +43,23 @@
         return {noeud: groupe, vie: vie, remplissage: remplissage, compteur: compteur};
     }
 
+    function compter(groupe, nombre) {
+        groupe.compteur.textContent = nombre;
+        groupe.compteur.hidden = nombre < GROUPE_MINIMUM;
+    }
+
     function majGroupe(groupe, etat) {
         const part = (etat.vie / etat.maximum) * POURCENT;
         groupe.remplissage.style.width = part + '%';
-        groupe.compteur.textContent = etat.nombre;
-        groupe.compteur.hidden = etat.nombre < GROUPE_MINIMUM;
+        compter(groupe, etat.nombre);
+    }
+
+    function remplirSansTransition(groupe) {
+        groupe.remplissage.classList.add(CLASSE_SANS_TRANSITION);
+        groupe.remplissage.style.width = VIE_PLEINE + '%';
+        // Reading the layout applies the full bar now, before the transition is switched back on.
+        groupe.remplissage.getBoundingClientRect();
+        groupe.remplissage.classList.remove(CLASSE_SANS_TRANSITION);
     }
 
     function construireCombat(combat, conteneurBarres) {
@@ -101,6 +117,7 @@
         let termine = false;
         let demarre = false;
         let montrees = 0;
+        let pertesVivantes = null;
 
         rapport.barres.forEach((barre) => {
             const remplissage = creer('div', 'rapport__remplissage rapport__remplissage--' + barre.cle);
@@ -117,6 +134,13 @@
         });
         const vueCombat = rapport.combat ? construireCombat(rapport.combat, conteneurBarres) : {groupes: {}, noms: {}};
         const groupes = vueCombat.groupes;
+        const pertesVues = {};
+        Object.keys(groupes).forEach((camp) => {
+            pertesVues[camp] = {};
+            Object.keys(groupes[camp]).forEach((type) => {
+                pertesVues[camp][type] = 0;
+            });
+        });
 
         function majCamp(camp, etat) {
             Object.keys(groupes[camp]).forEach((type) => {
@@ -180,6 +204,103 @@
             bilan.before(bloc);
         }
 
+        function construirePertesVivantes() {
+            const bloc = creer('div', 'rapport__pertes');
+            bloc.appendChild(creer('h3', 'rapport__pertes-titre', TITRE_PERTES));
+            const grille = creer('div', 'combat');
+            const colonnes = {};
+            const camps = Object.keys(rapport.combat.camps);
+            const ordre = [rapport.combat.gauche].concat(camps.filter((camp) => camp !== rapport.combat.gauche));
+            ordre.forEach((camp, position) => {
+                if (position > 0) {
+                    grille.appendChild(creer('div', 'combat__separation'));
+                }
+                const colonne = creer('div', position > 0 ? 'combat__camp combat__camp--droite' : 'combat__camp');
+                colonne.appendChild(creer('p', 'combat__nom', rapport.combat.camps[camp].nom));
+                const vaisseaux = creer('div', 'combat__vaisseaux');
+                const aucune = creer('span', 'combat__aucune', 'Aucune perte');
+                vaisseaux.appendChild(aucune);
+                colonne.appendChild(vaisseaux);
+                grille.appendChild(colonne);
+                colonnes[camp] = {vaisseaux: vaisseaux, aucune: aucune, types: {}};
+            });
+            bloc.appendChild(grille);
+            bilan.before(bloc);
+            return {bloc: bloc, colonnes: colonnes};
+        }
+
+        function ajouterPerte(camp, type) {
+            const colonne = pertesVivantes.colonnes[camp];
+            colonne.aucune.remove();
+            if (!colonne.types[type]) {
+                const perte = creer('span', 'visuel-vaisseau combat__groupe ' + CLASSE_PERDU);
+                perte.appendChild(depuisHtml(rapport.combat.camps[camp].visuels[type]));
+                const compteur = creer('span', 'combat__compteur');
+                perte.appendChild(compteur);
+                colonne.vaisseaux.appendChild(perte);
+                colonne.types[type] = {compteur: compteur, nombre: 0};
+            }
+            colonne.types[type].nombre++;
+            colonne.types[type].compteur.textContent = colonne.types[type].nombre;
+        }
+
+        function attendre(duree) {
+            return new Promise((suite) => {
+                minuteurs.push(setTimeout(suite, duree));
+            });
+        }
+
+        async function animerGroupe(camp, type, etat, detruits) {
+            const groupe = groupes[camp][type];
+            let restants = Number(groupe.compteur.textContent);
+            for (let destruction = 0; destruction < detruits; destruction++) {
+                groupe.remplissage.style.width = '0%';
+                await attendre(DUREE_DESTRUCTION);
+                restants--;
+                compter(groupe, restants);
+                ajouterPerte(camp, type);
+                if (restants > 0) {
+                    remplirSansTransition(groupe);
+                }
+            }
+            if (etat === undefined) {
+                groupe.noeud.remove();
+                delete groupes[camp][type];
+                return;
+            }
+            majGroupe(groupe, etat);
+        }
+
+        function animerEtape(etape) {
+            journal.replaceChildren(creer('li', 'rapport__phase', etape.phase));
+            montrees++;
+            Object.keys(etape.valeurs).forEach((cle) => {
+                appliquer(cle, etape.valeurs[cle]);
+            });
+            const animations = [];
+            Object.keys(etape.etat).forEach((camp) => {
+                Object.keys(groupes[camp]).forEach((type) => {
+                    const detruits = etape.pertes[camp][type] - pertesVues[camp][type];
+                    pertesVues[camp][type] = etape.pertes[camp][type];
+                    animations.push(animerGroupe(camp, type, etape.etat[camp][type], detruits));
+                });
+            });
+            return Promise.all(animations);
+        }
+
+        async function derouler() {
+            for (const etape of rapport.etapes) {
+                await attendre(DELAI_ETAPE);
+                if (rapport.combat) {
+                    await animerEtape(etape);
+                } else {
+                    montrerEtape(etape);
+                }
+            }
+            await attendre(DELAI_ETAPE);
+            conclure();
+        }
+
         function appliquer(cle, valeur) {
             const barre = barres[cle];
             const part = barre.maximum === 0 ? 0 : (valeur / barre.maximum) * POURCENT;
@@ -214,6 +335,13 @@
                 montrerEtape(rapport.etapes[montrees]);
             }
             if (rapport.combat) {
+                const derniere = rapport.etapes[rapport.etapes.length - 1];
+                Object.keys(derniere.etat).forEach((camp) => {
+                    majCamp(camp, derniere.etat[camp]);
+                });
+                if (pertesVivantes) {
+                    pertesVivantes.bloc.remove();
+                }
                 journal.hidden = true;
                 montrerIssues();
                 montrerPertes();
@@ -251,10 +379,10 @@
                 conclure();
                 return;
             }
-            rapport.etapes.forEach((etape, position) => {
-                minuteurs.push(setTimeout(() => montrerEtape(etape), DELAI_ETAPE * (position + 1)));
-            });
-            minuteurs.push(setTimeout(conclure, DELAI_ETAPE * (rapport.etapes.length + 1)));
+            if (rapport.combat) {
+                pertesVivantes = construirePertesVivantes();
+            }
+            derouler();
         }
 
         function surTouche(evenement) {

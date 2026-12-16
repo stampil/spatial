@@ -130,6 +130,7 @@ $(function(){
     var POURCENT = 100;
     var SELECTEURS_REMPLACES = ['main.md3-page', '.hud'];
     var SELECTEUR_RAPPORT = '.md3-dialog';
+    var ID_CARTE = 'carte';
     var derniereMiseAJour = 0;
     var rafraichissementEnCours = null;
 
@@ -217,6 +218,11 @@ $(function(){
     });
 
     function appliquerPage(html) {
+        // The map draws itself once from its data: swapping its page in would leave it blank.
+        if (document.getElementById(ID_CARTE)) {
+            location.reload();
+            return;
+        }
         var page = new DOMParser().parseFromString(html, 'text/html');
         SELECTEURS_REMPLACES.forEach(function(selecteur) {
             var ancien = document.querySelector(selecteur);

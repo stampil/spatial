@@ -1,6 +1,7 @@
 <h1 class="titre-vue"><?= Icone::html('fusee') ?>Flottes</h1>
 <?php
 $posees = Vaisseau::posees($Joueur->id);
+$degatsMaximaux = Vaisseau::degatsMaximaux($Joueur->id);
 $enRoute = Vaisseau::enRoute($Joueur->id);
 $flottes = Flotte::liste($Joueur->id);
 $gouvernees = Planete::listeGouvernees($Joueur->id);
@@ -27,6 +28,22 @@ foreach($flottes as $ligne){
     <div data-bloc>
         <div class="actions-icones actions-icones--flotte">
             <?= Vue::lienTexte('?p=carte&ordre='.$planete->id.'&flotte='.$flotte->id, 'voyager', 'Voyager', '', ' data-tuto="voyager-flotte"') ?>
+            <?php if(Combat::raisonPasDeBombardement($Joueur, $planete) === null){ ?>
+            <form method="POST" action="?p=combattre">
+                <input type="hidden" name="planete" value="<?= $planete->id ?>" />
+                <input type="hidden" name="action" value="<?= Combat::ACTION_BOMBARDER ?>" />
+                <?= csrfField() ?>
+                <?= Vue::boutonTexte('bombardier', 'Bombarder', '', ' data-tuto="'.Combat::ACTION_BOMBARDER.'"') ?>
+            </form>
+            <?php } ?>
+            <?php if(Combat::debarquementPossible($Joueur, $planete)){ ?>
+            <form method="POST" action="?p=combattre">
+                <input type="hidden" name="planete" value="<?= $planete->id ?>" />
+                <input type="hidden" name="action" value="<?= Combat::ACTION_DEBARQUER ?>" />
+                <?= csrfField() ?>
+                <?= Vue::boutonTexte('debarquement', 'Débarquer', '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
+            </form>
+            <?php } ?>
             <details class="menu-plus">
                 <summary class="md3-button md3-button--tonal"><?= Icone::html('menu') ?><span>Plus</span></summary>
                 <div class="menu-plus__liste" role="menu">
@@ -149,11 +166,12 @@ foreach(array_keys($posees) as $planeteId){
     <?php foreach($nommesPlanete as $vaisseau){ $avecVoyage = true; $avecCase = $creationPossible; require 'inc/vaisseauNomme.php'; } ?>
     </div>
     <?php foreach($types as $type => $nombre){ if(Vaisseau::estNomme($type) || $type === Vaisseau::TROUPE){ continue; } ?>
+    <?php $visuelPile = Vue::visuelVaisseau($type, $Joueur->id_camp, array('vie' => Vaisseau::vieMax($type) - $degatsMaximaux[$planete->id][$type], 'maximum' => Vaisseau::vieMax($type)), $nombre); ?>
     <div class="hors-creation" data-bloc>
+    <?php if($type === Vaisseau::RECONNAISSANCE){ ?>
     <div class="ligne-jeu">
-        <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?> × <?= $nombre ?></span>
+        <span class="ligne-jeu__info"><?= $visuelPile ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?></span>
         <div class="actions-icones">
-            <?php if($type === Vaisseau::RECONNAISSANCE){ ?>
             <form method="POST" action="?p=deplacer">
                 <input type="hidden" name="depart" value="<?= $planete->id ?>" />
                 <input type="hidden" name="destination" value="<?= Vaisseau::DESTINATION_EXPLORATION ?>" />
@@ -162,26 +180,23 @@ foreach(array_keys($posees) as $planeteId){
                 <?= Vue::boutonIcone('chercher', 'Chercher', false, 'md3-button--tonal', ' data-tuto="chercher"') ?>
             </form>
             <?= Vue::lienIcone('?p=carte&ordre='.$planete->id.'&type='.$type, 'reconnaitre', 'Reconnaître', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER.$type.'"') ?>
-            <?php } else { ?>
-            <?= Vue::basculeIcone('voyager', 'voyager', 'Voyager', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER.$type.'"') ?>
-            <?php } ?>
         </div>
     </div>
-    <?php if($type !== Vaisseau::RECONNAISSANCE){ $minimumVoyage = min($nombre, Tuto::voyageImpose($Joueur, $type) ?? 1); ?>
-    <div class="panneau-action" data-panneau="voyager" hidden>
-        <form class="systeme-details__corps" method="GET" action="index.php">
-            <input type="hidden" name="p" value="carte" />
-            <input type="hidden" name="ordre" value="<?= $planete->id ?>" />
-            <input type="hidden" name="type" value="<?= $type ?>" />
-            <div class="ligne-jeu">
-                <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?></span>
-                <?= Vue::curseur('nombre', $minimumVoyage, $nombre, $minimumVoyage, 'Nombre à faire voyager : '.Vaisseau::CATALOGUE[$type]['nom']) ?>
-            </div>
-            <div class="ligne-jeu">
-                <?= Vue::boutonIcone('voyager', 'Choisir la destination', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_VOYAGER_VALIDER.$type.'"') ?>
-            </div>
-        </form>
-    </div>
+    <?php } else { $minimumVoyage = min($nombre, Tuto::voyageImpose($Joueur, $type) ?? 1); ?>
+    <form class="ligne-jeu" method="GET" action="index.php">
+        <input type="hidden" name="p" value="carte" />
+        <input type="hidden" name="ordre" value="<?= $planete->id ?>" />
+        <input type="hidden" name="type" value="<?= $type ?>" />
+        <span class="ligne-jeu__info"><?= $visuelPile ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?></span>
+        <?php if($minimumVoyage < $nombre){ ?>
+        <?= Vue::curseur('nombre', $minimumVoyage, $nombre, $minimumVoyage, 'Nombre à faire voyager : '.Vaisseau::CATALOGUE[$type]['nom']) ?>
+        <?php } else { ?>
+        <input type="hidden" name="nombre" value="<?= $nombre ?>" />
+        <?php } ?>
+        <div class="actions-icones">
+            <?= Vue::boutonIcone('voyager', 'Voyager', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER_VALIDER.$type.' '.Tuto::CLE_VOYAGER.$type.'"') ?>
+        </div>
+    </form>
     <?php } ?>
     </div>
     <?php } ?>

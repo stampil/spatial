@@ -184,6 +184,15 @@ class Vaisseau {
         return (int) MyPDO::getInstance()->query($query,$joueurId)[0]->nombre;
     }
 
+    public static function degatsMaximaux(int $joueurId): array {
+        $query = "SELECT id_planete, type, MAX(degats) AS degats FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL GROUP BY id_planete, type";
+        $degats = array();
+        foreach(MyPDO::getInstance()->query($query,$joueurId) as $ligne){
+            $degats[$ligne->id_planete][$ligne->type] = (int) $ligne->degats;
+        }
+        return $degats;
+    }
+
     public static function posees(int $joueurId): array {
         $query = "SELECT id_planete, type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL GROUP BY id_planete, type ORDER BY id_planete";
         $posees = array();

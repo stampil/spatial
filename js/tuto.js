@@ -14,9 +14,10 @@
     const DECALAGE_LATERAL = 8;
     const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, [data-tuto-decocher], #carte-retour, .rapport__resoudre, .rapport__fermer';
     const SELECTEUR_RAPPORT = '.md3-dialog';
-    // While a report plays, its own controls come first: the next step waits behind it.
+    // While a report or a notice is open, the next step waits behind it.
     const SELECTEUR_BOUTONS_RAPPORT = '.rapport__resoudre, .rapport__fermer';
     const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
+    const SELECTEUR_FENETRE_OUVERTE = 'dialog.popin[open]';
     const ATTRIBUT_A_DECOCHER = 'data-tuto-decocher';
     const ATTRIBUT_DEPLIE = 'aria-expanded';
     const DEPLIE = 'true';
@@ -310,7 +311,10 @@
         const icones = iconesAMontrer();
         const bulleDeLaPage = document.querySelector('main.md3-page .' + CLASSE_BULLE);
         const rapport = [].slice.call(document.querySelectorAll(SELECTEUR_RAPPORT)).find((noeud) => !noeud.hidden);
-        if (rapport) {
+        if (document.querySelector(SELECTEUR_FENETRE_OUVERTE)) {
+            cible = null;
+            bulle = null;
+        } else if (rapport) {
             cible = [].slice.call(rapport.querySelectorAll(SELECTEUR_BOUTONS_RAPPORT)).find(visible) || null;
             bulle = null;
         } else if (indiceIcone < icones.length) {
@@ -382,7 +386,7 @@
                     reevaluer();
                 }
             });
-            observateur.observe(page, {attributes: true, attributeFilter: ['hidden', 'class', 'disabled'], subtree: true});
+            observateur.observe(page, {attributes: true, attributeFilter: ['hidden', 'class', 'disabled', 'open'], subtree: true});
         }
     }
 

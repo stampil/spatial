@@ -20,6 +20,8 @@ class Vue {
     const EN_PAUSE = 'En pause';
     const CADRE_BANDEAU = 'cadre-datapad';
     const CURSEUR_ID_CRANS = 'curseur-crans-';
+    // Like the combat report, a lone ship shows no count on its picture.
+    const PILE_MINIMUM = 2;
     const EMBLEMES = array(
         Camp::EMPIRE => '<polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><polygon points="24,13 34,29 14,29" fill="currentColor"/>',
         Camp::PIRATES => '<circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 14L34 34M34 14L14 34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
@@ -41,11 +43,12 @@ class Vue {
         return Icone::html($iconeSecours);
     }
 
-    public static function visuelVaisseau(string $type, ?int $idCamp, ?array $vie = null): string {
+    public static function visuelVaisseau(string $type, ?int $idCamp, ?array $vie = null, int $nombre = 1): string {
         if($vie === null){
             return self::imageVaisseau($type, $idCamp);
         }
-        return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).self::imageVaisseau($type, $idCamp).'</span>';
+        $compteur = $nombre >= self::PILE_MINIMUM ? '<span class="combat__compteur">'.$nombre.'</span>' : '';
+        return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).self::imageVaisseau($type, $idCamp).$compteur.'</span>';
     }
 
     private static function imageVaisseau(string $type, ?int $idCamp): string {
@@ -239,6 +242,10 @@ class Vue {
 
     public static function lienTexte(string $adresse, string $icone, string $libelle, string $classes = '', string $attributs = ''): string {
         return '<a class="md3-button'.($classes === '' ? '' : ' '.$classes).'" href="'.htmlspecialchars($adresse).'"'.$attributs.'>'.Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span></a>';
+    }
+
+    public static function boutonTexte(string $icone, string $libelle, string $classes = '', string $attributs = ''): string {
+        return '<button type="submit" class="md3-button'.($classes === '' ? '' : ' '.$classes).'"'.$attributs.'>'.Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span></button>';
     }
 
     public static function entreeMenu(string $type, string $icone, string $libelle, string $attributs = ''): string {

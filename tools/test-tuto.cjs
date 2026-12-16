@@ -15,6 +15,8 @@ const ATTENTE_FLECHE_MS = 1500;
 const ATTENTE_STABLE_MS = 400;
 const ATTENTE_DEFILEMENT_MS = 800;
 const CONTEXTE_DETRUIT = 'Execution context was destroyed';
+// The map reloads itself when ships arrive: a navigation started at that moment is aborted.
+const NAVIGATION_INTERROMPUE = 'ERR_ABORTED';
 const DUREE_MESSAGE_MS = 8000;
 const MOT_DE_PASSE = 'secret1';
 const NOM_RENOMMAGE = 'Robotia';
@@ -153,6 +155,20 @@ async function lireLaPage(page, lecture, argument) {
             return await page.evaluate(lecture, argument);
         } catch (erreur) {
             if (!erreur.message.includes(CONTEXTE_DETRUIT)) {
+                throw erreur;
+            }
+            await stabiliser(page);
+        }
+    }
+}
+
+async function allerA(page, adresse) {
+    for (;;) {
+        try {
+            await page.goto(adresse);
+            return;
+        } catch (erreur) {
+            if (!erreur.message.includes(NAVIGATION_INTERROMPUE)) {
                 throw erreur;
             }
             await stabiliser(page);
@@ -380,7 +396,7 @@ async function main() {
                 break;
             }
             avancerLeTemps(idJoueur);
-            await page.goto(base + '?p=tableauBord');
+            await allerA(page, base + '?p=tableauBord');
             await stabiliser(page);
             continue;
         }

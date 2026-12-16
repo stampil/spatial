@@ -27,6 +27,7 @@ class Carte {
             'enRoute' => $enRoute,
             'autresTrajets' => self::autresTrajets($joueur, $systemes),
             'enRouteLibelle' => count($enRoute).' '.__('deplacement','deplacements',count($enRoute)),
+            'suivreLesVoyages' => $joueur->enTuto(),
         );
         $debarquables = self::debarquables($joueur);
         foreach($systemes as $systeme){
