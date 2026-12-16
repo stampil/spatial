@@ -151,8 +151,12 @@ class Tuto {
         $attributs = $icones.(isset(MENU_PLAYER[$route[0]['page']]) ? ' data-tuto-menu="'.$route[0]['page'].'"' : '');
         foreach(array_reverse($route) as $niveau){
             if($niveau['page'] === $page && self::surLaBonneFiche($niveau)){
+                // Standing where the tutorial waits leaves nothing to point at, not even the menu.
+                if($niveau['cle'] === null){
+                    return $icones;
+                }
                 $requis = $niveau['requis'] === null ? '' : ' data-tuto-requis="'.$niveau['requis'].'"';
-                return $attributs.($niveau['cle'] === null ? '' : ' data-tuto-cible="'.$niveau['cle'].'"').$requis;
+                return $attributs.' data-tuto-cible="'.$niveau['cle'].'"'.$requis;
             }
         }
         return $attributs;
@@ -565,7 +569,7 @@ class Tuto {
         if(!self::possedePerso($joueur, $role)){
             return self::routeVersPlanete($mere, self::CLE_RECRUTER.$role, 'Recruter 1 × '.Perso::ROLES[$role]['nom']);
         }
-        $espion = MyPDO::getInstance()->query("SELECT id, embarque, arrivee, sur_planete FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL ORDER BY id LIMIT 1",$joueur->id,$role)[0] ?? null;
+        $espion = MyPDO::getInstance()->query("SELECT id, embarque, arrivee, sur_planete, action_diplomatie FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL ORDER BY id LIMIT 1",$joueur->id,$role)[0] ?? null;
         $versLaFiche = array(self::niveau('listePerso', self::CLE_PERSO.$role));
         if($espion === null){
             return $versLaFiche;
@@ -576,6 +580,10 @@ class Tuto {
         }
         if($espion->arrivee !== null){
             return array();
+        }
+        // A mission under way waits on the specialist's sheet, where its story scrolls.
+        if($espion->action_diplomatie !== null){
+            return array_merge($versLaFiche, array(self::niveau('affichePerso', null, null, null, (int) $espion->id)));
         }
         if($deux !== null && (int) $espion->sur_planete === $deux->id){
             return array_merge($versLaFiche, array(self::niveau('affichePerso', $cleAction, $consigneAction, null, (int) $espion->id)));

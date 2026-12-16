@@ -129,6 +129,59 @@
         return {texte: demarche(nom), revers: false};
     }
 
+    const PARTS_MISSION = {reussie: {revers: 0.1}, ratee: {revers: 0.6}};
+    const DEMARCHES_MISSION = {
+        assassinat: [
+            'repère les habitudes de sa cible', 'soudoie un garde du palais', 'se fait passer pour un livreur',
+            'étudie les plans des égouts', 'loue une chambre face à la résidence', 'graisse la patte d\'un domestique',
+            'attend dans l\'ombre d\'une ruelle', 'affûte sa lame', 'suit l\'escorte à bonne distance',
+            'repère une faille dans la ronde des gardes', 'prépare un poison à effet lent', 'se glisse dans la foule',
+            'vole un uniforme de la garde', 'mémorise les visages de l\'escorte',
+        ],
+        sabotage: [
+            'repère les conduites d\'énergie', 'se fait embaucher comme technicien', 'vole un badge d\'accès',
+            'pose une charge sur un pylône', 'trafique les relais de puissance', 'coupe une alimentation de secours',
+            'étudie les plans de la centrale', 'corrompt un ingénieur', 'cache des explosifs dans une caisse d\'outils',
+            'règle la minuterie de la charge', 'desserre les boulons d\'un générateur', 'brouille les capteurs de sécurité',
+            'remplace un fusible par une pièce piégée', 'repère les horaires de maintenance',
+        ],
+    };
+    const LIEUX_MISSION = [
+        'dans les bas quartiers', 'près du palais', 'sous une pluie acide', 'à la tombée de la nuit', 'dans les égouts',
+        'au marché couvert', 'sur les toits', 'au spatioport', 'dans un entrepôt désert', 'derrière la centrale',
+        'au milieu d\'une foule en fête', 'pendant le changement de garde',
+    ];
+    const REVERS_MISSION = {
+        assassinat: [
+            'Une patrouille contrôle les papiers {de_nom}.', 'Un garde remarque {nom} et donne l\'alerte.',
+            'La cible change d\'itinéraire au dernier moment.', 'Un informateur vend {nom} à la milice.',
+            'L\'escorte est doublée cette nuit.', 'Un chien flaire {nom} dans la ruelle.', 'La milice boucle le quartier.',
+            'Un complice {de_nom} prend peur et disparaît.', 'La cible annule toutes ses sorties.',
+        ],
+        sabotage: [
+            'Une ronde de sécurité oblige {nom} à décrocher.', 'Un capteur de mouvement repère {nom}.',
+            'Le badge {de_nom} est désactivé.', 'Les plans {de_nom} se révèlent faux.',
+            'Une équipe de maintenance arrive plus tôt que prévu.', 'Un chien de garde flaire {nom}.',
+            'La charge {de_nom} prend l\'humidité.', 'Les accès sont verrouillés pour la nuit.',
+            'Un ingénieur soupçonne {nom} et prévient la sécurité.',
+        ],
+    };
+
+    function phraseMission(recit) {
+        const nature = recit.dataset.recitMission;
+        const nom = recit.dataset.recitNom;
+        const parts = recit.hasAttribute(ATTRIBUT_REUSSITE) ? PARTS_MISSION.reussie : PARTS_MISSION.ratee;
+        if (Math.random() < parts.revers) {
+            return {texte: remplir(auHasard(REVERS_MISSION[nature]), nom), revers: true};
+        }
+        return {texte: nom + ' ' + auHasard(DEMARCHES_MISSION[nature]) + ' ' + auHasard(LIEUX_MISSION) + '.', revers: false};
+    }
+
+    window.Recit.demarrer(
+        '[data-recit-mission]',
+        phraseMission,
+        (recit) => recit.hasAttribute(ATTRIBUT_REUSSITE)
+    );
     window.Recit.demarrer(
         '[data-recit-diplomatie]',
         (recit) => phrase(recit.dataset.recitDiplomatie, recit.hasAttribute(ATTRIBUT_REUSSITE)),

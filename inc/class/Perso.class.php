@@ -10,6 +10,28 @@ class Perso {
     const ACTION_CONQUETE = 1;
     const ACTION_APAISER = 2;
     const ACTION_SABOTAGE_BOUCLIER = 3;
+    const ACTION_ASSASSINAT = 4;
+    const ACTION_ASSASSINAT_GOUVERNEUR = 5;
+    const ACTION_SABOTAGE = 6;
+    const MISSION_SECONDS = self::DIPLOMATIE_SECONDS;
+    // A perso with no star in the skill still finishes, as slowly as a single half-star allows.
+    const DEMI_ETOILES_MINIMUM = 1;
+    const RECIT_ASSASSINAT = 'assassinat';
+    const RECIT_SABOTAGE = 'sabotage';
+    const RECITS_MISSION = array(
+        self::ACTION_ASSASSINAT => self::RECIT_ASSASSINAT,
+        self::ACTION_ASSASSINAT_GOUVERNEUR => self::RECIT_ASSASSINAT,
+        self::ACTION_SABOTAGE => self::RECIT_SABOTAGE,
+        self::ACTION_SABOTAGE_BOUCLIER => self::RECIT_SABOTAGE,
+    );
+    const LIBELLES_FIN_ACTION = array(
+        self::ACTION_CONQUETE => 'Fin de la diplomatie',
+        self::ACTION_APAISER => 'Fin de la diplomatie',
+        self::ACTION_SABOTAGE_BOUCLIER => 'Fin du sabotage du bouclier',
+        self::ACTION_ASSASSINAT => 'Fin de l\'assassinat',
+        self::ACTION_ASSASSINAT_GOUVERNEUR => 'Fin de l\'assassinat',
+        self::ACTION_SABOTAGE => 'Fin du sabotage',
+    );
     const SABOTAGE_BOUCLIER_SECONDS = 3600;
     const SABOTAGE_BOUCLIER_MALUS_POURCENT = 30;
     const SABOTAGE_BOUCLIER_PART_POURCENT = 10;
@@ -95,6 +117,8 @@ class Perso {
     public ?string $fin_mort;
     public ?int $action_diplomatie;
     public bool $diplomatie_reussie;
+    public ?int $mission_cible;
+    public ?string $mission_batiment;
     public string $role;
     public bool $embarque;
     public ?int $id_destination;
@@ -198,6 +222,8 @@ class Perso {
         $this->fin_mort = $ret[0]->fin_mort;
         $this->action_diplomatie = $ret[0]->action_diplomatie;
         $this->diplomatie_reussie = (bool) $ret[0]->diplomatie_reussie;
+        $this->mission_cible = $ret[0]->mission_cible;
+        $this->mission_batiment = $ret[0]->mission_batiment;
         $this->role = $ret[0]->role;
         $this->embarque = (bool) $ret[0]->embarque;
         $this->id_destination = $ret[0]->id_destination;
@@ -288,17 +314,26 @@ class Perso {
         if($cible->fin_mort !== null){
             return 'La cible est déjà morte.';
         }
-        if(!$this->reussit($this->chanceAssassinat($cible))){
+        return $this->lancerMission(self::ACTION_ASSASSINAT, self::ROLE_ASSASSIN, $this->reussit($this->chanceAssassinat($cible)), $cible->id, null, 'part assassiner '.$cible->nom);
+    }
+
+    private function terminerAssassinat(): void {
+        if(!$this->diplomatie_reussie){
             $this->fail();
-            return null;
+            return;
+        }
+        $cible = new Perso($this->mission_cible);
+        if($cible->sur_planete->id !== $this->sur_planete->id || $cible->arrivee !== null){
+            Tools::addMessage($cible->nom.' a quitté '.$this->sur_planete->nom.' : l\'assassinat est annulé.');
+            return;
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0 WHERE id=? AND fin_mort IS NULL";
         $this->bdd->query($query,Tools::nowPlus(self::dureeRetour()),$cible->id);
         if($this->bdd->lastRowCount !== 1){
-            return 'La cible a été tuée entre-temps.';
+            Tools::addMessage($cible->nom.' a été tué entre-temps.');
+            return;
         }
         Tools::addMessage($this->nom.' a assassiné '.$cible->nom.' de '.$cible->joueur->nom.'.');
-        return null;
     }
 
     public function chanceAssassinatGouverneur(Planete $planete): int {
@@ -315,16 +350,37 @@ class Perso {
         if($planete->pnj_endurance === null){
             return "Cette planète n'a pas de gouverneur.";
         }
-        if(!$this->reussit($this->chanceAssassinatGouverneur($planete))){
+        return $this->lancerMission(self::ACTION_ASSASSINAT_GOUVERNEUR, self::ROLE_ASSASSIN, $this->reussit($this->chanceAssassinatGouverneur($planete)), null, null, 'part assassiner le gouverneur de '.$planete->nom);
+    }
+
+    private function terminerAssassinatGouverneur(): void {
+        if(!$this->diplomatie_reussie){
             $this->fail();
-            return null;
+            return;
         }
+        $planete = $this->sur_planete;
         $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "planete SET pnj_endurance=NULL WHERE id=? AND pnj_endurance IS NOT NULL",$planete->id);
         if($this->bdd->lastRowCount !== 1){
-            return 'Le gouverneur a été éliminé entre-temps.';
+            Tools::addMessage('Le gouverneur de '.$planete->nom.' a été éliminé entre-temps.');
+            return;
         }
         Tools::addMessage($this->nom.' a assassiné le gouverneur de '.$planete->nom.' : la planète n\'a plus de gouverneur.');
+    }
+
+    // The outcome is drawn at launch so that the story told during the wait leads to it.
+    private function lancerMission(int $action, string $specialite, bool $reussie, ?int $cible, ?string $batiment, string $depart): ?string {
+        $duree = $this->dureeSelonEtoiles(self::MISSION_SECONDS, self::CARACTERISTIQUE_FORCE, $specialite);
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=?, fin_diplomatie=?, diplomatie_reussie=?, mission_cible=?, mission_batiment=? WHERE id=? AND action_diplomatie IS NULL";
+        $this->bdd->query($query,$action,Tools::nowPlus($duree),(int) $reussie,$cible,$batiment,$this->id);
+        if($this->bdd->lastRowCount !== 1){
+            return 'Ce perso est déjà occupé.';
+        }
+        Tools::addMessage($this->nom.' '.$depart.' : '.Tools::dureeLisible($duree).'.');
         return null;
+    }
+
+    private function dureeSelonEtoiles(int $secondes, string $caracteristique, string $specialite): int {
+        return dureeDuJeu(intdiv($secondes * self::DEMIS_PAR_ETOILE, max(self::DEMI_ETOILES_MINIMUM, $this->etoiles($caracteristique, $specialite))));
     }
 
     private function chanceMission(Planete $planete, string $role): int {
@@ -453,8 +509,8 @@ class Perso {
         if($planete->bouclier === 0){
             return "Cette planète n'a plus de bouclier.";
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=?, fin_diplomatie=? WHERE id=? AND action_diplomatie IS NULL";
-        $this->bdd->query($query,self::ACTION_SABOTAGE_BOUCLIER,Tools::nowPlus(self::dureeSabotageBouclier()),$this->id);
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=?, fin_diplomatie=?, diplomatie_reussie=? WHERE id=? AND action_diplomatie IS NULL";
+        $this->bdd->query($query,self::ACTION_SABOTAGE_BOUCLIER,Tools::nowPlus(self::dureeSabotageBouclier()),(int) $this->reussit($this->chanceSabotageBouclier($planete)),$this->id);
         if($this->bdd->lastRowCount !== 1){
             return 'Ce perso est déjà occupé.';
         }
@@ -464,7 +520,7 @@ class Perso {
 
     private function terminerSabotageBouclier(): void {
         $planete = new Planete($this->sur_planete->id);
-        if(!$this->reussit($this->chanceSabotageBouclier($planete))){
+        if(!$this->diplomatie_reussie){
             $this->fail();
             return;
         }
@@ -489,17 +545,23 @@ class Perso {
         if($planete->nombre($batiment) < 1){
             return "Ce bâtiment n'existe pas sur cette planète.";
         }
-        if(!$this->reussit($this->chanceSabotage($planete))){
+        return $this->lancerMission(self::ACTION_SABOTAGE, self::ROLE_SABOTEUR, $this->reussit($this->chanceSabotage($planete)), null, $batiment, 'part saboter : '.Batiment::CATALOGUE[$batiment]['nom']);
+    }
+
+    private function terminerSabotage(): void {
+        if(!$this->diplomatie_reussie){
             $this->fail();
-            return null;
+            return;
         }
+        $planete = $this->sur_planete;
+        $batiment = $this->mission_batiment;
         $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "planete SET $batiment=$batiment-1 WHERE id=? AND $batiment>0",$planete->id);
         if($this->bdd->lastRowCount !== 1){
-            return 'Le bâtiment a été détruit entre-temps.';
+            Tools::addMessage(Batiment::CATALOGUE[$batiment]['nom'].' a été détruit entre-temps sur '.$planete->nom.'.');
+            return;
         }
         $illustration = $batiment === Batiment::CANON_ORBITAL ? self::ILLUSTRATION_SABOTAGE_CANON : self::ILLUSTRATION_SABOTAGE;
         Tools::addInfo('Sabotage réussi', $this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nom.'.', $illustration, $this->joueur->id_camp);
-        return null;
     }
 
     private function reussit(int $chance): bool {
@@ -590,7 +652,7 @@ class Perso {
     }
 
     public function dureeDiplomatie(): int {
-        return dureeDuJeu(intdiv(self::DIPLOMATIE_SECONDS * self::DEMIS_PAR_ETOILE, $this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE)));
+        return $this->dureeSelonEtoiles(self::DIPLOMATIE_SECONDS, self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE);
     }
 
     public static function dureeRetour(): int {
@@ -706,7 +768,7 @@ class Perso {
 
     private function finishDiplomatie(Joueur $joueur): void {
         $action = $this->action_diplomatie;
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=NULL, fin_diplomatie=NULL WHERE id=? AND action_diplomatie IS NOT NULL";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=NULL, fin_diplomatie=NULL, mission_cible=NULL, mission_batiment=NULL WHERE id=? AND action_diplomatie IS NOT NULL";
         $this->bdd->query($query,$this->id);
         if($this->bdd->lastRowCount !== 1){
             return;
@@ -714,6 +776,18 @@ class Perso {
         $planete = $this->sur_planete;
         if($action === self::ACTION_SABOTAGE_BOUCLIER){
             $this->terminerSabotageBouclier();
+            return;
+        }
+        if($action === self::ACTION_ASSASSINAT){
+            $this->terminerAssassinat();
+            return;
+        }
+        if($action === self::ACTION_ASSASSINAT_GOUVERNEUR){
+            $this->terminerAssassinatGouverneur();
+            return;
+        }
+        if($action === self::ACTION_SABOTAGE){
+            $this->terminerSabotage();
             return;
         }
         if($action === self::ACTION_APAISER){

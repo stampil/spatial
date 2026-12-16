@@ -55,8 +55,10 @@ elseif($o->embarque){
 }
 elseif($o->action_diplomatie !== null){
 ?>
-<p><?= $o->action_diplomatie === Perso::ACTION_SABOTAGE_BOUCLIER ? 'Fin du sabotage du bouclier' : 'Fin de la diplomatie' ?> : <span data-countdown="<?= htmlspecialchars($o->fin_diplomatie) ?>"></span></p>
-<?php if($o->action_diplomatie !== Perso::ACTION_SABOTAGE_BOUCLIER){ ?>
+<p><?= Perso::LIBELLES_FIN_ACTION[$o->action_diplomatie] ?> : <span data-countdown="<?= htmlspecialchars($o->fin_diplomatie) ?>"></span></p>
+<?php if(isset(Perso::RECITS_MISSION[$o->action_diplomatie])){ ?>
+<p class="recit" data-recit-mission="<?= Perso::RECITS_MISSION[$o->action_diplomatie] ?>" data-recit-nom="<?= htmlspecialchars($o->nom) ?>"<?= $o->diplomatie_reussie ? ' data-recit-reussi' : '' ?> aria-hidden="true"></p>
+<?php } else { ?>
 <p class="recit" data-recit-diplomatie="<?= htmlspecialchars($o->nom) ?>"<?= $o->diplomatie_reussie ? ' data-recit-reussi' : '' ?> aria-hidden="true"></p>
 <?php } ?>
 <?php

@@ -17,6 +17,7 @@ const ATTENTE_DEFILEMENT_MS = 800;
 const CONTEXTE_DETRUIT = 'Execution context was destroyed';
 // The map reloads itself when ships arrive: a navigation started at that moment is aborted.
 const NAVIGATION_INTERROMPUE = 'ERR_ABORTED';
+const ERREUR_DELAI = 'TimeoutError';
 const DUREE_MESSAGE_MS = 8000;
 const MOT_DE_PASSE = 'secret1';
 const NOM_RENOMMAGE = 'Robotia';
@@ -290,6 +291,24 @@ async function lireBulle(page) {
 
 async function agir(page, fleche) {
     const cible = page.locator('[data-robot-cible="1"]').first();
+    try {
+        await agirSurLaCible(cible, fleche);
+    } catch (erreur) {
+        // An order sent from the map reloads it: a target marked just before that reload is gone, the page moved on.
+        if (erreur.name !== ERREUR_DELAI || await cible.count() > 0) {
+            throw erreur;
+        }
+    }
+    await lireLaPage(page, () => {
+        const marque = document.querySelector('[data-robot-cible]');
+        if (marque) {
+            marque.removeAttribute('data-robot-cible');
+        }
+    });
+    await stabiliser(page);
+}
+
+async function agirSurLaCible(cible, fleche) {
     if (fleche.nombre) {
         const valeur = fleche.requis === null ? fleche.maximum : Math.min(fleche.requis, fleche.maximum);
         await cible.fill(String(valeur));
@@ -307,13 +326,6 @@ async function agir(page, fleche) {
         }
         await cible.click();
     }
-    await lireLaPage(page, () => {
-        const marque = document.querySelector('[data-robot-cible]');
-        if (marque) {
-            marque.removeAttribute('data-robot-cible');
-        }
-    });
-    await stabiliser(page);
 }
 
 async function main() {
