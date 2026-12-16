@@ -11,6 +11,7 @@ class Combat {
     const ESCADRE = array('chasseur', 'fregate', 'bombardier', 'capital', 'restrictor');
     const BONUS_CHASSEUR_CAPITAL_POURCENT = 100;
     const ACTION_DEBARQUER = 'debarquer';
+    const LIBELLE_DEBARQUER = 'Débarquer les troupes';
     const ACTION_BOMBARDER = 'bombarder';
     const ILLUSTRATION_SPATIALE = 'combat';
     const ILLUSTRATION_TERRESTRE = 'combat-terrestre';
@@ -249,12 +250,33 @@ class Combat {
         return array(Vaisseau::TROUPE => array('nombre' => $nombre, 'vie' => Vaisseau::vieMax(Vaisseau::TROUPE), 'maximum' => Vaisseau::vieMax(Vaisseau::TROUPE)));
     }
 
-    public static function defenseActive(Planete $planete): bool {
-        return $planete->bouclier + $planete->canon > 0 || array_sum(self::defenseurs($planete)) > 0;
+    public static function debarquementPossible(Joueur $joueur, Planete $planete): bool {
+        return self::raisonPasDeDebarquement($joueur, $planete) === null;
     }
 
-    public static function debarquementPossible(Joueur $joueur, Planete $planete): bool {
-        return $planete->gouverneur !== $joueur->id && Vaisseau::troupesEnBarge($planete->id, $joueur->id) > 0 && !self::defenseActive($planete);
+    public static function raisonPasDeDebarquement(Joueur $joueur, Planete $planete): ?string {
+        if($planete->gouverneur === $joueur->id){
+            return 'Vous gouvernez déjà cette planète.';
+        }
+        if(!$planete->systeme->estConnuDe($joueur->id)){
+            return 'Cette planète est inconnue.';
+        }
+        if($planete->bouclier + $planete->canon > 0){
+            return "La défense planétaire tient encore : détruisez-la d'abord.";
+        }
+        if(array_sum(self::defenseurs($planete)) > 0){
+            return 'La flotte défenseuse tient encore : détruisez-la d\'abord.';
+        }
+        if($planete->pnj_endurance !== null){
+            return 'Un gouverneur est en place : assassinez-le d\'abord.';
+        }
+        if($planete->nb_bouclier_planetaire > 0){
+            return 'Un bouclier planétaire protège la planète : aucune troupe ne peut débarquer, sabotez-le d\'abord.';
+        }
+        if(Vaisseau::troupesEnBarge($planete->id, $joueur->id) === 0){
+            return "Aucune troupe d'assaut embarquée dans une barge de débarquement sur cette planète.";
+        }
+        return null;
     }
 
     public static function defenseurs(Planete $planete): array {
@@ -306,28 +328,11 @@ class Combat {
     }
 
     public static function debarquer(Joueur $joueur, Planete $planete): ?string {
-        if($planete->gouverneur === $joueur->id){
-            return 'Vous gouvernez déjà cette planète.';
-        }
-        if(!$planete->systeme->estConnuDe($joueur->id)){
-            return 'Cette planète est inconnue.';
-        }
-        if($planete->bouclier + $planete->canon > 0){
-            return "La défense planétaire tient encore : détruisez-la d'abord.";
-        }
-        if(array_sum(self::defenseurs($planete)) > 0){
-            return 'La flotte défenseuse tient encore : détruisez-la d\'abord.';
-        }
-        if($planete->pnj_endurance !== null){
-            return 'Un gouverneur est en place : assassinez-le d\'abord.';
-        }
-        if($planete->nb_bouclier_planetaire > 0){
-            return 'Un bouclier planétaire protège la planète : aucune troupe ne peut débarquer, sabotez-le d\'abord.';
+        $raison = self::raisonPasDeDebarquement($joueur, $planete);
+        if($raison !== null){
+            return $raison;
         }
         $troupes = Vaisseau::troupesEnBarge($planete->id, $joueur->id);
-        if($troupes === 0){
-            return "Aucune troupe d'assaut embarquée dans une barge de débarquement sur cette planète.";
-        }
         $db = MyPDO::getInstance();
         $db->query("DELETE e" . Vaisseau::TROUPES_EN_BARGE,$joueur->id,$planete->id,Vaisseau::TROUPE,Vaisseau::BARGE);
         if($db->lastRowCount !== $troupes){

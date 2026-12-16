@@ -453,18 +453,6 @@
         envoyer('?p=deplacer', champs, null);
     }
 
-    function debarquer(planeteId) {
-        if (envoiEnCours) {
-            return;
-        }
-        envoiEnCours = true;
-        marquerPlanete(planeteId);
-        const formulaire = document.getElementById('carte-modele-debarquement').content.firstElementChild.cloneNode(true);
-        formulaire.querySelector('input[name="planete"]').value = planeteId;
-        document.body.appendChild(formulaire);
-        formulaire.submit();
-    }
-
     function estDestination(planete) {
         return ordre !== null && planete.id !== ordre.planete;
     }
@@ -487,10 +475,6 @@
     }
 
     function choisirPlanete(planete) {
-        if (!estDestination(planete) && planete.debarquement) {
-            debarquer(planete.id);
-            return;
-        }
         if (!estDestination(planete)) {
             location.href = ADRESSE_PLANETE + planete.id;
             return;

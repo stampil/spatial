@@ -162,7 +162,7 @@ if($p->gouverneur !== $Joueur->id){
             <input type="hidden" name="planete" value="<?= $p->id ?>" />
             <input type="hidden" name="action" value="debarquer" />
             <?= csrfField() ?>
-            <?= Vue::boutonIcone('debarquement', 'Débarquer', false, '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
+            <?= Vue::boutonIcone('debarquement', Combat::LIBELLE_DEBARQUER, false, '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
             <span class="md3-secondary"><?= $troupes ?> <?= __('troupe', 'troupes', $troupes) ?></span>
         </form>
     <?php } ?>

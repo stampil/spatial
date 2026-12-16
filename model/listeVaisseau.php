@@ -41,7 +41,7 @@ foreach($flottes as $ligne){
                 <input type="hidden" name="planete" value="<?= $planete->id ?>" />
                 <input type="hidden" name="action" value="<?= Combat::ACTION_DEBARQUER ?>" />
                 <?= csrfField() ?>
-                <?= Vue::boutonTexte('debarquement', 'Débarquer', '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
+                <?= Vue::boutonTexte('debarquement', Combat::LIBELLE_DEBARQUER, '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
             </form>
             <?php } ?>
             <details class="menu-plus">
@@ -151,7 +151,17 @@ foreach(array_keys($posees) as $planeteId){
         </form>
         <?php } ?>
     </div>
-    <div class="actions-icones hors-creation"><?php $reparationEnMenu = false; require 'inc/reparation.php'; ?></div>
+    <div class="actions-icones hors-creation">
+        <?php $reparationEnMenu = false; require 'inc/reparation.php'; ?>
+        <?php if(Combat::debarquementPossible($Joueur, $planete)){ ?>
+        <form method="POST" action="?p=combattre">
+            <input type="hidden" name="planete" value="<?= $planete->id ?>" />
+            <input type="hidden" name="action" value="<?= Combat::ACTION_DEBARQUER ?>" />
+            <?= csrfField() ?>
+            <?= Vue::boutonTexte('debarquement', Combat::LIBELLE_DEBARQUER, '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
+        </form>
+        <?php } ?>
+    </div>
     <?php if(($types[Vaisseau::TRANSPORT_PERSO] ?? 0) > 0){ ?>
     <?php
     $embarques = array();
