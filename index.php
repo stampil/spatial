@@ -44,7 +44,8 @@ if(!empty($_SESSION['Sid'])){
             $Joueur->etape_tuto=$etape_tuto;
             $Joueur->save();
         }
-        elseif($etape_tuto==0){
+        // The reset buttons show from the first step, so they must reach their page there too.
+        elseif($etape_tuto==0 && !in_array($p, RESET_PAGES, true)){
             $p = 'tuto_'.$Joueur->etape_tuto;
             $Perso = $Joueur->giveMainPerso();
         }

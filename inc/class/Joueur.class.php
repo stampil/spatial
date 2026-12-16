@@ -63,12 +63,6 @@ class Joueur {
         Univers::creerVoisin($joueur, $systeme);
     }
 
-    public static function repartirDeZero(): void{
-        foreach(self::liste() as $ligne){
-            self::remettreAuDepart($ligne->id);
-        }
-    }
-
     public function repartirSeul(): string{
         foreach(Planete::listeGouvernees($this->id) as $ligne){
             (new Planete($ligne->id))->redevenirNeutre();
