@@ -21,6 +21,12 @@ if(empty($_SESSION['Sid']) && !in_array($p, PUBLIC_PAGES, true)){
     exit();
 }
 
+// The shell keeps the music playing while the game pages change inside its frame.
+if(!empty($_SESSION['Sid']) && ($_GET[CADRE_PARAMETRE] ?? null) === CADRE_ACTIF){
+    require 'inc/cadre.php';
+    exit();
+}
+
 if(!empty($_SESSION['Sid'])){
         try{
             $Joueur= new Joueur($_SESSION['Sid']);
@@ -74,7 +80,7 @@ if(!empty($_SESSION['Sid'])){
         <script src="<?= Vue::ressource('js/tuto.js') ?>" defer></script>
         <?php } ?>
         <?php } else { ?>
-        <script src="<?= Vue::ressource('js/autoconnexion.js') ?>" data-cle="<?= CONNEXION_CLE_STOCKAGE ?>" data-reconnexion="?p=<?= RECONNEXION_PAGE ?>" data-accueil="?p=<?= HOME_PAGE ?>"></script>
+        <script src="<?= Vue::ressource('js/autoconnexion.js') ?>" data-cle="<?= CONNEXION_CLE_STOCKAGE ?>" data-reconnexion="?p=<?= RECONNEXION_PAGE ?>" data-accueil="<?= htmlspecialchars(ENTREE_JEU) ?>"></script>
         <?php } ?>
                 <?php
         if(is_file('js/'.$p.'.js')){

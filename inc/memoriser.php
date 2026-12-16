@@ -13,7 +13,7 @@ ob_clean();
                 localStorage.setItem(<?= json_encode(CONNEXION_CLE_STOCKAGE) ?>, <?= json_encode($jeton) ?>);
             } catch (erreur) {
             }
-            location.replace('index.php?p=<?= HOME_PAGE ?>');
+            location.replace('index.php<?= ENTREE_JEU ?>');
         </script>
     </body>
 </html>

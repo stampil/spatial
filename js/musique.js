@@ -8,7 +8,9 @@
     const VOLUME = 0.4;
     const HAVE_METADATA = 1;
     const bouton = document.querySelector('.musique');
-    const piste = document.querySelector('.musique__piste');
+    // In the shell, the track plays in the top document so that changing page does not stop it.
+    const documentDeLaPiste = window.frameElement === null ? document : window.parent.document;
+    const piste = documentDeLaPiste.querySelector('.musique__piste');
     let voulue = lire(CLE_MUET) !== MUET;
 
     function lire(cle) {
@@ -53,7 +55,7 @@
 
     piste.volume = VOLUME;
     const position = parseFloat(lire(CLE_POSITION));
-    if (Number.isFinite(position)) {
+    if (piste.played.length === 0 && Number.isFinite(position)) {
         if (piste.readyState >= HAVE_METADATA) {
             piste.currentTime = position;
         } else {

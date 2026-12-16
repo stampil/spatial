@@ -1,6 +1,6 @@
 <?php
 if(!empty($_SESSION['Sid'])){
-    header('Location: ?p='.HOME_PAGE);
+    header('Location: '.ENTREE_JEU);
     exit();
 }
 $eres = array(

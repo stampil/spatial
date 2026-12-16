@@ -30,7 +30,7 @@ else{
     <span class="sante" id="sante" role="status" aria-live="polite" hidden><span class="sante__point" aria-hidden="true"></span><span class="sante__texte"></span></span>
     <span class="barre__joueur"><span class="md3-camp-dot" style="background:<?= htmlspecialchars($camp->couleur) ?>" aria-hidden="true"></span><span class="barre__nom"><?= htmlspecialchars($Joueur->nom) ?> · <?= htmlspecialchars($camp->nom) ?></span></span>
     <button type="button" class="md3-icon-link musique" aria-label="<?= MUSIQUE_LABEL ?>" aria-pressed="true"><span class="musique__son"><?= Icone::html('son') ?></span><span class="musique__muet"><?= Icone::html('muet') ?></span></button>
-    <audio class="musique__piste" src="<?= MUSIQUE_FICHIER ?>" loop preload="auto"></audio>
+    <audio class="musique__piste" src="<?= MUSIQUE_FICHIER ?>" loop preload="none"></audio>
     <details class="md3-menu<?= $administrateur ? '' : ' md3-menu--compact' ?>">
         <summary aria-label="<?= MENU_ICON_LABEL ?>"><?= Icone::html('menu') ?></summary>
         <div class="md3-menu__liste">
