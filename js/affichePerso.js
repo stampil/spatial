@@ -145,6 +145,13 @@
             'règle la minuterie de la charge', 'desserre les boulons d\'un générateur', 'brouille les capteurs de sécurité',
             'remplace un fusible par une pièce piégée', 'repère les horaires de maintenance',
         ],
+        traque: [
+            'suit une piste fraîche', 'interroge un indicateur', 'consulte le registre du spatioport',
+            'achète une adresse à un receleur', 'pose un traceur sur une navette', 'montre un portrait aux barmen',
+            'relève des empreintes', 'recoupe des témoignages', 'guette la sortie d\'une cantina',
+            'fouille une planque abandonnée', 'prépare ses entraves', 'resserre le filet', 'charge son paralyseur',
+            'remonte la trace d\'un paiement',
+        ],
     };
     const LIEUX_MISSION = [
         'dans les bas quartiers', 'près du palais', 'sous une pluie acide', 'à la tombée de la nuit', 'dans les égouts',
@@ -164,6 +171,11 @@
             'Une équipe de maintenance arrive plus tôt que prévu.', 'Un chien de garde flaire {nom}.',
             'La charge {de_nom} prend l\'humidité.', 'Les accès sont verrouillés pour la nuit.',
             'Un ingénieur soupçonne {nom} et prévient la sécurité.',
+        ],
+        traque: [
+            'La piste {de_nom} se refroidit.', 'Un indicateur ment à {nom}.', 'La cible change de planque.',
+            'Un concurrent vise la même prime que {nom}.', 'La milice demande sa licence à {nom}.',
+            'Un faux signalement envoie {nom} à l\'autre bout de la ville.', 'La cible brouille ses traces.',
         ],
     };
 

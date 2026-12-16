@@ -2,16 +2,16 @@
 
 ## À faire
 
-« le chasseur de prime doit aussi prendr edu temps avec des phrase generative pour patienter » (16/12) : les actions du
-chasseur de primes ne sont plus immédiates. Compte à rebours sur sa fiche avec des phrases générées, comme l'assassinat et le
-sabotage.
-
 « fait monter le hero dans le restrictor et dit que sa donne comme bonus » (16/12) : faire embarquer le héros dans le
-restrictor, et dire quel bonus ça donne. À faire après le chasseur de primes.
+restrictor, et dire quel bonus ça donne.
 
 « le debarquement de trope n'est pas bon, il faut une action debarquer troupe, qui est contextuelement sur la flotte et dans
 la vue detial planete » puis « et apres sa gnere la popin combat » (16/12) : une action « Débarquer les troupes » sur la
 flotte et dans le détail de la planète, qui ouvre ensuite la popin du combat au sol.
+
+« les vaisseaux ou planete qui ont un hero doivent sur leur icone en plus petit afficher tete hero ( 1 tete pour n hero ) »
+(16/12) : un vaisseau ou une planète qui porte au moins un héros montre une petite tête de héros sur son icône, une seule
+quel que soit le nombre de héros.
 
 ## Questions en suspens
 

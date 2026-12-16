@@ -601,11 +601,16 @@ class Tuto {
         if(!self::possedePerso($joueur, Perso::ROLE_CHASSEUR)){
             return self::routeVersPlanete($mere, self::CLE_RECRUTER.Perso::ROLE_CHASSEUR, 'Recruter 1 × '.Perso::ROLES[Perso::ROLE_CHASSEUR]['nom']);
         }
-        $chasseur = MyPDO::getInstance()->query("SELECT id FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND sur_planete=? AND fin_mort IS NULL AND arrivee IS NULL AND embarque=0 ORDER BY id LIMIT 1",$joueur->id,Perso::ROLE_CHASSEUR,$joueur->tuto_agent)[0] ?? null;
+        $chasseur = MyPDO::getInstance()->query("SELECT id, action_diplomatie FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND sur_planete=? AND fin_mort IS NULL AND arrivee IS NULL AND embarque=0 ORDER BY id LIMIT 1",$joueur->id,Perso::ROLE_CHASSEUR,$joueur->tuto_agent)[0] ?? null;
         if($chasseur === null){
             return array();
         }
-        return array(self::niveau('listePerso', self::CLE_PERSO.Perso::ROLE_CHASSEUR), self::niveau('affichePerso', self::CLE_CAPTURER, 'Capturer l\'infiltrateur ennemi', null, (int) $chasseur->id));
+        $versLaFiche = array(self::niveau('listePerso', self::CLE_PERSO.Perso::ROLE_CHASSEUR));
+        // The hunt under way waits on the hunter's sheet, where its story scrolls.
+        if($chasseur->action_diplomatie !== null){
+            return array_merge($versLaFiche, array(self::niveau('affichePerso', null, null, null, (int) $chasseur->id)));
+        }
+        return array_merge($versLaFiche, array(self::niveau('affichePerso', self::CLE_CAPTURER, 'Capturer l\'infiltrateur ennemi', null, (int) $chasseur->id)));
     }
 
     public static function volScripte(Joueur $joueur, Planete $planete): bool {

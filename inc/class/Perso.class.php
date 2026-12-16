@@ -13,16 +13,21 @@ class Perso {
     const ACTION_ASSASSINAT = 4;
     const ACTION_ASSASSINAT_GOUVERNEUR = 5;
     const ACTION_SABOTAGE = 6;
+    const ACTION_CAPTURE = 7;
+    const ACTION_CAPTURE_AGENT = 8;
     const MISSION_SECONDS = self::DIPLOMATIE_SECONDS;
     // A perso with no star in the skill still finishes, as slowly as a single half-star allows.
     const DEMI_ETOILES_MINIMUM = 1;
     const RECIT_ASSASSINAT = 'assassinat';
     const RECIT_SABOTAGE = 'sabotage';
+    const RECIT_TRAQUE = 'traque';
     const RECITS_MISSION = array(
         self::ACTION_ASSASSINAT => self::RECIT_ASSASSINAT,
         self::ACTION_ASSASSINAT_GOUVERNEUR => self::RECIT_ASSASSINAT,
         self::ACTION_SABOTAGE => self::RECIT_SABOTAGE,
         self::ACTION_SABOTAGE_BOUCLIER => self::RECIT_SABOTAGE,
+        self::ACTION_CAPTURE => self::RECIT_TRAQUE,
+        self::ACTION_CAPTURE_AGENT => self::RECIT_TRAQUE,
     );
     const LIBELLES_FIN_ACTION = array(
         self::ACTION_CONQUETE => 'Fin de la diplomatie',
@@ -31,6 +36,8 @@ class Perso {
         self::ACTION_ASSASSINAT => 'Fin de l\'assassinat',
         self::ACTION_ASSASSINAT_GOUVERNEUR => 'Fin de l\'assassinat',
         self::ACTION_SABOTAGE => 'Fin du sabotage',
+        self::ACTION_CAPTURE => 'Fin de la traque',
+        self::ACTION_CAPTURE_AGENT => 'Fin de la traque',
     );
     const SABOTAGE_BOUCLIER_SECONDS = 3600;
     const SABOTAGE_BOUCLIER_MALUS_POURCENT = 30;
@@ -449,20 +456,27 @@ class Perso {
         if($cible->fin_mort !== null || $cible->isImprisoned()){
             return 'La cible est déjà hors de combat.';
         }
+        return $this->lancerTraque(self::ACTION_CAPTURE, self::primeDe($cible), $cible->id, 'part capturer '.$cible->nom);
+    }
+
+    private function terminerCapture(): void {
+        $cible = new Perso($this->mission_cible);
         $prime = self::primeDe($cible);
-        if(!$this->joueur->payer($prime)){
-            return 'Crédits insuffisants : la prime coûte '.$prime.ESPACE_INSECABLE.'cr.';
+        if($cible->sur_planete->id !== $this->sur_planete->id || $cible->arrivee !== null){
+            $this->joueur->crediter($prime);
+            Tools::addMessage($cible->nom.' a quitté '.$this->sur_planete->nom.' : capture annulée, prime remboursée.');
+            return;
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=?, fin_peine=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0 WHERE id=? AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
         $this->bdd->query($query,Tools::nowPlus($cible->secondesAvantSortie()),Tools::nowPlus(self::PRISON_SECONDS),$cible->id,Tools::now());
         if($this->bdd->lastRowCount !== 1){
             $this->joueur->crediter($prime);
-            return 'La cible a changé de situation : recommencez.';
+            Tools::addMessage($cible->nom.' est déjà hors de combat : capture annulée, prime remboursée.');
+            return;
         }
         $duree = Tools::dureeLisible(self::PRISON_SECONDS);
         Tools::addInfo('Capture', $this->nom.' a capturé '.$cible->nom.' de '.$cible->joueur->nom.' : prison '.$duree.'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
         Tools::addInfoPour($cible->joueur->id, 'Perso capturé', $cible->nom.' a été capturé par un chasseur de primes sur '.$this->sur_planete->nom.' : prison '.$duree.'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
-        return null;
     }
 
     public function capturerAgent(): ?string {
@@ -473,13 +487,29 @@ class Perso {
         if($this->joueur->tuto_agent !== $this->sur_planete->id){
             return 'Aucun agent ennemi sur cette planète.';
         }
-        $prime = self::ROLES[self::ROLE_INFILTRATEUR]['prix'];
+        return $this->lancerTraque(self::ACTION_CAPTURE_AGENT, self::ROLES[self::ROLE_INFILTRATEUR]['prix'], null, 'part capturer l\'infiltrateur ennemi');
+    }
+
+    private function terminerCaptureAgent(): void {
+        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET tuto_agent=NULL WHERE id=? AND tuto_agent=?",$this->joueur->id,$this->sur_planete->id);
+        if($this->bdd->lastRowCount !== 1){
+            $this->joueur->crediter(self::ROLES[self::ROLE_INFILTRATEUR]['prix']);
+            Tools::addMessage('L\'infiltrateur ennemi est déjà capturé : prime remboursée.');
+            return;
+        }
+        Tools::addInfo('Capture', $this->nom.' a capturé l\'infiltrateur ennemi : prison '.Tools::dureeLisible(self::PRISON_SECONDS).'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
+    }
+
+    // A bounty hunter always brings the target back: the bounty is paid up front and refunded only if the target is gone.
+    private function lancerTraque(int $action, int $prime, ?int $cible, string $depart): ?string {
         if(!$this->joueur->payer($prime)){
             return 'Crédits insuffisants : la prime coûte '.$prime.ESPACE_INSECABLE.'cr.';
         }
-        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET tuto_agent=NULL WHERE id=? AND tuto_agent=?",$this->joueur->id,$this->sur_planete->id);
-        Tools::addInfo('Capture', $this->nom.' a capturé l\'infiltrateur ennemi : prison '.Tools::dureeLisible(self::PRISON_SECONDS).'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
-        return null;
+        $erreur = $this->lancerMission($action, self::ROLE_CHASSEUR, true, $cible, null, $depart);
+        if($erreur !== null){
+            $this->joueur->crediter($prime);
+        }
+        return $erreur;
     }
 
     private function verifierChasseur(): ?string {
@@ -788,6 +818,14 @@ class Perso {
         }
         if($action === self::ACTION_SABOTAGE){
             $this->terminerSabotage();
+            return;
+        }
+        if($action === self::ACTION_CAPTURE){
+            $this->terminerCapture();
+            return;
+        }
+        if($action === self::ACTION_CAPTURE_AGENT){
+            $this->terminerCaptureAgent();
             return;
         }
         if($action === self::ACTION_APAISER){
