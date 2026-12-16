@@ -457,6 +457,16 @@ class Combat {
                 $bonusDePhase[self::DEFENSEUR] = self::BONUS_PHASE_POURCENT;
             }
             array_push($etapes, array('phase' => Vaisseau::CATALOGUE[$type]['nom'], 'texte' => Vaisseau::CATALOGUE[$type]['nom'], 'valeurs' => array(), 'etat' => $etat, 'pertes' => $pertes));
+            // A side with no ship left in the fight ends it: the next phases would have nobody to shoot at.
+            $combatTermine = false;
+            foreach(self::ADVERSAIRE as $camp => $adversaire){
+                if(array_sum(self::compter($flottes[$camp])) === 0){
+                    $combatTermine = true;
+                }
+            }
+            if($combatTermine){
+                break;
+            }
         }
 
         $forceAttaquant = self::forceTotale(self::compter($flottes[self::ATTAQUANT]));

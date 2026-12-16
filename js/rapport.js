@@ -297,7 +297,6 @@
                     montrerEtape(etape);
                 }
             }
-            await attendre(DELAI_ETAPE);
             conclure();
         }
 
