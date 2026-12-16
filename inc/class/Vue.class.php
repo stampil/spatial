@@ -14,6 +14,8 @@ class Vue {
     const ETOILE_DESSIN = 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z';
     const ETOILE_MOITIE_DESSIN = 'M12 3L9.4 8.6 3.3 9.3 7.8 13.5 6.6 19.5 12 16.5z';
     const DOSSIER_IMAGES = 'img';
+    const AVATAR_PETIT = 'avatar--petit';
+    const AVATAR_GRAND = 'avatar--planete-grand';
     const EXTENSION_OBJET = 'webp';
     const EXTENSION_FOND = 'jpg';
     const REPLI_REDUIRE = 'Réduire';
@@ -43,12 +45,21 @@ class Vue {
         return Icone::html($iconeSecours);
     }
 
-    public static function visuelVaisseau(string $type, ?int $idCamp, ?array $vie = null, int $nombre = 1): string {
+    public static function visuelVaisseau(string $type, ?int $idCamp, ?array $vie = null, int $nombre = 1, bool $heros = false): string {
         if($vie === null){
             return self::imageVaisseau($type, $idCamp);
         }
         $compteur = $nombre >= self::PILE_MINIMUM ? '<span class="combat__compteur">'.$nombre.'</span>' : '';
-        return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).self::imageVaisseau($type, $idCamp).$compteur.'</span>';
+        return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).self::imageVaisseau($type, $idCamp).$compteur.($heros ? self::teteHeros() : '').'</span>';
+    }
+
+    public static function avatarPlanete(Planete $planete, bool $heros, string $taille = ''): string {
+        return '<span class="avatar avatar--planete'.($taille === '' ? '' : ' '.$taille).'" style="background-image:url('.$planete->cheminTexture().')">'.($heros ? self::teteHeros() : '').'</span>';
+    }
+
+    // One head however many heroes: it only tells that a hero is there.
+    private static function teteHeros(): string {
+        return '<span class="tete-heros" style="background-image:url('.self::DOSSIER_IMAGES.'/role/'.Perso::ROLE_HEROS.'.'.self::EXTENSION_OBJET.')" role="img" aria-label="'.Perso::ROLES[Perso::ROLE_HEROS]['nom'].'"></span>';
     }
 
     private static function imageVaisseau(string $type, ?int $idCamp): string {

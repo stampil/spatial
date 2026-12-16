@@ -2,6 +2,7 @@
 <?php
 $posees = Vaisseau::posees($Joueur->id);
 $degatsMaximaux = Vaisseau::degatsMaximaux($Joueur->id);
+$herosABord = Perso::herosParVaisseau($Joueur);
 $enRoute = Vaisseau::enRoute($Joueur->id);
 $flottes = Flotte::liste($Joueur->id);
 $gouvernees = Planete::listeGouvernees($Joueur->id);

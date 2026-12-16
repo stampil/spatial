@@ -10,6 +10,7 @@ $idCamp = $systeme->getIdCampPour($Joueur);
 $couleur = $idCamp === null ? Camp::SANS_CAMP_COULEUR : (new Camp($idCamp))->couleur;
 $nomCamp = $idCamp === null ? Camp::SANS_CAMP_NOM : (new Camp($idCamp))->nom;
 $posees = Vaisseau::posees($Joueur->id);
+$herosSurPlanete = Perso::herosParPlanete($Joueur);
 $flottesAuRepos = array();
 foreach(Flotte::liste($Joueur->id) as $ligne){
     $flotte = new Flotte($ligne->id);
@@ -57,7 +58,7 @@ foreach($systeme->planetes as $ligne){
 ?>
     <section class="panneau fiche--lien" style="--accent:<?= htmlspecialchars($couleurPlanete) ?>">
         <div class="fiche__tete">
-            <div class="avatar avatar--planete" style="background-image:url(<?= $p->cheminTexture() ?>)"></div>
+            <?= Vue::avatarPlanete($p, isset($herosSurPlanete[$p->id])) ?>
             <div>
                 <h2 class="fiche__nom"><a href="?p=affichePlanete&id_planete=<?= $p->id ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
                 <p class="md3-secondary"><?= Camp::libelle($campPlanete) ?> · <?= $p->gouverneur === $Joueur->id ? 'Votre colonie' : ($p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'Libre' : $p->getGouverneurNom()) ?></p>

@@ -485,6 +485,25 @@
     transition: none;
 }
 
+/* The head framing comes from the hero portrait: head centre at 46 % × 20 %, about 160 px of its 512. */
+.tete-heros {
+    position: absolute;
+    z-index: 2;
+    left: -4px;
+    bottom: -4px;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-high);
+    background-repeat: no-repeat;
+    background-position: 44% 6%;
+    background-size: 320%;
+}
+
+.avatar:has(> .tete-heros) {
+    position: relative;
+}
+
 .combat__compteur {
     position: absolute;
     z-index: 2;

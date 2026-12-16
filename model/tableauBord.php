@@ -3,6 +3,7 @@
 if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
     $Camp = $Joueur->getCamp();
     $revenu = $Joueur->revenuDetaille();
+    $herosSurPlanete = Perso::herosParPlanete($Joueur);
     $colonies = array();
     $systemes = array();
     foreach(Planete::listeGouvernees($Joueur->id) as $ligne){
@@ -70,7 +71,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
                     $revenuColonie = $colonie->revenuNet();
                     ?>
                     <tr>
-                        <td><a class="tableau__planete" href="?p=affichePlanete&id_planete=<?= $colonie->id ?>"><span class="avatar avatar--planete avatar--petit" style="background-image:url(<?= $colonie->cheminTexture() ?>)"></span><?= htmlspecialchars($colonie->nom) ?></a></td>
+                        <td><a class="tableau__planete" href="?p=affichePlanete&id_planete=<?= $colonie->id ?>"><?= Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vue::AVATAR_PETIT) ?><?= htmlspecialchars($colonie->nom) ?></a></td>
                         <td class="<?= $revenuColonie < 0 ? 'chiffres-cles__valeur--negatif' : 'chiffres-cles__valeur--positif' ?>"><?= sprintf('%+d', $revenuColonie) ?></td>
                         <td><?= $colonie->batimentsTotal() ?> / <?= $colonie->slot ?></td>
                         <td><?= count($defenses) === 0 ? '—' : implode(' · ', $defenses) ?></td>

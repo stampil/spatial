@@ -15,6 +15,7 @@ class Perso {
     const ACTION_SABOTAGE = 6;
     const ACTION_CAPTURE = 7;
     const ACTION_CAPTURE_AGENT = 8;
+    const ACTION_MONTER_A_BORD = 'monter';
     const MISSION_SECONDS = self::DIPLOMATIE_SECONDS;
     // A perso with no star in the skill still finishes, as slowly as a single half-star allows.
     const DEMI_ETOILES_MINIMUM = 1;
@@ -128,6 +129,7 @@ class Perso {
     public ?string $mission_batiment;
     public string $role;
     public bool $embarque;
+    public ?int $id_vaisseau;
     public ?int $id_destination;
     public ?string $arrivee;
 
@@ -233,6 +235,7 @@ class Perso {
         $this->mission_batiment = $ret[0]->mission_batiment;
         $this->role = $ret[0]->role;
         $this->embarque = (bool) $ret[0]->embarque;
+        $this->id_vaisseau = $ret[0]->id_vaisseau;
         $this->id_destination = $ret[0]->id_destination;
         $this->arrivee = $ret[0]->arrivee;
         $this->creato = $ret[0]->creato;
@@ -279,13 +282,18 @@ class Perso {
         return $this->$caracteristique;
     }
 
+    // A hero counts on the ground of the planet or aboard one of the player's warships in its orbit.
     public static function boostHeros(Joueur $joueur, Planete $planete, string $caracteristique, int $pourcentParEtoile): int {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND sur_planete=? AND role=? AND fin_mort IS NULL AND embarque=0 AND arrivee IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
+        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL AND arrivee IS NULL AND (fin_prison IS NULL OR fin_prison<=?) AND ((sur_planete=? AND embarque=0) OR id_vaisseau IN (SELECT id FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_planete=? AND arrivee IS NULL))";
         $boost = 0;
-        foreach(MyPDO::getInstance()->query($query,$joueur->id,$planete->id,self::ROLE_HEROS,Tools::now()) as $ligne){
+        foreach(MyPDO::getInstance()->query($query,$joueur->id,self::ROLE_HEROS,Tools::now(),$planete->id,$planete->id) as $ligne){
             $boost = max($boost, (new Perso($ligne->id))->$caracteristique);
         }
-        return intdiv($boost * $pourcentParEtoile, self::DEMIS_PAR_ETOILE);
+        return self::bonusDeHeros($boost, $pourcentParEtoile);
+    }
+
+    public static function bonusDeHeros(int $demiEtoiles, int $pourcentParEtoile): int {
+        return intdiv($demiEtoiles * $pourcentParEtoile, self::DEMIS_PAR_ETOILE);
     }
 
     public static function forceDesHeros(Joueur $joueur, Planete $planete): int {
@@ -334,7 +342,7 @@ class Perso {
             Tools::addMessage($cible->nom.' a quitté '.$this->sur_planete->nom.' : l\'assassinat est annulé.');
             return;
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0 WHERE id=? AND fin_mort IS NULL";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0, id_vaisseau=NULL WHERE id=? AND fin_mort IS NULL";
         $this->bdd->query($query,Tools::nowPlus(self::dureeRetour()),$cible->id);
         if($this->bdd->lastRowCount !== 1){
             Tools::addMessage($cible->nom.' a été tué entre-temps.');
@@ -467,7 +475,7 @@ class Perso {
             Tools::addMessage($cible->nom.' a quitté '.$this->sur_planete->nom.' : capture annulée, prime remboursée.');
             return;
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=?, fin_peine=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0 WHERE id=? AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_prison=?, fin_peine=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0, id_vaisseau=NULL WHERE id=? AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
         $this->bdd->query($query,Tools::nowPlus($cible->secondesAvantSortie()),Tools::nowPlus(self::PRISON_SECONDS),$cible->id,Tools::now());
         if($this->bdd->lastRowCount !== 1){
             $this->joueur->crediter($prime);
@@ -641,17 +649,17 @@ class Perso {
 
     public static function placesLibres(Joueur $joueur, Planete $planete): int {
         $transports = Vaisseau::stock($planete->id, $joueur->id)[Vaisseau::TRANSPORT_PERSO] ?? 0;
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND sur_planete=? AND embarque=1";
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND sur_planete=? AND embarque=1 AND id_vaisseau IS NULL";
         return $transports * Vaisseau::CAPACITE_TRANSPORT_PERSO - (int) MyPDO::getInstance()->query($query,$joueur->id,$planete->id)[0]->nombre;
     }
 
     public static function embarques(Joueur $joueur, Planete $planete): array {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND sur_planete=? AND embarque=1 ORDER BY id";
+        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND sur_planete=? AND embarque=1 AND id_vaisseau IS NULL ORDER BY id";
         return MyPDO::getInstance()->query($query,$joueur->id,$planete->id);
     }
 
     public static function emmener(Joueur $joueur, Planete $depart, Planete $destination, int $places, string $arrivee): int {
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET id_destination=?, arrivee=?, embarque=0 WHERE id_joueur=? AND sur_planete=? AND embarque=1 AND arrivee IS NULL ORDER BY id LIMIT " . $places;
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET id_destination=?, arrivee=?, embarque=0 WHERE id_joueur=? AND sur_planete=? AND embarque=1 AND id_vaisseau IS NULL AND arrivee IS NULL ORDER BY id LIMIT " . $places;
         $db = MyPDO::getInstance();
         $db->query($query,$destination->id,$arrivee,$joueur->id,$depart->id);
         return $db->lastRowCount;
@@ -673,12 +681,57 @@ class Perso {
     }
 
     public function descendre(): ?string {
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET embarque=0 WHERE id=? AND embarque=1";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET embarque=0, id_vaisseau=NULL WHERE id=? AND embarque=1 AND (id_vaisseau IS NULL OR id_vaisseau IN (SELECT id FROM " . MyPDO::DB_FLAG . "vaisseau WHERE arrivee IS NULL))";
         $this->bdd->query($query,$this->id);
         if($this->bdd->lastRowCount !== 1){
-            return "Ce perso n'est pas embarqué.";
+            return "Ce perso ne peut pas descendre maintenant.";
         }
         return null;
+    }
+
+    public function monterABord(int $vaisseauId): ?string {
+        if($this->role !== self::ROLE_HEROS || !$this->canAct()){
+            return 'Ce perso ne peut pas monter à bord maintenant.';
+        }
+        if(!isset(Vaisseau::porteursDeHeros($this->sur_planete->id, $this->joueur->id)[$vaisseauId])){
+            return "Ce vaisseau n'est pas en orbite de ".$this->sur_planete->nom.'.';
+        }
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET embarque=1, id_vaisseau=? WHERE id=? AND embarque=0 AND arrivee IS NULL AND action_diplomatie IS NULL";
+        $this->bdd->query($query,$vaisseauId,$this->id);
+        if($this->bdd->lastRowCount !== 1){
+            return 'Ce perso ne peut pas monter à bord maintenant.';
+        }
+        return null;
+    }
+
+    // A hero aboard stands where the warship stands, so the planet follows the ship at each arrival.
+    public static function suivreLeurVaisseau(Joueur $joueur): void {
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "vaisseau v ON v.id=p.id_vaisseau SET p.sur_planete=v.id_planete WHERE p.id_joueur=? AND v.arrivee IS NULL";
+        MyPDO::getInstance()->query($query,$joueur->id);
+    }
+
+    public static function herosParVaisseau(Joueur $joueur): array {
+        $porteurs = array();
+        $query = "SELECT DISTINCT id_vaisseau FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND id_vaisseau IS NOT NULL";
+        foreach(MyPDO::getInstance()->query($query,$joueur->id,self::ROLE_HEROS) as $ligne){
+            $porteurs[(int) $ligne->id_vaisseau] = true;
+        }
+        return $porteurs;
+    }
+
+    public static function herosParPlanete(Joueur $joueur): array {
+        $planetes = array();
+        $query = "SELECT DISTINCT sur_planete FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND embarque=0 AND arrivee IS NULL AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
+        foreach(MyPDO::getInstance()->query($query,$joueur->id,self::ROLE_HEROS,Tools::now()) as $ligne){
+            $planetes[(int) $ligne->sur_planete] = true;
+        }
+        return $planetes;
+    }
+
+    public static function debarquerDesEpaves(array $vaisseaux): void {
+        foreach($vaisseaux as $id){
+            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "perso SET embarque=0, id_vaisseau=NULL WHERE id_vaisseau=?",$id);
+        }
     }
 
     public function dureeDiplomatie(): int {
@@ -863,7 +916,7 @@ class Perso {
 
     private function respawn(): void {
         $planeteId = Planete::premiereGouvernee($this->joueur->id) ?? $this->sur_planete->id;
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=NULL, fin_prison=NULL, fin_peine=NULL, embarque=0, PV=?, FO=?, diplomatie=?, sur_planete=? WHERE id=? AND fin_mort IS NOT NULL";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET fin_mort=NULL, fin_prison=NULL, fin_peine=NULL, embarque=0, id_vaisseau=NULL, PV=?, FO=?, diplomatie=?, sur_planete=? WHERE id=? AND fin_mort IS NOT NULL";
         $this->bdd->query($query,...array_merge(self::demiEtoilesAleatoires(),array($planeteId,$this->id)));
         if($this->bdd->lastRowCount === 1){
             Tools::addMessage('Un nouveau perso, '.$this->nom.', est arrivé.');

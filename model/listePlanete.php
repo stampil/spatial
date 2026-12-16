@@ -1,6 +1,7 @@
 <h1 class="titre-vue"><?= Icone::html('planetes') ?>Colonies</h1>
 <?php
 $gouvernees = Planete::listeGouvernees($Joueur->id);
+$herosSurPlanete = Perso::herosParPlanete($Joueur);
 if(count($gouvernees) === 0){
 ?>
 <p class="md3-secondary">Vous ne gouvernez aucune planète pour l'instant.</p>
@@ -17,7 +18,7 @@ foreach($gouvernees as $ligne){
 ?>
     <section class="panneau" style="--accent:<?= htmlspecialchars($couleur) ?>">
         <div class="fiche__tete">
-            <div class="avatar avatar--planete" style="background-image:url(<?= $p->cheminTexture() ?>)"></div>
+            <?= Vue::avatarPlanete($p, isset($herosSurPlanete[$p->id])) ?>
             <div>
                 <h2 class="fiche__nom"><a href="?p=affichePlanete&id_planete=<?= $p->id ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
                 <p class="md3-secondary">Système <?= $p->systeme->getNom() ?></p>

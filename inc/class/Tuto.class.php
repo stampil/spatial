@@ -54,6 +54,7 @@ class Tuto {
     const CLE_DEBARQUEMENT = 'debarquement';
     const CLE_VOYAGER_FLOTTE = 'voyager-flotte';
     const CLE_PERSO = 'perso-';
+    const CLE_MONTER = 'monter-';
     const CLE_COMPRENDRE = 'comprendre';
     const CLE_EN_ROUTE = 'en-route';
     const CLE_CURSEUR = 'curseur-';
@@ -239,6 +240,12 @@ class Tuto {
                 $exigences[] = array(self::CLE_EMBARQUER_VALIDER.self::typeDuVaisseau((int) reset($hotes)));
                 break;
             case 'embarquerPerso':
+                if($action === Perso::ACTION_MONTER_A_BORD){
+                    $exigences[] = array(self::CLE_MONTER.self::typeDuVaisseau((int) giveInputString($_POST, 'vaisseau')));
+                    break;
+                }
+                $exigences[] = array($action);
+                break;
             case 'gererFlotte':
                 $exigences[] = array($action);
                 break;
@@ -716,6 +723,11 @@ class Tuto {
         if(self::nombreDeVaisseaux($joueur, Vaisseau::RESTRICTOR, false) < 1){
             return self::routeDeProduction($mere, Vaisseau::RESTRICTOR);
         }
+        $heros = self::herosAEmbarquer($joueur);
+        if($heros !== null){
+            $bonus = Perso::bonusDeHeros((int) $heros->FO, Combat::HEROS_BONUS_PAR_ETOILE_POURCENT);
+            return array(self::niveau('listePerso', self::CLE_PERSO.Perso::ROLE_HEROS), self::niveau('affichePerso', self::CLE_MONTER.Vaisseau::RESTRICTOR, 'Embarquer '.$heros->nom.' dans le Restrictor : +'.$bonus.ESPACE_INSECABLE.'% de puissance au combat', null, (int) $heros->id));
+        }
         $deux = self::planeteDeux($joueur);
         $trois = self::planeteTrois($joueur);
         if(self::trajetEnCoursVers($joueur, $deux) || self::trajetEnCoursVers($joueur, $trois)){
@@ -730,6 +742,17 @@ class Tuto {
             return array(self::niveau('listeVaisseau', self::cleChargement(Vaisseau::RESTRICTOR, Vaisseau::CHASSEUR), self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs), $capacite));
         }
         return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$trois->nom)), $trois);
+    }
+
+    // Only a free hero in orbit with a resting Restrictor boards, and only while no hero is aboard one yet.
+    private static function herosAEmbarquer(Joueur $joueur): ?object {
+        $db = MyPDO::getInstance();
+        $aBord = $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "vaisseau v ON v.id=p.id_vaisseau WHERE p.id_joueur=? AND p.role=? AND v.type=?",$joueur->id,Perso::ROLE_HEROS,Vaisseau::RESTRICTOR)[0]->nombre;
+        if((int) $aBord > 0){
+            return null;
+        }
+        $query = "SELECT p.id, p.nom, p.FO FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "vaisseau v ON v.id_planete=p.sur_planete AND v.id_joueur=p.id_joueur WHERE p.id_joueur=? AND p.role=? AND p.embarque=0 AND p.arrivee IS NULL AND p.action_diplomatie IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND v.type=? AND v.arrivee IS NULL ORDER BY p.id LIMIT 1";
+        return $db->query($query,$joueur->id,Perso::ROLE_HEROS,Tools::now(),Vaisseau::RESTRICTOR)[0] ?? null;
     }
 
     private static function phraseRevenuParMinute(Joueur $joueur): string {

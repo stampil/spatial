@@ -5,8 +5,12 @@ $identifiants = array();
 $capaciteTotale = array();
 $embarquesTotal = array();
 $vieMinimum = Vaisseau::vieMax($type);
+$herosDansLeGroupe = false;
 foreach($membres as $membre){
     array_push($identifiants, (int) $membre->id);
+    if(isset($herosABord[(int) $membre->id])){
+        $herosDansLeGroupe = true;
+    }
     $vieMinimum = min($vieMinimum, Vaisseau::vie($membre));
     $embarquesMembre = Vaisseau::embarques((int) $membre->id);
     foreach($capacites as $typeEmbarque => $cle){
@@ -20,7 +24,7 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
 <div class="vaisseau-nomme" data-bloc>
     <div class="ligne-jeu">
         <div class="ligne-jeu__info">
-            <span class="groupe-vaisseau"><?= Vue::visuelVaisseau($type, $Joueur->id_camp, array('vie' => $vieMinimum, 'maximum' => Vaisseau::vieMax($type))) ?><span class="groupe-vaisseau__nombre">×<?= count($membres) ?></span></span>
+            <span class="groupe-vaisseau"><?= Vue::visuelVaisseau($type, $Joueur->id_camp, array('vie' => $vieMinimum, 'maximum' => Vaisseau::vieMax($type)), 1, $herosDansLeGroupe) ?><span class="groupe-vaisseau__nombre">×<?= count($membres) ?></span></span>
             <span>
                 <strong><?= $infos['nom'] ?></strong>
                 <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0){ continue; } ?>

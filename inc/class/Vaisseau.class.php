@@ -140,6 +140,7 @@ class Vaisseau {
         foreach($morts as $id){
             $db->query("DELETE FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=? AND id_joueur=?",$id,$joueurId);
         }
+        Perso::debarquerDesEpaves($morts);
         foreach($flotte as $type => $vaisseaux){
             foreach($vaisseaux as $vaisseau){
                 $db->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET degats=? WHERE id=? AND id_joueur=?",self::vieMax($type) - $vaisseau['vie'],$vaisseau['id'],$joueurId);
@@ -418,6 +419,21 @@ class Vaisseau {
 
     public static function estNomme(string $type): bool {
         return isset(self::CATALOGUE[$type][self::CLE_PREFIXE]);
+    }
+
+    public static function ligne(int $vaisseauId): object {
+        return MyPDO::getInstance()->query("SELECT * FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=?",$vaisseauId)[0];
+    }
+
+    public static function porteursDeHeros(int $planeteId, int $joueurId): array {
+        $porteurs = array();
+        $query = "SELECT id, type, nom FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL ORDER BY id";
+        foreach(MyPDO::getInstance()->query($query,$planeteId,$joueurId) as $ligne){
+            if(in_array($ligne->type, Combat::ESCADRE, true) && self::estNomme($ligne->type)){
+                $porteurs[(int) $ligne->id] = $ligne;
+            }
+        }
+        return $porteurs;
     }
 
     private static function auRepos(Joueur $joueur, int $vaisseauId): ?object {
@@ -740,6 +756,7 @@ class Vaisseau {
                 }
             }
         }
+        Perso::suivreLeurVaisseau($joueur);
         $combats = array();
         foreach($planetesArmees as $planete){
             if(Combat::arrivee($joueur, new Planete($planete->id))){

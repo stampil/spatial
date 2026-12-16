@@ -13,6 +13,7 @@ if(!$p->systeme->estConnuDe($Joueur->id)){
 $campApparent = $p->campPour($Joueur);
 $couleur = $campApparent === null ? Camp::SANS_CAMP_COULEUR : (new Camp($campApparent))->couleur;
 $mesColonies = $p->gouverneur === $Joueur->id ? Planete::listeGouvernees($Joueur->id) : array();
+$herosSurPlanete = Perso::herosParPlanete($Joueur);
 ?>
 <?php if(count($mesColonies) > 0){ ?>
 <div class="colonies">
@@ -20,7 +21,7 @@ $mesColonies = $p->gouverneur === $Joueur->id ? Planete::listeGouvernees($Joueur
     <h2 class="panneau__titre">Mes colonies</h2>
     <?php foreach($mesColonies as $ligneColonie){ $colonie = new Planete($ligneColonie->id); $revenuColonie = $colonie->revenuNet(); ?>
     <a class="colonie<?= $colonie->id === $p->id ? ' colonie--active' : '' ?>" href="?p=affichePlanete&id_planete=<?= $colonie->id ?>"<?= $colonie->id === $p->id ? ' aria-current="page"' : '' ?>>
-        <span class="avatar avatar--planete avatar--petit" style="background-image:url(<?= $colonie->cheminTexture() ?>)"></span>
+        <?= Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vue::AVATAR_PETIT) ?>
         <span class="colonie__nom"><?= htmlspecialchars($colonie->nom) ?></span>
         <span class="<?= $revenuColonie < 0 ? 'chiffres-cles__valeur--negatif' : 'chiffres-cles__valeur--positif' ?>"><?= sprintf('%+d', $revenuColonie) ?></span>
     </a>
@@ -31,7 +32,7 @@ $mesColonies = $p->gouverneur === $Joueur->id ? Planete::listeGouvernees($Joueur
 <?= Vue::filAriane(array(array(PAGES_TITRES['carte'], '?p=carte&systeme='.$p->id_systeme), array($p->systeme->nom, '?p=afficheSysteme&id_systeme='.$p->id_systeme), array($p->nom, null))) ?>
 <section class="panneau fiche-planete" style="--accent:<?= htmlspecialchars($couleur) ?>">
     <div class="fiche-planete__entete">
-        <div class="avatar avatar--planete avatar--planete-grand" style="background-image:url(<?= $p->cheminTexture() ?>)"></div>
+        <?= Vue::avatarPlanete($p, isset($herosSurPlanete[$p->id]), Vue::AVATAR_GRAND) ?>
         <div class="fiche-planete__infos">
             <div class="fiche-planete__titre">
                 <h1 class="fiche__nom"><?= htmlspecialchars($p->nom) ?></h1>

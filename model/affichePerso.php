@@ -48,6 +48,11 @@ elseif($o->arrivee !== null){
 <p>En voyage vers <?= $destination->systeme->estConnuDe($Joueur->id) ? $destination->getNom() : 'un secteur inconnu' ?> : arrivée dans <span data-countdown="<?= htmlspecialchars($o->arrivee) ?>"></span></p>
 <?php
 }
+elseif($o->embarque && $o->id_vaisseau !== null){
+?>
+<p>À bord de <?= htmlspecialchars(Vaisseau::ligne($o->id_vaisseau)->nom) ?></p>
+<?php
+}
 elseif($o->embarque){
 ?>
 <p>Embarqué sur <?= $o->sur_planete->getNom() ?> : il partira avec le prochain transport personnel.</p>
@@ -213,14 +218,28 @@ Aucune action possible sur <?= $planete->getNom() ?>.
 </form>
 <?php
     }
+    if($o->role === Perso::ROLE_HEROS){
+        foreach(Vaisseau::porteursDeHeros($planete->id, $Joueur->id) as $porteur){
+?>
+<form class="action" method="POST" action="?p=embarquerPerso">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <input type="hidden" name="action" value="<?= Perso::ACTION_MONTER_A_BORD ?>" />
+    <input type="hidden" name="vaisseau" value="<?= $porteur->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('embarquer', 'Monter à bord', false, 'md3-button--tonal md3-button--plus', ' data-tuto="'.Tuto::CLE_MONTER.$porteur->type.'"') ?>
+    <span class="md3-secondary"><?= htmlspecialchars($porteur->nom) ?></span>
+</form>
+<?php
+        }
+    }
 }
-elseif($o->embarque){
+elseif($o->embarque && ($o->id_vaisseau === null || Vaisseau::ligne($o->id_vaisseau)->arrivee === null)){
 ?>
 <form method="POST" action="?p=embarquerPerso">
     <input type="hidden" name="perso" value="<?= $o->id ?>" />
     <input type="hidden" name="action" value="descendre" />
     <?= csrfField() ?>
-    <?= Vue::boutonIcone('decharger', 'Descendre du transport', false, 'md3-button--tonal md3-button--moins') ?>
+    <?= Vue::boutonIcone('decharger', $o->id_vaisseau === null ? 'Descendre du transport' : 'Descendre du vaisseau', false, 'md3-button--tonal md3-button--moins') ?>
 </form>
 <?php
 }
