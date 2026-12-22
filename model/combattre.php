@@ -17,6 +17,12 @@ elseif($action === Combat::ACTION_BOMBARDER){
 elseif($action === Combat::ACTION_ENGAGER){
     $erreur = Combat::engager($Joueur, $planete);
 }
+elseif($action === ArmeUltime::ACTION_TIRER){
+    $erreur = ArmeUltime::tirer($Joueur, $planete);
+}
+elseif($action === ArmeUltime::ACTION_ATTAQUER){
+    $erreur = ArmeUltime::attaquer($Joueur, $planete);
+}
 else{
     $erreur = 'Action inconnue.';
 }

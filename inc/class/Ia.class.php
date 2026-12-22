@@ -95,6 +95,7 @@ class Ia {
 
     private static function decider(Planete $source): void {
         self::corrompre($source);
+        ArmeUltime::armerParLIa($source);
         if($source->flotte_ia < self::CHASSEURS_MINIMUM_ENVOI || self::trajetEnCoursDepuis($source)){
             return;
         }

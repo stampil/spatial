@@ -5,7 +5,7 @@
         <dialog class="popin" id="popin-<?= $batiment ?>">
             <div class="popin__image"><?= Vue::visuel('batiment', $infos['icone'], $infos['icone']) ?></div>
             <h3><?= $infos['nom'] ?></h3>
-            <p><?= htmlspecialchars(Batiment::description($batiment)) ?></p>
+            <p><?= htmlspecialchars(Batiment::description($batiment, $Joueur->id_camp)) ?></p>
             <p class="md3-secondary"><?= $prixBatiment ?>&nbsp;cr · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h</p>
             <form method="dialog"><?= Vue::boutonIcone('fermer', 'Fermer', false, 'md3-button--tonal') ?></form>
         </dialog>

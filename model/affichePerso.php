@@ -211,7 +211,7 @@ if($o->canAct()){
 </form>
 <?php
     }
-    if($o->peut(Perso::ROLE_DIPLOMATE) && $planete->gouverneur === 0){
+    if($o->peut(Perso::ROLE_DIPLOMATE) && $planete->gouverneur === 0 && !$planete->detruite){
         $actions++;
 ?>
 <form class="action" method="POST" action="?p=faireDiplomatie">

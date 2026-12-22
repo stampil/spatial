@@ -6,7 +6,7 @@
         <input type="hidden" name="planete" value="<?= $planete->id ?>" />
         <?= csrfField() ?>
         <?= Vue::boutonIcone('technologie', 'Acheter le palier '.$palierSuivant, false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_ACHETER_PALIER.'"') ?>
-        <span class="md3-secondary"><?= Technologie::prixDuSuivant($Joueur) ?>&nbsp;cr · <?= Technologie::debloques($palierSuivant) ?></span>
+        <span class="md3-secondary"><?= Technologie::prixDuSuivant($Joueur) ?>&nbsp;cr · <?= Technologie::debloques($Joueur, $palierSuivant) ?></span>
     </form>
     <?php } ?>
 </div>

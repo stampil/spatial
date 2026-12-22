@@ -24,7 +24,7 @@ class Classement {
     }
 
     public static function planetesNeutres(): int {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_camp IS NULL";
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_camp IS NULL AND detruite=0";
         return (int) MyPDO::getInstance()->query($query)[0]->nombre;
     }
 

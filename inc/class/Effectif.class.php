@@ -12,15 +12,24 @@ class Effectif {
         return Vaisseau::COMBAT[$type]['places'] ?? Assaut::UNITES[$type]['places'] ?? self::POIDS_SANS_COMBAT;
     }
 
-    public static function occupe(Joueur $joueur): int {
+    // Every unit of the player by type, built or on the way.
+    private static function compter(Joueur $joueur): array {
         $db = MyPDO::getInstance();
         $lignes = array_merge(
             $db->query("SELECT type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? GROUP BY type",$joueur->id),
             $db->query("SELECT type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND id_vaisseau IS NULL GROUP BY type",$joueur->id)
         );
-        $total = 0;
+        $nombres = array();
         foreach($lignes as $ligne){
-            $total += (int) $ligne->nombre * self::poids($ligne->type);
+            $nombres[$ligne->type] = ($nombres[$ligne->type] ?? 0) + (int) $ligne->nombre;
+        }
+        return $nombres;
+    }
+
+    public static function occupe(Joueur $joueur): int {
+        $total = 0;
+        foreach(self::compter($joueur) as $type => $nombre){
+            $total += $nombre * self::poids($type);
         }
         return $total;
     }
@@ -37,7 +46,13 @@ class Effectif {
     }
 
     public static function limiter(Joueur $joueur, string $type, int $nombre): int {
-        return min($nombre, intdiv(self::libre($joueur), self::poids($type)));
+        return min($nombre, intdiv(self::libre($joueur), self::poids($type)), self::restants($joueur, $type));
+    }
+
+    // Some ships are limited to a few per player, whatever room is left.
+    private static function restants(Joueur $joueur, string $type): int {
+        $maximum = Vaisseau::CATALOGUE[$type]['maximum'] ?? PHP_INT_MAX;
+        return max(0, $maximum - (self::compter($joueur)[$type] ?? 0));
     }
 
 }

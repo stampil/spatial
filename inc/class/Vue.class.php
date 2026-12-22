@@ -54,7 +54,7 @@ class Vue {
     }
 
     public static function avatarPlanete(Planete $planete, bool $heros, string $taille = ''): string {
-        return '<span class="avatar avatar--planete'.($taille === '' ? '' : ' '.$taille).'" style="background-image:url('.$planete->cheminTexture().')">'.($heros ? self::teteHeros() : '').'</span>';
+        return '<span class="avatar avatar--planete'.($planete->detruite ? ' avatar--detruite' : '').($taille === '' ? '' : ' '.$taille).'" style="background-image:url('.$planete->cheminTexture().')">'.($heros ? self::teteHeros() : '').'</span>';
     }
 
     public static function cheminPortraitHeros(): string {

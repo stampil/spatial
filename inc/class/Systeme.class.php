@@ -259,12 +259,17 @@ class Systeme {
     }
 
     public function gouverneTout(Joueur $joueur): bool {
+        $gouvernees = 0;
         foreach($this->planetes as $ligne){
+            if((bool) $ligne->detruite){
+                continue;
+            }
             if((int) $ligne->gouverneur !== $joueur->id){
                 return false;
             }
+            $gouvernees++;
         }
-        return true;
+        return $gouvernees > 0;
     }
 
     public function renommer(Joueur $joueur, string $nom): ?string {

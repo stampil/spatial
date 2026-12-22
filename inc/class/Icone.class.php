@@ -77,6 +77,7 @@ class Icone {
         'construire' => '<path d="M15 4a4 4 0 0 0-4 5l-7 7 3 3 7-7a4 4 0 0 0 5-4l-3 2-2-2 2-3z"/>',
         'saboter' => '<path d="M4 20l8-8"/><path d="M14 4l6 6-3 1-2 4-3-3 4-2z"/><path d="M3 6l3 3M6 3l3 3"/>',
         'restrictor' => '<circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
+        'arme_ultime' => '<path d="M2 12h14"/><path d="M5 8v8M9 5v14M13 8v8"/><path d="M19 12h3M18 9l3-3M18 15l3 3"/>',
         'attaque' => '<path d="M5 19l9-9"/><path d="M14 4l6 6-4 1-3-3z"/><path d="M8 14l-3 5"/>',
         'debarquement' => '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/>',
         'voyager' => '<path d="M5 19L19 5M9 5h10v10"/>',

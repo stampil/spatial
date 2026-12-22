@@ -8,7 +8,7 @@ class Technologie {
     const PRIX_PALIERS = array(2 => 1000, 3 => 2000, 4 => 4000, 5 => 7000);
     // Plans kept on an AI planet of a buying camp, by smallest size.
     const PALIERS_IA = array(14 => 5, 12 => 4, 10 => 3, 6 => 2);
-    const PALIERS_REQUIS = array(Vaisseau::CAPITAL => 2, Vaisseau::RESTRICTOR => 3);
+    const PALIERS_REQUIS = array(Vaisseau::CAPITAL => 2, Vaisseau::RESTRICTOR => 3, Vaisseau::ARME_ULTIME => 5);
     const CAMPS_ACHETEURS = array(Camp::EMPIRE);
     const CAMPS_VOLEURS = array(Camp::REBELLION, Camp::PIRATES);
     const ILLUSTRATION_PALIER = 'evenement-palier';
@@ -64,7 +64,7 @@ class Technologie {
             return 'Crédits insuffisants.';
         }
         self::monter($joueur);
-        Tools::addInfo('Nouveau palier', 'Palier '.$joueur->palier.' acquis : '.self::debloques($joueur->palier).'.', self::ILLUSTRATION_PALIER, $joueur->id_camp);
+        Tools::addInfo('Nouveau palier', 'Palier '.$joueur->palier.' acquis : '.self::debloques($joueur, $joueur->palier).'.', self::ILLUSTRATION_PALIER, $joueur->id_camp);
         return null;
     }
 
@@ -78,10 +78,10 @@ class Technologie {
         $joueur->load($joueur->id);
     }
 
-    public static function debloques(int $palier): string {
+    public static function debloques(Joueur $joueur, int $palier): string {
         $noms = array();
         foreach(self::PALIERS_REQUIS as $type => $requis){
-            if($requis === $palier){
+            if($requis === $palier && Vaisseau::estPermis($type, $joueur->id_camp)){
                 $noms[] = Vaisseau::CATALOGUE[$type]['nom'];
             }
         }

@@ -435,6 +435,20 @@ class Perso {
         return $db->lastRowCount === 1;
     }
 
+    // Those caught on a destroyed planet, dead or alive, will come back on the nearest one their player can use.
+    public static function perirSur(Planete $planete): void {
+        $db = MyPDO::getInstance();
+        foreach($db->query("SELECT id, id_joueur, nom FROM " . MyPDO::DB_FLAG . "perso WHERE sur_planete=? AND embarque=0 AND arrivee IS NULL",$planete->id) as $ligne){
+            $refuge = $planete->refugePour(new Joueur((int) $ligne->id_joueur));
+            if($refuge !== null){
+                $db->query("UPDATE " . MyPDO::DB_FLAG . "perso SET sur_planete=? WHERE id=?",$refuge->id,$ligne->id);
+            }
+            if(self::tuer((int) $ligne->id)){
+                Journal::ajouter((int) $ligne->id_joueur, $ligne->nom.' est mort dans la destruction de '.$planete->nom.'.');
+            }
+        }
+    }
+
     public static function mettrePiedATerre(int $id): void {
         MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "perso SET embarque=0, id_vaisseau=NULL WHERE id=?",$id);
     }
@@ -526,7 +540,7 @@ class Perso {
             return null;
         }
         Technologie::monter($this->joueur);
-        Tools::addInfo('Vol de technologie', $this->nom.' a volé les plans du palier '.$this->joueur->palier.' sur '.$planete->nom.' : '.Technologie::debloques($this->joueur->palier).'.', Technologie::ILLUSTRATION_VOL, $this->joueur->id_camp);
+        Tools::addInfo('Vol de technologie', $this->nom.' a volé les plans du palier '.$this->joueur->palier.' sur '.$planete->nom.' : '.Technologie::debloques($this->joueur, $this->joueur->palier).'.', Technologie::ILLUSTRATION_VOL, $this->joueur->id_camp);
         return null;
     }
 
@@ -956,6 +970,9 @@ class Perso {
         }
         if($this->embarque || $this->arrivee !== null){
             return 'Ce perso est embarqué ou en voyage.';
+        }
+        if($this->sur_planete->detruite){
+            return Planete::MESSAGE_DETRUITE;
         }
         if($action === self::ACTION_CONQUETE && $this->sur_planete->gouverneur !== 0){
             return 'Cette planète a déjà un gouverneur.';

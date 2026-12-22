@@ -43,7 +43,7 @@ $prixReparation = $planete->prixLocal($Joueur, Station::prixReparation($planete)
         <?php
         $debloques = array();
         foreach(Station::NIVEAUX_REQUIS as $type => $requis){
-            if($requis === $niveau + 1){
+            if($requis === $niveau + 1 && Vaisseau::estPermis($type, $Joueur->id_camp)){
                 $debloques[] = Vaisseau::CATALOGUE[$type]['nom'];
             }
         }

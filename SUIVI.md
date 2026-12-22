@@ -27,20 +27,13 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
 bannière et leur logo. Il leur manque 14 images, prompts prêts à coller dans tools/prompts-pirates.md : 4 héros, corvette,
 torpilleur, station, 6 troupes au sol, corrupteur. À la réception : `detourer-magenta.py`, puis intégration.
 
-Empire et Rébellion : 8 héros, 2 officiers, le contrebandier, 18 vaisseaux et troupes, 19 bâtiments, 11 bonus, 1 événement, prompts dans tools/prompts-images.md. Sans image,
+Empire et Rébellion : 8 héros, 2 officiers, le contrebandier, 19 vaisseaux et troupes, 19 bâtiments, 11 bonus, 4 événements, la planète détruite, prompts dans tools/prompts-images.md. Sans image,
 le jeu montre l'icône ou le portrait commun.
 
-### Lot 8 : arme ultime (en cours)
-
-39. Une station mobile de l'Empire, chère et lente, qui détruit une planète. Il faut une station de niveau 5.
-40. Son point faible : seule une escadrille menée par un héros rebelle peut la détruire.
-41. Une planète détruite devient un champ d'astéroïdes.
-
-### Lot 9 : victoire et missions
+### Lot 9 : victoire et missions (en cours)
 
 42. Des objectifs de camp : éliminer le dirigeant ennemi, détruire ou protéger l'arme ultime, chasser l'autre camp de la carte.
 43. Des missions à la suite, avec récompense, après le tuto.
-44. L'entraide dans un camp : les vaisseaux posés chez un allié défendent sa planète.
 
 ### Lot 10 : escarmouche
 

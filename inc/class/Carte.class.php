@@ -5,6 +5,7 @@ class Carte {
     const STATUT_MIEN = 'Votre colonie';
     const STATUT_LIBRE = 'Libre';
     const STATUT_OCCUPE = 'Occupée';
+    const STATUT_DETRUITE = 'Détruite';
     const FLOTTE_INCONNUE = 'Flotte inconnue';
 
     public static function donnees(Joueur $joueur): array {
@@ -103,16 +104,24 @@ class Carte {
             }
             $campPlanete = Planete::campApparent($joueur, (int) $planete->id, $planete->id_camp);
             $gouverneurVisible = $planete->id_camp === null || $campPlanete !== null ? (int) $planete->gouverneur : 0;
+            $statut = $gouverneurVisible === 0 ? self::STATUT_LIBRE : self::STATUT_OCCUPE;
+            if((int) $planete->gouverneur === $joueur->id){
+                $statut = self::STATUT_MIEN;
+            }
+            if((bool) $planete->detruite){
+                $statut = self::STATUT_DETRUITE;
+            }
             array_push($planetes, array(
                 'id' => (int) $planete->id,
                 'nom' => $planete->nom,
                 'x' => $planete->x,
                 'y' => $planete->y,
                 'couleur' => $campPlanete === null ? Camp::SANS_CAMP_COULEUR : $camps[$campPlanete]->couleur,
-                'statut' => $planete->gouverneur === $joueur->id ? self::STATUT_MIEN : ($gouverneurVisible === 0 ? self::STATUT_LIBRE : self::STATUT_OCCUPE),
+                'statut' => $statut,
                 'moi' => $planete->gouverneur === $joueur->id,
                 'diametre' => Planete::diametreAffiche($planete->slot),
-                'texture' => Planete::cheminTextureDe($planete->id),
+                'texture' => Planete::cheminTextureDe($planete->id, (bool) $planete->detruite),
+                'detruite' => (bool) $planete->detruite,
                 'exploree' => $planete->gouverneur === $joueur->id || isset($analysees[$planete->id]),
                 'heros' => isset($heros[$planete->id]),
             ));

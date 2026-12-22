@@ -79,7 +79,7 @@ $blocus = $planete->sousBlocus();
 <?php if($planete->nombre(Batiment::CENTRE_RECHERCHE) > 0){ require 'inc/recherche.php'; } ?>
 <?php
 foreach(Batiment::CATALOGUE as $usine => $infosUsine){
-    $types = Vaisseau::typesDeLUsine($usine);
+    $types = Vaisseau::typesPour($usine, $Joueur->id_camp);
     if(count($types) === 0 || $planete->nombre($usine) < 1){
         continue;
     }

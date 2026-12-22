@@ -191,6 +191,10 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
     pointer-events: none;
 }
 
+.carte__planete--detruite .carte__rotation {
+    filter: grayscale(1);
+}
+
 .carte__planete--inexploree .carte__voile {
     display: inline;
 }

@@ -19,7 +19,7 @@ class Station {
         self::SCANNER => array('nom' => 'Scanner longue portée', 'icone' => 'chercher', 'prix' => 400, 'niveau' => 2, 'effet' => 'Identifie les flottes en route sur la carte'),
         self::PUITS => array('nom' => 'Puits de gravité', 'icone' => 'restrictor', 'prix' => 800, 'niveau' => 3, 'effet' => 'Les flottes ennemies ne peuvent plus fuir'),
     );
-    const NIVEAUX_REQUIS = array(Vaisseau::CORVETTE => 1, Vaisseau::FREGATE => 1, Vaisseau::BOMBARDIER => 2, Vaisseau::CAPITAL => 3, Vaisseau::RESTRICTOR => 4);
+    const NIVEAUX_REQUIS = array(Vaisseau::CORVETTE => 1, Vaisseau::FREGATE => 1, Vaisseau::BOMBARDIER => 2, Vaisseau::CAPITAL => 3, Vaisseau::RESTRICTOR => 4, Vaisseau::ARME_ULTIME => 5);
     const SQL_RASEE = "station_niveau=0, station_degats=0, station_points='', station_puits=0, station_scanner=0, station_fin=NULL";
 
     // The tutorial builds its fleet without a station.

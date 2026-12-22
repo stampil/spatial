@@ -67,6 +67,8 @@ class Planete {
     const TROUPES_PAR_HEURE = 1;
     const TROUPES_DE_BASE_MINIMUM = 1;
     const PERCENT = 100;
+    const MESSAGE_DETRUITE = 'Cette planète a été détruite.';
+    const TEXTURE_DETRUITE = self::DOSSIER_TEXTURES.'/detruite.jpg';
 
     private MyPDO $bdd;
     public int $id;
@@ -113,6 +115,7 @@ class Planete {
     public int $nb_cantina;
     public int $nb_palais;
     public ?string $site;
+    public bool $detruite;
     public ?string $corruption;
     public ?int $corrupteur;
     public int $habitants;
@@ -255,7 +258,7 @@ class Planete {
 
     public function refugePour(Joueur $joueur): ?Planete{
         $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "systeme s ON s.id=p.id_systeme
-            WHERE p.id<>? AND (p.gouverneur=? OR (p.gouverneur=0 AND p.id_camp IS NULL))
+            WHERE p.id<>? AND (p.gouverneur=? OR (p.gouverneur=0 AND p.id_camp IS NULL AND p.detruite=0))
             ORDER BY (s.x-?)*(s.x-?)+(s.y-?)*(s.y-?), p.id LIMIT " . self::REFUGES_CANDIDATS;
         $x = $this->systeme->x;
         $y = $this->systeme->y;
@@ -447,6 +450,7 @@ class Planete {
         $this->habitants_camp = $ret[0]->habitants_camp === null ? null : (int) $ret[0]->habitants_camp;
         $this->zone = $ret[0]->zone;
         $this->site = $ret[0]->site;
+        $this->detruite = (bool) $ret[0]->detruite;
         $this->corruption = $ret[0]->corruption;
         $this->corrupteur = $ret[0]->corrupteur === null ? null : (int) $ret[0]->corrupteur;
         $this->station_niveau = (int) $ret[0]->station_niveau;
@@ -808,7 +812,7 @@ class Planete {
     }
 
     public function gouverner(Joueur $joueur): bool {
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET gouverneur=?, id_camp=?, revolte_maj=?, defense_maj=? WHERE id=? AND gouverneur=0 AND id_camp IS NULL AND pnj_endurance IS NULL";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET gouverneur=?, id_camp=?, revolte_maj=?, defense_maj=? WHERE id=? AND gouverneur=0 AND id_camp IS NULL AND pnj_endurance IS NULL AND detruite=0";
         $this->bdd->query($query,$joueur->id,$joueur->id_camp,Tools::now(),Tools::now(),$this->id);
         if($this->bdd->lastRowCount !== 1){
             return false;
@@ -828,14 +832,13 @@ class Planete {
     public function capturer(Joueur $joueur, int $troupes, bool $raid): bool {
         $blocus = $raid && $this->flotte_ia > 0;
         $orbiteLibre = $raid ? "" : " AND bouclier=0 AND canon=0 AND flotte_ia=0";
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?, defense_maj=?, flotte_adverse=?, camp_adverse=?, blocus_source=NULL, blocus_debut=?, " . Batiment::sqlRases() . ", " . Station::SQL_RASEE . ", flotte_ia=0, occupee=1 WHERE id=? AND gouverneur=?" . $orbiteLibre . " AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?, defense_maj=?, flotte_adverse=?, camp_adverse=?, blocus_source=NULL, blocus_debut=?, " . Batiment::sqlRases() . ", flotte_ia=0, occupee=1 WHERE id=? AND gouverneur=?" . $orbiteLibre . " AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
         $this->bdd->query($query,$joueur->id,$joueur->id_camp,$troupes,self::CAPTURE_REVOLTE,Tools::now(),Tools::now(),$blocus ? $this->flotte_ia : 0,$blocus ? $this->id_camp : null,$blocus ? Tools::now() : null,$this->id,$this->gouverneur);
         if($this->bdd->lastRowCount !== 1){
             return false;
         }
         $this->chasserLeCorrupteur($joueur);
-        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
-        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
+        $this->abandonnerLesChantiers();
         return true;
     }
 
@@ -899,12 +902,15 @@ class Planete {
         return $id % self::TEXTURES + 1;
     }
 
-    public static function cheminTextureDe(int $id): string {
+    public static function cheminTextureDe(int $id, bool $detruite): string {
+        if($detruite && is_file(self::TEXTURE_DETRUITE)){
+            return self::TEXTURE_DETRUITE;
+        }
         return self::DOSSIER_TEXTURES.'/'.self::numeroTextureDe($id).'.jpg';
     }
 
     public function cheminTexture(): string {
-        return self::cheminTextureDe($this->id);
+        return self::cheminTextureDe($this->id, $this->detruite);
     }
 
     public static function diametreAffiche(int $slot): int {
@@ -927,21 +933,32 @@ class Planete {
             $pnj = random_int(1, self::GOUVERNEUR_ETOILES_MAX);
         }
         $this->bdd->query($query,rand(0,self::INITIAL_REVOLTE_MAX),Tools::now(),$pnj,$this->id);
-        if($this->corruption !== null){
-            Corruption::lever($this);
-        }
-        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
-        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
+        $this->oublierLeGouverneur();
     }
 
     public function reprendreParIa(int $idCamp, int $troupes, int $chasseurs): void {
         $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=?, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0, troupes=?, flotte_ia=?, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, " . Batiment::sqlRases() . " WHERE id=?";
         $this->bdd->query($query,$idCamp,$troupes,$chasseurs,Tools::now(),$this->id);
+        $this->oublierLeGouverneur();
+    }
+
+    private function abandonnerLesChantiers(): void {
+        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
+        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
+    }
+
+    private function oublierLeGouverneur(): void {
         if($this->corruption !== null){
             Corruption::lever($this);
         }
-        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
-        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
+        $this->abandonnerLesChantiers();
+    }
+
+    // Nothing is left but rocks: no owner, no works, nobody.
+    public function detruire(): void {
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET detruite=1, gouverneur=0, id_camp=NULL, camp_origine=NULL, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0, troupes=0, flotte_ia=0, occupee=0, defense_maj=NULL, reparation_defense_fin=NULL, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, pnj_endurance=NULL, habitants=0, habitants_camp=NULL, bonus=NULL, site=NULL, zone=?, " . Batiment::sqlRases() . " WHERE id=?";
+        $this->bdd->query($query,Bataille::ZONE_ASTEROIDES,$this->id);
+        $this->oublierLeGouverneur();
     }
 
     public function annoncerBlocus(string $par, int $idCamp): void {

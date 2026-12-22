@@ -374,10 +374,6 @@ class Combat {
         return $combat;
     }
 
-    public static function operationPossible(Joueur $joueur, Planete $planete): bool {
-        return self::raisonPasDEngager($joueur, $planete) === null || self::raisonPasDeBombardement($joueur, $planete) === null || self::raisonPasDeDebarquement($joueur, $planete) === null || self::raisonPasDeRaid($joueur, $planete) === null;
-    }
-
     private static function raisonDeLaCible(Joueur $joueur, Planete $planete): ?string {
         if($planete->gouverneur === $joueur->id){
             return 'Vous gouvernez déjà cette planète.';
@@ -387,6 +383,9 @@ class Combat {
         }
         if(!$planete->systeme->estConnuDe($joueur->id)){
             return 'Cette planète est inconnue.';
+        }
+        if($planete->detruite){
+            return Planete::MESSAGE_DETRUITE;
         }
         return null;
     }

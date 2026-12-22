@@ -38,6 +38,9 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
                 <h1 class="fiche__nom"><?= htmlspecialchars($p->nom) ?></h1>
                 <p class="md3-secondary">Système <?= $p->systeme->getNom() ?></p>
             </div>
+            <?php if($p->detruite){ ?>
+            <div class="pastilles"><?= Vue::pastille(Carte::STATUT_DETRUITE, 'alerte') ?></div>
+            <?php } else { ?>
             <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($p)) ?></p>
             <div class="pastilles">
                 <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
@@ -47,6 +50,7 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
                 <?php if($p->site !== null){ echo Vue::pastille(Planete::SITES[$p->site]); } ?>
             </div>
             <p>Gouverneur : <?= $p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
+            <?php } ?>
             <?php if($p->gouverneur === $Joueur->id){ $raisonRenommage = $p->raisonNonRenommable($Joueur); ?>
             <?php if($raisonRenommage !== null){ ?>
             <div class="actions-icones">
@@ -105,6 +109,7 @@ if($proprietaire){
 </nav>
 <?php
 }
+if(!$p->detruite){
 ?>
 <section class="panneau" id="defense" style="--accent:<?= htmlspecialchars($couleur) ?>">
     <h2 class="panneau__titre"><?= Icone::html('bouclier') ?>Défense</h2>
@@ -162,8 +167,10 @@ if($proprietaire){
     <?php } ?>
 </section>
 <?php
+}
 $planete = $p;
-if(Combat::operationPossible($Joueur, $p)){
+require 'inc/armeUltime.php';
+if(count(Operation::possibles($Joueur, $p)) > 0){
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('canon') ?>Opérations</h2>

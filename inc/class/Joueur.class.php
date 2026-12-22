@@ -273,6 +273,7 @@ class Joueur {
         Analyse::ecouter($this);
         Tuto::avancer($this);
         Ia::jouer();
+        ArmeUltime::resoudre();
         foreach(Perso::liste($this) as $ligne){
             (new Perso($ligne->id))->resolve($this);
         }

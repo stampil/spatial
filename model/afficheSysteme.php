@@ -64,16 +64,20 @@ foreach($systeme->planetes as $ligne){
             <?= Vue::avatarPlanete($p, isset($herosSurPlanete[$p->id])) ?>
             <div>
                 <h2 class="fiche__nom"><a href="?p=affichePlanete&id_planete=<?= $p->id ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
+                <?php if(!$p->detruite){ ?>
                 <p class="md3-secondary"><?= Camp::libelle($campPlanete) ?> · <?= $p->gouverneur === $Joueur->id ? 'Votre colonie' : ($p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'Libre' : $p->getGouverneurNom()) ?></p>
+                <?php } ?>
             </div>
             <?= Vue::boutonRepli('systeme-planete-'.$p->id) ?>
         </div>
         <div class="pastilles">
+            <?php if($p->detruite){ echo Vue::pastille(Carte::STATUT_DETRUITE, 'alerte'); } else { ?>
             <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
             <?= Vue::pastille('Bouclier '.($releve['bouclier'] ?? '?')) ?>
             <?= Vue::pastille('Canon '.($releve['canon'] ?? '?')) ?>
             <?= Vue::pastille('Garnison '.($releve['troupes'] ?? '?')) ?>
             <?php if($p->bonus !== null){ echo Vue::pastille(Bonus::libelle($p->bonus), 'ok'); } ?>
+            <?php } ?>
         </div>
         <?php if(count($stock) > 0 || count($flottes) > 0){ ?>
         <?php if(count($stock) > 0){ echo Vue::composition($stock, $Joueur->id_camp, Vaisseau::viesParType(Vaisseau::libres($p->id, $Joueur->id))); } ?>

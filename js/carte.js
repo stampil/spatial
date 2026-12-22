@@ -686,6 +686,9 @@
         if (!planete.exploree) {
             groupe.classList.add('carte__planete--inexploree');
         }
+        if (planete.detruite) {
+            groupe.classList.add('carte__planete--detruite');
+        }
         groupe.addEventListener('keydown', (evenement) => {
             if (evenement.key === TOUCHE_ENTREE || evenement.key === TOUCHE_ESPACE) {
                 evenement.preventDefault();

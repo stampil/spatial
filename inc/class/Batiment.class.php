@@ -79,7 +79,7 @@ class Batiment {
         self::CAPTEUR => 'Première salve de la défense à +'.Assaut::CAPTEUR_POURCENT.ESPACE_INSECABLE.'%.',
     );
 
-    public static function description(string $batiment): string {
+    public static function description(string $batiment, int $idCamp): string {
         if($batiment === self::FERME){
             return 'Rapporte '.self::FERME_INCOME.ESPACE_INSECABLE.'cr/h.';
         }
@@ -99,7 +99,7 @@ class Batiment {
             return 'Perce les boucliers : '.Bataille::DEGATS_HYPERVITESSE.' de dégâts sur la coque du plus gros vaisseau adverse à chaque tour de combat spatial.';
         }
         $noms = array();
-        foreach(Vaisseau::typesDeLUsine($batiment) as $type){
+        foreach(Vaisseau::typesPour($batiment, $idCamp) as $type){
             array_push($noms, Vaisseau::CATALOGUE[$type]['nom']);
         }
         $texte = 'Produit : '.implode(', ', $noms).'.';

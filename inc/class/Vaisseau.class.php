@@ -28,6 +28,7 @@ class Vaisseau {
     const CORVETTE = 'corvette';
     const TORPILLEUR = 'torpilleur';
     const STATION = 'station';
+    const ARME_ULTIME = 'arme_ultime';
     const VISE_LES_LEGERS = 'legers';
     const VISE_LES_LOURDS = 'lourds';
     const DESTINATION_EXPLORATION = 'explorer';
@@ -74,6 +75,7 @@ class Vaisseau {
         'barge' => array('icone' => 'barge', 'nom' => 'Barge de débarquement', 'usine' => Batiment::USINE_MOYENNE, 'prix' => 150, 'duree' => 120, 'vitesse' => 200, 'force' => 0, 'troupes' => 10, 'vehicules' => 4, 'chasseurs' => 0, 'prefixe' => 'Barge'),
         'capital' => array('icone' => 'fusee', 'nom' => 'Vaisseau capital', 'usine' => Batiment::USINE_LOURDE, 'prix' => 400, 'duree' => 300, 'vitesse' => 150, 'force' => 50, 'troupes' => 20, 'vehicules' => 4, 'chasseurs' => 6, 'prefixe' => 'Capital'),
         'restrictor' => array('icone' => 'restrictor', 'nom' => 'Restrictor', 'usine' => Batiment::USINE_LOURDE, 'prix' => 500, 'duree' => 300, 'vitesse' => 120, 'force' => 20, 'troupes' => 1, 'vehicules' => 0, 'chasseurs' => 2, 'prefixe' => 'Restrictor'),
+        'arme_ultime' => array('icone' => 'arme_ultime', 'nom' => 'Arme ultime', 'usine' => Batiment::USINE_LOURDE, 'prix' => 8000, 'duree' => 10800, 'vitesse' => 400, 'force' => 0, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0, 'prefixe' => 'Arme ultime', 'camps' => array(Camp::EMPIRE), 'maximum' => 1),
         'troupe_assaut' => array('icone' => 'troupe', 'nom' => 'Troupe d\'assaut', 'usine' => Batiment::ACADEMIE, 'prix' => 60, 'duree' => 20, 'vitesse' => 200, 'force' => 10, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
         'antichar' => array('icone' => 'antichar', 'nom' => 'Antichar', 'usine' => Batiment::CASERNE, 'prix' => 80, 'duree' => 25, 'vitesse' => 200, 'force' => 10, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
         'commando' => array('icone' => 'commando', 'nom' => 'Commando', 'usine' => Batiment::CASERNE, 'prix' => 120, 'duree' => 40, 'vitesse' => 200, 'force' => 8, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
@@ -102,6 +104,7 @@ class Vaisseau {
         self::BOMBARDIER => 'Détruit les boucliers des planètes',
         self::CAPITAL => 'Rayon tracteur : bloque un vaisseau moyen par tour',
         self::RESTRICTOR => 'Empêche la fuite, brouille les torpilleurs adverses',
+        self::ARME_ULTIME => 'Détruit une planète dont l\'orbite est libre',
         self::ANTICHAR => 'Double ses dégâts sur les véhicules',
         self::COMMANDO => 'Peut couper l\'énergie de la base, double ses dégâts sur les structures',
         self::VEHICULE_LEGER => 'Double ses dégâts sur l\'infanterie',
@@ -118,6 +121,15 @@ class Vaisseau {
             }
         }
         return $types;
+    }
+
+    // Some ships are built by a single camp.
+    public static function estPermis(string $type, int $idCamp): bool {
+        return !isset(self::CATALOGUE[$type]['camps']) || in_array($idCamp, self::CATALOGUE[$type]['camps'], true);
+    }
+
+    public static function typesPour(string $usine, int $idCamp): array {
+        return array_values(array_filter(self::typesDeLUsine($usine), fn($type) => self::estPermis($type, $idCamp)));
     }
 
     public static function compositionDuJoueur(int $joueurId): array {
@@ -507,6 +519,12 @@ class Vaisseau {
             }
         }
         return $presents;
+    }
+
+    public static function perirAuSol(Planete $planete): void {
+        $marques = implode(',', array_fill(0, count(self::AU_SOL), '?'));
+        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_planete=? AND arrivee IS NULL AND id_hote IS NULL AND type IN ($marques)";
+        self::enregistrerCombat(array(), array_column(MyPDO::getInstance()->query($query,$planete->id,...self::AU_SOL), 'id'));
     }
 
     // Infantry and fighters are always offered, the rest only once the player owns some.
@@ -918,7 +936,7 @@ class Vaisseau {
     }
 
     public static function produire(Joueur $joueur, Planete $planete, string $type, int $nombre): ?string {
-        if(!isset(self::CATALOGUE[$type]) || self::CATALOGUE[$type]['usine'] === null){
+        if(!isset(self::CATALOGUE[$type]) || self::CATALOGUE[$type]['usine'] === null || !self::estPermis($type, $joueur->id_camp)){
             return 'Type de vaisseau inconnu.';
         }
         if($planete->gouverneur !== $joueur->id){
