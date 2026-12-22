@@ -623,8 +623,13 @@ class Tuto {
         return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, $cle, $consigne)), $destination);
     }
 
+    // The arrow leads to the fleets page, and the button of the planet page works as well.
     private static function routeDeDebarquement(Planete $cible): array {
-        return array(self::niveau(Page::FLOTTES, self::CLE_DEBARQUEMENT, Combat::LIBELLE_DEBARQUER.' sur '.$cible->nom));
+        $consigne = Combat::LIBELLE_DEBARQUER.' sur '.$cible->nom;
+        return array(
+            self::niveau(Page::FLOTTES, self::CLE_DEBARQUEMENT, $consigne),
+            self::niveau(Page::PLANETE, self::CLE_DEBARQUEMENT, $consigne, null, $cible->id),
+        );
     }
 
     // The galaxy button comes last: the arrow falls back on it only when the player opened another system.
