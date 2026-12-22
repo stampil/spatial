@@ -4,16 +4,16 @@ $planete = Page::planeteRecue();
 $action = Page::texteRecu('action');
 $cible = Page::texteRecu('cible');
 
-if($action === 'ameliorer'){
+if($action === Station::ACTION_AMELIORER){
     $erreur = Station::ameliorer($Joueur, $planete);
     if($erreur === null){
         Tools::addMessage('Construction lancée : '.Vaisseau::CATALOGUE[Vaisseau::STATION]['nom'].' sur '.$planete->nom.'.');
     }
 }
-elseif($action === 'module'){
+elseif($action === Station::ACTION_MODULE){
     $erreur = Station::monterModule($Joueur, $planete, $cible);
 }
-elseif($action === 'reparer'){
+elseif($action === Station::ACTION_REPARER){
     $erreur = Station::reparer($Joueur, $planete, $cible);
 }
 else{

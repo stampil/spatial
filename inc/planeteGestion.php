@@ -1,25 +1,43 @@
 <?php
 $stock = Vaisseau::stock($planete->id, $Joueur->id);
 $file = Vaisseau::enFile($planete->id);
-$libres = $planete->emplacementsLibres();
 $constructions = $planete->constructionsEnCours();
 $blocus = $planete->sousBlocus();
 ?>
 <section class="panneau" id="batiments">
     <h2 class="panneau__titre"><?= Icone::html(Icone::EMPLACEMENTS) ?>Emplacements <?= $planete->batimentsTotal() ?>&nbsp;/&nbsp;<?= $planete->slot ?></h2>
     <div class="emplacements">
-        <?php foreach(Batiment::surLeTerrain(false) as $batiment){ $infos = Batiment::CATALOGUE[$batiment]; for($i = 0; $i < $planete->nombre($batiment); $i++){ ?>
+        <?php
+        foreach(Batiment::surLeTerrain(false) as $batiment){
+            $infos = Batiment::CATALOGUE[$batiment];
+            for($i = 0; $i < $planete->nombre($batiment); $i++){
+        ?>
         <a class="emplacement" href="#bat-<?= $batiment ?>"><?= Icone::html($infos['icone']) ?><?= $infos['court'] ?></a>
-        <?php } } ?>
-        <?php foreach($constructions as $construction){ if(Batiment::CATALOGUE[$construction->batiment]['terrain'] ?? false){ continue; } for($i = 0; $i < $construction->restants; $i++){ ?>
-        <a class="emplacement" href="#bat-<?= $construction->batiment ?>"><?= Icone::html(Batiment::CATALOGUE[$construction->batiment]['icone']) ?><?= Batiment::CATALOGUE[$construction->batiment]['court'] ?> (chantier)</a>
-        <?php } } ?>
-        <?php for($i = 0; $i < $libres; $i++){ ?>
+        <?php
+            }
+        }
+        foreach($constructions as $construction){
+            if(Batiment::estSurLeTerrain($construction->batiment)){
+                continue;
+            }
+            $infos = Batiment::CATALOGUE[$construction->batiment];
+            for($i = 0; $i < $construction->restants; $i++){
+        ?>
+        <a class="emplacement" href="#bat-<?= $construction->batiment ?>"><?= Icone::html($infos['icone']) ?><?= $infos['court'] ?> (chantier)</a>
+        <?php
+            }
+        }
+        for($i = 0; $i < $planete->emplacementsLibres(); $i++){
+        ?>
         <a class="emplacement emplacement--vide" href="#construire"><?= Icone::html(Icone::AJOUTER) ?>Libre</a>
         <?php } ?>
     </div>
-    <?php foreach($constructions as $construction){ ?>
-    <?= Vue::progression(Batiment::CATALOGUE[$construction->batiment]['nom'].' · '.quantite('restant', 'restants', $construction->restants), strtotime($construction->fin) - time(), (int) $construction->duree, Batiment::CATALOGUE[$construction->batiment]['icone']) ?>
+    <?php
+    foreach($constructions as $construction){
+        $infos = Batiment::CATALOGUE[$construction->batiment];
+        $nomDuChantier = $infos['nom'].' · '.quantite('restant', 'restants', $construction->restants);
+    ?>
+    <?= Vue::progression($nomDuChantier, strtotime($construction->fin) - time(), (int) $construction->duree, $infos['icone']) ?>
     <?php } ?>
     <p class="md3-secondary">Revenu net de la planète : <?= sprintf('%+d', $planete->revenuNet()) ?>&nbsp;cr/h</p>
 </section>
@@ -27,7 +45,14 @@ $blocus = $planete->sousBlocus();
 <section class="panneau" id="construire">
     <h2 class="panneau__titre"><?= Icone::html(Icone::CONSTRUIRE) ?>Construire<?= Vue::boutonRepli('construire') ?></h2>
     <div class="tuiles">
-    <?php foreach(Batiment::surLeTerrain(false) as $batiment){ $infos = Batiment::CATALOGUE[$batiment]; if($planete->accueille($batiment)){ require 'inc/tuileBatiment.php'; } } ?>
+    <?php
+    foreach(Batiment::surLeTerrain(false) as $batiment){
+        if($planete->accueille($batiment)){
+            $infos = Batiment::CATALOGUE[$batiment];
+            require 'inc/tuileBatiment.php';
+        }
+    }
+    ?>
     </div>
 </section>
 
@@ -35,40 +60,46 @@ $blocus = $planete->sousBlocus();
 <section class="panneau" id="terrain">
     <h2 class="panneau__titre"><?= Icone::html(Icone::TOUR_LASER) ?>Défense au sol <?= $planete->batimentsTotal(true) ?>&nbsp;/&nbsp;<?= Batiment::EMPLACEMENTS_TERRAIN ?><?= Vue::boutonRepli('terrain') ?></h2>
     <div class="tuiles">
-    <?php foreach(Batiment::surLeTerrain(true) as $batiment){ $infos = Batiment::CATALOGUE[$batiment]; require 'inc/tuileBatiment.php'; } ?>
+    <?php
+    foreach(Batiment::surLeTerrain(true) as $batiment){
+        $infos = Batiment::CATALOGUE[$batiment];
+        require 'inc/tuileBatiment.php';
+    }
+    ?>
     </div>
 </section>
 <?php } ?>
+
 <?php if($planete->nombre(Batiment::ACADEMIE) > 0){ ?>
 <section class="panneau" id="academie">
     <h2 class="panneau__titre"><?= Icone::html(Icone::ACADEMIE) ?>Académie<?= Vue::boutonRepli('academie') ?></h2>
-    <?php if($planete->nombre(Batiment::CENTRE_RECHERCHE) === 0){ require 'inc/palier.php'; } ?>
+    <?php
+    if($planete->nombre(Batiment::CENTRE_RECHERCHE) === 0){
+        require 'inc/palier.php';
+    }
+    ?>
     <div class="tuiles">
-    <?php foreach(Heros::aRecruter($Joueur) as $cleHeros){ $infosHeros = Heros::infos($cleHeros); $recrutement = Commande::enCours($Joueur, Commande::HEROS, $cleHeros); ?>
-    <div class="tuile">
-        <div class="ligne-jeu__info">
-            <?= Heros::portrait($cleHeros) ?>
-            <div>
-                <strong><?= Heros::CATALOGUE[$cleHeros]['nom'] ?></strong> · <?= $infosHeros['nom'] ?><br>
-                <span class="md3-secondary"><?= $planete->prixLocal($Joueur, $Joueur->prixRole(Perso::ROLE_HEROS)) ?>&nbsp;cr · <?= gmdate('i:s', Commande::duree($Joueur, $planete, Commande::HEROS)) ?></span><br>
-                <span class="md3-secondary"><?= $infosHeros['effet'] ?></span><br>
-                <span class="md3-secondary"><?= $infosHeros['pouvoir'] ?> : <?= $infosHeros['action'] ?></span>
-            </div>
-        </div>
-        <?php if($recrutement !== null){ ?>
-        <?= Commande::progression($recrutement) ?>
-        <?php } else { ?>
-        <?= Vue::formulaire(Page::RECRUTER, array('planete' => $planete->id, 'role' => Perso::ROLE_HEROS, 'heros' => $cleHeros)) ?>
-            <?= Vue::boutonIcone(Icone::RECRUTER, 'Recruter : '.Heros::CATALOGUE[$cleHeros]['nom'], false, '', ' data-tuto="'.Tuto::CLE_RECRUTER.Perso::ROLE_HEROS.'"') ?>
-        </form>
-        <?php } ?>
-    </div>
-    <?php } ?>
-    <?php foreach(Perso::ROLES as $role => $infosRole){ if($role !== Perso::ROLE_HEROS && Perso::recrutable($role, $Joueur->id_camp)){ require 'inc/tuileRole.php'; } } ?>
+    <?php
+    foreach(Heros::aRecruter($Joueur) as $cleHeros){
+        require 'inc/tuileHeros.php';
+    }
+    foreach(Perso::ROLES as $role => $infosRole){
+        if($role !== Perso::ROLE_HEROS && Perso::recrutable($role, $Joueur->id_camp)){
+            require 'inc/tuileRole.php';
+        }
+    }
+    ?>
     </div>
 </section>
 <?php } ?>
-<?php foreach(Perso::ROLES as $role => $infosRole){ $lieu = $infosRole['lieu'] ?? null; if($lieu === null || $planete->nombre($lieu) === 0){ continue; } ?>
+
+<?php
+foreach(Perso::ROLES as $role => $infosRole){
+    $lieu = $infosRole['lieu'] ?? null;
+    if($lieu === null || $planete->nombre($lieu) === 0){
+        continue;
+    }
+?>
 <section class="panneau" id="lieu-<?= $lieu ?>">
     <h2 class="panneau__titre"><?= Icone::html(Batiment::CATALOGUE[$lieu]['icone']) ?><?= Batiment::CATALOGUE[$lieu]['nom'] ?><?= Vue::boutonRepli('lieu-'.$lieu) ?></h2>
     <div class="tuiles">
@@ -76,46 +107,14 @@ $blocus = $planete->sousBlocus();
     </div>
 </section>
 <?php } ?>
-<?php if($planete->nombre(Batiment::CENTRE_RECHERCHE) > 0){ require 'inc/recherche.php'; } ?>
+
 <?php
+if($planete->nombre(Batiment::CENTRE_RECHERCHE) > 0){
+    require 'inc/recherche.php';
+}
 foreach(Batiment::CATALOGUE as $usine => $infosUsine){
     $types = Vaisseau::typesPour($usine, $Joueur->id_camp);
-    if(count($types) === 0 || $planete->nombre($usine) < 1){
-        continue;
+    if(count($types) > 0 && $planete->nombre($usine) > 0){
+        require 'inc/usine.php';
     }
-?>
-<section class="panneau" id="usine-<?= $usine ?>">
-    <h2 class="panneau__titre"><?= Icone::html($infosUsine['icone']) ?><?= $infosUsine['nom'] ?> × <?= $planete->nombre($usine) ?> (<?= Vaisseau::nombreEnProduction($planete->id, $usine) ?> en production)<?= Vue::boutonRepli('usine-'.$usine) ?></h2>
-    <?php foreach($file as $ligne){ if(Vaisseau::CATALOGUE[$ligne['type']]['usine'] !== $usine){ continue; } ?>
-    <div class="file-production">
-        <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.quantite('restant', 'restants', $ligne['restants']).($ligne['en_pause'] ? ($blocus ? ' · blocus' : ' · crédits insuffisants') : ''), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone'], $ligne['en_pause']) ?>
-        <?php if(!$ligne['reparation']){ ?>
-        <?= Vue::formulaire(Page::ANNULER_PRODUCTION, array('planete' => $planete->id, 'type' => $ligne['type']), '') ?>
-            <?= Vue::boutonIcone(Icone::FERMER, 'Annuler', false, 'md3-button--tonal') ?>
-        </form>
-        <?php } ?>
-    </div>
-    <?php } ?>
-    <div class="tuiles">
-    <?php foreach($types as $type){ $infos = Vaisseau::CATALOGUE[$type]; ?>
-    <div class="tuile">
-        <div class="ligne-jeu__info">
-            <?= Vue::visuelVaisseau($type, $Joueur->id_camp) ?>
-            <div>
-                <strong><?= $infos['nom'] ?></strong> × <?= $stock[$type] ?? 0 ?> en stock<br>
-                <?php if(Technologie::palierRequis($type) > $Joueur->palier){ ?><span class="md3-secondary">Palier <?= Technologie::palierRequis($type) ?> requis</span><br><?php } ?>
-                <?php if(Station::niveauRequis($Joueur, $type) > $planete->station_niveau){ ?><span class="md3-secondary">Station de niveau <?= Station::niveauRequis($Joueur, $type) ?> requise</span><br><?php } ?>
-                <?php if(isset(Vaisseau::ATOUTS[$type])){ ?><span class="md3-secondary"><?= Vaisseau::ATOUTS[$type] ?></span><br><?php } ?>
-                <span class="md3-secondary"><?= $planete->prixLocal($Joueur, $Joueur->prixVaisseau($type)) ?>&nbsp;cr · <?= gmdate('i:s', Tuto::vaisseauxDeDemo($Joueur, $type) > 0 ? Tuto::accelerer($planete->dureeProduction($infos['duree'])) : $planete->dureeProduction($infos['duree'])) ?></span>
-            </div>
-        </div>
-        <?= Vue::formulaire(Page::PRODUIRE, array('planete' => $planete->id, 'type' => $type)) ?>
-            <?php $palierManquant = Technologie::palierRequis($type) > $Joueur->palier || Station::niveauRequis($Joueur, $type) > $planete->station_niveau; $maximum = $blocus || $palierManquant ? 0 : Effectif::limiter($Joueur, $type, intdiv($Joueur->credits, $planete->prixLocal($Joueur, $Joueur->prixVaisseau($type)))); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_PRODUIRE.$type); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
-            <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à produire : '.$infos['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_PRODUIRE.$type.'"') ?>
-            <?= Vue::boutonIcone(Icone::PRODUIRE, 'Produire', false, 'md3-button--tonal', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_PRODUIRE.$type.'"') ?>
-        </form>
-    </div>
-    <?php } ?>
-    </div>
-</section>
-<?php } ?>
+}

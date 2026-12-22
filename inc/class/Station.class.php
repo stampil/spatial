@@ -3,6 +3,10 @@
 // The space station of a planet: it fights with the defenders, launches fighters and opens the way to bigger ships.
 class Station {
 
+    const ACTION_AMELIORER = 'ameliorer';
+    const ACTION_MODULE = 'module';
+    const ACTION_REPARER = 'reparer';
+
     const NIVEAU_MAX = 5;
     const VIE_PAR_NIVEAU = 300;
     const BOUCLIER_PAR_NIVEAU = 100;
@@ -92,6 +96,17 @@ class Station {
             return 'Planète sous blocus : la station est inaccessible.';
         }
         return null;
+    }
+
+    // Names of the ships that a station of this level opens to a camp.
+    public static function debloquesAu(int $niveau, int $idCamp): array {
+        $debloques = array();
+        foreach(self::NIVEAUX_REQUIS as $type => $requis){
+            if($requis === $niveau && Vaisseau::estPermis($type, $idCamp)){
+                $debloques[] = Vaisseau::CATALOGUE[$type]['nom'];
+            }
+        }
+        return $debloques;
     }
 
     public static function duree(Planete $planete): int {

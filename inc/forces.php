@@ -7,11 +7,14 @@
                 <td><?= $forces['espace'] ?></td>
                 <td><?= $forces['sol'] ?? 'inconnue' ?></td>
             </tr>
-            <?php foreach(Flotte::liste($Joueur->id) as $ligneFlotte){ $flotteComparee = new Flotte($ligneFlotte->id); $forcesFlotte = $flotteComparee->forces(); ?>
+            <?php
+            foreach(Flotte::liste($Joueur->id) as $ligneFlotte){
+                $flotteComparee = new Flotte($ligneFlotte->id);
+            ?>
             <tr>
                 <td><?= htmlspecialchars($flotteComparee->nom) ?></td>
-                <?php foreach($forcesFlotte as $theatre => $force){ ?>
-                <td><?= $forces[$theatre] === null ? $force : Vue::pastille((string) $force, $force > $forces[$theatre] ? 'ok' : 'alerte') ?></td>
+                <?php foreach($flotteComparee->forces() as $theatre => $force){ ?>
+                <td><?= Vue::forceComparee($force, $forces[$theatre]) ?></td>
                 <?php } ?>
             </tr>
             <?php } ?>

@@ -16,6 +16,9 @@ class Vue {
     const DOSSIER_IMAGES = 'img';
     const AVATAR_PETIT = 'avatar--petit';
     const AVATAR_GRAND = 'avatar--planete-grand';
+    const BOUTON_TONAL = 'md3-button--tonal';
+    const PASTILLE_OK = 'ok';
+    const PASTILLE_ALERTE = 'alerte';
     const EXTENSION_OBJET = 'webp';
     const EXTENSION_FOND = 'jpg';
     const REPLI_REDUIRE = 'Réduire';
@@ -203,13 +206,59 @@ class Vue {
     public static function progression(string $nom, int $restant, int $duree, string $icone, bool $enPause = false): string {
         $restant = max(0, $restant);
         $part = $duree <= 0 ? self::PERCENT : max(0, min(self::PERCENT, intdiv(($duree - $restant) * self::PERCENT, $duree)));
-        $suivi = $enPause ? '' : ' data-restant="'.$restant.'" data-duree="'.$duree.'"';
-        $valeur = $enPause ? self::EN_PAUSE : gmdate($restant >= 3600 ? 'G:i:s' : 'i:s', $restant);
+        $suivi = ' data-restant="'.$restant.'" data-duree="'.$duree.'"';
+        $valeur = $restant >= Tools::SECONDES_PAR_HEURE ? gmdate('G:i:s', $restant) : Tools::chrono($restant);
+        if($enPause){
+            $suivi = '';
+            $valeur = self::EN_PAUSE;
+        }
         return '<div class="jauge jauge--progression" role="progressbar" aria-label="'.htmlspecialchars($nom).'"'.$suivi.'>'
             .'<span class="jauge__nom">'.Icone::html($icone).'<span class="jauge__texte">'.htmlspecialchars($nom).'</span></span>'
             .'<span class="jauge__piste"><span class="jauge__remplissage" style="width:'.$part.'%"></span></span>'
             .'<span class="jauge__valeur">'.$valeur.'</span>'
             .'</div>';
+    }
+
+    public static function trajet(string $nom, string $depart, string $arrivee, string $icone): string {
+        $fin = strtotime($arrivee);
+        return self::progression($nom, $fin - time(), $fin - strtotime($depart), $icone);
+    }
+
+    // One line of the production queue of a planet, as given by Vaisseau::enFile().
+    public static function production(array $ligne, string $complement = ''): string {
+        $infos = Vaisseau::CATALOGUE[$ligne['type']];
+        $nom = $infos['nom'].' · '.quantite('restant', 'restants', $ligne['restants']).$complement;
+        return self::progression($nom, strtotime($ligne['fin']) - time(), $ligne['duree'], $infos['icone'], $ligne['en_pause']);
+    }
+
+    public static function decompte(string $fin): string {
+        return '<span data-countdown="'.htmlspecialchars($fin).'"></span>';
+    }
+
+    // Green when the fleet is stronger than the defence, red when it is not, plain when the defence is unknown.
+    public static function forceComparee(int $force, ?int $adverse): string {
+        if($adverse === null){
+            return (string) $force;
+        }
+        return self::pastille((string) $force, $force > $adverse ? self::PASTILLE_OK : self::PASTILLE_ALERTE);
+    }
+
+    public static function note(string $html): string {
+        return '<span class="md3-secondary">'.$html.'</span>';
+    }
+
+    public static function prix(int $credits): string {
+        return $credits.'&nbsp;cr';
+    }
+
+    public static function prixEtDuree(int $credits, int $secondes): string {
+        return self::prix($credits).' · '.Tools::chrono($secondes);
+    }
+
+    // The slider of an order: one at first, or locked at zero when nothing can be ordered.
+    public static function curseurDeCommande(int $maximum, string $libelle, string $cle): string {
+        $depart = min(1, $maximum);
+        return self::curseur('nombre', $depart, $maximum, $depart, $libelle, Tuto::cible(Tuto::CLE_CURSEUR.$cle));
     }
 
     public static function curseur(string $nom, int $minimum, int $maximum, int $valeur, string $libelle, string $attributs = ''): string {
@@ -260,6 +309,23 @@ class Vue {
             $html .= '<input type="hidden" name="'.$nom.'" value="'.htmlspecialchars((string) $valeur).'" />';
         }
         return $html.csrfField();
+    }
+
+    // A form made of one button and what it costs or risks, written beside it.
+    public static function action(string $page, array $champs, string $bouton, string $detail): string {
+        return self::formulaire($page, $champs).$bouton.self::note($detail).'</form>';
+    }
+
+    // The hidden panel that a "Renommer" button opens.
+    public static function panneauRenommer(string $page, array $champs, string $nom, int $longueurMaximale, string $libelleDuChamp, string $libelleDuBouton, string $cible = ''): string {
+        $champDuNom = '<input type="text" class="md3-text" name="nom" maxlength="'.$longueurMaximale.'" value="'.htmlspecialchars($nom).'"'
+            .' required aria-label="'.htmlspecialchars($libelleDuChamp).'" />';
+        return '<div class="panneau-action" data-panneau="renommer" hidden>'
+            .self::formulaire($page, $champs, 'systeme-details__corps')
+            .'<div class="ligne-jeu">'
+            .$champDuNom
+            .self::boutonIcone(Icone::VALIDER, $libelleDuBouton, false, self::BOUTON_TONAL, $cible)
+            .'</div></form></div>';
     }
 
     public static function boutonIcone(string $icone, string $libelle, bool $flotte = false, string $classes = '', string $attributs = ''): string {

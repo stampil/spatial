@@ -2,7 +2,7 @@
 Page::exigerJeton();
 $perso = Page::persoRecu($Joueur);
 $action = Page::texteRecu('action');
-if($action === 'embarquer'){
+if($action === Perso::ACTION_EMBARQUER){
     $erreur = $perso->embarquer();
     Tools::addMessage($erreur ?? $perso->nom.' est monté dans un transport : il partira avec lui.');
 }
@@ -11,7 +11,7 @@ elseif($action === Perso::ACTION_MONTER_A_BORD){
     $erreur = $perso->monterABord($vaisseauId);
     Tools::addMessage($erreur ?? $perso->nom.' est à bord de '.Vaisseau::ligne($vaisseauId)->nom.'.');
 }
-elseif($action === 'descendre'){
+elseif($action === Perso::ACTION_DESCENDRE){
     $erreur = $perso->descendre();
     Tools::addMessage($erreur ?? $perso->nom.' est descendu.');
 }

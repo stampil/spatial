@@ -193,6 +193,11 @@ class Vaisseau {
         return max(self::FORCE_MINIMUM_VIE, self::CATALOGUE[$type]['force']) * self::VIE_PAR_FORCE;
     }
 
+    // What the life bar of a ship shows.
+    public static function sante(object $vaisseau): array {
+        return array('vie' => self::vie($vaisseau), 'maximum' => self::vieMax($vaisseau->type));
+    }
+
     public static function vie(object $vaisseau): int {
         return self::vieMax($vaisseau->type) - (int) $vaisseau->degats;
     }
@@ -581,6 +586,22 @@ class Vaisseau {
         return in_array($type, self::RENFLOUABLES, true) || ($aBord[$type] ?? 0) + ($libres[$type] ?? 0) > 0;
     }
 
+    // What this ship can carry and is worth showing: type => capacity it fills.
+    public static function embarquablesSur(string $typeHote, array $aBord, array $libres): array {
+        $embarquables = array();
+        foreach(self::CAPACITES_EMBARQUABLES as $type => $capacite){
+            if(self::CATALOGUE[$typeHote][$capacite] > 0 && self::aProposerABord($type, $aBord, $libres)){
+                $embarquables[$type] = $capacite;
+            }
+        }
+        return $embarquables;
+    }
+
+    public static function peutEmbarquer(string $type): bool {
+        $infos = self::CATALOGUE[$type];
+        return $infos[self::CAPACITE_TROUPES] + $infos[self::CAPACITE_VEHICULES] + $infos[self::CAPACITE_CHASSEURS] > 0;
+    }
+
     // Room left for a capacity once everything on board that shares it is counted.
     public static function placeLibre(string $typeHote, string $capacite, array $aBord): int {
         $place = self::CATALOGUE[$typeHote][$capacite];
@@ -674,7 +695,7 @@ class Vaisseau {
         }
         $query = "UPDATE vaisseau SET id_destination=?, depart=?, arrivee=? WHERE id_hote=? AND arrivee IS NULL";
         $db->query($query,$destination->id,$heureDepart,$arrivee,$vaisseau->id);
-        Tools::addMessagePour($joueur->id, $vaisseau->nom.' : départ vers '.$destination->nom.', arrivée dans '.gmdate('i:s', $duree).'.');
+        Tools::addMessagePour($joueur->id, $vaisseau->nom.' : départ vers '.$destination->nom.', arrivée dans '.Tools::chrono($duree).'.');
         return null;
     }
 
@@ -923,7 +944,7 @@ class Vaisseau {
         if($db->lastRowCount !== $nombre){
             return self::pasAssezDe($type, $db->lastRowCount);
         }
-        Tools::addMessagePour($joueur->id, $nombre.' × '.self::CATALOGUE[$type]['nom'].' : départ vers '.$destination->nom.', arrivée dans '.gmdate('i:s', $duree).'.');
+        Tools::addMessagePour($joueur->id, $nombre.' × '.self::CATALOGUE[$type]['nom'].' : départ vers '.$destination->nom.', arrivée dans '.Tools::chrono($duree).'.');
         if($type === self::TRANSPORT_PERSO){
             $passagers = Perso::emmener($joueur, $depart, $destination, $nombre * self::CAPACITE_TRANSPORT_PERSO, $arrivee);
             if($passagers > 0){
@@ -1227,6 +1248,24 @@ class Vaisseau {
     private static function pasAssezDe(string $type, int $disponibles): string {
         $debut = __('seul', 'seuls', $disponibles).' '.quantite('vaisseau', 'vaisseaux', $disponibles);
         return $debut.' '.__('disponible', 'disponibles', $disponibles).' : '.self::CATALOGUE[$type]['nom'].'.';
+    }
+
+    public static function niveauManquant(Joueur $joueur, Planete $planete, string $type): bool {
+        return Technologie::palierRequis($type) > $joueur->palier || Station::niveauRequis($joueur, $type) > $planete->station_niveau;
+    }
+
+    // How many of this ship the player can order right now, for the slider.
+    public static function maximumProductible(Joueur $joueur, Planete $planete, string $type): int {
+        if($planete->sousBlocus() || self::niveauManquant($joueur, $planete, $type)){
+            return 0;
+        }
+        $payables = intdiv($joueur->credits, $planete->prixLocal($joueur, $joueur->prixVaisseau($type)));
+        return Tuto::limiter($joueur, Tuto::CLE_PRODUIRE.$type, Effectif::limiter($joueur, $type, $payables));
+    }
+
+    public static function dureeDeProduction(Joueur $joueur, Planete $planete, string $type): int {
+        $duree = $planete->dureeProduction(self::CATALOGUE[$type]['duree']);
+        return Tuto::vaisseauxDeDemo($joueur, $type) > 0 ? Tuto::accelerer($duree) : $duree;
     }
 
     public static function enFile(int $planeteId): array {

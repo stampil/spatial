@@ -67,7 +67,7 @@ class Tuto {
     const CLE_VOYAGER_VAISSEAU = 'voyager-vaisseau-';
     const CLE_CHERCHER = 'chercher';
     const CLE_NEGOCIER = 'negocier';
-    const CLE_EMBARQUER_PERSO = 'embarquer';
+    const CLE_EMBARQUER_PERSO = Perso::ACTION_EMBARQUER;
     const CLE_EMBARQUER_VALIDER = 'embarquer-valider-';
     const CLE_ENREGISTRER_FLOTTE = 'enregistrer-flotte';
     const CLE_MODIFIER_FLOTTE = 'modifier-flotte-';
@@ -80,7 +80,7 @@ class Tuto {
     const CLE_CASE_FLOTTE = 'flotte-case';
     const CLE_UN_CHARGEMENT = 'embarquer-valider';
     const CLE_SABOTER_BOUCLIER = 'saboter-bouclier';
-    const CLE_RENFLOUER = 'renflouer';
+    const CLE_RENFLOUER = Flotte::ACTION_RENFLOUER;
     const CLE_ASSASSIN = 'assassin';
     const CLE_SABOTER = 'saboter';
     const CLE_ACHETER_PALIER = 'acheter-palier';

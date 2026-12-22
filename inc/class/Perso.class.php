@@ -17,7 +17,9 @@ class Perso {
     const ACTION_CAPTURE_AGENT = 8;
     const ACTION_CORRUPTION = 9;
     const ACTION_GUERISON = 10;
+    const ACTION_EMBARQUER = 'embarquer';
     const ACTION_MONTER_A_BORD = 'monter';
+    const ACTION_DESCENDRE = 'descendre';
     const MISSION_SECONDS = self::DIPLOMATIE_SECONDS;
     // A perso with no star in the skill still finishes, as slowly as a single half-star allows.
     const DEMI_ETOILES_MINIMUM = 1;

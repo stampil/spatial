@@ -33,6 +33,15 @@ class Tools {
         return self::formatDate(time() + $seconds);
     }
 
+    // "12:34", for the waits announced before an order is given.
+    public static function chrono(int $secondes): string{
+        return gmdate('i:s', $secondes);
+    }
+
+    public static function chronoAvecHeures(int $secondes): string{
+        return gmdate('H:i:s', $secondes);
+    }
+
     public static function dureeLisible(int $secondes): string{
         $heures = intdiv($secondes, self::SECONDES_PAR_HEURE);
         $minutes = intdiv($secondes % self::SECONDES_PAR_HEURE, self::SECONDES_PAR_MINUTE);
