@@ -230,7 +230,6 @@
         placerBulle(false, sousLaCible);
     }
 
-
     function allerALIcone(indice) {
         indiceIcone = indice;
         window.Memoire.deLOnglet.ecrire(CLE_INDICE_ICONE, indice);

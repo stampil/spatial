@@ -2,13 +2,6 @@
 
 ## À faire
 
-### Nettoyage du code
-
-« refait une apsse en enelevant toute dette tecnhique du code, factorisze, aucune magic string ou magic number, laisse le lisible par un
-humais, ne fait pas des ternaires dans un ternaire par ex, faut presque que sa soit du code tuto » (22/12) : tout le code du jeu, sans
-changer le jeu. Ce qui se répète passe dans une fonction, chaque valeur a un nom, les longues fonctions et les longues lignes sont coupées,
-plus aucun ternaire dans un ternaire.
-
 ### Images à faire générer
 
 « refait les prompt atomic et tu me les donne 1 par 1, gemini gere la transparence fait lui faire direct en fond transparent quand c
@@ -18,8 +11,8 @@ pour les objets et les portraits, plein cadre pour les scènes. Que des hommes (
 « les vehicule leger et lourd sont trop comptemporain, pas sc fi ultra futur » (22/12) : véhicules des trois camps refaits en engins à
 antigravité, armes à énergie, sans roues ni chenilles.
 
-« k ( reprend prio prompt generation img ) » puis « enchaine les prompt 1 par 1 et tu integre apres » (22/12) : les images passent avant
-le nettoyage du code. À chaque « k », le prompt suivant tout de suite ; les images s'intègrent ensuite, en lot, dans l'ordre des téléchargements.
+« k ( reprend prio prompt generation img ) » puis « enchaine les prompt 1 par 1 et tu integre apres » (22/12) : à chaque « k »,
+le prompt suivant tout de suite ; les images s'intègrent ensuite, en lot, dans l'ordre des téléchargements.
 
 « verifie mais pas assez futuriste a mon gout » (22/12) : les soldats qui restent (31, 39, 40) sont décrits en tenue de 3046.
 
