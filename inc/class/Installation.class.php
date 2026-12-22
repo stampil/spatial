@@ -74,7 +74,8 @@ class Installation {
         $enAttente = array();
         foreach(glob(self::MIGRATIONS_DIR . '/*.sql') as $fichier){
             $version = basename($fichier, '.sql');
-            if(!in_array($version, $appliquees, true)){
+            // A failed upload can leave an empty file: applied, it would be recorded without having changed anything.
+            if(filesize($fichier) > 0 && !in_array($version, $appliquees, true)){
                 array_push($enAttente, $version);
             }
         }
