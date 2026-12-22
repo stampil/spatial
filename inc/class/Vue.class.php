@@ -71,7 +71,7 @@ class Vue {
         return ' style="background-image:url('.$chemin.')"';
     }
 
-    private static function fraction(string $valeur, int $maximum): string {
+    public static function fraction(int|string $valeur, int $maximum): string {
         return $valeur.ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum;
     }
 

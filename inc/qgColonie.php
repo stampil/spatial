@@ -8,10 +8,11 @@ foreach(array(Batiment::BOUCLIER_PLANETAIRE, Batiment::CANON_ORBITAL) as $struct
 $productions = Vaisseau::enProduction($colonie->id);
 $constructions = $colonie->constructionsEnCours();
 $revenuColonie = $colonie->revenuNet();
+$avatar = Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vue::AVATAR_PETIT);
 ?>
 <tr>
     <td>
-        <a class="tableau__planete" href="<?= Page::planete($colonie->id) ?>"><?= Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vue::AVATAR_PETIT) ?><?= htmlspecialchars($colonie->nom) ?></a>
+        <a class="tableau__planete" href="<?= Page::planete($colonie->id) ?>"><?= $avatar.htmlspecialchars($colonie->nom) ?></a>
     </td>
     <td class="<?= Vue::classeDuRevenu($revenuColonie) ?>"><?= Vue::signe($revenuColonie) ?></td>
     <td><?= $colonie->batimentsTotal() ?> / <?= $colonie->slot ?></td>

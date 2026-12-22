@@ -1,5 +1,10 @@
-<section class="panneau" id="usine-<?= $usine ?>">
-    <h2 class="panneau__titre"><?= Icone::html($infosUsine['icone']) ?><?= $infosUsine['nom'] ?> × <?= $planete->nombre($usine) ?> (<?= Vaisseau::nombreEnProduction($planete->id, $usine) ?> en production)<?= Vue::boutonRepli('usine-'.$usine) ?></h2>
+<?php
+$idUsine = 'usine-'.$usine;
+$enProduction = Vaisseau::nombreEnProduction($planete->id, $usine);
+$titreUsine = $infosUsine['nom'].' × '.$planete->nombre($usine).' ('.$enProduction.' en production)';
+?>
+<section class="panneau" id="<?= $idUsine ?>">
+    <h2 class="panneau__titre"><?= Icone::html($infosUsine['icone']).$titreUsine.Vue::boutonRepli($idUsine) ?></h2>
     <?php
     foreach($file as $ligne){
         if(Vaisseau::CATALOGUE[$ligne['type']]['usine'] !== $usine){

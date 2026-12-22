@@ -10,6 +10,14 @@ if($raisonRenommage !== null){
     <div class="actions-icones">
         <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer la planète', false, Vue::BOUTON_TONAL, Tuto::cible(Tuto::CLE_RENOMMER)) ?>
     </div>
-    <?= Vue::panneauRenommer(Page::RENOMMER_PLANETE, array('planete' => $planete->id), $planete->nom, Planete::NOM_LONGUEUR_MAX, 'Nom de la planète', 'Renommer la planète', Tuto::cible(Tuto::CLE_RENOMMER_VALIDER)) ?>
+    <?= Vue::panneauRenommer(
+        Page::RENOMMER_PLANETE,
+        array('planete' => $planete->id),
+        $planete->nom,
+        Planete::NOM_LONGUEUR_MAX,
+        'Nom de la planète',
+        'Renommer la planète',
+        Tuto::cible(Tuto::CLE_RENOMMER_VALIDER)
+    ) ?>
 </div>
 <?php } ?>

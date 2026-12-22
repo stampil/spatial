@@ -1,5 +1,6 @@
 :root {
     --couleur-vie-pleine: #6DD58C;
+    --couleur-reflet: #6F4BFF;
     --zone-messages: 96px;
     --marque-police: "Literata", Georgia, serif;
     --md-sys-color-primary: #D0BCFF;
@@ -16,7 +17,6 @@
     --md-sys-color-surface: #141218;
     --md-sys-color-on-surface: #E6E0E9;
     --md-sys-color-on-surface-variant: #CAC4D0;
-    --md-sys-color-surface-container-lowest: #0F0D13;
     --md-sys-color-surface-container: #211F26;
     --md-sys-color-surface-container-high: #2B2930;
     --md-sys-color-outline: #938F99;
@@ -27,9 +27,7 @@
     --md-sys-typescale-title-large-size: 1.375rem;
     --md-sys-typescale-title-large-line-height: 1.75rem;
     --md-sys-typescale-title-medium-size: 1rem;
-    --md-sys-typescale-title-medium-line-height: 1.5rem;
     --md-sys-typescale-title-small-size: 0.875rem;
-    --md-sys-typescale-title-medium-tracking: 0.009375rem;
     --md-sys-typescale-body-medium-size: 0.875rem;
     --md-sys-typescale-body-medium-line-height: 1.25rem;
     --md-sys-typescale-body-large-size: 1rem;
@@ -43,10 +41,29 @@
     --md-sys-typescale-label-medium-tracking: 0.03125rem;
     --md-sys-typescale-font: 'Roboto Flex', Roboto, sans-serif;
 
-    --md-sys-shape-corner-none: 0;
+    --md-sys-shape-corner-extra-small: 4px;
     --md-sys-shape-corner-small: 8px;
     --md-sys-shape-corner-medium: 12px;
+    --md-sys-shape-corner-large: 16px;
+    --md-sys-shape-corner-extra-large: 28px;
     --md-sys-shape-corner-full: 9999px;
+
+    --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+
+    --ombre-flottante: 0 2px 6px rgba(0, 0, 0, 0.3);
+
+    /* The layers of the page, from the lowest to the topmost. */
+    --plan-onglets: 10;
+    --plan-navigation: 15;
+    --plan-menu: 20;
+    --plan-sante: 40;
+    --plan-tuto-fleche: 40;
+    --plan-tuto-bulle: 41;
+    --plan-messages: 50;
+    --plan-rapport: 100;
+    --plan-tuto-sur-rapport: 101;
+    --plan-infobulle: 300;
 }
 
 html {
@@ -158,7 +175,8 @@ body {
     font-size: 1.5rem;
 }
 
-.musique {
+.musique,
+.md3-nav-link--bouton {
     border: 0;
     background: transparent;
     color: inherit;
@@ -243,8 +261,8 @@ body {
     border-radius: 0;
     clip-path: polygon(var(--coupe) 0, 100% 0, 100% calc(100% - var(--coupe)), calc(100% - var(--coupe)) 100%, 0 100%, 0 var(--coupe));
     background:
-        linear-gradient(135deg, color-mix(in srgb, var(--md-sys-color-primary) 100%, white 12%), color-mix(in srgb, var(--md-sys-color-primary) 70%, #6F4BFF)) padding-box,
-        linear-gradient(135deg, white, var(--md-sys-color-primary) 55%, #6F4BFF) border-box;
+        linear-gradient(135deg, color-mix(in srgb, var(--md-sys-color-primary) 100%, white 12%), color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--couleur-reflet))) padding-box,
+        linear-gradient(135deg, white, var(--md-sys-color-primary) 55%, var(--couleur-reflet)) border-box;
     color: var(--md-sys-color-on-primary);
     font-family: inherit;
     font-size: var(--md-sys-typescale-label-large-size);
@@ -328,19 +346,6 @@ body {
     color: var(--md-sys-color-on-secondary-container);
 }
 
-.md3-page .md3-button.md3-button--outlined {
-    background:
-        linear-gradient(transparent, transparent) padding-box,
-        linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-outline)) border-box;
-    color: var(--md-sys-color-primary);
-}
-
-.md3-page .md3-button.md3-button--outlined:hover {
-    background:
-        linear-gradient(color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent), color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent)) padding-box,
-        linear-gradient(135deg, var(--md-sys-color-primary), var(--md-sys-color-primary)) border-box;
-}
-
 .md3-page .md3-button.md3-button--icone {
     background:
         linear-gradient(135deg, var(--md-sys-color-secondary-container), color-mix(in srgb, var(--md-sys-color-secondary-container) 80%, black)) padding-box,
@@ -352,7 +357,7 @@ body {
     border-width: 2px;
     background:
         linear-gradient(135deg, var(--md-sys-color-secondary-container), color-mix(in srgb, var(--md-sys-color-secondary-container) 80%, black)) padding-box,
-        linear-gradient(135deg, white, var(--md-sys-color-primary) 55%, #6F4BFF) border-box;
+        linear-gradient(135deg, white, var(--md-sys-color-primary) 55%, var(--couleur-reflet)) border-box;
 }
 
 .md3-page .md3-button.md3-button--grand,
@@ -407,34 +412,10 @@ body {
     max-width: 100%;
 }
 
-.md3-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    padding: 12px 0;
-    border-top: 1px solid var(--md-sys-color-outline-variant);
-}
-
 .md3-secondary {
     color: var(--md-sys-color-on-surface-variant);
     font-size: var(--md-sys-typescale-body-medium-size);
     line-height: var(--md-sys-typescale-body-medium-line-height);
-}
-
-.md3-chip {
-    display: inline-flex;
-    align-items: center;
-    height: 32px;
-    box-sizing: border-box;
-    padding: 0 12px;
-    border: 1px solid var(--md-sys-color-outline);
-    border-radius: var(--md-sys-shape-corner-small);
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: 500;
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    letter-spacing: var(--md-sys-typescale-label-large-tracking);
 }
 
 .md3-actions {
@@ -477,7 +458,7 @@ body.md3-avec-rail {
 .barre {
     position: sticky;
     top: 0;
-    z-index: 15;
+    z-index: var(--plan-navigation);
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
@@ -648,7 +629,7 @@ body.md3-avec-rail > .md3-page {
     position: absolute;
     top: 52px;
     right: 0;
-    z-index: 20;
+    z-index: var(--plan-menu);
     display: flex;
     flex-direction: column;
     min-width: 200px;
@@ -707,7 +688,7 @@ body.md3-avec-rail > .md3-page {
         right: 0;
         bottom: 0;
         left: 0;
-        z-index: 15;
+        z-index: var(--plan-navigation);
         flex-direction: row;
         gap: 0;
         height: 80px;
@@ -742,7 +723,7 @@ body.md3-avec-rail > .md3-page {
 .md3-dialog {
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: var(--plan-rapport);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -756,7 +737,7 @@ body.md3-avec-rail > .md3-page {
     max-height: 100%;
     padding: 24px;
     overflow-y: auto;
-    border-radius: 28px;
+    border-radius: var(--md-sys-shape-corner-extra-large);
     background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
 }
@@ -798,7 +779,7 @@ body.md3-dialog-ouvert {
     width: 100%;
     height: 100%;
     background: var(--md-sys-color-primary);
-    transition: width 0.9s cubic-bezier(0.2, 0, 0, 1);
+    transition: width 0.9s var(--md-sys-motion-easing-standard);
 }
 
 .rapport__remplissage--canon {
@@ -826,7 +807,7 @@ body.md3-dialog-ouvert {
 
 .rapport__journal li {
     margin-bottom: 8px;
-    animation: rapport-apparition 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);
+    animation: rapport-apparition 0.4s var(--md-sys-motion-easing-emphasized-decelerate);
 }
 
 @keyframes rapport-apparition {
@@ -854,13 +835,6 @@ body.md3-dialog-ouvert {
     display: contents;
 }
 
-.md3-nav-link--bouton {
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-}
-
 .md3-menu__liste .md3-nav-link--bouton {
     justify-content: flex-start;
     width: 100%;
@@ -872,10 +846,10 @@ body.md3-dialog-ouvert {
 
 .infobulle {
     position: fixed;
-    z-index: 300;
+    z-index: var(--plan-infobulle);
     max-width: 240px;
     padding: 4px 8px;
-    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    border-radius: var(--md-sys-shape-corner-extra-small);
     background: var(--md-sys-color-on-surface);
     color: var(--md-sys-color-surface);
     font-size: var(--md-sys-typescale-label-medium-size);
@@ -889,7 +863,7 @@ body.md3-dialog-ouvert {
     border-radius: var(--md-sys-shape-corner-medium);
     background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface-variant);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--ombre-flottante);
     font-size: var(--md-sys-typescale-body-medium-size);
     line-height: var(--md-sys-typescale-body-medium-line-height);
 }

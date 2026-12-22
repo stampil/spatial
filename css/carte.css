@@ -40,7 +40,7 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
 
 .carte__legende-trajet {
     width: 18px;
-    border-top: 2px dashed var(--carte-trait);
+    border-top: 2px dashed var(--md-sys-color-primary);
 }
 
 .carte__legende-trajet--commerce {
@@ -86,17 +86,14 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
 }
 
 .carte {
-    --carte-fond: #141218;
-    --carte-texte: #E6E0E9;
-    --carte-trait: #D0BCFF;
     position: relative;
     flex: 1;
     min-height: 420px;
     overflow: hidden;
     border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: 16px;
-    background: var(--carte-fond);
-    color: var(--carte-texte);
+    border-radius: var(--md-sys-shape-corner-large);
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
 }
 
 .carte__svg {
@@ -112,12 +109,12 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
 }
 
 .carte__etoile {
-    fill: var(--carte-texte);
+    fill: var(--md-sys-color-on-surface);
     opacity: 0.55;
 }
 
 .carte__route {
-    stroke: var(--carte-trait);
+    stroke: var(--md-sys-color-primary);
     stroke-width: 1.5;
     stroke-dasharray: 6 6;
     opacity: 0.8;
@@ -125,7 +122,7 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
 }
 
 .carte__commerce {
-    stroke: var(--carte-trait);
+    stroke: var(--md-sys-color-primary);
     stroke-width: 1;
     opacity: 0.3;
     vector-effect: non-scaling-stroke;
@@ -138,8 +135,8 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
 }
 
 .carte__vaisseau {
-    fill: var(--carte-trait);
-    stroke: var(--carte-fond);
+    fill: var(--md-sys-color-primary);
+    stroke: var(--md-sys-color-surface);
     stroke-width: 1;
 }
 
@@ -166,7 +163,7 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
 .carte__halo {
     display: none;
     fill: none;
-    stroke: var(--carte-trait);
+    stroke: var(--md-sys-color-primary);
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
 }
@@ -235,7 +232,7 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
 
 .carte__orbite {
     fill: none;
-    stroke: var(--carte-trait);
+    stroke: var(--md-sys-color-primary);
     stroke-dasharray: 4 6;
     stroke-width: 1;
     opacity: 0.3;
@@ -249,12 +246,12 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
 }
 
 .carte__nom {
-    fill: var(--carte-texte);
+    fill: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-font);
     font-weight: 500;
     paint-order: stroke;
     pointer-events: none;
-    stroke: var(--carte-fond);
+    stroke: var(--md-sys-color-surface);
     stroke-linejoin: round;
 }
 
@@ -337,7 +334,7 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
     display: flex;
     flex-direction: column;
     max-height: 62%;
-    border-radius: 28px 28px 0 0;
+    border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
     background: var(--md-sys-color-surface-container);
     color: var(--md-sys-color-on-surface);
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.25);
@@ -413,7 +410,7 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
         left: auto;
         width: 380px;
         max-height: none;
-        border-radius: 28px 0 0 28px;
+        border-radius: var(--md-sys-shape-corner-extra-large) 0 0 var(--md-sys-shape-corner-extra-large);
     }
 
     .carte__bandeau {

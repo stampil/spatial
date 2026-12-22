@@ -1,3 +1,10 @@
+:root {
+    --ere-terre: #E8A33D;
+    --ere-reflux: #B28CFF;
+    --ere-etoiles: #5EC8F2;
+    --degrade-des-eres: var(--ere-terre), var(--ere-reflux) 45%, var(--ere-etoiles) 70%;
+}
+
 .frise {
     --frise-ligne: 2px;
     position: relative;
@@ -11,7 +18,7 @@
     bottom: 0;
     left: 50%;
     width: var(--frise-ligne);
-    background: linear-gradient(to bottom, #E8A33D, #B28CFF 45%, #5EC8F2 70%, var(--md-sys-color-primary));
+    background: linear-gradient(to bottom, var(--degrade-des-eres), var(--md-sys-color-primary));
     box-shadow: 0 0 12px rgba(178, 140, 255, 0.6);
     content: '';
     transform: translateX(-50%);
@@ -19,17 +26,17 @@
 
 .frise__etape--terre,
 .frise__ere--terre {
-    --ere: #E8A33D;
+    --ere: var(--ere-terre);
 }
 
 .frise__etape--reflux,
 .frise__ere--reflux {
-    --ere: #B28CFF;
+    --ere: var(--ere-reflux);
 }
 
 .frise__etape--etoiles,
 .frise__ere--etoiles {
-    --ere: #5EC8F2;
+    --ere: var(--ere-etoiles);
 }
 
 .frise__ere {
@@ -88,10 +95,10 @@
     overflow: hidden;
     width: 100%;
     border: 1px solid color-mix(in srgb, var(--ere) 35%, transparent);
-    border-radius: var(--md-sys-shape-corner-large, 16px);
+    border-radius: var(--md-sys-shape-corner-large);
     background: var(--md-sys-color-surface-container);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.4s cubic-bezier(0.2, 0, 0, 1);
+    transition: transform 0.4s var(--md-sys-motion-easing-standard), box-shadow 0.4s var(--md-sys-motion-easing-standard);
 }
 
 .frise__carte:hover {
@@ -104,7 +111,7 @@
     aspect-ratio: 16 / 9;
     background:
         radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--ere) 55%, transparent), transparent 60%),
-        linear-gradient(135deg, color-mix(in srgb, var(--ere) 30%, #141218), #141218);
+        linear-gradient(135deg, color-mix(in srgb, var(--ere) 30%, var(--md-sys-color-surface)), var(--md-sys-color-surface));
     background-position: center;
     background-size: cover;
 }
@@ -154,7 +161,7 @@
     opacity: 0;
     filter: blur(8px);
     transform: translateX(-64px) scale(0.96);
-    transition: opacity 0.8s cubic-bezier(0.05, 0.7, 0.1, 1), filter 0.8s cubic-bezier(0.05, 0.7, 0.1, 1), transform 0.8s cubic-bezier(0.05, 0.7, 0.1, 1);
+    transition: opacity 0.8s var(--md-sys-motion-easing-emphasized-decelerate), filter 0.8s var(--md-sys-motion-easing-emphasized-decelerate), transform 0.8s var(--md-sys-motion-easing-emphasized-decelerate);
 }
 
 .frise--animee .frise__etape--droite {
@@ -169,7 +176,7 @@
 
 .frise--animee .frise__etape::after {
     transform: scale(0.4);
-    transition: transform 0.6s cubic-bezier(0.2, 0, 0, 1) 0.2s, box-shadow 0.6s cubic-bezier(0.2, 0, 0, 1) 0.2s;
+    transition: transform 0.6s var(--md-sys-motion-easing-standard) 0.2s, box-shadow 0.6s var(--md-sys-motion-easing-standard) 0.2s;
 }
 
 .frise--animee .frise__etape--visible::after {
@@ -184,8 +191,8 @@
     width: 4px;
     height: 0;
     border-radius: var(--md-sys-shape-corner-full);
-    background: linear-gradient(to bottom, #E8A33D, #B28CFF 45%, #5EC8F2 70%, #FFFFFF);
-    box-shadow: 0 0 16px #B28CFF, 0 0 32px #5EC8F2;
+    background: linear-gradient(to bottom, var(--degrade-des-eres), #FFFFFF);
+    box-shadow: 0 0 16px var(--ere-reflux), 0 0 32px var(--ere-etoiles);
     transform: translateX(-50%);
 }
 

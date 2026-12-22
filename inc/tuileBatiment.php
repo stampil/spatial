@@ -10,11 +10,13 @@ $detail = Vue::prixEtDuree($prixBatiment, $dureeBatiment).' · maintenance '.Vue
 if($palierBatiment > $Joueur->palier){
     $detail .= ' · palier '.$palierBatiment.' requis';
 }
+$popin = 'popin-'.$batiment;
+$dessin = Icone::html($infos['icone'], Vue::ICONE_STRUCTURE_TAILLE);
 ?>
 <div class="tuile" id="bat-<?= $batiment ?>">
     <div class="ligne-jeu__info">
-        <button type="button" class="visuel-bouton" data-popin="popin-<?= $batiment ?>" aria-label="Détails : <?= $infos['nom'] ?>"><?= Icone::html($infos['icone'], Vue::ICONE_STRUCTURE_TAILLE) ?></button>
-        <dialog class="popin" id="popin-<?= $batiment ?>">
+        <button type="button" class="visuel-bouton" data-popin="<?= $popin ?>" aria-label="Détails : <?= $infos['nom'] ?>"><?= $dessin ?></button>
+        <dialog class="popin" id="<?= $popin ?>">
             <div class="popin__image"><?= Vue::visuel('batiment', $infos['icone'], $infos['icone']) ?></div>
             <h3><?= $infos['nom'] ?></h3>
             <p><?= htmlspecialchars(Batiment::description($batiment, $Joueur->id_camp)) ?></p>

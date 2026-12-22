@@ -47,7 +47,7 @@
     right: 12px;
     bottom: 96px;
     left: 12px;
-    z-index: 50;
+    z-index: var(--plan-messages);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -71,12 +71,12 @@
     border-radius: var(--md-sys-shape-corner-medium);
     background: var(--md-sys-color-primary-container);
     color: var(--md-sys-color-on-primary-container);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--ombre-flottante);
 }
 
 .tuto-bulle--flottante {
     position: fixed;
-    z-index: 41;
+    z-index: var(--plan-tuto-bulle);
     width: max-content;
     max-width: min(312px, calc(100% - 16px));
     margin: 0;
@@ -109,12 +109,12 @@
     position: absolute;
     top: calc(100% + 4px);
     left: 0;
-    z-index: 20;
+    z-index: var(--plan-menu);
     min-width: 240px;
     padding: 8px 0;
-    border-radius: var(--md-sys-shape-corner-extra-small, 4px);
+    border-radius: var(--md-sys-shape-corner-extra-small);
     background: var(--md-sys-color-surface-container-high);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--ombre-flottante);
 }
 
 .menu-plus__liste form {
@@ -152,13 +152,13 @@
 .onglets-fiche {
     position: sticky;
     top: 64px;
-    z-index: 10;
+    z-index: var(--plan-onglets);
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin: 0 0 16px;
     padding: 8px;
-    border-radius: 16px;
+    border-radius: var(--md-sys-shape-corner-large);
     background: var(--md-sys-color-surface-container-high);
 }
 
@@ -217,7 +217,7 @@
     margin: 0 0 16px;
     padding: 16px;
     border-top: 3px solid var(--accent, transparent);
-    border-radius: 16px;
+    border-radius: var(--md-sys-shape-corner-large);
     background: var(--md-sys-color-surface-container);
 }
 
@@ -417,7 +417,7 @@
 .illustration-page {
     height: 200px;
     margin: 0 0 16px;
-    border-radius: 16px;
+    border-radius: var(--md-sys-shape-corner-large);
     background-position: center;
     background-size: cover;
 }
@@ -550,7 +550,7 @@
 }
 
 .combat__groupe .vie__remplissage {
-    transition: width 0.9s cubic-bezier(0.2, 0, 0, 1);
+    transition: width 0.9s var(--md-sys-motion-easing-standard);
 }
 
 .combat__groupe .vie__remplissage--immediat {
@@ -776,7 +776,7 @@
     display: block;
     height: 8px;
     overflow: hidden;
-    border-radius: 4px;
+    border-radius: var(--md-sys-shape-corner-extra-small);
     background: var(--md-sys-color-outline-variant);
 }
 
@@ -884,6 +884,7 @@
     color: var(--md-sys-color-on-surface-variant);
 }
 
+.md3-row,
 .ligne-jeu {
     display: flex;
     flex-wrap: wrap;
@@ -1506,7 +1507,7 @@
 .sante-bandeau {
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: var(--plan-sante);
     padding: 10px 16px;
     background: var(--md-sys-color-error-container);
     color: var(--md-sys-color-on-error-container);
@@ -1782,7 +1783,7 @@
 .tuto-fleche {
     --rotation: 0deg;
     position: fixed;
-    z-index: 40;
+    z-index: var(--plan-tuto-fleche);
     width: 56px;
     height: 72px;
     background: linear-gradient(180deg, var(--md-sys-color-primary), white);
@@ -1800,7 +1801,7 @@
 }
 
 .tuto-fleche--sur-rapport {
-    z-index: 101;
+    z-index: var(--plan-tuto-sur-rapport);
 }
 
 @keyframes tuto-rebond {
@@ -1824,7 +1825,7 @@
     margin: 8px 0 0;
     color: var(--md-sys-color-on-surface-variant);
     font-style: italic;
-    transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1);
+    transition: opacity 0.3s var(--md-sys-motion-easing-standard);
 }
 
 .recit--cache {
@@ -1886,7 +1887,7 @@
     transform: scaleY(0);
     transform-origin: center;
     transform-box: fill-box;
-    transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+    transition: transform 0.25s var(--md-sys-motion-easing-standard);
 }
 
 .panneau--replie .repli__trait {

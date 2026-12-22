@@ -58,7 +58,8 @@ $blocus = $planete->sousBlocus();
 
 <?php if(!$Joueur->enTuto()){ ?>
 <section class="panneau" id="terrain">
-    <h2 class="panneau__titre"><?= Icone::html(Icone::TOUR_LASER) ?>Défense au sol <?= $planete->batimentsTotal(true) ?>&nbsp;/&nbsp;<?= Batiment::EMPLACEMENTS_TERRAIN ?><?= Vue::boutonRepli('terrain') ?></h2>
+    <?php $emplacements = Vue::fraction($planete->batimentsTotal(true), Batiment::EMPLACEMENTS_TERRAIN) ?>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::TOUR_LASER) ?>Défense au sol <?= $emplacements.Vue::boutonRepli('terrain') ?></h2>
     <div class="tuiles">
     <?php
     foreach(Batiment::surLeTerrain(true) as $batiment){
