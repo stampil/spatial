@@ -333,12 +333,13 @@ class Perso {
             }
         }
         $marques = implode(',', array_fill(0, count($contrebandiers), '?'));
-        $query = "SELECT p.id, p.sur_planete FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.id_joueur WHERE (p.role=? OR p.heros IN ($marques)) AND p.embarque=0 AND p.arrivee IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND " . $condition;
+        $query = "SELECT p.id_joueur, p.sur_planete FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.id_joueur WHERE (p.role=? OR p.heros IN ($marques)) AND p.embarque=0 AND p.arrivee IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND " . $condition;
         return MyPDO::getInstance()->query($query,...array_merge(array(self::ROLE_CONTREBANDIER), $contrebandiers, array(Tools::now()), $valeurs));
     }
 
     public static function contrebandiersEnnemis(Planete $planete): int {
-        return count(self::contrebandiers("p.sur_planete=? AND p.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?)", array($planete->id, $planete->gouverneur, $planete->id_camp, Camp::PIRATES)));
+        $presents = self::contrebandiers("p.sur_planete=? AND p.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?)", array($planete->id, $planete->gouverneur, $planete->id_camp, Camp::PIRATES));
+        return count(array_filter($presents, fn($ligne) => $planete->raisonInattaquable(new Joueur((int) $ligne->id_joueur)) === null));
     }
 
     // Only planets held by another faction can be robbed, its own governors keep their income.
@@ -346,7 +347,7 @@ class Perso {
         $gain = 0;
         foreach(self::contrebandiers("p.id_joueur=?", array($joueur->id)) as $ligne){
             $planete = new Planete((int) $ligne->sur_planete);
-            if($planete->id_camp !== null && $planete->gouverneur !== $joueur->id && !Camp::sontAllies($planete->id_camp, $joueur->id_camp)){
+            if($planete->id_camp !== null && $planete->raisonInattaquable($joueur) === null && !Camp::sontAllies($planete->id_camp, $joueur->id_camp)){
                 $gain += $planete->partContrebandier();
             }
         }
@@ -385,8 +386,16 @@ class Perso {
     }
 
     public static function ennemis(Joueur $joueur, Planete $planete): array {
-        $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.id_joueur WHERE p.sur_planete=? AND p.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND p.fin_mort IS NULL AND p.arrivee IS NULL ORDER BY p.id";
-        return MyPDO::getInstance()->query($query,$planete->id,$joueur->id,$joueur->id_camp,Camp::PIRATES);
+        $query = "SELECT p.id, p.id_joueur FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.id_joueur WHERE p.sur_planete=? AND p.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND p.fin_mort IS NULL AND p.arrivee IS NULL ORDER BY p.id";
+        $presents = MyPDO::getInstance()->query($query,$planete->id,$joueur->id,$joueur->id_camp,Camp::PIRATES);
+        return array_values(array_filter($presents, fn($ligne) => $joueur->raisonDEpargner(new Joueur((int) $ligne->id_joueur)) === null));
+    }
+
+    private function raisonDeLEpargner(Perso $cible): ?string {
+        if($cible->joueur->id === $this->joueur->id || Camp::sontAllies($cible->joueur->id_camp, $this->joueur->id_camp)){
+            return 'Impossible de viser un perso de votre camp.';
+        }
+        return $this->joueur->raisonDEpargner($cible->joueur);
     }
 
     public function chanceAssassinat(Perso $cible): int {
@@ -395,12 +404,9 @@ class Perso {
     }
 
     public function assassiner(Perso $cible): ?string {
-        $erreur = $this->verifierEspion(self::ROLE_ASSASSIN);
+        $erreur = $this->verifierEspion(self::ROLE_ASSASSIN) ?? $this->raisonDeLEpargner($cible);
         if($erreur !== null){
             return $erreur;
-        }
-        if($cible->joueur->id === $this->joueur->id || Camp::sontAllies($cible->joueur->id_camp, $this->joueur->id_camp)){
-            return 'Impossible de viser un perso de votre camp.';
         }
         if($cible->sur_planete->id !== $this->sur_planete->id || $cible->arrivee !== null){
             return "La cible n'est pas sur cette planète.";
@@ -518,7 +524,7 @@ class Perso {
         if(Tuto::volScripte($this->joueur, $planete)){
             return true;
         }
-        return !$planete->estAmieDe($this->joueur) && Technologie::palierDe($planete) > $this->joueur->palier;
+        return $planete->raisonInattaquable($this->joueur) === null && Technologie::palierDe($planete) > $this->joueur->palier;
     }
 
     public function voler(): ?string {
@@ -566,12 +572,9 @@ class Perso {
     }
 
     public function capturer(Perso $cible): ?string {
-        $erreur = $this->verifierChasseur();
+        $erreur = $this->verifierChasseur() ?? $this->raisonDeLEpargner($cible);
         if($erreur !== null){
             return $erreur;
-        }
-        if($cible->joueur->id === $this->joueur->id || Camp::sontAllies($cible->joueur->id_camp, $this->joueur->id_camp)){
-            return 'Impossible de viser un perso de votre camp.';
         }
         if($cible->sur_planete->id !== $this->sur_planete->id || $cible->arrivee !== null){
             return "La cible n'est pas sur cette planète.";
@@ -729,8 +732,9 @@ class Perso {
         if($planete->gouverneur === $this->joueur->id){
             return 'Impossible de saboter votre propre bouclier.';
         }
-        if($planete->estAmieDe($this->joueur)){
-            return Combat::PLANETE_ALLIEE;
+        $raison = $planete->raisonInattaquable($this->joueur);
+        if($raison !== null){
+            return $raison;
         }
         if($planete->bouclier === 0){
             return "Cette planète n'a plus de bouclier.";
@@ -768,8 +772,9 @@ class Perso {
         if($planete->gouverneur === $this->joueur->id){
             return 'Impossible de saboter vos propres bâtiments.';
         }
-        if($planete->estAmieDe($this->joueur)){
-            return Combat::PLANETE_ALLIEE;
+        $raison = $planete->raisonInattaquable($this->joueur);
+        if($raison !== null){
+            return $raison;
         }
         if($planete->nombre($batiment) < 1){
             return "Ce bâtiment n'existe pas sur cette planète.";

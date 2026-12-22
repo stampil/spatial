@@ -51,10 +51,7 @@ class Corruption {
 
     // Once the player has corrupted a planet, only what this corruption opens is left to do there.
     public static function possibles(Joueur $joueur, Planete $planete): array {
-        if($joueur->id_camp !== Camp::PIRATES || $joueur->enTuto() || $planete->id_camp === null || $planete->gouverneur === $joueur->id){
-            return array();
-        }
-        if($planete->gouverneur !== 0 && (new Joueur($planete->gouverneur))->estProtege()){
+        if($joueur->id_camp !== Camp::PIRATES || $joueur->enTuto() || $planete->id_camp === null || $planete->raisonInattaquable($joueur) !== null){
             return array();
         }
         $possibles = array();

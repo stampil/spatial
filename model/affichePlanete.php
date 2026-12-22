@@ -45,6 +45,7 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
             <div class="pastilles">
                 <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
                 <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
+                <?php if($p->gouverneur !== 0 && !$p->estDeguiseePour($Joueur) && (new Joueur($p->gouverneur))->estProtege()){ echo Vue::pastille('Sous protection', 'ok'); } ?>
                 <?php if($p->sousBlocus()){ echo Vue::pastille('Sous blocus', 'alerte'); } ?>
                 <?php if($p->zone !== null){ echo Vue::pastille(Bataille::ZONES[$p->zone]['nom']); } ?>
                 <?php if($p->site !== null){ echo Vue::pastille(Planete::SITES[$p->site]); } ?>

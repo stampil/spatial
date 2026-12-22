@@ -34,6 +34,7 @@ class Joueur {
     const JETON_OCTETS = 32;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
     const PROTECTION_APRES_TUTO_SECONDES = 24 * 3600;
+    const PROTEGE = 'Ce joueur est encore sous protection.';
     const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente', 'amelioration', 'mission_reussie');
     const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
 
@@ -308,6 +309,14 @@ class Joueur {
 
     public function estProtege(): bool {
         return $this->enTuto() || ($this->fin_tuto !== null && strtotime($this->fin_tuto) > time() - self::PROTECTION_APRES_TUTO_SECONDES);
+    }
+
+    // The protection works both ways: whoever enjoys it cannot strike another player either.
+    public function raisonDEpargner(Joueur $adversaire): ?string {
+        if($this->estProtege()){
+            return 'Vous êtes encore sous protection : aucune attaque contre un joueur.';
+        }
+        return $adversaire->estProtege() ? self::PROTEGE : null;
     }
 
     public function prixUnite(int $prix): int {

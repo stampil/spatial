@@ -572,6 +572,17 @@ class Planete {
         return $this->gouverneur !== 0 && ($this->gouverneur === $joueur->id || Camp::sontAllies($this->id_camp, $joueur->id_camp));
     }
 
+    // Planets without a governor are open to all, whoever attacks them.
+    public function raisonInattaquable(Joueur $joueur): ?string {
+        if($this->gouverneur === 0){
+            return null;
+        }
+        if($this->estAmieDe($joueur)){
+            return Combat::PLANETE_ALLIEE;
+        }
+        return $joueur->raisonDEpargner(new Joueur($this->gouverneur));
+    }
+
     public function sousBlocus(): bool {
         if($this->gouverneur === 0){
             return false;
@@ -582,11 +593,18 @@ class Planete {
         return count($this->assiegeants()) > 0;
     }
 
-    // The players whose warships hold the orbit of a planet that is not theirs nor an ally's.
+    // The players whose warships hold the orbit of a planet they are free to attack.
     public function assiegeants(): array {
         $marques = implode(',', array_fill(0, count(Combat::ESCADRE), '?'));
         $query = "SELECT DISTINCT v.id_joueur FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur WHERE v.id_planete=? AND v.arrivee IS NULL AND v.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND v.type IN ($marques)";
-        return array_map(fn($ligne) => (int) $ligne->id_joueur, $this->bdd->query($query,$this->id,$this->gouverneur,$this->id_camp,Camp::PIRATES,...Combat::ESCADRE));
+        $assiegeants = array();
+        foreach($this->bdd->query($query,$this->id,$this->gouverneur,$this->id_camp,Camp::PIRATES,...Combat::ESCADRE) as $ligne){
+            $idJoueur = (int) $ligne->id_joueur;
+            if($this->raisonInattaquable(new Joueur($idJoueur)) === null){
+                $assiegeants[] = $idJoueur;
+            }
+        }
+        return $assiegeants;
     }
 
     public function revenuBloque(int $brut): int {

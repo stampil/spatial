@@ -97,8 +97,9 @@ class Combat {
 
     public static function raisonPasDEngager(Joueur $joueur, Planete $planete): ?string {
         $chezLui = $planete->gouverneur === $joueur->id;
-        if(!$chezLui && $planete->estAmieDe($joueur)){
-            return self::PLANETE_ALLIEE;
+        $raison = $chezLui ? null : $planete->raisonInattaquable($joueur);
+        if($raison !== null){
+            return $raison;
         }
         if($chezLui ? !$planete->sousBlocus() : array_sum(self::defenseurs($planete)) === 0){
             return 'Aucun ennemi en orbite.';
@@ -206,8 +207,9 @@ class Combat {
         if($planete->gouverneur === $joueur->id){
             return 'Vous gouvernez cette planète.';
         }
-        if($planete->estAmieDe($joueur)){
-            return self::PLANETE_ALLIEE;
+        $raison = $planete->raisonInattaquable($joueur);
+        if($raison !== null){
+            return $raison;
         }
         if($planete->bouclier + $planete->canon === 0){
             return "Cette planète n'a plus de défense.";
@@ -373,7 +375,7 @@ class Combat {
         if($planete->gouverneur === $joueur->id){
             return self::briserLesBlocus($joueur, $planete);
         }
-        if($planete->estAmieDe($joueur)){
+        if($planete->raisonInattaquable($joueur) !== null){
             return false;
         }
         $combat = false;
@@ -392,8 +394,9 @@ class Combat {
         if($planete->gouverneur === $joueur->id){
             return 'Vous gouvernez déjà cette planète.';
         }
-        if($planete->estAmieDe($joueur)){
-            return self::PLANETE_ALLIEE;
+        $raison = $planete->raisonInattaquable($joueur);
+        if($raison !== null){
+            return $raison;
         }
         if(!$planete->systeme->estConnuDe($joueur->id)){
             return 'Cette planète est inconnue.';

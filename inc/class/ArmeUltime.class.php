@@ -64,7 +64,7 @@ class ArmeUltime {
             return null;
         }
         if((new Joueur($planete->gouverneur))->estProtege()){
-            return 'Ce joueur est encore sous protection.';
+            return Joueur::PROTEGE;
         }
         if(count(Planete::listeGouvernees($planete->gouverneur)) < self::PLANETES_MINIMUM){
             return 'C\'est la dernière planète de ce joueur.';
@@ -85,7 +85,7 @@ class ArmeUltime {
         if(count(self::tirsDepuis($planete, $joueur->id)) > 0){
             return 'Le tir est déjà lancé.';
         }
-        return self::raisonIntouchable($planete);
+        return $planete->raisonInattaquable($joueur) ?? self::raisonIntouchable($planete);
     }
 
     public static function tirer(Joueur $joueur, Planete $planete): ?string {
@@ -125,8 +125,13 @@ class ArmeUltime {
         if($joueur->id_camp !== Camp::REBELLION){
             return 'Seul un héros rebelle peut mener cette attaque.';
         }
-        if(self::cible($planete) === null){
+        $cible = self::cible($planete);
+        if($cible === null){
             return 'Aucune arme ultime en orbite.';
+        }
+        $raison = $cible['joueur'] === null ? null : $joueur->raisonDEpargner(new Joueur($cible['joueur']));
+        if($raison !== null){
+            return $raison;
         }
         if(count(Heros::enOrbite($joueur, $planete)) === 0){
             return 'Il faut un héros pour mener l\'escadrille.';

@@ -25,8 +25,7 @@ planète détruite, prompts dans tools/prompts-images.md. Sans image, le jeu mon
 
 ## Questions en suspens
 
-- Protection d'après tuto : elle arrête l'IA, la corruption et l'arme ultime, mais pas l'attaque d'un autre joueur. Faut-il qu'elle
-  l'arrête aussi ?
+Aucune.
 
 ## Mis en pause
 

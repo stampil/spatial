@@ -115,7 +115,7 @@ if($o->canAct()){
 <?php
         }
     }
-    if($o->peut(Perso::ROLE_SABOTEUR) && !$lieu->estAmieDe($Joueur)){
+    if($o->peut(Perso::ROLE_SABOTEUR) && $lieu->raisonInattaquable($Joueur) === null){
         if($lieu->bouclier > 0){
             $actions++;
 ?>
