@@ -17,6 +17,7 @@ class Vue {
     const AVATAR_PETIT = 'avatar--petit';
     const AVATAR_GRAND = 'avatar--planete-grand';
     const BOUTON_TONAL = 'md3-button--tonal';
+    const PANNEAU_RENOMMER = 'renommer';
     const PASTILLE_OK = 'ok';
     const PASTILLE_ALERTE = 'alerte';
     const EXTENSION_OBJET = 'webp';
@@ -247,6 +248,26 @@ class Vue {
         return '<span class="md3-secondary">'.$html.'</span>';
     }
 
+    // "+12" or "-3".
+    public static function signe(int $nombre): string {
+        return sprintf('%+d', $nombre);
+    }
+
+    public static function classeDuRevenu(int $revenu): string {
+        return $revenu < 0 ? 'chiffres-cles__valeur--negatif' : 'chiffres-cles__valeur--positif';
+    }
+
+    public static function caracteristiques(Perso $perso): string {
+        return self::etoiles('Force', $perso->FO, Perso::MAX_STARS, Icone::FORCE)
+            .self::etoiles('Endurance', $perso->PV, Perso::MAX_STARS, Icone::ENDURANCE)
+            .self::etoiles('Diplomatie', $perso->diplomatie, Perso::MAX_STARS, Icone::DIPLOMATIE);
+    }
+
+    public static function lienVersLaCarte(int $idSysteme): string {
+        $adresse = Page::lien(Page::CARTE, array('systeme' => $idSysteme));
+        return self::lienIcone($adresse, Icone::CARTE, 'Voir sur la carte', false, self::BOUTON_TONAL);
+    }
+
     public static function prix(int $credits): string {
         return $credits.'&nbsp;cr';
     }
@@ -318,14 +339,19 @@ class Vue {
 
     // The hidden panel that a "Renommer" button opens.
     public static function panneauRenommer(string $page, array $champs, string $nom, int $longueurMaximale, string $libelleDuChamp, string $libelleDuBouton, string $cible = ''): string {
+        return '<div class="panneau-action" data-panneau="'.self::PANNEAU_RENOMMER.'" hidden>'
+            .self::formulaireRenommer($page, $champs, $nom, $longueurMaximale, $libelleDuChamp, $libelleDuBouton, $cible)
+            .'</div>';
+    }
+
+    public static function formulaireRenommer(string $page, array $champs, string $nom, int $longueurMaximale, string $libelleDuChamp, string $libelleDuBouton, string $cible = ''): string {
         $champDuNom = '<input type="text" class="md3-text" name="nom" maxlength="'.$longueurMaximale.'" value="'.htmlspecialchars($nom).'"'
             .' required aria-label="'.htmlspecialchars($libelleDuChamp).'" />';
-        return '<div class="panneau-action" data-panneau="renommer" hidden>'
-            .self::formulaire($page, $champs, 'systeme-details__corps')
+        return self::formulaire($page, $champs, 'systeme-details__corps')
             .'<div class="ligne-jeu">'
             .$champDuNom
             .self::boutonIcone(Icone::VALIDER, $libelleDuBouton, false, self::BOUTON_TONAL, $cible)
-            .'</div></form></div>';
+            .'</div></form>';
     }
 
     public static function boutonIcone(string $icone, string $libelle, bool $flotte = false, string $classes = '', string $attributs = ''): string {

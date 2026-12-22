@@ -1,63 +1,67 @@
 <?php
+// Several ships of the same type in a fleet: one line for all, their list on demand.
 $infos = Vaisseau::CATALOGUE[$type];
-$capacites = Vaisseau::CAPACITES_EMBARQUABLES;
-$identifiants = array();
-$capaciteTotale = array();
-$embarquesTotal = array();
-$placeDuGroupe = array();
 $vieMinimum = Vaisseau::vieMax($type);
-$herosDansLeGroupe = false;
+$aUnHeros = false;
+$places = array();
+$capacites = array();
+$aBord = array();
 foreach($membres as $membre){
-    array_push($identifiants, (int) $membre->id);
-    if(isset($herosABord[(int) $membre->id])){
-        $herosDansLeGroupe = true;
-    }
+    $aUnHeros = $aUnHeros || isset($herosABord[(int) $membre->id]);
     $vieMinimum = min($vieMinimum, Vaisseau::vie($membre));
-    $embarquesMembre = Vaisseau::embarques((int) $membre->id);
-    foreach(array_unique($capacites) as $cle){
-        $placeDuGroupe[$cle] = ($placeDuGroupe[$cle] ?? 0) + Vaisseau::placeLibre($type, $cle, $embarquesMembre);
+    $embarquesDuMembre = Vaisseau::embarques((int) $membre->id);
+    foreach(array_unique(Vaisseau::CAPACITES_EMBARQUABLES) as $capacite){
+        $places[$capacite] = ($places[$capacite] ?? 0) + Vaisseau::placeLibre($type, $capacite, $embarquesDuMembre);
     }
-    foreach($capacites as $typeEmbarque => $cle){
-        $capaciteTotale[$typeEmbarque] = ($capaciteTotale[$typeEmbarque] ?? 0) + $infos[$cle];
-        $embarquesTotal[$typeEmbarque] = ($embarquesTotal[$typeEmbarque] ?? 0) + ($embarquesMembre[$typeEmbarque] ?? 0);
+    foreach(Vaisseau::CAPACITES_EMBARQUABLES as $typeEmbarque => $capacite){
+        $capacites[$typeEmbarque] = ($capacites[$typeEmbarque] ?? 0) + $infos[$capacite];
+        $aBord[$typeEmbarque] = ($aBord[$typeEmbarque] ?? 0) + ($embarquesDuMembre[$typeEmbarque] ?? 0);
     }
 }
-$libresGroupe = Vaisseau::stockLibre($planete->id, $Joueur->id);
-$peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] + $infos[Vaisseau::CAPACITE_VEHICULES] + $infos[Vaisseau::CAPACITE_CHASSEURS] > 0;
+$embarquables = Vaisseau::embarquablesSur($type, $aBord, $libres);
+$santeDuGroupe = array('vie' => $vieMinimum, 'maximum' => Vaisseau::vieMax($type));
 ?>
 <div class="vaisseau-nomme" data-bloc>
     <div class="ligne-jeu">
         <div class="ligne-jeu__info">
-            <span class="groupe-vaisseau"><?= Vue::visuelVaisseau($type, $Joueur->id_camp, array('vie' => $vieMinimum, 'maximum' => Vaisseau::vieMax($type)), 1, $herosDansLeGroupe) ?><span class="groupe-vaisseau__nombre">×<?= count($membres) ?></span></span>
+            <span class="groupe-vaisseau"><?= Vue::visuelVaisseau($type, $Joueur->id_camp, $santeDuGroupe, 1, $aUnHeros) ?><span class="groupe-vaisseau__nombre">×<?= count($membres) ?></span></span>
             <span>
                 <strong><?= $infos['nom'] ?></strong>
-                <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0 || !Vaisseau::aProposerABord($typeEmbarque, $embarquesTotal, $libresGroupe)){ continue; } ?>
-                <br><span class="md3-secondary"><?= Vaisseau::CATALOGUE[$typeEmbarque]['nom'] ?> <?= $embarquesTotal[$typeEmbarque] ?>/<?= $capaciteTotale[$typeEmbarque] ?></span>
-                <?php } ?>
+                <?php require 'inc/embarques.php'; ?>
             </span>
         </div>
         <div class="actions-icones">
-            <?= Vue::basculeIcone('liste', 'chercher', 'Voir les '.count($membres).' vaisseaux', false, 'md3-button--tonal') ?>
+            <?= Vue::basculeIcone('liste', Icone::CHERCHER, 'Voir les '.count($membres).' vaisseaux', false, Vue::BOUTON_TONAL) ?>
         </div>
     </div>
-    <?php if($peutEmbarquer){ ?>
-    <form class="chargement" method="POST" action="?p=embarquer" data-curseurs-modifies>
-        <?php foreach($identifiants as $identifiant){ ?>
-        <input type="hidden" name="vaisseaux[]" value="<?= $identifiant ?>" />
+    <?php if(Vaisseau::peutEmbarquer($type)){ ?>
+    <?= Vue::formulaire(Page::EMBARQUER, array(), 'chargement', 'data-curseurs-modifies') ?>
+        <?php foreach($membres as $membre){ ?>
+        <input type="hidden" name="vaisseaux[]" value="<?= $membre->id ?>" />
         <?php } ?>
-        <?= csrfField() ?>
         <div class="chargement__lignes">
-            <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0 || !Vaisseau::aProposerABord($typeEmbarque, $embarquesTotal, $libresGroupe)){ continue; } ?>
+            <?php
+            foreach($embarquables as $typeEmbarque => $capacite){
+                $infosEmbarque = Vaisseau::CATALOGUE[$typeEmbarque];
+                $dejaABord = $aBord[$typeEmbarque];
+                $ajoutables = min($places[$capacite], $libres[$typeEmbarque] ?? 0);
+            ?>
             <div class="ligne-jeu">
-                <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$typeEmbarque]['icone']) ?><?= Vaisseau::CATALOGUE[$typeEmbarque]['nom'] ?></span>
-                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $embarquesTotal[$typeEmbarque] + min($placeDuGroupe[$cle], $libresGroupe[$typeEmbarque] ?? 0), $embarquesTotal[$typeEmbarque], 'À bord du groupe : '.Vaisseau::CATALOGUE[$typeEmbarque]['nom']) ?>
+                <span class="ligne-jeu__info"><?= Icone::html($infosEmbarque['icone']) ?><?= $infosEmbarque['nom'] ?></span>
+                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $dejaABord + $ajoutables, $dejaABord, 'À bord du groupe : '.$infosEmbarque['nom']) ?>
             </div>
             <?php } ?>
         </div>
-        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider', false, 'md3-button--tonal', ' disabled') ?>
+        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider', false, Vue::BOUTON_TONAL, ' disabled') ?>
     </form>
     <?php } ?>
     <div class="panneau-action groupe-vaisseau__liste" data-panneau="liste" hidden>
-        <?php foreach($membres as $vaisseau){ $avecVoyage = false; $avecCase = false; require 'inc/vaisseauNomme.php'; } ?>
+        <?php
+        foreach($membres as $vaisseau){
+            $avecVoyage = false;
+            $avecCase = false;
+            require 'inc/vaisseauNomme.php';
+        }
+        ?>
     </div>
 </div>

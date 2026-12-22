@@ -1100,6 +1100,11 @@ class Planete {
         Tools::addInfo('Une planète se révolte', $this->nom.', sans troupes pour la tenir, a atteint '.$revolte.ESPACE_INSECABLE.'% de révolte : elle devient indépendante.', self::ILLUSTRATION_REVOLTE, $camp);
     }
 
+    // Same as nomPour(), without the link nor the camp.
+    public function nomSimplePour(Joueur $joueur): string {
+        return $this->systeme->estConnuDe($joueur->id) ? $this->nom : 'secteur inconnu';
+    }
+
     // The destination of a trip stays unknown as long as its system is not discovered.
     public function nomPour(Joueur $joueur): string {
         return $this->systeme->estConnuDe($joueur->id) ? $this->getNom() : 'un secteur inconnu';

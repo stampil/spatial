@@ -1,0 +1,62 @@
+<?php
+$nommesPlanete = $nommes[$planete->id] ?? array();
+$creationPossible = count($nommesPlanete) >= Flotte::VAISSEAUX_MINIMUM;
+$transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
+?>
+<section class="panneau" id="planete-<?= $planete->id ?>" data-minimum="<?= Flotte::VAISSEAUX_MINIMUM ?>">
+    <div class="panneau__tete">
+        <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= $planete->getNom() ?><?= Vue::boutonRepli('stock-'.$planete->id) ?></h2>
+        <?php
+        if($creationPossible){
+            $attributsEnregistrer = ' form="creation-flotte-'.$planete->id.'" data-flotte-enregistrer'.Tuto::cible(Tuto::CLE_ENREGISTRER_FLOTTE).' disabled';
+        ?>
+        <div class="panneau__outils">
+            <?= Vue::commandeIcone(Icone::CREER_FLOTTE, 'Créer une flotte', Vue::BOUTON_TONAL, ' data-flotte-creer'.Tuto::cible(Tuto::CLE_CREER_FLOTTE)) ?>
+            <?= Vue::boutonIcone(Icone::VALIDER, 'Enregistrer la flotte', false, '', $attributsEnregistrer) ?>
+            <?= Vue::commandeIcone(Icone::FERMER, 'Annuler', Vue::BOUTON_TONAL, ' data-flotte-annuler') ?>
+        </div>
+        <?= Vue::formulaire(Page::CREER_FLOTTE, array('planete' => $planete->id), '', 'id="creation-flotte-'.$planete->id.'" hidden') ?></form>
+        <?php } ?>
+    </div>
+    <div class="actions-icones hors-creation">
+        <?php
+        $reparationEnMenu = false;
+        require 'inc/reparation.php';
+        require 'inc/operations.php';
+        ?>
+    </div>
+    <?php
+    if($transports > 0){
+        $embarques = array();
+        foreach(Perso::embarques($Joueur, $planete) as $ligneEmbarque){
+            $perso = new Perso($ligneEmbarque->id);
+            $embarques[] = $perso->getNom();
+        }
+    ?>
+    <p class="md3-secondary hors-creation">Persos embarqués (<?= count($embarques) ?>/<?= $transports * Vaisseau::CAPACITE_TRANSPORT_PERSO ?>) : <?= count($embarques) > 0 ? implode(', ', $embarques) : 'aucun' ?>. Ils partent avec le transport.</p>
+    <?php } ?>
+    <p class="hors-creation"><?= Vue::lienVersLaCarte($planete->id_systeme) ?></p>
+    <div class="vaisseaux-nommes">
+    <?php
+    foreach($nommesPlanete as $vaisseau){
+        $avecVoyage = true;
+        $avecCase = $creationPossible;
+        require 'inc/vaisseauNomme.php';
+    }
+    ?>
+    </div>
+    <?php
+    foreach($libres as $type => $nombre){
+        if(!Vaisseau::estNomme($type) && !in_array($type, Vaisseau::AU_SOL, true)){
+            require 'inc/pileVaisseaux.php';
+        }
+    }
+    foreach(Vaisseau::AU_SOL as $type){
+        if(($libres[$type] ?? 0) > 0){
+    ?>
+    <p class="md3-secondary hors-creation"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?> × <?= $libres[$type] ?></p>
+    <?php
+        }
+    }
+    ?>
+</section>
