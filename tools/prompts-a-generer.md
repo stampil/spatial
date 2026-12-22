@@ -1,8 +1,8 @@
-# 80 images à générer
+# 70 images à générer
 
 Un bloc = une image : colle-le seul dans Gemini. Objets et portraits sortent en PNG transparent, scènes et texture en plein cadre.
 
-Tous les personnages sont des hommes. Une image reçue et intégrée sort de cette liste.
+Tous les personnages sont des hommes. Une image intégrée sort de cette liste, les autres gardent leur numéro.
 
 Images rangées dans un même dossier, sous le nom donné :
 
@@ -10,111 +10,14 @@ Images rangées dans un même dossier, sous le nom donné :
 python3 /home/sgd/PERSONNEL/spatial/tools/detourer-magenta.py <dossier des images>
 ```
 
-## Pirates : personnages
-
-### 1. `role-hadrek` : Hadrek le Skull, dirigeant
-
-```
-Waist-up portrait of a fearsome pirate chief, a man in his fifties: long braided grey beard, rusted metal jaw guard, heavy coat made of salvage plates and thick leather, broad shoulders, menacing grin. No skull symbol.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 2. `role-rokka` : Rokka Duvain, général
-
-```
-Waist-up portrait of a savage pirate warband general, a man in his thirties: shaved sides with a crest of dark hair, two ochre stripes of war paint, armor of welded scrap and bone-colored ceramic plates, aggressive stare. No helmet.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 3. `role-seko` : Séko Marrow, as
-
-```
-Waist-up portrait of a reckless pirate pilot, a man in his twenties: bleached spiky hair, cracked flight goggles pushed up on his forehead, patched black flight jacket covered in small metal scraps, daring smirk.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 4. `role-nesta` : Nesta Corvalis, contrebandier
-
-```
-Waist-up portrait of an elegant black-market smuggler, a man in his forties: long black hair tied back with a grey streak, long dark green coat with hidden pockets, several rings, a small sealed cargo case held against his side, amused look.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 5. `role-corrupteur` : Corrupteur
-
-```
-Waist-up portrait of a sinister corruption broker, a man in his fifties: slicked-back greying hair, thin mustache, expensive but worn dark brown suit jacket over an armored vest, gold rings, a small open metal case full of glowing credit chips in his hands, false friendly smile and cold eyes.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-## Pirates : espace
-
-### 6. `vaisseau-pirates-corvette` : Corvette
-
-```
-A small fast escort spacecraft, about 60 meters long, made to shoot down fighters: a short stocky hull bristling with many small quick-firing turrets on every side, a cramped bridge module, two oversized engines of different sizes at the rear. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Pirate look: kitbashed from mismatched salvage, welded patchwork plates of different colors, bolted-on scrap armor, exposed cables, rust and soot, crude hand-painted stripes, asymmetrical but plausible.
-It is a deep-space spacecraft: no wings, no tail fin, nothing like a boat or an aircraft, no wedge-shaped or triangular hull, no X-shaped or twin-fin silhouette.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 7. `vaisseau-pirates-torpilleur` : Torpilleur
-
-```
-A small two-seat torpedo spacecraft: a chunky short body with a tandem cockpit, two big torpedo tubes strapped on one side and a single oversized one on the other, a heavy rear engine cluster, almost no guns. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Pirate look: kitbashed from mismatched salvage, welded patchwork plates of different colors, bolted-on scrap armor, exposed cables, rust and soot, crude hand-painted stripes, asymmetrical but plausible.
-It is a deep-space spacecraft: no wings, no tail fin, nothing like a boat or an aircraft, no wedge-shaped or triangular hull, no X-shaped or twin-fin silhouette.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 8. `vaisseau-pirates-station` : Station spatiale
-
-```
-A pirate space station built inside a hollowed-out irregular grey asteroid: metal docking arms, stacked cargo containers, patched habitat modules, a large open hangar mouth lit from inside, gun turrets and antennas bolted onto the rock. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Pirate look: kitbashed from mismatched salvage, welded patchwork plates of different colors, bolted-on scrap armor, exposed cables, rust and soot, crude hand-painted stripes, asymmetrical but plausible.
-It is a space station: no wedge shape, no sphere-shaped station, no planet in the image.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
 ## Pirates : sol
-
-### 9. `vaisseau-pirates-antichar` : Antichar
-
-```
-A single male soldier kneeling on one knee, aiming a long shoulder-fired futuristic missile launcher, spare rockets strapped on his back. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Pirate look: mismatched looted high-tech armor plates of different colors over a sealed bodysuit, a scrapped sensor-band helmet with taped-on goggles, a ragged cloth wrap, cables and ammunition cells, rust and grime.
-Far-future infantry, high-tech gear only, nothing from the 20th century. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 10. `vaisseau-pirates-commando` : Commando
-
-```
-A single male infiltration fighter crouching, dark camouflage cloth over thin armor plates, a long-barreled scoped rifle on his back, a small explosive charge in one hand. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Pirate look: mismatched looted high-tech armor plates of different colors over a sealed bodysuit, a scrapped sensor-band helmet with taped-on goggles, a ragged cloth wrap, cables and ammunition cells, rust and grime.
-Far-future infantry, high-tech gear only, nothing from the 20th century. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
 
 ### 11. `vaisseau-pirates-vehicule_leger` : Véhicule léger
 
 ```
-A fast light six-wheeled combat vehicle with a rotating light cannon on the roof and big off-road tires. An open roll cage, tires of different sizes, jerrycans and nets strapped on the sides. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Pirate look: kitbashed from mismatched salvage, welded patchwork plates of different colors, bolted-on scrap armor, exposed cables, rust and soot, crude hand-painted stripes, asymmetrical but plausible.
-Wheels or tracks only, no walking legs, no crew visible.
+A fast light hover attack craft for ground combat: a low sleek fully closed armored pod held between two long side nacelles, a smooth nose covered with sensor strips, one small energy cannon in a ball mount on top, glowing blue coils under the nacelles. One nacelle is bigger than the other. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
+Pirate look: kitbashed from wrecked starship parts, mismatched high-tech hull plates of different colors fused together, exposed glowing power conduits, scorch marks and soot, crude hand-painted stripes, asymmetrical but plausible.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -122,9 +25,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 12. `vaisseau-pirates-char_lourd` : Char lourd
 
 ```
-A massive heavy tracked battle tank with a large turret holding one long main cannon and thick armor. A smaller second cannon on one side of the turret, chains and scrap plates as extra armor. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Pirate look: kitbashed from mismatched salvage, welded patchwork plates of different colors, bolted-on scrap armor, exposed cables, rust and soot, crude hand-painted stripes, asymmetrical but plausible.
-Wheels or tracks only, no walking legs, no crew visible.
+A massive heavy hover assault machine: a thick low hull in layered hexagonal armor, one enormous split-rail plasma cannon built into its spine with glowing energy coils along the barrel, shield emitters on the flanks, four large glowing anti-gravity plates at the corners. A second, smaller energy cannon is fused onto one side. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
+Pirate look: kitbashed from wrecked starship parts, mismatched high-tech hull plates of different colors fused together, exposed glowing power conduits, scorch marks and soot, crude hand-painted stripes, asymmetrical but plausible.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -132,9 +35,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 13. `vaisseau-pirates-artillerie` : Artillerie
 
 ```
-A long-range artillery vehicle: an eight-wheeled chassis with stabilizer legs lowered, carrying one very long howitzer barrel raised toward the sky. A crude ammunition crane on the chassis. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Pirate look: kitbashed from mismatched salvage, welded patchwork plates of different colors, bolted-on scrap armor, exposed cables, rust and soot, crude hand-painted stripes, asymmetrical but plausible.
-Wheels or tracks only, no walking legs, no crew visible.
+A long-range hover artillery platform: a floating slab-like armored base carrying one extremely long electromagnetic launcher made of two parallel rails raised toward the sky, blue plasma glowing between the rails, a ring of energy capacitors at its foot. The two rails come from different wrecks. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
+Pirate look: kitbashed from wrecked starship parts, mismatched high-tech hull plates of different colors fused together, exposed glowing power conduits, scorch marks and soot, crude hand-painted stripes, asymmetrical but plausible.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -142,9 +45,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 14. `vaisseau-pirates-antiaerien` : Antiaérien
 
 ```
-An anti-aircraft vehicle: a small tracked chassis carrying a rotating platform with four thin rapid-fire barrels pointing up and a small radar dish. Ammunition belts hanging on the sides. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Pirate look: kitbashed from mismatched salvage, welded patchwork plates of different colors, bolted-on scrap armor, exposed cables, rust and soot, crude hand-painted stripes, asymmetrical but plausible.
-Wheels or tracks only, no walking legs, no crew visible.
+A compact hover anti-aircraft machine: a small armored base with a rotating ring on top carrying four short pulse-energy emitters aimed at the sky, a flat hexagonal sensor panel tracking targets, glowing energy cells around the ring. The four emitters do not match. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
+Pirate look: kitbashed from wrecked starship parts, mismatched high-tech hull plates of different colors fused together, exposed glowing power conduits, scorch marks and soot, crude hand-painted stripes, asymmetrical but plausible.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -319,9 +222,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 32. `vaisseau-empire-vehicule_leger` : Véhicule léger
 
 ```
-A fast light six-wheeled combat vehicle with a rotating light cannon on the roof and big off-road tires. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A fast light hover attack craft for ground combat: a low sleek fully closed armored pod held between two long side nacelles, a smooth nose covered with sensor strips, one small energy cannon in a ball mount on top, glowing blue coils under the nacelles. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
 Imperial look: cold, severe and immaculate, long rectangular faceted blocks with sharp chamfered edges, flat dark gunmetal and graphite panels with razor-thin seams, matte black accents, thin steel-blue light slits, symmetrical.
-Wheels or tracks only, no walking legs, no crew visible.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -329,9 +232,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 33. `vaisseau-empire-char_lourd` : Char lourd
 
 ```
-A massive heavy tracked battle tank with a large turret holding one long main cannon and thick armor. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A massive heavy hover assault machine: a thick low hull in layered hexagonal armor, one enormous split-rail plasma cannon built into its spine with glowing energy coils along the barrel, shield emitters on the flanks, four large glowing anti-gravity plates at the corners. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
 Imperial look: cold, severe and immaculate, long rectangular faceted blocks with sharp chamfered edges, flat dark gunmetal and graphite panels with razor-thin seams, matte black accents, thin steel-blue light slits, symmetrical.
-Wheels or tracks only, no walking legs, no crew visible.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -339,9 +242,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 34. `vaisseau-empire-artillerie` : Artillerie
 
 ```
-A long-range artillery vehicle: an eight-wheeled chassis with stabilizer legs lowered, carrying one very long howitzer barrel raised toward the sky. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A long-range hover artillery platform: a floating slab-like armored base carrying one extremely long electromagnetic launcher made of two parallel rails raised toward the sky, blue plasma glowing between the rails, a ring of energy capacitors at its foot. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
 Imperial look: cold, severe and immaculate, long rectangular faceted blocks with sharp chamfered edges, flat dark gunmetal and graphite panels with razor-thin seams, matte black accents, thin steel-blue light slits, symmetrical.
-Wheels or tracks only, no walking legs, no crew visible.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -349,9 +252,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 35. `vaisseau-empire-antiaerien` : Antiaérien
 
 ```
-An anti-aircraft vehicle: a small tracked chassis carrying a rotating platform with four thin rapid-fire barrels pointing up and a small radar dish. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A compact hover anti-aircraft machine: a small armored base with a rotating ring on top carrying four short pulse-energy emitters aimed at the sky, a flat hexagonal sensor panel tracking targets, glowing energy cells around the ring. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
 Imperial look: cold, severe and immaculate, long rectangular faceted blocks with sharp chamfered edges, flat dark gunmetal and graphite panels with razor-thin seams, matte black accents, thin steel-blue light slits, symmetrical.
-Wheels or tracks only, no walking legs, no crew visible.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -411,9 +314,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 41. `vaisseau-rebellion-vehicule_leger` : Véhicule léger
 
 ```
-A fast light six-wheeled combat vehicle with a rotating light cannon on the roof and big off-road tires. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Rebel look: an old veteran machine kept alive with care, faded chipped paint in tired greens and creams, pitted and patched plating, mismatched replacement parts, rounded utilitarian industrial shapes.
-Wheels or tracks only, no walking legs, no crew visible.
+A fast light hover attack craft for ground combat: a low sleek fully closed armored pod held between two long side nacelles, a smooth nose covered with sensor strips, one small energy cannon in a ball mount on top, glowing blue coils under the nacelles. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
+Rebel look: an old veteran high-tech machine kept alive with care, smooth rounded hull shapes, faded chipped paint in tired greens and creams, scorched and patched plating, mismatched replacement panels.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -421,9 +324,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 42. `vaisseau-rebellion-char_lourd` : Char lourd
 
 ```
-A massive heavy tracked battle tank with a large turret holding one long main cannon and thick armor. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Rebel look: an old veteran machine kept alive with care, faded chipped paint in tired greens and creams, pitted and patched plating, mismatched replacement parts, rounded utilitarian industrial shapes.
-Wheels or tracks only, no walking legs, no crew visible.
+A massive heavy hover assault machine: a thick low hull in layered hexagonal armor, one enormous split-rail plasma cannon built into its spine with glowing energy coils along the barrel, shield emitters on the flanks, four large glowing anti-gravity plates at the corners. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
+Rebel look: an old veteran high-tech machine kept alive with care, smooth rounded hull shapes, faded chipped paint in tired greens and creams, scorched and patched plating, mismatched replacement panels.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -431,9 +334,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 43. `vaisseau-rebellion-artillerie` : Artillerie
 
 ```
-A long-range artillery vehicle: an eight-wheeled chassis with stabilizer legs lowered, carrying one very long howitzer barrel raised toward the sky. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Rebel look: an old veteran machine kept alive with care, faded chipped paint in tired greens and creams, pitted and patched plating, mismatched replacement parts, rounded utilitarian industrial shapes.
-Wheels or tracks only, no walking legs, no crew visible.
+A long-range hover artillery platform: a floating slab-like armored base carrying one extremely long electromagnetic launcher made of two parallel rails raised toward the sky, blue plasma glowing between the rails, a ring of energy capacitors at its foot. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
+Rebel look: an old veteran high-tech machine kept alive with care, smooth rounded hull shapes, faded chipped paint in tired greens and creams, scorched and patched plating, mismatched replacement panels.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -441,9 +344,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 44. `vaisseau-rebellion-antiaerien` : Antiaérien
 
 ```
-An anti-aircraft vehicle: a small tracked chassis carrying a rotating platform with four thin rapid-fire barrels pointing up and a small radar dish. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Rebel look: an old veteran machine kept alive with care, faded chipped paint in tired greens and creams, pitted and patched plating, mismatched replacement parts, rounded utilitarian industrial shapes.
-Wheels or tracks only, no walking legs, no crew visible.
+A compact hover anti-aircraft machine: a small armored base with a rotating ring on top carrying four short pulse-energy emitters aimed at the sky, a flat hexagonal sensor panel tracking targets, glowing energy cells around the ring. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
+Rebel look: an old veteran high-tech machine kept alive with care, smooth rounded hull shapes, faded chipped paint in tired greens and creams, scorched and patched plating, mismatched replacement panels.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -480,7 +383,7 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 48. `batiment-usine_vehicules` : Usine de véhicules
 
 ```
-A light vehicle factory: a hangar with an open assembly line, robotic arms working on a six-wheeled combat vehicle. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A light vehicle factory: a hangar with an open assembly line, robotic arms working on a sleek hover combat machine with glowing anti-gravity plates, no wheels. The whole subject is in frame with a small empty margin on every side, nothing cropped.
 Far-future industrial look: modular concrete and steel, weathered muted colors. A single building on its own small base, no surrounding terrain, no people. Three-quarter view, slightly from above.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
@@ -489,7 +392,7 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 49. `batiment-usine_chars` : Usine de chars
 
 ```
-A heavy tank factory: a massive open hall with a gantry crane lifting a tank turret above a tracked chassis. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A heavy tank factory: a massive open hall with a gantry crane lowering a huge plasma cannon onto a heavy hover hull with anti-gravity plates, no wheels, no tracks. The whole subject is in frame with a small empty margin on every side, nothing cropped.
 Far-future industrial look: modular concrete and steel, weathered muted colors. A single building on its own small base, no surrounding terrain, no people. Three-quarter view, slightly from above.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
@@ -561,7 +464,7 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 57. `batiment-atelier` : Atelier de réparation
 
 ```
-A field repair station: a compact workshop with robotic arms, tools and spare parts around a vehicle lift. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A field repair station: a compact workshop with robotic arms, tools and spare parts around a small hover combat machine held in a repair cradle, no wheels. The whole subject is in frame with a small empty margin on every side, nothing cropped.
 Far-future industrial look: modular concrete and steel, weathered muted colors. A single building on its own small base, no surrounding terrain, no people. Three-quarter view, slightly from above.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
@@ -653,7 +556,7 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 67. `bonus-fonderie` : Fonderie
 
 ```
-A vehicle foundry: a glowing crucible pouring molten steel into a tank track mould, heavy rollers and chains. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A vehicle foundry: a glowing crucible pouring molten alloy into the mould of a hover machine hull, robotic arms and magnetic clamps. The whole subject is in frame with a small empty margin on every side, nothing cropped.
 Far-future industrial look, weathered muted colors. A small diorama on its own flat platform, no surrounding terrain. Three-quarter view, slightly from above.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.

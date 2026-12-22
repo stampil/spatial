@@ -20,9 +20,12 @@ j'aurai pas du te le dire » (22/12) : Empire at War (et son extension Forces of
 pertinent » (22/12) : un bloc court et complet par image, donné dans la conversation, le suivant dès que tu dis « k ». Fond transparent
 pour les objets et les portraits, plein cadre pour les scènes. Que des hommes (« arrete avec tes gonzesse », 08/12).
 
-80 images dans tools/prompts-a-generer.md, les Pirates d'abord (« top prio », 22/12) : 14 pour les Pirates, 11 héros et officiers, 19
-vaisseaux et troupes de l'Empire et de la Rébellion, 19 bâtiments, 11 bonus, 5 événements, la planète détruite. À la fin, je récupère
-les images dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou le portrait commun.
+« les vehicule leger et lourd sont trop comptemporain, pas sc fi ultra futur » (22/12) : véhicules des trois camps refaits en engins à
+antigravité, armes à énergie, sans roues ni chenilles.
+
+70 images dans tools/prompts-a-generer.md, les Pirates d'abord (« top prio », 22/12) : 4 véhicules pirates, 11 héros et officiers, 19
+vaisseaux et troupes de l'Empire et de la Rébellion, 19 bâtiments, 11 bonus, 5 événements, la planète détruite. Je récupère les images
+dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou le portrait commun.
 
 ## Questions en suspens
 
