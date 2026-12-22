@@ -4,6 +4,7 @@
 class Mission {
 
     const ORDRES = 'ordres';
+    const ESCARMOUCHE = 'escarmouche';
     const STATION = 'station';
     const CORVETTE = 'corvette';
     const CASERNE = 'caserne';
@@ -20,6 +21,7 @@ class Mission {
     // "colonne" is built on one planet of the player, "vaisseau" stands in his fleet, "camp" reserves the mission.
     const CATALOGUE = array(
         self::ORDRES => array('objectif' => 'Donner un ordre de bataille', 'page' => 'listeVaisseau#ordres', 'prime' => 200),
+        self::ESCARMOUCHE => array('objectif' => 'Livrer un combat d\'entraînement', 'page' => 'listeVaisseau#escarmouche', 'prime' => 200),
         self::STATION => array('objectif' => 'Construire une station spatiale', 'page' => 'listePlanete', 'prime' => 300, 'colonne' => 'station_niveau'),
         self::CORVETTE => array('objectif' => 'Produire une corvette', 'page' => 'listePlanete', 'prime' => 300, 'vaisseau' => Vaisseau::CORVETTE),
         self::CASERNE => array('objectif' => 'Construire une caserne', 'page' => 'listePlanete', 'prime' => 300, 'colonne' => Batiment::CASERNE),

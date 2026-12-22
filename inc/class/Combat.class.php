@@ -64,16 +64,24 @@ class Combat {
 
     public static function armeeDuJoueur(Joueur $joueur, Planete $planete, int $bonus): array {
         $chezLui = $planete->gouverneur === $joueur->id;
-        $armee = self::armee($joueur->nom, $joueur->id_camp, $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id), $bonus + self::puissanceDuJoueur($joueur), Heros::enOrbite($joueur, $planete));
-        $armee['vie'] = Perso::vieDeFlotte($joueur, $planete) + Amelioration::pourcent($joueur, Amelioration::BLINDAGE);
-        $armee['boucliers'] = Amelioration::pourcent($joueur, Amelioration::BOUCLIERS);
-        $armee['brouillage'] = MarcheNoir::pourcent($joueur, MarcheNoir::BROUILLEUR);
-        $armee['ordres'] = Ordres::du($joueur);
+        $armee = self::armee($joueur->nom, $joueur->id_camp, $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id), $bonus, Heros::enOrbite($joueur, $planete));
+        $armee['vie'] = Perso::vieDeFlotte($joueur, $planete);
+        $armee = self::equiper($armee, $joueur);
         return $chezLui ? self::appuyer($armee, $planete) : $armee;
     }
 
     private static function puissanceDuJoueur(Joueur $joueur): int {
         return Amelioration::pourcent($joueur, Amelioration::CANONS) + MarcheNoir::pourcent($joueur, MarcheNoir::MUNITIONS);
+    }
+
+    // What the player's research, gear and orders bring to any fleet of his.
+    public static function equiper(array $armee, Joueur $joueur): array {
+        $armee['bonus'] += self::puissanceDuJoueur($joueur);
+        $armee['vie'] += Amelioration::pourcent($joueur, Amelioration::BLINDAGE);
+        $armee['boucliers'] = Amelioration::pourcent($joueur, Amelioration::BOUCLIERS);
+        $armee['brouillage'] = MarcheNoir::pourcent($joueur, MarcheNoir::BROUILLEUR);
+        $armee['ordres'] = Ordres::du($joueur);
+        return $armee;
     }
 
     // What the planet itself adds to the side that holds it.
@@ -650,6 +658,10 @@ class Combat {
 
     private static function bataillonDuJoueur(Joueur $joueur, Planete $planete, array $unites): array {
         $bataillon = Assaut::bataillon($joueur->nom, $joueur->id_camp, $unites, Heros::auSol($joueur, $planete), Perso::vieDesTroupes($joueur, $planete), self::meneurs($joueur, $planete));
+        return self::equiperBataillon($bataillon, $joueur);
+    }
+
+    public static function equiperBataillon(array $bataillon, Joueur $joueur): array {
         $bataillon['ameliorations'][Assaut::INFANTERIE] = Amelioration::pourcent($joueur, Amelioration::INFANTERIE) + MarcheNoir::pourcent($joueur, MarcheNoir::STIMULANTS);
         $bataillon['ameliorations'][Assaut::VEHICULES] = Amelioration::pourcent($joueur, Amelioration::VEHICULES);
         return $bataillon;

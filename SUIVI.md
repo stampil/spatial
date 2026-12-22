@@ -3,13 +3,7 @@
 ## À faire
 
 « enrichi le jeu avec toutes les fonctionnalité de star wars empire at war, le fait qu'un hero peut monter a bord d'un vaisseau
-j'aurai pas du te le dire » (22/12) : Empire at War (et son extension Forces of Corruption) devient la référence du jeu. Tout ce
-qu'il sait faire et que nous n'avons pas est listé ici, sans attendre que ce soit demandé point par point.
-
-« ne t'arrete pas » (22/12) : les lots s'enchaînent sans attendre un go entre deux.
-
-Dans chaque lot : l'IA se sert aussi de la nouveauté, une mission d'après tuto la montre (lot 9), et les images manquantes ont leur
-prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont notés (EaW) ; les autres se règlent au moment du lot.
+j'aurai pas du te le dire » (22/12) : Empire at War (et son extension Forces of Corruption) devient la référence du jeu.
 
 « Go en recommandé » (22/12), les choix retenus :
 - combats : ordres donnés avant, puis le combat se joue tout seul ;
@@ -18,8 +12,7 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
 - arme ultime : jamais sur la dernière planète d'un joueur, ni sur un joueur encore protégé ;
 - victoire : annoncée et gardée au palmarès, l'univers continue ;
 - même camp : alliés, on ne s'attaque plus, sauf chez les Pirates : « tu rend les pirates jouables et eux s'attaque qand meem si meme
-  camps, pas d'alliance de pirate » (22/12) ;
-- ordre : lots 1 à 10, un à la fois, chacun jouable avant le suivant.
+  camps, pas d'alliance de pirate » (22/12) .
 
 ### Images à faire générer
 
@@ -27,12 +20,8 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
 bannière et leur logo. Il leur manque 14 images, prompts prêts à coller dans tools/prompts-pirates.md : 4 héros, corvette,
 torpilleur, station, 6 troupes au sol, corrupteur. À la réception : `detourer-magenta.py`, puis intégration.
 
-Empire et Rébellion : 8 héros, 2 officiers, le contrebandier, 19 vaisseaux et troupes, 19 bâtiments, 11 bonus, 5 événements, la planète détruite, prompts dans tools/prompts-images.md. Sans image,
-le jeu montre l'icône ou le portrait commun.
-
-### Lot 10 : escarmouche (en cours)
-
-45. Un combat d'entraînement sans risque, contre l'IA ou un autre joueur, sur terre ou dans l'espace.
+Empire et Rébellion : 8 héros, 2 officiers, le contrebandier, 19 vaisseaux et troupes, 19 bâtiments, 11 bonus, 5 événements, la
+planète détruite, prompts dans tools/prompts-images.md. Sans image, le jeu montre l'icône ou le portrait commun.
 
 ## Questions en suspens
 

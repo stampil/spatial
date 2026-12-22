@@ -118,6 +118,8 @@ class Assaut {
         return array('nom' => $nom, 'id_camp' => $idCamp, 'unites' => $unites, 'heros' => $heros, 'bonus' => Heros::bonusDeTroupes($heros) + $vie, 'ameliorations' => array(self::INFANTERIE => 0, self::VEHICULES => 0, self::STRUCTURES => 0), 'meneurs' => $meneurs);
     }
 
+    const SANS_BASE = array('energie' => false, 'bouclier' => false, 'soin' => false, 'atelier' => false, 'capteur' => false, 'antiaeriens' => 0);
+
     // What the planet opposes to a landing on top of its troops.
     public static function base(Planete $planete): array {
         return array(

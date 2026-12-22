@@ -105,6 +105,10 @@ class Heros {
         return self::fiches(Perso::auSol($joueur, $planete, Perso::ROLE_HEROS));
     }
 
+    public static function duJoueur(Joueur $joueur): array {
+        return self::fiches(array_filter(Perso::liste($joueur), fn($perso) => $perso->heros !== null && $perso->fin_mort === null));
+    }
+
     private static function fiches(array $lignes): array {
         $fiches = array();
         foreach($lignes as $ligne){

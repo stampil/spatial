@@ -15,7 +15,7 @@ if(count($posees) === 0 && count($enRoute) === 0 && count($flottes) === 0){
 ?>
 <?php if(!$Joueur->enTuto()){ ?>
 <?= Vue::jauge('Unités', Effectif::occupe($Joueur), Effectif::maximum($Joueur), 'flotte') ?>
-<?php require 'inc/ordres.php'; } ?>
+<?php require 'inc/ordres.php'; require 'inc/escarmouche.php'; } ?>
 <div class="rangee rangee--flottes">
 <?php
 $nommes = Vaisseau::nommesAuRepos($Joueur->id);

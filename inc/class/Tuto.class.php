@@ -78,7 +78,7 @@ class Tuto {
     const CLE_CAPTURER = 'capturer';
     const REFUS = 'Suivez d\'abord la flèche.';
     const PARAMETRES_DE_FICHE = array('affichePlanete' => 'id_planete', 'affichePerso' => 'id');
-    const PAGES_D_ACTION = array('acheterPalier', 'annulerProduction', 'assassiner', 'capturer', 'assassinerGouverneur', 'acheterEquipement', 'combattre', 'corrompre', 'creerFlotte', 'guerir', 'deplacer', 'embarquer', 'embarquerPerso', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'gererStation', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'rechercher', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier', 'voler');
+    const PAGES_D_ACTION = array('acheterPalier', 'annulerProduction', 'assassiner', 'capturer', 'assassinerGouverneur', 'acheterEquipement', 'combattre', 'corrompre', 'creerFlotte', 'guerir', 'deplacer', 'embarquer', 'embarquerPerso', 'escarmoucher', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'gererStation', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'rechercher', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier', 'voler');
     const ATTENTE = 'Patientez : compte à rebours en cours.';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const SANS_PLANETE = 'Plus de planète : reprenez-en une.';
