@@ -44,17 +44,20 @@ $blocus = $planete->sousBlocus();
     <h2 class="panneau__titre"><?= Icone::html('academie') ?>Académie<?= Vue::boutonRepli('academie') ?></h2>
     <?php if($planete->nombre(Batiment::CENTRE_RECHERCHE) === 0){ require 'inc/palier.php'; } ?>
     <div class="tuiles">
-    <?php foreach(Heros::aRecruter($Joueur) as $cleHeros){ $infosHeros = Heros::infos($cleHeros); ?>
+    <?php foreach(Heros::aRecruter($Joueur) as $cleHeros){ $infosHeros = Heros::infos($cleHeros); $recrutement = Commande::enCours($Joueur, Commande::HEROS, $cleHeros); ?>
     <div class="tuile">
         <div class="ligne-jeu__info">
             <?= Heros::portrait($cleHeros) ?>
             <div>
                 <strong><?= Heros::CATALOGUE[$cleHeros]['nom'] ?></strong> · <?= $infosHeros['nom'] ?><br>
-                <span class="md3-secondary"><?= $planete->prixLocal($Joueur, $Joueur->prixRole(Perso::ROLE_HEROS)) ?>&nbsp;cr</span><br>
+                <span class="md3-secondary"><?= $planete->prixLocal($Joueur, $Joueur->prixRole(Perso::ROLE_HEROS)) ?>&nbsp;cr · <?= gmdate('i:s', Commande::duree($Joueur, $planete, Commande::HEROS)) ?></span><br>
                 <span class="md3-secondary"><?= $infosHeros['effet'] ?></span><br>
                 <span class="md3-secondary"><?= $infosHeros['pouvoir'] ?> : <?= $infosHeros['action'] ?></span>
             </div>
         </div>
+        <?php if($recrutement !== null){ ?>
+        <?= Commande::progression($recrutement) ?>
+        <?php } else { ?>
         <form class="action" method="POST" action="?p=recruter">
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
             <input type="hidden" name="role" value="<?= Perso::ROLE_HEROS ?>" />
@@ -62,6 +65,7 @@ $blocus = $planete->sousBlocus();
             <?= csrfField() ?>
             <?= Vue::boutonIcone('recruter', 'Recruter : '.Heros::CATALOGUE[$cleHeros]['nom'], false, '', ' data-tuto="'.Tuto::CLE_RECRUTER.Perso::ROLE_HEROS.'"') ?>
         </form>
+        <?php } ?>
     </div>
     <?php } ?>
     <?php foreach(Perso::ROLES as $role => $infosRole){ if($role !== Perso::ROLE_HEROS && Perso::recrutable($role, $Joueur->id_camp)){ require 'inc/tuileRole.php'; } } ?>

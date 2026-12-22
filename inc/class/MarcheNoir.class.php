@@ -41,12 +41,19 @@ class MarcheNoir {
         if(self::possede($joueur, $cle)){
             return 'Vous avez déjà cet équipement.';
         }
+        if(Commande::enCours($joueur, Commande::EQUIPEMENT, $cle) !== null){
+            return Commande::DEJA_EN_COURS;
+        }
         if(!$joueur->payer(self::EQUIPEMENTS[$cle]['prix'])){
             return 'Crédits insuffisants.';
         }
-        Amelioration::fixer($joueur, $cle, self::NIVEAU);
-        Tools::addMessage(self::EQUIPEMENTS[$cle]['nom'].' : acheté.');
+        Commande::lancer($joueur, $planete, Commande::EQUIPEMENT, $cle, self::EQUIPEMENTS[$cle]['nom']);
         return null;
+    }
+
+    public static function livrer(Joueur $joueur, string $cle): void {
+        Amelioration::fixer($joueur, $cle, self::NIVEAU);
+        Tools::addMessage('Livraison reçue : '.self::EQUIPEMENTS[$cle]['nom'].'.');
     }
 
 }

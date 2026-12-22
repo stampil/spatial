@@ -38,7 +38,7 @@ class Joueur {
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
     const PROTECTION_APRES_TUTO_SECONDES = 24 * 3600;
     const PROTEGE = 'Ce joueur est encore sous protection.';
-    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente', 'amelioration', 'mission_reussie');
+    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente', 'amelioration', 'mission_reussie', 'commande');
     const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
 
     private static int $credits_depart = 500;
@@ -275,6 +275,7 @@ class Joueur {
         }
         Planete::resoudreConstructions($this);
         Station::terminerChantiers($this);
+        Commande::resoudre($this);
         Vaisseau::resolveProduction($this);
         Vaisseau::resolveArrivees($this);
         Vaisseau::resoudreExpeditions($this);

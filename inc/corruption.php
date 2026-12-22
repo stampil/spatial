@@ -6,17 +6,19 @@
     <?php } ?>
     <?php if(MarcheNoir::tientUnMarche($Joueur, $planete)){ ?>
     <div class="tuiles">
-    <?php foreach(MarcheNoir::EQUIPEMENTS as $cleEquipement => $infosEquipement){ ?>
+    <?php foreach(MarcheNoir::EQUIPEMENTS as $cleEquipement => $infosEquipement){ $livraison = Commande::enCours($Joueur, Commande::EQUIPEMENT, $cleEquipement); ?>
     <div class="tuile">
         <div class="ligne-jeu__info">
             <?= Icone::html($infosEquipement['icone'], Vue::ICONE_STRUCTURE_TAILLE) ?>
             <div>
                 <strong><?= $infosEquipement['nom'] ?></strong><br>
                 <span class="md3-secondary"><?= MarcheNoir::effet($cleEquipement) ?></span><br>
-                <span class="md3-secondary"><?= MarcheNoir::possede($Joueur, $cleEquipement) ? 'Acheté' : $infosEquipement['prix'].ESPACE_INSECABLE.'cr' ?></span>
+                <span class="md3-secondary"><?= MarcheNoir::possede($Joueur, $cleEquipement) ? 'Acheté' : $infosEquipement['prix'].ESPACE_INSECABLE.'cr · '.gmdate('i:s', Commande::duree($Joueur, $planete, Commande::EQUIPEMENT)) ?></span>
             </div>
         </div>
-        <?php if(!MarcheNoir::possede($Joueur, $cleEquipement)){ ?>
+        <?php if($livraison !== null){ ?>
+        <?= Commande::progression($livraison) ?>
+        <?php } elseif(!MarcheNoir::possede($Joueur, $cleEquipement)){ ?>
         <form class="action" method="POST" action="?p=acheterEquipement">
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
             <input type="hidden" name="equipement" value="<?= $cleEquipement ?>" />

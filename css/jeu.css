@@ -1661,6 +1661,15 @@
     margin-top: auto;
 }
 
+.tuile > .jauge,
+.ligne-jeu > .jauge {
+    margin-bottom: 0;
+}
+
+.ligne-jeu > .jauge--progression {
+    flex: 1 1 320px;
+}
+
 .tuile .md3-actions {
     flex-direction: column;
     align-items: stretch;

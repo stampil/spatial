@@ -79,7 +79,7 @@ class Tuto {
     const REFUS = 'Suivez d\'abord la flèche.';
     const PARAMETRES_DE_FICHE = array('affichePlanete' => 'id_planete', 'affichePerso' => 'id');
     const PAGES_D_ACTION = array('acheterPalier', 'annulerProduction', 'assassiner', 'capturer', 'assassinerGouverneur', 'acheterEquipement', 'combattre', 'corrompre', 'creerFlotte', 'guerir', 'deplacer', 'embarquer', 'embarquerPerso', 'envoyerCredits', 'escarmoucher', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'gererStation', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'rechercher', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier', 'voler');
-    const ATTENTE = 'Patientez : compte à rebours en cours.';
+    const ATTENTE = 'Patientez';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const SANS_PLANETE = 'Plus de planète : reprenez-en une.';
     const BOUTON_EXPLICATION = 'OK';
@@ -517,8 +517,11 @@ class Tuto {
             case self::ETAPE_CHASSEUR:
                 return self::routeDeCapture($joueur, $mere);
             case self::ETAPE_HEROS:
-                return self::routeVersPlanete($mere, self::CLE_RECRUTER.Perso::ROLE_HEROS, 'Recruter 1 × '.Perso::ROLES[Perso::ROLE_HEROS]['nom']);
+                return self::routeDeRecrutement($joueur, $mere, Perso::ROLE_HEROS);
             case self::ETAPE_PALIER:
+                if(Commande::enCours($joueur, Commande::PALIER) !== null){
+                    return self::routeDAttente($mere);
+                }
                 if(Technologie::achete($joueur)){
                     return self::routeVersPlanete($mere, self::CLE_ACHETER_PALIER, 'Acheter le palier '.($joueur->palier + 1));
                 }
@@ -576,9 +579,22 @@ class Tuto {
         return array('cle' => self::CLE_PRODUIRE.Vaisseau::TROUPE, 'consigne' => self::consigneProduire(Vaisseau::TROUPE, 1), 'requis' => null);
     }
 
+    private static function routeDeRecrutement(Joueur $joueur, Planete $mere, string $role): array {
+        $enCours = $role === Perso::ROLE_HEROS ? Commande::enCours($joueur, Commande::HEROS) : Commande::enCours($joueur, Commande::PERSO, $role);
+        if($enCours !== null){
+            return self::routeDAttente($mere);
+        }
+        return self::routeVersPlanete($mere, self::CLE_RECRUTER.$role, 'Recruter 1 × '.Perso::ROLES[$role]['nom']);
+    }
+
+    // The countdown waits on the planet, where its bar fills.
+    private static function routeDAttente(Planete $mere): array {
+        return array(self::niveau('listePlanete', self::CLE_PLANETE.$mere->id), self::niveau('affichePlanete', null, null, null, $mere->id));
+    }
+
     private static function routeDEspion(Joueur $joueur, Planete $mere, string $role, string $cleAction, string $consigneAction): array {
         if(!self::possedePerso($joueur, $role)){
-            return self::routeVersPlanete($mere, self::CLE_RECRUTER.$role, 'Recruter 1 × '.Perso::ROLES[$role]['nom']);
+            return self::routeDeRecrutement($joueur, $mere, $role);
         }
         $espion = MyPDO::getInstance()->query("SELECT id, embarque, arrivee, sur_planete, action_diplomatie FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL ORDER BY id LIMIT 1",$joueur->id,$role)[0] ?? null;
         $versLaFiche = array(self::niveau('listePerso', self::CLE_PERSO.$role));
@@ -610,7 +626,7 @@ class Tuto {
             return array();
         }
         if(!self::possedePerso($joueur, Perso::ROLE_CHASSEUR)){
-            return self::routeVersPlanete($mere, self::CLE_RECRUTER.Perso::ROLE_CHASSEUR, 'Recruter 1 × '.Perso::ROLES[Perso::ROLE_CHASSEUR]['nom']);
+            return self::routeDeRecrutement($joueur, $mere, Perso::ROLE_CHASSEUR);
         }
         $chasseur = MyPDO::getInstance()->query("SELECT id, action_diplomatie FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND sur_planete=? AND fin_mort IS NULL AND arrivee IS NULL AND embarque=0 ORDER BY id LIMIT 1",$joueur->id,Perso::ROLE_CHASSEUR,$joueur->tuto_agent)[0] ?? null;
         if($chasseur === null){
@@ -1246,13 +1262,13 @@ class Tuto {
             return null;
         }
         if(self::explicationEnAttente($joueur)){
-            return array('consigne' => self::texteExplication($joueur), 'bouton' => self::BOUTON_EXPLICATION);
+            return array('consigne' => self::texteExplication($joueur), 'bouton' => self::BOUTON_EXPLICATION, 'echeance' => null);
         }
         if(in_array($joueur->etape_tuto, self::ETAPES_A_VALIDER, true)){
-            return array('consigne' => self::texteAValider($joueur), 'bouton' => self::BOUTON_VALIDER);
+            return array('consigne' => self::texteAValider($joueur), 'bouton' => self::BOUTON_VALIDER, 'echeance' => null);
         }
         if($joueur->etape_tuto >= self::ETAPE_USINE && Planete::premiereGouvernee($joueur->id) === null){
-            return array('consigne' => self::SANS_PLANETE, 'bouton' => null);
+            return array('consigne' => self::SANS_PLANETE, 'bouton' => null, 'echeance' => null);
         }
         $route = self::route($joueur, $page);
         $consigne = null;
@@ -1267,7 +1283,21 @@ class Tuto {
                 break;
             }
         }
-        return array('consigne' => $consigne ?? self::ATTENTE, 'bouton' => null);
+        if($consigne === null){
+            return array('consigne' => self::ATTENTE, 'bouton' => null, 'echeance' => self::prochaineEcheance($joueur));
+        }
+        return array('consigne' => $consigne, 'bouton' => null, 'echeance' => null);
+    }
+
+    // Whatever page the player waits on, the bubble counts down to the next thing that ends, then refreshes the page.
+    private static function prochaineEcheance(Joueur $joueur): ?string {
+        $sources = array('production' => 'fin', 'construction' => 'fin', 'commande' => 'fin', 'vaisseau' => 'arrivee', 'perso' => 'fin_diplomatie');
+        $requetes = array();
+        foreach($sources as $table => $colonne){
+            $requetes[] = "SELECT MIN($colonne) AS fin FROM " . MyPDO::DB_FLAG . "$table WHERE id_joueur=?";
+        }
+        $query = "SELECT MIN(fin) AS fin FROM (" . implode(' UNION ALL ', $requetes) . ") AS echeances";
+        return MyPDO::getInstance()->query($query,...array_fill(0, count($sources), $joueur->id))[0]->fin;
     }
 
     private static function texteExplication(Joueur $joueur): string {

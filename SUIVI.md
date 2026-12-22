@@ -19,11 +19,9 @@ dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou
 
 « Oui, on garde » (22/12) : les combats se jouent seuls, d'après les ordres donnés avant. Pas de batailles pilotées en direct.
 
-## Questions en suspens
-
-« sa doit etre nerveux mais avec un systeme de micro attente qd meme » (22/12) : recruter un perso ou un héros, acheter une amélioration,
-un palier, un module de station ou un équipement du marché noir est immédiat. Tout le reste a son attente courte. Je leur mets aussi un
-petit compte à rebours ?
+« Oui, ajoute » (22/12) : petit compte à rebours sur le recrutement (perso 10 s, héros 30 s), les améliorations (20, 40 et 60 s), les
+paliers (30 à 75 s), les modules de station (30 s), la réparation de la station (20 s) et le marché noir (20 s). Un seul recrutement par
+rôle à la fois sur une planète.
 
 ## Mis en pause
 

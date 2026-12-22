@@ -819,14 +819,18 @@ class Planete {
         if($role === Perso::ROLE_HEROS && !in_array($heros, Heros::aRecruter($joueur), true)){
             return 'Ce héros n\'est pas disponible.';
         }
+        $enCours = $role === Perso::ROLE_HEROS ? Commande::enCours($joueur, Commande::HEROS, $heros) : Commande::enCours($joueur, Commande::PERSO, $role, $this);
+        if($enCours !== null){
+            return Commande::DEJA_EN_COURS;
+        }
         if(!$joueur->payer($this->prixLocal($joueur, $joueur->prixRole($role)))){
             return 'Crédits insuffisants.';
         }
         if($role === Perso::ROLE_HEROS){
-            Perso::recruterHeros($joueur, $this, $heros);
+            Commande::lancer($joueur, $this, Commande::HEROS, $heros, Heros::CATALOGUE[$heros]['nom']);
             return null;
         }
-        Perso::recruter($joueur, $this, $role);
+        Commande::lancer($joueur, $this, Commande::PERSO, $role, Perso::ROLES[$role]['nom']);
         return null;
     }
 
@@ -966,6 +970,7 @@ class Planete {
     private function abandonnerLesChantiers(): void {
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
+        Commande::perdreCellesDe($this);
     }
 
     private function oublierLeGouverneur(): void {

@@ -1,7 +1,7 @@
 <?php $bulle = Tuto::bulle($Joueur, $p); ?>
 <?php if($bulle !== null){ ?>
 <div class="tuto-bulle" role="note">
-    <p class="tuto-bulle__consigne"><?= htmlspecialchars(elider($bulle['consigne'])) ?></p>
+    <p class="tuto-bulle__consigne"><?= htmlspecialchars(elider($bulle['consigne'])) ?><?php if($bulle['echeance'] !== null){ ?> : <span data-countdown="<?= htmlspecialchars($bulle['echeance']) ?>"></span><?php } ?></p>
     <?php if($bulle['bouton'] === Tuto::BOUTON_EXPLICATION){ ?>
     <form class="tuto-bulle__actions" method="POST" action="?p=tutoExplicationLue">
         <?= csrfField() ?>

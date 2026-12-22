@@ -134,9 +134,15 @@ $(function(){
     var derniereMiseAJour = 0;
     var rafraichissementEnCours = null;
 
+    // Countdowns follow the server's clock: on a phone set to another hour they would never end.
+    function dateDuServeur(texte) {
+        return new Date(texte.replace(/-/g, '/')).getTime();
+    }
+
     function initialiserPage() {
+        var decalage = Date.now() - dateDuServeur($('main.md3-page').attr('data-heure'));
         $('[data-countdown]').each(function() {
-            var $this = $(this), finalDate = $(this).data('countdown');
+            var $this = $(this), finalDate = new Date(dateDuServeur($this.attr('data-countdown')) + decalage);
             $this.countdown(finalDate, function(event) {
                 $this.html(event.strftime('%H:%M:%S'));
                 if (event.strftime('%H:%M:%S') == '00:00:00') {

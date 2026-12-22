@@ -60,12 +60,20 @@ class Technologie {
         if($planete->gouverneur !== $joueur->id || !self::seRechercheSur($planete, $joueur->palier + 1)){
             return $joueur->palier + 1 < self::PALIER_DU_CENTRE ? 'Il faut une académie sur une de vos planètes.' : 'Il faut un centre de recherche sur une de vos planètes.';
         }
+        if(Commande::enCours($joueur, Commande::PALIER) !== null){
+            return Commande::DEJA_EN_COURS;
+        }
         if(!$joueur->payer(self::prixDuSuivant($joueur))){
             return 'Crédits insuffisants.';
         }
+        $palier = $joueur->palier + 1;
+        Commande::lancer($joueur, $planete, Commande::PALIER, (string) $palier, 'palier '.$palier, $palier);
+        return null;
+    }
+
+    public static function terminer(Joueur $joueur): void {
         self::monter($joueur);
         Tools::addInfo('Nouveau palier', 'Palier '.$joueur->palier.' acquis : '.self::debloques($joueur, $joueur->palier).'.', self::ILLUSTRATION_PALIER, $joueur->id_camp);
-        return null;
     }
 
     public static function monter(Joueur $joueur): void {

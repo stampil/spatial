@@ -56,12 +56,20 @@ class Amelioration {
         if($joueur->palier < self::PALIERS_REQUIS[$niveau]){
             return 'Palier '.self::PALIERS_REQUIS[$niveau].' requis.';
         }
+        if(Commande::enCours($joueur, Commande::AMELIORATION, $cle) !== null){
+            return Commande::DEJA_EN_COURS;
+        }
         if(!$joueur->payer($planete->prixLocal($joueur, self::PRIX[$niveau]))){
             return 'Crédits insuffisants.';
         }
+        Commande::lancer($joueur, $planete, Commande::AMELIORATION, $cle, self::CATALOGUE[$cle]['nom'].' niveau '.$niveau, $niveau);
+        return null;
+    }
+
+    public static function terminer(Joueur $joueur, string $cle): void {
+        $niveau = self::niveau($joueur, $cle) + 1;
         self::fixer($joueur, $cle, $niveau);
         Tools::addMessage(self::CATALOGUE[$cle]['nom'].' : niveau '.$niveau.'.');
-        return null;
     }
 
 }

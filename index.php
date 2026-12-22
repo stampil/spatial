@@ -95,7 +95,7 @@ if(!empty($_SESSION['Sid'])){
     require 'inc/menu.php';
     echo '<div class="sante-bandeau" id="sante-bandeau" role="alert" hidden></div>';
     ?>
-    <main class="md3-page"<?= isset($Joueur) ? Tuto::attributsFleche($Joueur, $p) : '' ?>>
+    <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= isset($Joueur) ? Tuto::attributsFleche($Joueur, $p) : '' ?>>
     <?php
     if(isset($Joueur) && $Joueur->enTuto()){
         require 'inc/tuto.php';

@@ -13,6 +13,7 @@ class Station {
     const IA_SLOT_NIVEAU_UN = 8;
     const IA_SLOT_NIVEAU_DEUX = 12;
     const PRIX = array(1 => 300, 2 => 500, 3 => 800, 4 => 1200, 5 => 2000);
+    const COQUE = 'coque';
     const PUITS = 'station_puits';
     const SCANNER = 'station_scanner';
     const MODULES = array(
@@ -145,11 +146,23 @@ class Station {
         if($planete->$module){
             return 'Ce module est déjà en place.';
         }
+        if(Commande::enCours($joueur, Commande::MODULE, $module, $planete) !== null){
+            return Commande::DEJA_EN_COURS;
+        }
         if(!$joueur->payer($planete->prixLocal($joueur, self::MODULES[$module]['prix']))){
             return 'Crédits insuffisants.';
         }
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET $module=1 WHERE id=?",$planete->id);
+        Commande::lancer($joueur, $planete, Commande::MODULE, $module, self::MODULES[$module]['nom'].' sur '.$planete->nom);
         return null;
+    }
+
+    // A station shot down during the work takes the module with it.
+    public static function poserModule(Joueur $joueur, Planete $planete, string $module): void {
+        $db = MyPDO::getInstance();
+        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET $module=1 WHERE id=? AND gouverneur=? AND station_niveau>0",$planete->id,$joueur->id);
+        if($db->lastRowCount === 1){
+            Tools::addMessage('Module installé : '.self::MODULES[$module]['nom'].' sur '.$planete->nom.'.');
+        }
     }
 
     public static function prixReparation(Planete $planete): int {
@@ -166,14 +179,31 @@ class Station {
         if($planete->station_degats === 0 || (count($perdus) > 0 && !in_array($point, $perdus, true))){
             return 'Rien à réparer ici.';
         }
+        $partie = count($perdus) > 0 ? $point : self::COQUE;
+        if(Commande::enCours($joueur, Commande::REPARATION, $partie, $planete) !== null){
+            return Commande::DEJA_EN_COURS;
+        }
         if(!$joueur->payer($planete->prixLocal($joueur, self::prixReparation($planete)))){
             return 'Crédits insuffisants.';
         }
-        $restants = array_values(array_diff($perdus, array($point)));
+        Commande::lancer($joueur, $planete, Commande::REPARATION, $partie, self::nomDePartie($partie).' sur '.$planete->nom);
+        return null;
+    }
+
+    public static function nomDePartie(string $partie): string {
+        return $partie === self::COQUE ? self::COQUE : Bataille::POINTS[$partie];
+    }
+
+    // The damage is read again at the end: a battle may have hit the station during the work.
+    public static function terminerReparation(Joueur $joueur, Planete $planete, string $partie): void {
+        $restants = array_values(array_diff(self::pointsPerdus($planete), array($partie)));
         $parts = count(Vaisseau::COMBAT[Vaisseau::STATION]['points']) + 1;
         $degats = intdiv(self::vieMax($planete->station_niveau) * count($restants), $parts);
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_degats=LEAST(station_degats, ?), station_points=? WHERE id=?",$degats,implode(',', $restants),$planete->id);
-        return null;
+        $db = MyPDO::getInstance();
+        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_degats=LEAST(station_degats, ?), station_points=? WHERE id=? AND gouverneur=? AND station_niveau>0",$degats,implode(',', $restants),$planete->id,$joueur->id);
+        if($db->lastRowCount === 1){
+            Tools::addMessage('Réparation terminée : '.self::nomDePartie($partie).' sur '.$planete->nom.'.');
+        }
     }
 
 }
