@@ -1,4 +1,4 @@
-# 57 images à générer
+# 52 images à générer
 
 Un bloc = une image : colle-le seul dans Gemini. Objets et portraits sortent en PNG transparent, scènes et texture en plein cadre.
 
@@ -10,80 +10,7 @@ Images rangées dans un même dossier, sous le nom donné :
 python3 /home/sgd/PERSONNEL/spatial/tools/detourer-magenta.py <dossier des images>
 ```
 
-## Officiers et contrebandier
-
-### 24. `role-commandant_terrain` : Commandant de terrain
-
-```
-Waist-up portrait of a ground forces commander, a man in his forties: short black hair, a thin neural implant line along his temple, resolute expression. He wears a sleek powered command exosuit of segmented sand-colored composite plates with thin amber light seams, a rigid sensor collar around the neck, a small antigravity relay drone hovering above his shoulder. His left forearm projects a small floating holographic terrain map with glowing contour lines. No helmet.
-Ultra-futuristic look from the year 3046, the outfit could not exist today: seamless molded composite, light-emitting seams, built-in electronics, projected holograms. No fabric vest, no pouches, no straps, no buckles, no zippers, no buttons, no leather, no paper, no tablet.
-Photorealistic studio portrait, realistic slightly worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 25. `role-contrebandier` : Contrebandier
-
-```
-Waist-up portrait of a sly smuggler, a man in his thirties: messy dark blond hair, a thin optical implant beside one eye, crooked confident smile. He wears a scuffed bronze and charcoal flight suit of flexible molded panels with thin copper light seams, one shoulder plate flickering with active camouflage. A small sealed cargo capsule floats just above his open palm, held by an antigravity field, and a glowing transit chip is held between two fingers of the other hand.
-Ultra-futuristic look from the year 3046, the outfit could not exist today: seamless molded composite, light-emitting seams, built-in electronics, projected holograms. No fabric vest, no pouches, no straps, no buckles, no zippers, no buttons, no leather, no paper, no tablet.
-Photorealistic studio portrait, realistic slightly worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-## Empire : espace
-
-### 26. `vaisseau-empire-corvette` : Corvette
-
-```
-A small fast escort spacecraft, about 60 meters long, made to shoot down fighters: a short stocky hull bristling with many small quick-firing turrets on every side, a compact bridge module, two large engines at the rear. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Imperial look: cold, severe and immaculate, long rectangular faceted blocks with sharp chamfered edges, flat dark gunmetal and graphite panels with razor-thin seams, matte black accents, thin steel-blue light slits, symmetrical.
-It is a deep-space spacecraft: no wings, no tail fin, nothing like a boat or an aircraft, no wedge-shaped or triangular hull, no X-shaped or twin-fin silhouette.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 27. `vaisseau-empire-torpilleur` : Torpilleur
-
-```
-A small two-seat torpedo spacecraft: a chunky short body with a tandem cockpit, two big external torpedo tubes under the hull, a heavy rear engine cluster, almost no guns. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Imperial look: cold, severe and immaculate, long rectangular faceted blocks with sharp chamfered edges, flat dark gunmetal and graphite panels with razor-thin seams, matte black accents, thin steel-blue light slits, symmetrical.
-It is a deep-space spacecraft: no wings, no tail fin, nothing like a boat or an aircraft, no wedge-shaped or triangular hull, no X-shaped or twin-fin silhouette.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 28. `vaisseau-empire-station` : Station spatiale
-
-```
-A military space station: a tall central tower with stacked square habitat frames, several docking arms, a large open hangar mouth lit from inside, gun turrets and long antennas. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Imperial look: cold, severe and immaculate, long rectangular faceted blocks with sharp chamfered edges, flat dark gunmetal and graphite panels with razor-thin seams, matte black accents, thin steel-blue light slits, symmetrical.
-It is a space station: no wedge shape, no sphere-shaped station, no planet in the image.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 29. `vaisseau-empire-arme_ultime` : Arme ultime
-
-```
-A gigantic mobile siege weapon several kilometers long: a long rectangular spine carrying three huge square ring frames aligned one behind the other, slab-like dark modules, rows of tiny lit windows for scale, a red glow at the center of the front ring, rectangular engine blocks at the rear. Three-quarter front view from slightly below, imposing. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Imperial look: cold, severe and immaculate, long rectangular faceted blocks with sharp chamfered edges, flat dark gunmetal and graphite panels with razor-thin seams, matte black accents, thin steel-blue light slits, symmetrical.
-It is a deep-space construction: no sphere-shaped station, no dish, no wedge-shaped hull.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
 ## Empire : sol
-
-### 30. `vaisseau-empire-antichar` : Antichar
-
-```
-A single male anti-armor soldier kneeling on one knee, aiming a long shoulder-mounted plasma lance made of two parallel rails with glowing energy coils between them, a compact energy cell pack fused into the back of his powered exosuit, a small holographic targeting ring floating in front of the weapon. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Imperial look: angular faceted armor in dark graphite and matte black, a high stiff collar, thin steel-blue light slits, an angular flat-topped helmet that leaves the bare stern face fully visible. Dark and menacing, never white, never glossy, no visor.
-Ultra-futuristic infantry from the year 3046, a thousand years ahead of today: seamless molded powered armor, light-emitting seams, energy weapons. No camouflage cloth, no fabric vest, no pouches, no straps, no optical scope, no rocket, no bullet magazine, nothing that looks like a 20th or 21st century soldier. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
 
 ### 31. `vaisseau-empire-commando` : Commando
 
@@ -394,6 +321,24 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 
 ```
 The fortified palace of a crime lord: a massive domed sandstone building with an iron gate, narrow windows, torches and guard towers. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Far-future industrial look: modular concrete and steel, weathered muted colors. A single building on its own small base, no surrounding terrain, no people. Three-quarter view, slightly from above.
+Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
+Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
+```
+
+### 81. `batiment-bouclier` : Bouclier planétaire
+
+```
+A giant planetary shield projector: a wide armored ring lying flat on heavy pylons, six tall emitter blades leaning inward around it, a bright pale blue energy core floating at the center. No energy dome around it. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+Far-future industrial look: modular concrete and steel, weathered muted colors. A single building on its own small base, no surrounding terrain, no people. Three-quarter view, slightly from above.
+Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
+Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
+```
+
+### 82. `batiment-canon` : Canon orbital
+
+```
+A huge planetary orbital cannon: a heavy armored rotating turret carrying twin long rail barrels aimed at the sky, amber energy coils along the barrels, large capacitor blocks on both sides. No beam, no smoke. The whole subject is in frame with a small empty margin on every side, nothing cropped.
 Far-future industrial look: modular concrete and steel, weathered muted colors. A single building on its own small base, no surrounding terrain, no people. Three-quarter view, slightly from above.
 Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.

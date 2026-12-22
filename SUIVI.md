@@ -21,13 +21,17 @@ antigravité, armes à énergie, sans roues ni chenilles.
 « k ( reprend prio prompt generation img ) » puis « enchaine les prompt 1 par 1 et tu integre apres » (22/12) : les images passent avant
 le nettoyage du code. À chaque « k », le prompt suivant tout de suite ; les images s'intègrent ensuite, en lot, dans l'ordre des téléchargements.
 
-« verifie mais pas assez futuriste a mon gout » puis « reprend que la 24 » (22/12) : le commandant de terrain est à refaire en tenue de 3046,
-combinaison moulée, lumières et hologramme. Les images pas encore dessinées suivent le même goût :
-le contrebandier (25), l'antichar et le commando de l'Empire (30, 31) et de la Rébellion (39, 40).
+« verifie mais pas assez futuriste a mon gout » (22/12) : les soldats qui restent (31, 39, 40) sont décrits en tenue de 3046.
 
-57 images dans tools/prompts-a-generer.md, tous les vaisseaux et engins pirates et tous les héros sont faits : 2 officiers, 19
-vaisseaux et troupes de l'Empire et de la Rébellion, 19 bâtiments, 11 bonus, 5 événements, la planète détruite. Je récupère les images
-dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou le portrait commun.
+« limite atteinte, integre les images et pour les manquante met des placeholder, le jeu doitetre jouable entierement, juste on mettra les
+images des qu'on les a » (22/12) : reçues et intégrées jusqu'à la 30. Reprise au commando de l'Empire (31) quand la limite Gemini est levée.
+
+« tu es un nouveau model essaye de generer toi meme la 31 » (22/12) : essai d'un commando de l'Empire sculpté en 3D par le code, rendu
+détouré, à comparer aux images de Gemini avant de le garder.
+
+52 images dans tools/prompts-a-generer.md : 14 vaisseaux et troupes de l'Empire et de la Rébellion, 21 bâtiments, 11 bonus, 5 événements,
+la planète détruite. En attendant : le même engin en gris pour les vaisseaux et les troupes, l'icône pour les bâtiments et les bonus, une
+scène voisine pour les événements, la planète assombrie pour la planète détruite.
 
 ## Choix retenus
 
