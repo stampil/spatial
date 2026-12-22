@@ -21,7 +21,7 @@ antigravité, armes à énergie, sans roues ni chenilles.
 « k ( reprend prio prompt generation img ) » puis « enchaine les prompt 1 par 1 et tu integre apres » (22/12) : les images passent avant
 le nettoyage du code. À chaque « k », le prompt suivant tout de suite ; les images s'intègrent ensuite, en lot, dans l'ordre des téléchargements.
 
-66 images dans tools/prompts-a-generer.md, tous les vaisseaux et engins pirates sont faits, l'Empire suit : 11 héros et officiers, 19
+61 images dans tools/prompts-a-generer.md, tous les vaisseaux et engins pirates sont faits : 6 héros et officiers, 19
 vaisseaux et troupes de l'Empire et de la Rébellion, 19 bâtiments, 11 bonus, 5 événements, la planète détruite. Je récupère les images
 dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou le portrait commun.
 

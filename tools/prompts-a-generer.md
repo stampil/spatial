@@ -1,4 +1,4 @@
-# 66 images à générer
+# 61 images à générer
 
 Un bloc = une image : colle-le seul dans Gemini. Objets et portraits sortent en PNG transparent, scènes et texture en plein cadre.
 
@@ -10,54 +10,7 @@ Images rangées dans un même dossier, sous le nom donné :
 python3 /home/sgd/PERSONNEL/spatial/tools/detourer-magenta.py <dossier des images>
 ```
 
-## Empire : personnages
-
-### 15. `role-ostravane` : Ostravane, dirigeant
-
-```
-Waist-up portrait of a self-proclaimed emperor, a man in his sixties: gaunt face, silver hair combed back, heavy high-collared formal coat of black and steel-grey brocade, plain metal chain of office, cold calculating eyes. No crown, no hood, no robe.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 16. `role-vessarine` : Vessarine Korth, amiral
-
-```
-Waist-up portrait of a stern fleet admiral, a man in his fifties: iron-grey hair cut short, clean-shaven, dark navy uniform with plain silver buttons and shoulder boards, hands behind his back, composed expression. No hat.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 17. `role-brask` : Brask Ordelin, général
-
-```
-Waist-up portrait of a massive army general, a man in his fifties: shaved head, burn scar on the neck, dark grey armored field coat with worn steel shoulder plates, commanding stare. No helmet, no cape.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 18. `role-ishvane` : Ishvane Dol, voyant
-
-```
-Waist-up portrait of a mysterious seer, a man in his thirties: short white hair, pale grey eyes, thin silver sensor filaments along his temples, plain high-necked grey tunic, calm distant expression. No hood, no robe.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
 ## Rébellion : personnages
-
-### 19. `role-maera` : Maëra Sandoval, dirigeant
-
-```
-Waist-up portrait of a resistance leader, a man in his forties: dark curly hair, short beard, weathered olive field jacket over a simple shirt, worn scarf, warm determined expression.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
 
 ### 20. `role-tobias` : Tobias Helgard, amiral
 
