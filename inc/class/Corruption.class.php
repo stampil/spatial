@@ -42,7 +42,7 @@ class Corruption {
     }
 
     public static function corrompues(Joueur $joueur): array {
-        return MyPDO::getInstance()->query("SELECT id, corruption FROM " . MyPDO::DB_FLAG . "planete WHERE corrupteur=? ORDER BY nom, id",$joueur->id);
+        return MyPDO::getInstance()->query("SELECT id, corruption FROM planete WHERE corrupteur=? ORDER BY nom, id",$joueur->id);
     }
 
     public static function nombre(Joueur $joueur, string $genre): int {
@@ -69,7 +69,7 @@ class Corruption {
     }
 
     public static function installer(Planete $planete, int $corrupteur, string $genre): void {
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET corruption=?, corrupteur=?, corrompue_le=? WHERE id=?",$genre,$corrupteur,Tools::now(),$planete->id);
+        MyPDO::getInstance()->query("UPDATE planete SET corruption=?, corrupteur=?, corrompue_le=? WHERE id=?",$genre,$corrupteur,Tools::now(),$planete->id);
         $texte = $planete->nom.' : '.self::nom($genre).'. '.self::CATALOGUE[$genre]['effet'];
         if($planete->gouverneur !== 0){
             Tools::addInfoPour($planete->gouverneur, 'Planète corrompue', $texte, self::ILLUSTRATION, Camp::PIRATES);
@@ -80,14 +80,14 @@ class Corruption {
     }
 
     public static function lever(Planete $planete): void {
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET corruption=NULL, corrupteur=NULL, corrompue_le=NULL WHERE id=?",$planete->id);
+        MyPDO::getInstance()->query("UPDATE planete SET corruption=NULL, corrupteur=NULL, corrompue_le=NULL WHERE id=?",$planete->id);
         if($planete->corrupteur !== null && $planete->corrupteur !== self::PAR_IA){
             Journal::ajouter($planete->corrupteur, $planete->nom.' : '.self::nom($planete->corruption).' terminé.');
         }
     }
 
     public static function leverCellesDe(Joueur $joueur): void {
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET corruption=NULL, corrupteur=NULL, corrompue_le=NULL WHERE corrupteur=?",$joueur->id);
+        MyPDO::getInstance()->query("UPDATE planete SET corruption=NULL, corrupteur=NULL, corrompue_le=NULL WHERE corrupteur=?",$joueur->id);
     }
 
     public static function part(Planete $planete): int {
@@ -107,7 +107,7 @@ class Corruption {
 
     // The camps played by the machine drive the corruption out by themselves after a while.
     public static function guerirLIa(): void {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=0 AND corrompue_le<=?";
+        $query = "SELECT id FROM planete WHERE gouverneur=0 AND corrompue_le<=?";
         foreach(MyPDO::getInstance()->query($query,Tools::formatDate(time() - dureeDuJeu(self::GUERISON_IA_HEURES * Planete::SECONDS_PER_HOUR))) as $ligne){
             self::lever(new Planete((int) $ligne->id));
         }

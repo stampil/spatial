@@ -11,7 +11,7 @@ class Systeme {
     const DEGRES_TOUR = 360;
     const DISTANCE_MINIMUM = 1;
     const COULEURS_ETOILES = array('#9BB0FF', '#CAD7FF', '#F8F7FF', '#FFE9A8', '#FFB56C', '#FF8A5B');
-    const REQUETE_SYSTEMES_DES_ANCIENS = "SELECT p.id_systeme FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.gouverneur WHERE j.fin_tuto<=?";
+    const REQUETE_SYSTEMES_DES_ANCIENS = "SELECT p.id_systeme FROM planete p JOIN joueur j ON j.id=p.gouverneur WHERE j.fin_tuto<=?";
 
     private MyPDO $bdd;
     public int $id;
@@ -26,7 +26,7 @@ class Systeme {
         
     public static function liste(): array {
         $query = "SELECT *
-                FROM " . MyPDO::DB_FLAG . "systeme ";
+                FROM systeme ";
         $ret = MyPDO::getInstance()->query($query);
         return $ret;
     }
@@ -36,9 +36,9 @@ class Systeme {
     }
 
     public static function listeVisibles(int $joueurId): array {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "systeme
+        $query = "SELECT id FROM systeme
                 WHERE visible=1
-                OR id IN (SELECT id_systeme FROM " . MyPDO::DB_FLAG . "decouverte WHERE id_joueur=?)
+                OR id IN (SELECT id_systeme FROM decouverte WHERE id_joueur=?)
                 OR id IN (" . self::REQUETE_SYSTEMES_DES_ANCIENS . ")";
         $visibles = array();
         foreach(MyPDO::getInstance()->query($query,$joueurId,self::limiteAnciens()) as $ligne){
@@ -59,7 +59,7 @@ class Systeme {
     }
 
     private static function nonDecouverts(string $condition, int $joueurId): array {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "systeme WHERE " . $condition;
+        $query = "SELECT id FROM systeme WHERE " . $condition;
         $nonDecouverts = array();
         foreach(MyPDO::getInstance()->query($query,self::limiteAnciens()) as $ligne){
             $systeme = new Systeme($ligne->id);
@@ -100,7 +100,7 @@ class Systeme {
     private function load(int $id): static {
         
         $query = "SELECT *
-                FROM " . MyPDO::DB_FLAG . "systeme
+                FROM systeme
                 WHERE id=? ";
         $ret = $this->bdd->query($query, $id);
         if(empty($ret)){
@@ -117,7 +117,7 @@ class Systeme {
     }
     
     public function save(): void {     
-        $query ="UPDATE " . MyPDO::DB_FLAG . "systeme 
+        $query ="UPDATE systeme 
             set
             nom = ?           
             WHERE id =?";
@@ -141,7 +141,7 @@ class Systeme {
         }while(in_array($nom, $Noms));
          
          list($x, $y) = $position ?? self::positionLibre();
-         $query = "INSERT INTO " . MyPDO::DB_FLAG . "systeme (nom,visible,x,y,creato) VALUES(?,?,?,?,now()) ";
+         $query = "INSERT INTO systeme (nom,visible,x,y,creato) VALUES(?,?,?,?,now()) ";
         MyPDO::getInstance()->query($query,$nom,(int) $visible,$x,$y); //nom vide a la charge du joueur de le renommer la premiere fois
         
         $id = (int) MyPDO::getInstance()->lastInsertId();
@@ -151,7 +151,7 @@ class Systeme {
      }
      
     public static function positionLibre(?array $ancre = null): array {
-        $existantes = MyPDO::getInstance()->query("SELECT x, y FROM " . MyPDO::DB_FLAG . "systeme");
+        $existantes = MyPDO::getInstance()->query("SELECT x, y FROM systeme");
         for($tentative = 0; ; $tentative++){
             $marge = intdiv($tentative, self::TENTATIVES_PAR_AGRANDISSEMENT) * self::AGRANDISSEMENT;
             if($ancre === null){
@@ -283,7 +283,7 @@ class Systeme {
         if(!isset($_SESSION[NOMMAGES_KEY][$this->id]) && !$this->gouverneTout($joueur)){
             return 'Vous ne pouvez pas renommer ce système.';
         }
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "systeme WHERE LOWER(nom)=LOWER(?) AND id<>?";
+        $query = "SELECT COUNT(*) AS nombre FROM systeme WHERE LOWER(nom)=LOWER(?) AND id<>?";
         if((int) $this->bdd->query($query,$nom,$this->id)[0]->nombre > 0){
             return 'Un système porte déjà ce nom.';
         }

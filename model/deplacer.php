@@ -1,11 +1,9 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$depart = new Planete((int) ($_POST['depart'] ?? 0));
+Page::exigerJeton();
+$depart = new Planete(Page::entierRecu('depart'));
 $nombres = is_array($_POST['nombre'] ?? null) ? $_POST['nombre'] : array();
 
-if(giveInputString($_POST, 'destination') === Vaisseau::DESTINATION_EXPLORATION){
+if(Page::texteRecu('destination') === Vaisseau::DESTINATION_EXPLORATION){
     $nombre = (int) giveInputString($nombres, Vaisseau::RECONNAISSANCE);
     $demo = Tuto::expeditionDeDemo($Joueur);
     $retour = gmdate('i:s', Vaisseau::dureeExpedition($demo));
@@ -28,14 +26,9 @@ else{
     if(!empty($_POST['vaisseau'])){
         array_push($vaisseaux, (int) $_POST['vaisseau']);
     }
-    $erreur = Vaisseau::ordonner($Joueur, $depart, new Planete((int) ($_POST['destination'] ?? 0)), $choix, $flottes, $vaisseaux);
+    $erreur = Vaisseau::ordonner($Joueur, $depart, new Planete(Page::entierRecu('destination')), $choix, $flottes, $vaisseaux);
     if($erreur !== null){
         Tools::addMessage($erreur);
     }
 }
-
-?>
-
-<script>
-    location.href='?p=listeVaisseau';
-</script>
+Page::aller(Page::lien(Page::FLOTTES));

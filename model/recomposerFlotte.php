@@ -1,8 +1,6 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$flotte = new Flotte((int) ($_POST['flotte'] ?? 0));
+Page::exigerJeton();
+$flotte = new Flotte(Page::entierRecu('flotte'));
 $vaisseaux = is_array($_POST['vaisseau'] ?? null) ? array_values(array_unique(array_map('intval', $_POST['vaisseau']))) : array();
 
 if($flotte->id_joueur !== $Joueur->id){
@@ -16,9 +14,4 @@ else{
     $erreur = $flotte->recomposer($vaisseaux);
     Tools::addMessage($erreur ?? $flotte->nom.' recomposée : '.count($vaisseaux).' vaisseaux.');
 }
-
-?>
-
-<script>
-    location.href='?p=listeVaisseau';
-</script>
+Page::aller(Page::lien(Page::FLOTTES));

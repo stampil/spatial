@@ -8,12 +8,12 @@ class Route {
 
     // Every new system is linked to its nearest neighbour.
     public static function relier(int $idSysteme, int $x, int $y): void {
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "route (id_systeme_a,id_systeme_b) SELECT id, ? FROM " . MyPDO::DB_FLAG . "systeme WHERE id<>? ORDER BY (x-?)*(x-?)+(y-?)*(y-?), id LIMIT 1";
+        $query = "INSERT INTO route (id_systeme_a,id_systeme_b) SELECT id, ? FROM systeme WHERE id<>? ORDER BY (x-?)*(x-?)+(y-?)*(y-?), id LIMIT 1";
         MyPDO::getInstance()->query($query,$idSysteme,$idSysteme,$x,$x,$y,$y);
     }
 
     public static function toutes(): array {
-        return MyPDO::getInstance()->query("SELECT id_systeme_a, id_systeme_b FROM " . MyPDO::DB_FLAG . "route");
+        return MyPDO::getInstance()->query("SELECT id_systeme_a, id_systeme_b FROM route");
     }
 
     public static function voisins(int $idSysteme): array {
@@ -30,8 +30,8 @@ class Route {
     }
 
     public static function tenues(Joueur $joueur): array {
-        $gouvernes = "(SELECT id_systeme FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=?)";
-        $query = "SELECT id_systeme_a, id_systeme_b FROM " . MyPDO::DB_FLAG . "route WHERE id_systeme_a IN $gouvernes AND id_systeme_b IN $gouvernes";
+        $gouvernes = "(SELECT id_systeme FROM planete WHERE gouverneur=?)";
+        $query = "SELECT id_systeme_a, id_systeme_b FROM route WHERE id_systeme_a IN $gouvernes AND id_systeme_b IN $gouvernes";
         return MyPDO::getInstance()->query($query,$joueur->id,$joueur->id);
     }
 

@@ -1,13 +1,7 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
+Page::exigerJeton();
 if(!$Joueur->peutReinitialiser()){
     exit(RESET_REFUSE);
 }
 Tools::addMessage($Joueur->repartirSeul());
-?>
-
-<script>
-    location.href='?p=<?= HOME_PAGE ?>';
-</script>
+Page::aller(Page::lien(Page::ACCUEIL_JOUEUR));

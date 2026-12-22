@@ -1,14 +1,5 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$planete = new Planete((int) giveInputString($_POST, 'planete'));
+Page::exigerJeton();
+$planete = new Planete(Page::entierRecu('planete'));
 $erreur = Vaisseau::reparer($Joueur, $planete);
-if($erreur !== null){
-    Tools::addMessage($erreur);
-}
-?>
-
-<script>
-    location.href='?p=listeVaisseau';
-</script>
+Page::terminerAction($erreur, Page::lien(Page::FLOTTES));

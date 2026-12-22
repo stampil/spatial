@@ -9,10 +9,10 @@ class MarcheNoir {
     const STIMULANTS = 'stimulants';
     const NIVEAU = 1;
     const EQUIPEMENTS = array(
-        self::MUNITIONS => array('nom' => 'Obus perforants', 'icone' => 'canon', 'prix' => 1200, 'pourcent' => 20, 'effet' => 'Puissance de feu des vaisseaux +%d %%'),
-        self::BROUILLEUR => array('nom' => 'Brouilleur de boucliers', 'icone' => 'bouclier', 'prix' => 1500, 'pourcent' => 25, 'effet' => 'Boucliers des vaisseaux ennemis −%d %%'),
-        self::FURTIVITE => array('nom' => 'Voile furtif', 'icone' => 'furtif', 'prix' => 1000, 'pourcent' => 100, 'effet' => 'Flottes en route absentes de la carte des autres joueurs'),
-        self::STIMULANTS => array('nom' => 'Stimulants de combat', 'icone' => 'troupe', 'prix' => 800, 'pourcent' => 20, 'effet' => 'Puissance de l\'infanterie +%d %%'),
+        self::MUNITIONS => array('nom' => 'Obus perforants', 'icone' => Icone::CANON, 'prix' => 1200, 'pourcent' => 20, 'effet' => 'Puissance de feu des vaisseaux +%d %%'),
+        self::BROUILLEUR => array('nom' => 'Brouilleur de boucliers', 'icone' => Icone::BOUCLIER, 'prix' => 1500, 'pourcent' => 25, 'effet' => 'Boucliers des vaisseaux ennemis −%d %%'),
+        self::FURTIVITE => array('nom' => 'Voile furtif', 'icone' => Icone::FURTIF, 'prix' => 1000, 'pourcent' => 100, 'effet' => 'Flottes en route absentes de la carte des autres joueurs'),
+        self::STIMULANTS => array('nom' => 'Stimulants de combat', 'icone' => Icone::TROUPE, 'prix' => 800, 'pourcent' => 20, 'effet' => 'Puissance de l\'infanterie +%d %%'),
     );
 
     public static function possede(Joueur $joueur, string $cle): bool {

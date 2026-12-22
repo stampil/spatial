@@ -1,7 +1,7 @@
 <?php
 
-$nom = giveInputString($_POST, 'nom');
-$mdp = giveInputString($_POST, 'mdp');
+$nom = Page::texteRecu('nom');
+$mdp = Page::texteRecu('mdp');
 
 if($nom !== '' && $mdp !== ''){
     $info = Joueur::connecter(

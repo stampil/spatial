@@ -13,16 +13,16 @@ class Amelioration {
     const PRIX = array(1 => 500, 2 => 1500, 3 => 3000);
     const PALIERS_REQUIS = array(1 => 2, 2 => 4, 3 => 5);
     const CATALOGUE = array(
-        self::CANONS => array('nom' => 'Canons', 'icone' => 'canon', 'pourcent' => 10, 'effet' => 'Puissance de feu des vaisseaux +%d %%'),
-        self::BLINDAGE => array('nom' => 'Blindage', 'icone' => 'station', 'pourcent' => 5, 'effet' => 'Dégâts subis par les vaisseaux −%d %%'),
-        self::BOUCLIERS => array('nom' => 'Boucliers', 'icone' => 'bouclier', 'pourcent' => 15, 'effet' => 'Boucliers des vaisseaux +%d %%'),
-        self::REACTEURS => array('nom' => 'Réacteurs', 'icone' => 'voyager', 'pourcent' => 5, 'effet' => 'Durée des trajets −%d %%'),
-        self::INFANTERIE => array('nom' => 'Infanterie', 'icone' => 'troupe', 'pourcent' => 10, 'effet' => 'Puissance de l\'infanterie +%d %%'),
-        self::VEHICULES => array('nom' => 'Véhicules', 'icone' => 'char_lourd', 'pourcent' => 10, 'effet' => 'Puissance des véhicules +%d %%'),
+        self::CANONS => array('nom' => 'Canons', 'icone' => Icone::CANON, 'pourcent' => 10, 'effet' => 'Puissance de feu des vaisseaux +%d %%'),
+        self::BLINDAGE => array('nom' => 'Blindage', 'icone' => Icone::STATION, 'pourcent' => 5, 'effet' => 'Dégâts subis par les vaisseaux −%d %%'),
+        self::BOUCLIERS => array('nom' => 'Boucliers', 'icone' => Icone::BOUCLIER, 'pourcent' => 15, 'effet' => 'Boucliers des vaisseaux +%d %%'),
+        self::REACTEURS => array('nom' => 'Réacteurs', 'icone' => Icone::VOYAGER, 'pourcent' => 5, 'effet' => 'Durée des trajets −%d %%'),
+        self::INFANTERIE => array('nom' => 'Infanterie', 'icone' => Icone::TROUPE, 'pourcent' => 10, 'effet' => 'Puissance de l\'infanterie +%d %%'),
+        self::VEHICULES => array('nom' => 'Véhicules', 'icone' => Icone::CHAR_LOURD, 'pourcent' => 10, 'effet' => 'Puissance des véhicules +%d %%'),
     );
 
     public static function niveau(Joueur $joueur, string $cle): int {
-        foreach(MyPDO::getInstance()->query("SELECT cle, niveau FROM " . MyPDO::DB_FLAG . "amelioration WHERE id_joueur=?",$joueur->id) as $ligne){
+        foreach(MyPDO::getInstance()->query("SELECT cle, niveau FROM amelioration WHERE id_joueur=?",$joueur->id) as $ligne){
             if($ligne->cle === $cle){
                 return (int) $ligne->niveau;
             }
@@ -39,7 +39,7 @@ class Amelioration {
     }
 
     public static function fixer(Joueur $joueur, string $cle, int $niveau): void {
-        MyPDO::getInstance()->query("REPLACE INTO " . MyPDO::DB_FLAG . "amelioration (id_joueur,cle,niveau) VALUES (?,?,?)",$joueur->id,$cle,$niveau);
+        MyPDO::getInstance()->query("REPLACE INTO amelioration (id_joueur,cle,niveau) VALUES (?,?,?)",$joueur->id,$cle,$niveau);
     }
 
     public static function acheter(Joueur $joueur, Planete $planete, string $cle): ?string {

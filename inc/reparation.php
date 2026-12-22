@@ -6,10 +6,8 @@ if(count($reparables) > 0){
         $coutReparation += Vaisseau::coutReparation($Joueur, $planete, $reparable);
     }
 ?>
-<form method="POST" action="?p=reparer">
-    <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-    <?= csrfField() ?>
+<?= Vue::formulaire(Page::REPARER, array('planete' => $planete->id), '') ?>
     <?php $libelleReparation = 'Réparer '.count($reparables).' '.__('vaisseau', 'vaisseaux', count($reparables)).' ('.$coutReparation.ESPACE_INSECABLE.'cr)'; ?>
-    <?= $reparationEnMenu ? Vue::entreeMenu('submit', 'reparer', $libelleReparation, ' data-tuto="reparer"') : Vue::boutonIcone('reparer', $libelleReparation, true, 'md3-button--tonal', ' data-tuto="reparer"') ?>
+    <?= $reparationEnMenu ? Vue::entreeMenu('submit', Icone::REPARER, $libelleReparation, ' data-tuto="reparer"') : Vue::boutonIcone(Icone::REPARER, $libelleReparation, true, 'md3-button--tonal', ' data-tuto="reparer"') ?>
 </form>
 <?php } ?>

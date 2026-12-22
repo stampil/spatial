@@ -30,11 +30,9 @@ foreach(Classement::joueurs() as $rang => $candidat){
     <p>Crédits : <?= number_format($j->credits, 0, ',', ' ') ?></p>
     <?php } ?>
     <?php if(Don::raisonDeRefus($Joueur, $j) === null){ $montantMaximum = Don::restant($j); ?>
-    <form class="action" method="POST" action="?p=envoyerCredits">
-        <input type="hidden" name="receveur" value="<?= $j->id ?>" />
-        <?= csrfField() ?>
+    <?= Vue::formulaire(Page::ENVOYER_CREDITS, array('receveur' => $j->id)) ?>
         <input type="number" class="md3-number" name="montant" min="1" max="<?= $montantMaximum ?>" inputmode="numeric" aria-label="Crédits à envoyer" required />
-        <?= Vue::boutonIcone('credits', 'Envoyer des crédits') ?>
+        <?= Vue::boutonIcone(Icone::CREDITS, 'Envoyer des crédits') ?>
         <span class="md3-secondary"><?= $montantMaximum ?>&nbsp;cr au plus sur 24 h</span>
     </form>
     <?php } ?>

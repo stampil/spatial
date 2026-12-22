@@ -6,15 +6,13 @@
     <?php } ?>
     <p><?= htmlspecialchars($info['texte']) ?></p>
     <?php if(($info['nommage'] ?? null) === null){ ?>
-    <form method="dialog"><?= Vue::boutonIcone('fermer', 'Fermer', false, 'md3-button--tonal') ?></form>
+    <form method="dialog"><?= Vue::boutonIcone(Icone::FERMER, 'Fermer', false, 'md3-button--tonal') ?></form>
     <?php } else { ?>
-    <form method="POST" action="?p=nommerSysteme" data-navigation>
-        <input type="hidden" name="systeme" value="<?= (int) $info['nommage'] ?>" />
-        <?= csrfField() ?>
+    <?= Vue::formulaire(Page::NOMMER_SYSTEME, array('systeme' => (int) $info['nommage']), '', 'data-navigation') ?>
         <div class="ligne-jeu">
             <input type="text" class="md3-text" name="nom" maxlength="<?= Planete::NOM_LONGUEUR_MAX ?>" required aria-label="Nom du système" placeholder="Nommer ce système" />
-            <?= Vue::boutonIcone('valider', 'Nommer', false, 'md3-button--tonal') ?>
-            <?= Vue::boutonIcone('fermer', 'Garder le nom', false, 'md3-button--tonal', ' name="garder" value="1" formnovalidate') ?>
+            <?= Vue::boutonIcone(Icone::VALIDER, 'Nommer', false, 'md3-button--tonal') ?>
+            <?= Vue::boutonIcone(Icone::FERMER, 'Garder le nom', false, 'md3-button--tonal', ' name="garder" value="1" formnovalidate') ?>
         </div>
     </form>
     <?php } ?>

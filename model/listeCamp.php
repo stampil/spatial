@@ -1,4 +1,4 @@
-<h1 class="titre-vue"><?= Icone::html('mission') ?>Camps</h1>
+<h1 class="titre-vue"><?= Icone::html(Icone::MISSION) ?>Camps</h1>
 <?php
 $comptes = array();
 foreach(Classement::camps() as $ligne){
@@ -30,7 +30,7 @@ $parts[] = array('nom' => Camp::SANS_CAMP_NOM, 'couleur' => Camp::SANS_CAMP_COUL
 <?php } ?>
 <?php $palmares = Victoire::palmares(); if(count($palmares) > 0){ ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('mission') ?>Palmarès<?= Vue::boutonRepli('palmares') ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::MISSION) ?>Palmarès<?= Vue::boutonRepli('palmares') ?></h2>
     <ul class="journal">
         <?php foreach($palmares as $victoire){ ?>
         <li><span class="journal__date"><?= htmlspecialchars($victoire->creato) ?></span><span><?= Camp::libelle((int) $victoire->id_camp) ?> · <?= htmlspecialchars(Victoire::resume($victoire)) ?></span></li>
@@ -77,7 +77,7 @@ foreach(Camp::liste() as $ligne){
         <div class="joueur-camp">
             <div class="avatar" style="--accent:<?= htmlspecialchars($camp->couleur) ?>"><?= $persoPrincipal->visuel() ?></div>
             <div>
-                <h3 class="fiche__nom"><a href="?p=afficheJoueur&id_joueur=<?= $classe->id ?>"><?= htmlspecialchars($classe->nom) ?></a></h3>
+                <h3 class="fiche__nom"><a href="<?= Page::joueur($classe->id) ?>"><?= htmlspecialchars($classe->nom) ?></a></h3>
                 <div class="pastilles">
                     <?= Vue::pastille($rang === 0 ? '1er' : ($rang + 1).'e') ?>
                     <?= Vue::pastille($ligne['planetes'].' '.__('planete', 'planetes', $ligne['planetes'])) ?>

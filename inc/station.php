@@ -7,7 +7,7 @@ $dureeReparation = gmdate('i:s', Commande::duree($Joueur, $planete, Commande::RE
 $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQUE, $planete);
 ?>
 <section class="panneau" id="station">
-    <h2 class="panneau__titre"><?= Icone::html('station') ?>Station spatiale<?= Vue::boutonRepli('station') ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::STATION) ?>Station spatiale<?= Vue::boutonRepli('station') ?></h2>
     <?php if($niveau > 0){ ?>
     <div class="pastilles">
         <?= Vue::pastille('Niveau '.$niveau, 'ok') ?>
@@ -18,23 +18,16 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
     <?php if($reparation !== null){ ?>
     <?= Commande::progression($reparation, 'Réparation : '.Station::nomDePartie($point)) ?>
     <?php continue; } ?>
-    <form class="action" method="POST" action="?p=gererStation">
-        <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-        <input type="hidden" name="action" value="reparer" />
-        <input type="hidden" name="cible" value="<?= $point ?>" />
-        <?= csrfField() ?>
-        <?= Vue::boutonIcone('reparer', 'Réparer : '.Bataille::POINTS[$point], false, 'md3-button--tonal') ?>
+    <?= Vue::formulaire(Page::GERER_STATION, array('planete' => $planete->id, 'action' => 'reparer', 'cible' => $point)) ?>
+        <?= Vue::boutonIcone(Icone::REPARER, 'Réparer : '.Bataille::POINTS[$point], false, 'md3-button--tonal') ?>
         <span class="md3-secondary"><?= ucfirst(Bataille::POINTS[$point]) ?> hors service · <?= $prixReparation ?>&nbsp;cr · <?= $dureeReparation ?></span>
     </form>
     <?php } ?>
     <?php if($reparationCoque !== null){ ?>
     <?= Commande::progression($reparationCoque, 'Réparation : '.Station::nomDePartie(Station::COQUE)) ?>
     <?php } elseif(count($pointsPerdus) === 0 && $planete->station_degats > 0){ ?>
-    <form class="action" method="POST" action="?p=gererStation">
-        <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-        <input type="hidden" name="action" value="reparer" />
-        <?= csrfField() ?>
-        <?= Vue::boutonIcone('reparer', 'Réparer la coque', false, 'md3-button--tonal') ?>
+    <?= Vue::formulaire(Page::GERER_STATION, array('planete' => $planete->id, 'action' => 'reparer')) ?>
+        <?= Vue::boutonIcone(Icone::REPARER, 'Réparer la coque', false, 'md3-button--tonal') ?>
         <span class="md3-secondary">Coque · <?= $prixReparation ?>&nbsp;cr · <?= $dureeReparation ?></span>
     </form>
     <?php } ?>
@@ -42,11 +35,8 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
     <?php if($planete->station_fin !== null){ ?>
     <p>Niveau <?= $niveau + 1 ?> : <span data-countdown="<?= htmlspecialchars($planete->station_fin) ?>"></span></p>
     <?php } elseif($niveau < Station::NIVEAU_MAX){ ?>
-    <form class="action" method="POST" action="?p=gererStation">
-        <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-        <input type="hidden" name="action" value="ameliorer" />
-        <?= csrfField() ?>
-        <?= Vue::boutonIcone('construire', $niveau === 0 ? 'Construire la station' : 'Passer au niveau '.($niveau + 1)) ?>
+    <?= Vue::formulaire(Page::GERER_STATION, array('planete' => $planete->id, 'action' => 'ameliorer')) ?>
+        <?= Vue::boutonIcone(Icone::CONSTRUIRE, $niveau === 0 ? 'Construire la station' : 'Passer au niveau '.($niveau + 1)) ?>
         <?php
         $debloques = array();
         foreach(Station::NIVEAUX_REQUIS as $type => $requis){
@@ -62,11 +52,7 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
     <?php if($installation !== null){ ?>
     <?= Commande::progression($installation, $infosModule['nom']) ?>
     <?php continue; } ?>
-    <form class="action" method="POST" action="?p=gererStation">
-        <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-        <input type="hidden" name="action" value="module" />
-        <input type="hidden" name="cible" value="<?= $module ?>" />
-        <?= csrfField() ?>
+    <?= Vue::formulaire(Page::GERER_STATION, array('planete' => $planete->id, 'action' => 'module', 'cible' => $module)) ?>
         <?= Vue::boutonIcone($infosModule['icone'], 'Installer : '.$infosModule['nom'], false, 'md3-button--tonal') ?>
         <span class="md3-secondary"><?= $infosModule['nom'] ?> · <?= $planete->prixLocal($Joueur, $infosModule['prix']) ?>&nbsp;cr · <?= gmdate('i:s', Commande::duree($Joueur, $planete, Commande::MODULE)) ?> · <?= $infosModule['effet'] ?></span>
     </form>

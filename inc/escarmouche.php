@@ -1,7 +1,6 @@
 <section class="panneau" id="escarmouche">
-    <h2 class="panneau__titre"><?= Icone::html('attaque') ?>Entraînement<?= Vue::boutonRepli('escarmouche') ?></h2>
-    <form class="ordres" method="POST" action="?p=escarmoucher">
-        <?= csrfField() ?>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::ATTAQUE) ?>Entraînement<?= Vue::boutonRepli('escarmouche') ?></h2>
+    <?= Vue::formulaire(Page::ESCARMOUCHER, array(), 'ordres') ?>
         <label class="ordres__champ"><span class="md3-secondary">Unités</span>
             <select class="md3-text" name="armee">
                 <?php foreach(Escarmouche::LIEUX as $lieu => $libelleLieu){ ?>
@@ -20,6 +19,6 @@
                 <?php } ?>
             </select>
         </label>
-        <?= Vue::boutonIcone('attaque', 'Combattre') ?>
+        <?= Vue::boutonIcone(Icone::ATTAQUE, 'Combattre') ?>
     </form>
 </section>

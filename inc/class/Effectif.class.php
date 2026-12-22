@@ -16,8 +16,8 @@ class Effectif {
     private static function compter(Joueur $joueur): array {
         $db = MyPDO::getInstance();
         $lignes = array_merge(
-            $db->query("SELECT type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? GROUP BY type",$joueur->id),
-            $db->query("SELECT type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND id_vaisseau IS NULL GROUP BY type",$joueur->id)
+            $db->query("SELECT type, COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? GROUP BY type",$joueur->id),
+            $db->query("SELECT type, COUNT(*) AS nombre FROM production WHERE id_joueur=? AND id_vaisseau IS NULL GROUP BY type",$joueur->id)
         );
         $nombres = array();
         foreach($lignes as $ligne){
@@ -35,7 +35,7 @@ class Effectif {
     }
 
     public static function maximum(Joueur $joueur): int {
-        $query = "SELECT COUNT(*) AS planetes, COALESCE(SUM(" . Batiment::AVANT_POSTE . "),0) AS postes, COALESCE(SUM(bonus=? AND " . Corruption::sqlSans(Corruption::INTIMIDATION) . "),0) AS metropoles FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=?";
+        $query = "SELECT COUNT(*) AS planetes, COALESCE(SUM(" . Batiment::AVANT_POSTE . "),0) AS postes, COALESCE(SUM(bonus=? AND " . Corruption::sqlSans(Corruption::INTIMIDATION) . "),0) AS metropoles FROM planete WHERE gouverneur=?";
         $ligne = MyPDO::getInstance()->query($query,Bonus::METROPOLE,$joueur->id)[0];
         return self::DE_BASE + (int) $ligne->planetes * self::PAR_PLANETE + (int) $ligne->postes * self::PAR_AVANT_POSTE + (int) $ligne->metropoles * Bonus::valeur(Bonus::METROPOLE);
     }

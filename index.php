@@ -10,14 +10,14 @@ if(!empty($_GET['p'])){
     $p = $_GET['p'];
 }
 else{
-    $p = 'welcome';
+    $p = Page::ACCUEIL_VISITEUR;
 }
-if(!is_string($p) || !preg_match(PAGE_NAME_PATTERN, $p)){
-    $p = '404';
+if(!is_string($p) || !preg_match(Page::NOM_VALIDE, $p)){
+    $p = Page::INTROUVABLE;
 }
 
-if(empty($_SESSION['Sid']) && !in_array($p, PUBLIC_PAGES, true)){
-    header('Location: ?p=connection');
+if(empty($_SESSION['Sid']) && !in_array($p, Page::PUBLIQUES, true)){
+    header('Location: '.Page::lien(Page::CONNEXION));
     exit();
 }
 
@@ -34,18 +34,18 @@ if(!empty($_SESSION['Sid'])){
         }
         catch(UnexpectedValueException $exception){
             session_destroy();
-            header('Location: ?p=connection');
+            header('Location: '.Page::lien(Page::CONNEXION));
             exit();
         }
         $Joueur->resolveEvents();
         $etape_tuto = $Joueur->etape_tuto;
-        if($etape_tuto==0 && $p=="listePerso"){
+        if($etape_tuto==0 && $p === Page::PERSOS){
             $etape_tuto=1;
             $Joueur->etape_tuto=$etape_tuto;
             $Joueur->save();
         }
         // The reset buttons show from the first step, so they must reach their page there too.
-        elseif($etape_tuto==0 && !in_array($p, RESET_PAGES, true)){
+        elseif($etape_tuto==0 && !in_array($p, Page::RESETS, true)){
             $p = 'tuto_'.$Joueur->etape_tuto;
             $Perso = $Joueur->giveMainPerso();
         }
@@ -81,14 +81,14 @@ if(!empty($_SESSION['Sid'])){
         <script src="<?= Vue::ressource('js/tuto.js') ?>" defer></script>
         <?php } ?>
         <?php } else { ?>
-        <script src="<?= Vue::ressource('js/autoconnexion.js') ?>" data-cle="<?= CONNEXION_CLE_STOCKAGE ?>" data-reconnexion="?p=<?= RECONNEXION_PAGE ?>" data-accueil="<?= htmlspecialchars(ENTREE_JEU) ?>"></script>
+        <script src="<?= Vue::ressource('js/autoconnexion.js') ?>" data-cle="<?= CONNEXION_CLE_STOCKAGE ?>" data-reconnexion="?p=<?= Page::RECONNECTER ?>" data-accueil="<?= htmlspecialchars(Page::ENTREE_JEU) ?>"></script>
         <?php } ?>
                 <?php
         if(is_file('js/'.$p.'.js')){
         ?>
             <script src="<?= Vue::ressource('js/'.$p.'.js') ?>" defer></script>
         <?php } ?>
-        <title><?= htmlspecialchars(APP_TITLE.(isset(PAGES_TITRES[$p]) ? ' · '.PAGES_TITRES[$p] : '')) ?></title>
+        <title><?= htmlspecialchars(APP_TITLE.(isset(Page::TITRES[$p]) ? ' · '.Page::TITRES[$p] : '')) ?></title>
     </head>
     <body<?= isset($Joueur) ? ' class="md3-avec-rail"' : '' ?>>
     <?php

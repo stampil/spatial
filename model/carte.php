@@ -38,11 +38,11 @@
 <?php $recents = array_slice(Journal::page($Joueur->id, 1)['evenements'], 0, CARTE_JOURNAL_LIGNES); ?>
 <?php if(count($recents) > 0){ ?>
 <section class="panneau journal-court">
-    <h2 class="panneau__titre"><?= Icone::html('journal') ?><?= MENU_PLAYER['journal'] ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::JOURNAL) ?><?= Page::MENU_JOUEUR[Page::JOURNAL] ?></h2>
     <?php foreach($recents as $evenement){ ?>
     <span><b><?= date('H:i', strtotime($evenement->creato)) ?></b> · <?= htmlspecialchars($evenement->message) ?></span>
     <?php } ?>
-    <a class="journal-court__tout" href="?p=journal"><?= CARTE_JOURNAL_TOUT ?></a>
+    <a class="journal-court__tout" href="<?= Page::lien(Page::JOURNAL) ?>"><?= CARTE_JOURNAL_TOUT ?></a>
 </section>
 <?php } ?>
 <?php

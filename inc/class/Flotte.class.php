@@ -12,7 +12,7 @@ class Flotte {
     public string $nom;
 
     public static function liste(int $joueurId): array {
-        $query = "SELECT * FROM " . MyPDO::DB_FLAG . "flotte WHERE id_joueur=? ORDER BY id";
+        $query = "SELECT * FROM flotte WHERE id_joueur=? ORDER BY id";
         return MyPDO::getInstance()->query($query,$joueurId);
     }
 
@@ -27,18 +27,18 @@ class Flotte {
         $marquesTypes = implode(',', array_fill(0, count($types), '?'));
         $conditions = "WHERE id IN ($marquesIds) AND id_joueur=? AND id_planete=? AND arrivee IS NULL AND id_flotte IS NULL AND type IN ($marquesTypes)";
         $parametres = array_merge($ids, array($joueur->id, $planete->id), $types);
-        $eligibles = (int) $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau " . $conditions,...$parametres)[0]->nombre;
+        $eligibles = (int) $db->query("SELECT COUNT(*) AS nombre FROM vaisseau " . $conditions,...$parametres)[0]->nombre;
         if($eligibles !== count($ids)){
             return 'La situation a changé sur cette planète : recommencez.';
         }
-        $query = "SELECT COALESCE(MAX(numero), 0) + 1 AS suivant FROM " . MyPDO::DB_FLAG . "flotte WHERE id_joueur=?";
+        $query = "SELECT COALESCE(MAX(numero), 0) + 1 AS suivant FROM flotte WHERE id_joueur=?";
         $numero = (int) $db->query($query,$joueur->id)[0]->suivant;
-        $db->query("INSERT INTO " . MyPDO::DB_FLAG . "flotte (id_joueur,nom,numero,creato) VALUES (?,?,?,?)",$joueur->id,self::NOM_PAR_DEFAUT.$numero,$numero,Tools::now());
+        $db->query("INSERT INTO flotte (id_joueur,nom,numero,creato) VALUES (?,?,?,?)",$joueur->id,self::NOM_PAR_DEFAUT.$numero,$numero,Tools::now());
         $flotteId = (int) $db->lastInsertId();
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_flotte=? " . $conditions,$flotteId,...$parametres);
+        $db->query("UPDATE vaisseau SET id_flotte=? " . $conditions,$flotteId,...$parametres);
         if($db->lastRowCount !== count($ids)){
-            $db->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_flotte=NULL WHERE id_flotte=?",$flotteId);
-            $db->query("DELETE FROM " . MyPDO::DB_FLAG . "flotte WHERE id=?",$flotteId);
+            $db->query("UPDATE vaisseau SET id_flotte=NULL WHERE id_flotte=?",$flotteId);
+            $db->query("DELETE FROM flotte WHERE id=?",$flotteId);
             return 'La situation a changé sur cette planète : recommencez.';
         }
         return null;
@@ -52,12 +52,12 @@ class Flotte {
         if(!Moderation::estAccepte($nom)){
             return Moderation::MESSAGE_REFUSE;
         }
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "flotte SET nom=? WHERE id=? AND id_joueur=?",$nom,$flotteId,$joueur->id);
+        MyPDO::getInstance()->query("UPDATE flotte SET nom=? WHERE id=? AND id_joueur=?",$nom,$flotteId,$joueur->id);
         return null;
     }
 
     public static function dissoudreVides(int $joueurId): void {
-        $query = "DELETE FROM " . MyPDO::DB_FLAG . "flotte WHERE id_joueur=? AND id NOT IN (SELECT id_flotte FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_flotte IS NOT NULL)";
+        $query = "DELETE FROM flotte WHERE id_joueur=? AND id NOT IN (SELECT id_flotte FROM vaisseau WHERE id_flotte IS NOT NULL)";
         MyPDO::getInstance()->query($query,$joueurId);
     }
 
@@ -67,7 +67,7 @@ class Flotte {
     }
 
     private function load(int $id): void {
-        $ret = $this->bdd->query("SELECT * FROM " . MyPDO::DB_FLAG . "flotte WHERE id=?",$id);
+        $ret = $this->bdd->query("SELECT * FROM flotte WHERE id=?",$id);
         if(empty($ret)){
             throw new UnexpectedValueException("Cette flotte n'existe pas");
         }
@@ -77,7 +77,7 @@ class Flotte {
     }
 
     public function composition(): array {
-        $query = "SELECT type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_flotte=? GROUP BY type";
+        $query = "SELECT type, COUNT(*) AS nombre FROM vaisseau WHERE id_flotte=? GROUP BY type";
         $composition = array();
         foreach($this->bdd->query($query,$this->id) as $ligne){
             $composition[$ligne->type] = (int) $ligne->nombre;
@@ -87,7 +87,7 @@ class Flotte {
 
     // Troops ride inside the ships of the fleet without belonging to it.
     public function forces(): array {
-        $query = "SELECT v.type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v LEFT JOIN " . MyPDO::DB_FLAG . "vaisseau h ON h.id=v.id_hote WHERE v.id_flotte=? OR h.id_flotte=? GROUP BY v.type";
+        $query = "SELECT v.type, COUNT(*) AS nombre FROM vaisseau v LEFT JOIN vaisseau h ON h.id=v.id_hote WHERE v.id_flotte=? OR h.id_flotte=? GROUP BY v.type";
         $forces = array('espace' => 0, 'sol' => 0);
         foreach($this->bdd->query($query,$this->id,$this->id) as $ligne){
             $theatre = in_array($ligne->type, Vaisseau::AU_SOL, true) ? 'sol' : 'espace';
@@ -97,11 +97,11 @@ class Flotte {
     }
 
     public function vaisseaux(): array {
-        return $this->bdd->query("SELECT id, id_planete, type, nom, degats FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
+        return $this->bdd->query("SELECT id, id_planete, type, nom, degats FROM vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
     }
 
     public function planeteAuRepos(): ?int {
-        $query = "SELECT id_planete, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_flotte=? AND arrivee IS NULL GROUP BY id_planete";
+        $query = "SELECT id_planete, COUNT(*) AS nombre FROM vaisseau WHERE id_flotte=? AND arrivee IS NULL GROUP BY id_planete";
         $lignes = $this->bdd->query($query,$this->id);
         if(count($lignes) !== 1 || (int) $lignes[0]->nombre !== array_sum($this->composition())){
             return null;
@@ -110,7 +110,7 @@ class Flotte {
     }
 
     public function enRoute(): ?object {
-        $query = "SELECT id_planete, id_destination, depart, arrivee FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_flotte=? AND arrivee IS NOT NULL ORDER BY arrivee DESC LIMIT 1";
+        $query = "SELECT id_planete, id_destination, depart, arrivee FROM vaisseau WHERE id_flotte=? AND arrivee IS NOT NULL ORDER BY arrivee DESC LIMIT 1";
         $ret = $this->bdd->query($query,$this->id);
         return $ret[0] ?? null;
     }
@@ -136,12 +136,12 @@ class Flotte {
         }
         $heureDepart = Tools::now();
         $arrivee = Tools::nowPlus($duree);
-        $query = "UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_destination=?, depart=?, arrivee=? WHERE id_flotte=? AND arrivee IS NULL";
+        $query = "UPDATE vaisseau SET id_destination=?, depart=?, arrivee=? WHERE id_flotte=? AND arrivee IS NULL";
         $this->bdd->query($query,$destination->id,$heureDepart,$arrivee,$this->id);
         if($this->bdd->lastRowCount === 0){
             return $this->nom.' est déjà en déplacement.';
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "vaisseau e JOIN " . MyPDO::DB_FLAG . "vaisseau h ON h.id=e.id_hote SET e.id_destination=?, e.depart=?, e.arrivee=? WHERE h.id_flotte=? AND e.arrivee IS NULL";
+        $query = "UPDATE vaisseau e JOIN vaisseau h ON h.id=e.id_hote SET e.id_destination=?, e.depart=?, e.arrivee=? WHERE h.id_flotte=? AND e.arrivee IS NULL";
         $this->bdd->query($query,$destination->id,$heureDepart,$arrivee,$this->id);
         Tools::addMessagePour($joueur->id, $this->nom.' : départ vers '.$destination->nom.', arrivée dans '.gmdate('i:s', $duree).'.');
         return null;
@@ -157,18 +157,18 @@ class Flotte {
         $marquesTypes = implode(',', array_fill(0, count($types), '?'));
         $conditions = "WHERE id IN ($marquesIds) AND id_joueur=? AND id_planete=? AND arrivee IS NULL AND (id_flotte IS NULL OR id_flotte=?) AND type IN ($marquesTypes)";
         $parametres = array_merge($vaisseauxIds, array($this->id_joueur, $planeteId, $this->id), $types);
-        $eligibles = (int) $this->bdd->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau " . $conditions,...$parametres)[0]->nombre;
+        $eligibles = (int) $this->bdd->query("SELECT COUNT(*) AS nombre FROM vaisseau " . $conditions,...$parametres)[0]->nombre;
         if($eligibles !== count($vaisseauxIds)){
             return 'La situation a changé sur cette planète : recommencez.';
         }
-        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_flotte=NULL WHERE id_flotte=? AND id NOT IN ($marquesIds)",$this->id,...$vaisseauxIds);
-        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_flotte=? " . $conditions,$this->id,...$parametres);
+        $this->bdd->query("UPDATE vaisseau SET id_flotte=NULL WHERE id_flotte=? AND id NOT IN ($marquesIds)",$this->id,...$vaisseauxIds);
+        $this->bdd->query("UPDATE vaisseau SET id_flotte=? " . $conditions,$this->id,...$parametres);
         return null;
     }
 
     public function dissoudre(): void {
-        $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_flotte=NULL WHERE id_flotte=?",$this->id);
-        $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "flotte WHERE id=?",$this->id);
+        $this->bdd->query("UPDATE vaisseau SET id_flotte=NULL WHERE id_flotte=?",$this->id);
+        $this->bdd->query("DELETE FROM flotte WHERE id=?",$this->id);
     }
 
 }

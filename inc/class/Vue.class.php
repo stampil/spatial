@@ -139,8 +139,8 @@ class Vue {
     }
 
     public static function boutonsReset(): string {
-        return self::boutonReset(RESET_SOLO_PAGE, RESET_SOLO_LABEL, RESET_SOLO_CONFIRMATION)
-            .self::boutonReset(RESET_PAGE, RESET_LABEL, RESET_CONFIRMATION);
+        return self::boutonReset(Page::RESET_SOLO, RESET_SOLO_LABEL, RESET_SOLO_CONFIRMATION)
+            .self::boutonReset(Page::RESET, RESET_LABEL, RESET_CONFIRMATION);
     }
 
     private static function boutonReset(string $page, string $libelle, string $confirmation): string {
@@ -150,7 +150,7 @@ class Vue {
     }
 
     public static function boutonRepli(string $cle): string {
-        return '<button type="button" class="repli" data-repli="'.htmlspecialchars($cle).'" aria-expanded="true" aria-label="'.self::REPLI_REDUIRE.'">'.Icone::html('repli').'</button>';
+        return '<button type="button" class="repli" data-repli="'.htmlspecialchars($cle).'" aria-expanded="true" aria-label="'.self::REPLI_REDUIRE.'">'.Icone::html(Icone::REPLI).'</button>';
     }
 
     public static function filAriane(array $etapes): string {
@@ -251,6 +251,15 @@ class Vue {
     private static function bouton(string $type, string $icone, string $libelle, bool $flotte, string $classes, string $attributs): string {
         $libelleSur = htmlspecialchars($libelle);
         return '<button type="'.$type.'" class="'.self::classesIcone($flotte, $classes).'" data-infobulle="'.$libelleSur.'" aria-label="'.$libelleSur.'"'.$attributs.'>'.self::glyphe($icone, $flotte).'</button>';
+    }
+
+    // Opens a form that posts to an action page; the caller closes it.
+    public static function formulaire(string $page, array $champs = array(), string $classe = 'action', string $attributs = ''): string {
+        $html = '<form'.($classe === '' ? '' : ' class="'.$classe.'"').' method="POST" action="'.Page::lien($page).'"'.($attributs === '' ? '' : ' '.$attributs).'>';
+        foreach($champs as $nom => $valeur){
+            $html .= '<input type="hidden" name="'.$nom.'" value="'.htmlspecialchars((string) $valeur).'" />';
+        }
+        return $html.csrfField();
     }
 
     public static function boutonIcone(string $icone, string $libelle, bool $flotte = false, string $classes = '', string $attributs = ''): string {

@@ -22,7 +22,7 @@ class Univers {
     const TUTO_TROUPES = 1;
 
     public static function estPeuple(): bool {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_camp IS NOT NULL AND gouverneur=0";
+        $query = "SELECT COUNT(*) AS nombre FROM planete WHERE id_camp IS NOT NULL AND gouverneur=0";
         $ret = MyPDO::getInstance()->query($query);
         return !empty($ret) && $ret[0]->nombre > 0;
     }
@@ -31,9 +31,9 @@ class Univers {
         $ancre = $depart === null ? null : array($depart->x, $depart->y);
         $Systeme = new Systeme(Systeme::create(false, Systeme::positionLibre($ancre)));
         Planete::fillSystemeIA($Systeme, array(Camp::PIRATES, null), Camp::PIRATES, array(Bonus::CITADELLE));
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=0, canon=0, troupes=?, flotte_ia=?, pnj_endurance=NULL, " . Batiment::sqlRases() . " WHERE id_systeme=? ORDER BY id LIMIT 1";
+        $query = "UPDATE planete SET bouclier=0, canon=0, troupes=?, flotte_ia=?, pnj_endurance=NULL, " . Batiment::sqlRases() . " WHERE id_systeme=? ORDER BY id LIMIT 1";
         MyPDO::getInstance()->query($query,self::TUTO_TROUPES,self::TUTO_CHASSEURS_PIRATES,$Systeme->id);
-        $query = "UPDATE " . MyPDO::DB_FLAG . "joueur SET id_systeme_voisin=? WHERE id=?";
+        $query = "UPDATE joueur SET id_systeme_voisin=? WHERE id=?";
         MyPDO::getInstance()->query($query,$Systeme->id,$joueur->id);
         $joueur->id_systeme_voisin = $Systeme->id;
     }

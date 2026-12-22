@@ -1,5 +1,5 @@
 <section class="panneau" id="recherche">
-    <h2 class="panneau__titre"><?= Icone::html('centre_recherche') ?>Centre de recherche<?= Vue::boutonRepli('recherche') ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::CENTRE_RECHERCHE) ?>Centre de recherche<?= Vue::boutonRepli('recherche') ?></h2>
     <?php require 'inc/palier.php'; ?>
     <div class="tuiles">
     <?php foreach(Amelioration::CATALOGUE as $cleAmelioration => $infosAmelioration){ $niveauAmelioration = Amelioration::niveau($Joueur, $cleAmelioration); $recherche = Commande::enCours($Joueur, Commande::AMELIORATION, $cleAmelioration); ?>
@@ -17,11 +17,8 @@
         <?php if($recherche !== null){ ?>
         <?= Commande::progression($recherche) ?>
         <?php } elseif($niveauAmelioration < Amelioration::NIVEAU_MAX){ ?>
-        <form class="action" method="POST" action="?p=rechercher">
-            <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-            <input type="hidden" name="amelioration" value="<?= $cleAmelioration ?>" />
-            <?= csrfField() ?>
-            <?= Vue::boutonIcone('technologie', 'Améliorer : '.$infosAmelioration['nom'], false, 'md3-button--tonal', Amelioration::PALIERS_REQUIS[$niveauAmelioration + 1] > $Joueur->palier ? ' disabled' : '') ?>
+        <?= Vue::formulaire(Page::RECHERCHER, array('planete' => $planete->id, 'amelioration' => $cleAmelioration)) ?>
+            <?= Vue::boutonIcone(Icone::TECHNOLOGIE, 'Améliorer : '.$infosAmelioration['nom'], false, 'md3-button--tonal', Amelioration::PALIERS_REQUIS[$niveauAmelioration + 1] > $Joueur->palier ? ' disabled' : '') ?>
         </form>
         <?php } ?>
     </div>

@@ -60,10 +60,10 @@ class Assaut {
     );
     // Fighters that belong to the planet itself, and the building each structure stands for.
     const LOCAUX = array(
-        self::HABITANTS => array('nom' => 'Habitants', 'icone' => 'persos', 'force' => 8, 'batiment' => null),
-        self::TOUR => array('nom' => 'Tour laser', 'icone' => 'tour_laser', 'force' => 25, 'batiment' => Batiment::TOUR_LASER),
-        self::TOURELLE_INFANTERIE => array('nom' => 'Tourelle anti-infanterie', 'icone' => 'tourelle_infanterie', 'force' => 15, 'batiment' => Batiment::TOURELLE_INFANTERIE),
-        self::TOURELLE_CHAR => array('nom' => 'Tourelle antichar', 'icone' => 'tourelle_char', 'force' => 15, 'batiment' => Batiment::TOURELLE_CHAR),
+        self::HABITANTS => array('nom' => 'Habitants', 'icone' => Icone::PERSOS, 'force' => 8, 'batiment' => null),
+        self::TOUR => array('nom' => 'Tour laser', 'icone' => Icone::TOUR_LASER, 'force' => 25, 'batiment' => Batiment::TOUR_LASER),
+        self::TOURELLE_INFANTERIE => array('nom' => 'Tourelle anti-infanterie', 'icone' => Icone::TOURELLE_INFANTERIE, 'force' => 15, 'batiment' => Batiment::TOURELLE_INFANTERIE),
+        self::TOURELLE_CHAR => array('nom' => 'Tourelle antichar', 'icone' => Icone::TOURELLE_CHAR, 'force' => 15, 'batiment' => Batiment::TOURELLE_CHAR),
     );
     // What each military building throws into the defence of its planet, at every assault.
     const GARNISONS = array(

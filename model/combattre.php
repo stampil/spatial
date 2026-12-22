@@ -1,9 +1,7 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$planete = new Planete((int) ($_POST['planete'] ?? 0));
-$action = giveInputString($_POST, 'action');
+Page::exigerJeton();
+$planete = new Planete(Page::entierRecu('planete'));
+$action = Page::texteRecu('action');
 
 if($action === Combat::ACTION_DEBARQUER){
     $erreur = Combat::debarquer($Joueur, $planete);
@@ -26,12 +24,4 @@ elseif($action === ArmeUltime::ACTION_ATTAQUER){
 else{
     $erreur = 'Action inconnue.';
 }
-if($erreur !== null){
-    Tools::addMessage($erreur);
-}
-
-?>
-
-<script>
-    location.href='?p=affichePlanete&id_planete=<?= $planete->id ?>';
-</script>
+Page::terminerAction($erreur, Page::planete($planete->id));

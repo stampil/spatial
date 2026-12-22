@@ -77,12 +77,12 @@ class Technologie {
     }
 
     public static function monter(Joueur $joueur): void {
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET palier=palier+1 WHERE id=? AND palier<?",$joueur->id,self::PALIER_MAX);
+        MyPDO::getInstance()->query("UPDATE joueur SET palier=palier+1 WHERE id=? AND palier<?",$joueur->id,self::PALIER_MAX);
         $joueur->load($joueur->id);
     }
 
     public static function fixer(Joueur $joueur, int $palier): void {
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET palier=? WHERE id=?",$palier,$joueur->id);
+        MyPDO::getInstance()->query("UPDATE joueur SET palier=? WHERE id=?",$palier,$joueur->id);
         $joueur->load($joueur->id);
     }
 

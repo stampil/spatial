@@ -17,8 +17,8 @@ class Station {
     const PUITS = 'station_puits';
     const SCANNER = 'station_scanner';
     const MODULES = array(
-        self::SCANNER => array('nom' => 'Scanner longue portée', 'icone' => 'chercher', 'prix' => 400, 'niveau' => 2, 'effet' => 'Identifie les flottes en route sur la carte'),
-        self::PUITS => array('nom' => 'Puits de gravité', 'icone' => 'restrictor', 'prix' => 800, 'niveau' => 3, 'effet' => 'Les flottes ennemies ne peuvent plus fuir'),
+        self::SCANNER => array('nom' => 'Scanner longue portée', 'icone' => Icone::CHERCHER, 'prix' => 400, 'niveau' => 2, 'effet' => 'Identifie les flottes en route sur la carte'),
+        self::PUITS => array('nom' => 'Puits de gravité', 'icone' => Icone::RESTRICTOR, 'prix' => 800, 'niveau' => 3, 'effet' => 'Les flottes ennemies ne peuvent plus fuir'),
     );
     const NIVEAUX_REQUIS = array(Vaisseau::CORVETTE => 1, Vaisseau::FREGATE => 1, Vaisseau::BOMBARDIER => 2, Vaisseau::CAPITAL => 3, Vaisseau::RESTRICTOR => 4, Vaisseau::ARME_ULTIME => 5);
     const SQL_RASEE = "station_niveau=0, station_degats=0, station_points='', station_puits=0, station_scanner=0, station_fin=NULL";
@@ -36,7 +36,7 @@ class Station {
     }
 
     public static function aUnScanner(Joueur $joueur): bool {
-        return !empty(MyPDO::getInstance()->query("SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND station_scanner=1 LIMIT 1",$joueur->id));
+        return !empty(MyPDO::getInstance()->query("SELECT id FROM planete WHERE gouverneur=? AND station_scanner=1 LIMIT 1",$joueur->id));
     }
 
     public static function vieMax(int $niveau): int {
@@ -74,13 +74,13 @@ class Station {
         }
         $db = MyPDO::getInstance();
         if(count($unites) === 0){
-            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET " . self::SQL_RASEE . " WHERE id=?",$planete->id);
+            $db->query("UPDATE planete SET " . self::SQL_RASEE . " WHERE id=?",$planete->id);
             if($planete->gouverneur !== 0){
                 Tools::addInfoPour($planete->gouverneur, 'Station détruite', 'La station de '.$planete->nom.' a été détruite.', Combat::ILLUSTRATION_BOUCLIER_DETRUIT, $planete->id_camp);
             }
             return;
         }
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_degats=?, station_points=? WHERE id=?",$unites[0]['maximum'] - $unites[0]['vie'],implode(',', $unites[0]['perdus']),$planete->id);
+        $db->query("UPDATE planete SET station_degats=?, station_points=? WHERE id=?",$unites[0]['maximum'] - $unites[0]['vie'],implode(',', $unites[0]['perdus']),$planete->id);
     }
 
     private static function refus(Joueur $joueur, Planete $planete): ?string {
@@ -113,7 +113,7 @@ class Station {
             return 'Crédits insuffisants.';
         }
         $db = MyPDO::getInstance();
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_fin=? WHERE id=? AND gouverneur=? AND station_fin IS NULL",Tools::nowPlus(self::duree($planete)),$planete->id,$joueur->id);
+        $db->query("UPDATE planete SET station_fin=? WHERE id=? AND gouverneur=? AND station_fin IS NULL",Tools::nowPlus(self::duree($planete)),$planete->id,$joueur->id);
         if($db->lastRowCount !== 1){
             $joueur->crediter($prix);
             return 'La station est déjà en chantier.';
@@ -123,8 +123,8 @@ class Station {
 
     public static function terminerChantiers(Joueur $joueur): void {
         $db = MyPDO::getInstance();
-        foreach($db->query("SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND station_fin<=?",$joueur->id,Tools::now()) as $ligne){
-            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_niveau=station_niveau+1, station_fin=NULL WHERE id=? AND station_fin IS NOT NULL",$ligne->id);
+        foreach($db->query("SELECT id FROM planete WHERE gouverneur=? AND station_fin<=?",$joueur->id,Tools::now()) as $ligne){
+            $db->query("UPDATE planete SET station_niveau=station_niveau+1, station_fin=NULL WHERE id=? AND station_fin IS NOT NULL",$ligne->id);
             if($db->lastRowCount === 1){
                 $planete = new Planete((int) $ligne->id);
                 Tools::addMessage('Station de '.$planete->nom.' : niveau '.$planete->station_niveau.'.');
@@ -159,7 +159,7 @@ class Station {
     // A station shot down during the work takes the module with it.
     public static function poserModule(Joueur $joueur, Planete $planete, string $module): void {
         $db = MyPDO::getInstance();
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET $module=1 WHERE id=? AND gouverneur=? AND station_niveau>0",$planete->id,$joueur->id);
+        $db->query("UPDATE planete SET $module=1 WHERE id=? AND gouverneur=? AND station_niveau>0",$planete->id,$joueur->id);
         if($db->lastRowCount === 1){
             Tools::addMessage('Module installé : '.self::MODULES[$module]['nom'].' sur '.$planete->nom.'.');
         }
@@ -200,7 +200,7 @@ class Station {
         $parts = count(Vaisseau::COMBAT[Vaisseau::STATION]['points']) + 1;
         $degats = intdiv(self::vieMax($planete->station_niveau) * count($restants), $parts);
         $db = MyPDO::getInstance();
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_degats=LEAST(station_degats, ?), station_points=? WHERE id=? AND gouverneur=? AND station_niveau>0",$degats,implode(',', $restants),$planete->id,$joueur->id);
+        $db->query("UPDATE planete SET station_degats=LEAST(station_degats, ?), station_points=? WHERE id=? AND gouverneur=? AND station_niveau>0",$degats,implode(',', $restants),$planete->id,$joueur->id);
         if($db->lastRowCount === 1){
             Tools::addMessage('Réparation terminée : '.self::nomDePartie($partie).' sur '.$planete->nom.'.');
         }

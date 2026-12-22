@@ -1,16 +1,9 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$planete = new Planete((int) ($_POST['planete'] ?? 0));
-$type = giveInputString($_POST, 'type');
-$nombre = (int) giveInputString($_POST, 'nombre');
+Page::exigerJeton();
+$planete = new Planete(Page::entierRecu('planete'));
+$type = Page::texteRecu('type');
+$nombre = Page::entierRecu('nombre');
 
 $erreur = Vaisseau::produire($Joueur, $planete, $type, $nombre);
 Tools::addMessage($erreur ?? 'Production lancée : '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].' sur '.$planete->nom.'.');
-
-?>
-
-<script>
-    location.href='?p=affichePlanete&id_planete=<?= $planete->id ?>';
-</script>
+Page::aller(Page::planete($planete->id));

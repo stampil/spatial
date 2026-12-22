@@ -3,20 +3,17 @@
 <div class="tuto-bulle" role="note">
     <p class="tuto-bulle__consigne"><?= htmlspecialchars(elider($bulle['consigne'])) ?><?php if($bulle['echeance'] !== null){ ?> : <span data-countdown="<?= htmlspecialchars($bulle['echeance']) ?>"></span><?php } ?></p>
     <?php if($bulle['bouton'] === Tuto::BOUTON_EXPLICATION){ ?>
-    <form class="tuto-bulle__actions" method="POST" action="?p=tutoExplicationLue">
-        <?= csrfField() ?>
+    <?= Vue::formulaire(Page::TUTO_EXPLICATION_LUE, array(), 'tuto-bulle__actions') ?>
         <button type="submit" class="md3-button md3-button--tonal"><?= Tuto::BOUTON_EXPLICATION ?></button>
     </form>
     <?php } elseif($bulle['bouton'] === Tuto::BOUTON_VALIDER){ ?>
-    <form class="tuto-bulle__actions" method="POST" action="?p=tutoSuivant">
-        <?= csrfField() ?>
+    <?= Vue::formulaire(Page::TUTO_SUIVANT, array(), 'tuto-bulle__actions') ?>
         <button type="submit" class="md3-button md3-button--tonal" data-tuto="<?= Tuto::CLE_COMPRENDRE ?>"><?= Tuto::BOUTON_VALIDER ?></button>
     </form>
     <?php } ?>
 </div>
 <?php } ?>
 <?php if(Tuto::iconesAMontrer($Joueur)){ ?>
-<form class="tuto-icones" method="POST" action="?p=masquerAideIcones" hidden>
-    <?= csrfField() ?>
+<?= Vue::formulaire(Page::MASQUER_AIDE_ICONES, array(), 'tuto-icones', 'hidden') ?>
 </form>
 <?php } ?>

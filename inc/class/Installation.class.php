@@ -24,7 +24,7 @@ class Installation {
         }
         foreach(self::enAttente() as $version){
             self::executer(self::MIGRATIONS_DIR . '/' . $version . '.sql');
-            $bdd->query("INSERT INTO " . MyPDO::DB_FLAG . "schema_migrations (version) VALUES (?)", $version);
+            $bdd->query("INSERT INTO schema_migrations (version) VALUES (?)", $version);
         }
         if($nouvelle){
             Univers::peupler();
@@ -36,7 +36,7 @@ class Installation {
         $bdd = MyPDO::getInstance();
         self::verrouiller();
         foreach(self::TABLES_A_VIDER as $table){
-            if($bdd->query("TRUNCATE TABLE " . MyPDO::DB_FLAG . $table) === MyPDO::QUERY_FAILED){
+            if($bdd->query("TRUNCATE TABLE " . $table) === MyPDO::QUERY_FAILED){
                 exit("La réinitialisation a échoué en vidant la table " . $table . " : voir le journal d'erreurs du serveur.");
             }
         }
@@ -52,19 +52,19 @@ class Installation {
     }
 
     private static function existe(string $table): bool {
-        return !empty(MyPDO::getInstance()->query("SHOW TABLES LIKE ?", MyPDO::DB_FLAG . $table));
+        return !empty(MyPDO::getInstance()->query("SHOW TABLES LIKE ?", $table));
     }
 
     private static function estInstallee(): bool {
-        $ret = MyPDO::getInstance()->query("SELECT id FROM " . MyPDO::DB_FLAG . "camp LIMIT 1");
+        $ret = MyPDO::getInstance()->query("SELECT id FROM camp LIMIT 1");
         return $ret !== MyPDO::QUERY_FAILED && !empty($ret);
     }
 
     private static function enAttente(): array {
         $appliquees = array();
-        $ret = MyPDO::getInstance()->query("SELECT version FROM " . MyPDO::DB_FLAG . "schema_migrations");
+        $ret = MyPDO::getInstance()->query("SELECT version FROM schema_migrations");
         if($ret === MyPDO::QUERY_FAILED){
-            MyPDO::getInstance()->query("CREATE TABLE IF NOT EXISTS " . MyPDO::DB_FLAG . "schema_migrations (version varchar(64) NOT NULL, PRIMARY KEY (version)) ENGINE=InnoDB DEFAULT CHARSET=utf8");
+            MyPDO::getInstance()->query("CREATE TABLE IF NOT EXISTS schema_migrations (version varchar(64) NOT NULL, PRIMARY KEY (version)) ENGINE=InnoDB DEFAULT CHARSET=utf8");
         }
         else{
             foreach($ret as $ligne){

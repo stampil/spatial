@@ -272,7 +272,7 @@ class Combat {
         }
 
         $db = MyPDO::getInstance();
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=?, canon=?, defense_maj=COALESCE(defense_maj, ?) WHERE id=? AND bouclier=? AND canon=?";
+        $query = "UPDATE planete SET bouclier=?, canon=?, defense_maj=COALESCE(defense_maj, ?) WHERE id=? AND bouclier=? AND canon=?";
         $db->query($query,$bouclier,$canon,Tools::now(),$planete->id,$planete->bouclier,$planete->canon);
         if($db->lastRowCount !== 1){
             return 'La situation a changé sur cette planète : recommencez.';
@@ -353,7 +353,7 @@ class Combat {
             self::faireFuirIA($planete);
         }
         if($planete->gouverneur === 0 && self::forceTotale($defenseurs) > 0 && self::forceTotale($bataille['survivants'][self::DEFENSEUR]) === 0 && $bataille['survivants'][self::ATTAQUANT][Vaisseau::RESTRICTOR] > 0){
-            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET tuto_aneantie=1 WHERE id=?",$joueur->id);
+            MyPDO::getInstance()->query("UPDATE joueur SET tuto_aneantie=1 WHERE id=?",$joueur->id);
         }
         $bataille['rapport']['illustration'] = self::ILLUSTRATION_SPATIALE;
         Tools::addRapport($bataille['rapport']);
@@ -366,9 +366,9 @@ class Combat {
             return;
         }
         $db = MyPDO::getInstance();
-        $restants = (int) $db->query("SELECT flotte_ia FROM " . MyPDO::DB_FLAG . "planete WHERE id=?",$planete->id)[0]->flotte_ia;
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_ia=0 WHERE id=?",$planete->id);
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_ia=flotte_ia+?, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",$restants,Tools::now(),$refuge->id);
+        $restants = (int) $db->query("SELECT flotte_ia FROM planete WHERE id=?",$planete->id)[0]->flotte_ia;
+        $db->query("UPDATE planete SET flotte_ia=0 WHERE id=?",$planete->id);
+        $db->query("UPDATE planete SET flotte_ia=flotte_ia+?, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",$restants,Tools::now(),$refuge->id);
     }
 
     public static function arrivee(Joueur $joueur, Planete $planete): bool {
@@ -539,7 +539,7 @@ class Combat {
             return;
         }
         if($planete->gouverneur === 0){
-            $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_ia=GREATEST(0, flotte_ia-?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
+            $query = "UPDATE planete SET flotte_ia=GREATEST(0, flotte_ia-?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
             MyPDO::getInstance()->query($query,$pertes[Vaisseau::CHASSEUR],Tools::now(),$planete->id);
             return;
         }
@@ -614,7 +614,7 @@ class Combat {
             Tools::addInfoPour($planete->gouverneur, 'Planète perdue', $joueur->nom.' a pris '.$planete->nom.'.', Planete::ILLUSTRATION_REPRISE, $joueur->id_camp);
         }
         foreach($restants as $id){
-            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_hote=NULL WHERE id=?",$id);
+            MyPDO::getInstance()->query("UPDATE vaisseau SET id_hote=NULL WHERE id=?",$id);
         }
         foreach(array_keys($bataillons[self::ATTAQUANT]['meneurs']) as $id){
             (new Perso($id))->revelerLeSysteme($planete);
@@ -643,7 +643,7 @@ class Combat {
     private static function retirerLesTombes(array $unites, array $survivants): void {
         foreach($unites as $unite){
             if($unite['id'] !== null && !in_array($unite['id'], $survivants, true)){
-                MyPDO::getInstance()->query("DELETE FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=?",$unite['id']);
+                MyPDO::getInstance()->query("DELETE FROM vaisseau WHERE id=?",$unite['id']);
             }
         }
     }
@@ -653,10 +653,10 @@ class Combat {
         $survivants = $assaut['survivants'][self::DEFENSEUR];
         self::retirerLesTombes($bataillon['unites'], array_column($survivants, 'id'));
         $garnison = count(array_filter($survivants, fn($unite) => $unite['source'] === Assaut::SOURCE_GARNISON));
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET troupes=LEAST(troupes,?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?",$garnison,Tools::now(),$planete->id);
+        $db->query("UPDATE planete SET troupes=LEAST(troupes,?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?",$garnison,Tools::now(),$planete->id);
         foreach(Assaut::LOCAUX as $type => $infos){
             if($infos['batiment'] !== null && $assaut['pertes'][self::DEFENSEUR][$type] > 0){
-                $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET " . $infos['batiment'] . "=GREATEST(" . $infos['batiment'] . "-?,0) WHERE id=?",$assaut['pertes'][self::DEFENSEUR][$type],$planete->id);
+                $db->query("UPDATE planete SET " . $infos['batiment'] . "=GREATEST(" . $infos['batiment'] . "-?,0) WHERE id=?",$assaut['pertes'][self::DEFENSEUR][$type],$planete->id);
             }
         }
     }

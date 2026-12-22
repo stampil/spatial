@@ -1,18 +1,8 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$perso = new Perso((int) ($_POST['perso'] ?? 0));
+Page::exigerJeton();
+$perso = new Perso(Page::entierRecu('perso'));
 if($Joueur->id !== $perso->joueur->id){
     exit("Ce perso ne vous appartient pas");
 }
 $erreur = $perso->guerir();
-if($erreur !== null){
-    Tools::addMessage($erreur);
-}
-
-?>
-
-<script>
-    location.href='?p=affichePerso&id=<?= $perso->id ?>';
-</script>
+Page::terminerAction($erreur, Page::perso($perso->id));

@@ -87,7 +87,7 @@ class Ordres {
                 }
             }
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "joueur SET ordre_posture=?, ordre_cible=?, ordre_retraite=?, ordre_sol_posture=?, ordre_sol_cible=?, ordre_sol_repli=? WHERE id=?";
+        $query = "UPDATE joueur SET ordre_posture=?, ordre_cible=?, ordre_retraite=?, ordre_sol_posture=?, ordre_sol_cible=?, ordre_sol_repli=? WHERE id=?";
         MyPDO::getInstance()->query($query,$ordres['posture'],$ordres['cible'],$ordres['retraite'],$ordres['sol_posture'],$ordres['sol_cible'],$ordres['sol_repli'],$joueur->id);
         Mission::reussir($joueur, Mission::ORDRES);
         return null;

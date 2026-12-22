@@ -32,14 +32,14 @@ class Camp {
 
     public static function liste(): array {
         $query = "SELECT *
-                FROM " . MyPDO::DB_FLAG . "camp ";
+                FROM camp ";
         $ret = MyPDO::getInstance()->query($query);
         return $ret;
     }
 
     public static function listeJouables(): array {
         $query = "SELECT *
-                FROM " . MyPDO::DB_FLAG . "camp
+                FROM camp
                 WHERE jouable=1 ";
         $ret = MyPDO::getInstance()->query($query);
         return $ret;
@@ -50,7 +50,7 @@ class Camp {
         foreach(self::listeJouables() as $ligne){
             $comptes[(int) $ligne->id] = 0;
         }
-        foreach(MyPDO::getInstance()->query("SELECT id_camp, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "joueur GROUP BY id_camp") as $ligne){
+        foreach(MyPDO::getInstance()->query("SELECT id_camp, COUNT(*) AS nombre FROM joueur GROUP BY id_camp") as $ligne){
             if(isset($comptes[(int) $ligne->id_camp])){
                 $comptes[(int) $ligne->id_camp] = (int) $ligne->nombre;
             }
@@ -83,7 +83,7 @@ class Camp {
 
     private function load(int $id): void {
         $query = "SELECT *
-                FROM " . MyPDO::DB_FLAG . "camp
+                FROM camp
                 WHERE id=? ";
         $ret = $this->bdd->query($query, $id);
         if(empty($ret)){
@@ -114,7 +114,7 @@ class Camp {
 
     public function adversaires(): array {
         $query = "SELECT *
-                FROM " . MyPDO::DB_FLAG . "camp
+                FROM camp
                 WHERE id<>? ";
         $ret = $this->bdd->query($query, $this->id);
         return $ret;

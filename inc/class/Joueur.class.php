@@ -47,7 +47,7 @@ class Joueur {
 
     
     public static function inscrire(array $infos): ?Joueur{
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "joueur (nom,IPs,mdp,credits,id_camp,creato,lastco) VALUES(?,?,?,?,?,now(),now()) ";
+        $query = "INSERT INTO joueur (nom,IPs,mdp,credits,id_camp,creato,lastco) VALUES(?,?,?,?,?,now(),now()) ";
         $ret = MyPDO::getInstance()->query($query,$infos['nom'],giveIP(), $infos['mdp'],self::$credits_depart,$infos['id_camp']);
         if($ret === MyPDO::QUERY_FAILED){
             return null;
@@ -77,14 +77,14 @@ class Joueur {
         Corruption::leverCellesDe($this);
         Perso::abandonnerLesTraques($this);
         foreach(self::TABLES_DU_JOUEUR as $table){
-            $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . $table . " WHERE id_joueur=?",$this->id);
+            $this->bdd->query("DELETE FROM " . $table . " WHERE id_joueur=?",$this->id);
         }
         self::remettreAuDepart($this->id);
         return self::MESSAGE_REPARTI_SEUL;
     }
 
     private static function remettreAuDepart(int $id): void{
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0, tuto_aneantie=0, palier=?, tuto_agent=NULL WHERE id=?",self::$credits_depart,Technologie::PALIER_DEPART,$id);
+        MyPDO::getInstance()->query("UPDATE joueur SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0, tuto_aneantie=0, palier=?, tuto_agent=NULL WHERE id=?",self::$credits_depart,Technologie::PALIER_DEPART,$id);
         self::demarrer(new Joueur($id));
     }
 
@@ -92,7 +92,7 @@ class Joueur {
    
     
     public static function connecter(array $infos): ?object{
-        $query = "select * from " . MyPDO::DB_FLAG . "joueur where nom=? ";
+        $query = "select * from joueur where nom=? ";
         $ret = MyPDO::getInstance()->query($query,$infos['nom']);
         if(empty($ret) || $ret === MyPDO::QUERY_FAILED || !password_verify($infos['mdp'], $ret[0]->mdp)){
             return null;
@@ -102,20 +102,20 @@ class Joueur {
         
     public function creerJeton(): string{
         $jeton = bin2hex(random_bytes(self::JETON_OCTETS));
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "jeton_connexion (empreinte,id_joueur,creato) VALUES (?,?,?)";
+        $query = "INSERT INTO jeton_connexion (empreinte,id_joueur,creato) VALUES (?,?,?)";
         $this->bdd->query($query,hash('sha256', $jeton),$this->id,Tools::now());
         return $jeton;
     }
 
     public static function connecterParJeton(string $jeton): ?object{
-        $query = "SELECT j.* FROM " . MyPDO::DB_FLAG . "jeton_connexion t JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=t.id_joueur WHERE t.empreinte=?";
+        $query = "SELECT j.* FROM jeton_connexion t JOIN joueur j ON j.id=t.id_joueur WHERE t.empreinte=?";
         $ret = MyPDO::getInstance()->query($query,hash('sha256', $jeton));
         return $ret[0] ?? null;
     }
 
     public static function liste(): array{
         $query = "SELECT *
-                FROM " . MyPDO::DB_FLAG . "joueur ";
+                FROM joueur ";
         $ret = MyPDO::getInstance()->query($query);
         return $ret;
     }
@@ -132,7 +132,7 @@ class Joueur {
 
     public function load(int $id): void {
         $query = "SELECT *
-                FROM " . MyPDO::DB_FLAG . "joueur
+                FROM joueur
                 WHERE id=? ";
         $ret = $this->bdd->query($query, $id);
         if(empty($ret)){
@@ -168,7 +168,7 @@ class Joueur {
     }
     
         public function save(): void {     
-        $query ="UPDATE " . MyPDO::DB_FLAG . "joueur 
+        $query ="UPDATE joueur 
             set
             nom = ?,
             IPs = ?,
@@ -212,12 +212,12 @@ class Joueur {
     }
 
     public function aBonus(string $bonus): bool {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND bonus=? AND " . Corruption::sqlSans(Corruption::INTIMIDATION) . " LIMIT 1";
+        $query = "SELECT id FROM planete WHERE gouverneur=? AND bonus=? AND " . Corruption::sqlSans(Corruption::INTIMIDATION) . " LIMIT 1";
         return !empty($this->bdd->query($query,$this->id,$bonus));
     }
 
     public function payer(int $montant): bool {
-        $query = "UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=credits-? WHERE id=? AND credits>=?";
+        $query = "UPDATE joueur SET credits=credits-? WHERE id=? AND credits>=?";
         $this->bdd->query($query,$montant,$this->id,$montant);
         if($this->bdd->lastRowCount !== 1){
             return false;
@@ -227,14 +227,14 @@ class Joueur {
     }
 
     public function crediter(int $montant): void {
-        $query = "UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=credits+? WHERE id=?";
+        $query = "UPDATE joueur SET credits=credits+? WHERE id=?";
         $this->bdd->query($query,$montant,$this->id);
         $this->credits += $montant;
     }
 
     public function updateCredits(): void {
         if($this->credits_maj === null){
-            $query = "UPDATE " . MyPDO::DB_FLAG . "joueur SET credits_maj=? WHERE id=? AND credits_maj IS NULL";
+            $query = "UPDATE joueur SET credits_maj=? WHERE id=? AND credits_maj IS NULL";
             $maintenant = Tools::now();
             $this->bdd->query($query,$maintenant,$this->id);
             $this->credits_maj = $maintenant;
@@ -249,7 +249,7 @@ class Joueur {
         $gain = intdiv($total, self::MINUTES_PAR_HEURE);
         $reste = $total - $gain * self::MINUTES_PAR_HEURE;
         $nouvelleMaj = Tools::formatDate($depuis + $minutes * self::SECONDES_PAR_MINUTE);
-        $query = "UPDATE " . MyPDO::DB_FLAG . "joueur SET credits=GREATEST(credits+?,0), credits_reste=?, credits_maj=? WHERE id=? AND credits_maj=?";
+        $query = "UPDATE joueur SET credits=GREATEST(credits+?,0), credits_reste=?, credits_maj=? WHERE id=? AND credits_maj=?";
         $this->bdd->query($query,$gain,$reste,$nouvelleMaj,$this->id,$this->credits_maj);
         if($this->bdd->lastRowCount === 1){
             $this->credits = max($this->credits + $gain, 0);
@@ -300,7 +300,7 @@ class Joueur {
     }
 
     public function giveMainPerso(): Perso {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "perso WHERE nom=? AND id_joueur=?";
+        $query = "SELECT id FROM perso WHERE nom=? AND id_joueur=?";
         $ret = $this->bdd->query($query,          
                 $this->nom,
                 $this->id

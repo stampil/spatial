@@ -1,8 +1,8 @@
 <?php
 
-$nom = giveInputString($_POST, 'nom');
-$mdp = giveInputString($_POST, 'mdp');
-$id_camp = (int) giveInputString($_POST, 'camp');
+$nom = Page::texteRecu('nom');
+$mdp = Page::texteRecu('mdp');
+$id_camp = Page::entierRecu('camp');
 
 $erreur = '';
 if($nom === '' || $mdp === ''){

@@ -77,8 +77,7 @@ class Tuto {
     const CLE_VOLER = 'voler';
     const CLE_CAPTURER = 'capturer';
     const REFUS = 'Suivez d\'abord la flèche.';
-    const PARAMETRES_DE_FICHE = array('affichePlanete' => 'id_planete', 'affichePerso' => 'id');
-    const PAGES_D_ACTION = array('acheterPalier', 'annulerProduction', 'assassiner', 'capturer', 'assassinerGouverneur', 'acheterEquipement', 'combattre', 'corrompre', 'creerFlotte', 'guerir', 'deplacer', 'embarquer', 'embarquerPerso', 'envoyerCredits', 'escarmoucher', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'gererStation', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'rechercher', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier', 'voler');
+    const PARAMETRES_DE_FICHE = array(Page::PLANETE => 'id_planete', Page::PERSO => 'id');
     const ATTENTE = 'Patientez';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const SANS_PLANETE = 'Plus de planète : reprenez-en une.';
@@ -132,7 +131,7 @@ class Tuto {
     }
 
     private static function passerALEtapeSuivante(Joueur $joueur): void {
-        $query = "UPDATE " . MyPDO::DB_FLAG . "joueur SET etape_tuto=etape_tuto+1 WHERE id=? AND etape_tuto=?";
+        $query = "UPDATE joueur SET etape_tuto=etape_tuto+1 WHERE id=? AND etape_tuto=?";
         MyPDO::getInstance()->query($query,$joueur->id,$joueur->etape_tuto);
         if(MyPDO::getInstance()->lastRowCount === 1){
             self::entrerDansEtape($joueur, $joueur->etape_tuto + 1);
@@ -149,7 +148,7 @@ class Tuto {
         if(count($route) === 0){
             return $icones;
         }
-        $attributs = $icones.(isset(MENU_PLAYER[$route[0]['page']]) ? ' data-tuto-menu="'.$route[0]['page'].'"' : '');
+        $attributs = $icones.(isset(Page::MENU_JOUEUR[$route[0]['page']]) ? ' data-tuto-menu="'.$route[0]['page'].'"' : '');
         foreach(array_reverse($route) as $niveau){
             if($niveau['page'] === $page && self::surLaBonneFiche($niveau)){
                 // Standing where the tutorial waits leaves nothing to point at, not even the menu.
@@ -165,7 +164,7 @@ class Tuto {
 
     private static function surLaBonneFiche(array $niveau): bool {
         // Without an order in hand, a click on the map opens a planet instead of sending ships there.
-        if($niveau['page'] === 'carte' && $niveau['cle'] !== null){
+        if($niveau['page'] === Page::CARTE && $niveau['cle'] !== null){
             return isset($_GET['ordre']);
         }
         if($niveau['fiche'] === null){
@@ -176,7 +175,7 @@ class Tuto {
     }
 
     public static function refusAction(Joueur $joueur, string $page): ?string {
-        if(!$joueur->enTuto() || !in_array($page, self::PAGES_D_ACTION, true)){
+        if(!$joueur->enTuto() || !in_array($page, Page::ACTIONS, true)){
             return null;
         }
         $autorisees = self::clesAutorisees($joueur);
@@ -221,71 +220,71 @@ class Tuto {
     private static function actionDemandee(string $page): array {
         $exigences = array();
         $nombre = null;
-        $action = giveInputString($_POST, 'action');
+        $action = Page::texteRecu('action');
         switch($page){
-            case 'gererBatiment':
-                if(giveInputString($_POST, 'operation') === Planete::OPERATION_CONSTRUIRE){
-                    $exigences[] = array(self::CLE_CONSTRUIRE.giveInputString($_POST, 'batiment'));
-                    $nombre = (int) giveInputString($_POST, 'nombre');
+            case Page::GERER_BATIMENT:
+                if(Page::texteRecu('operation') === Planete::OPERATION_CONSTRUIRE){
+                    $exigences[] = array(self::CLE_CONSTRUIRE.Page::texteRecu('batiment'));
+                    $nombre = Page::entierRecu('nombre');
                 }
                 break;
-            case 'produire':
-                $exigences[] = array(self::CLE_PRODUIRE.giveInputString($_POST, 'type'));
-                $nombre = (int) giveInputString($_POST, 'nombre');
+            case Page::PRODUIRE:
+                $exigences[] = array(self::CLE_PRODUIRE.Page::texteRecu('type'));
+                $nombre = Page::entierRecu('nombre');
                 break;
-            case 'recruter':
-                $exigences[] = array(self::CLE_RECRUTER.giveInputString($_POST, 'role'));
+            case Page::RECRUTER:
+                $exigences[] = array(self::CLE_RECRUTER.Page::texteRecu('role'));
                 break;
-            case 'deplacer':
+            case Page::DEPLACER:
                 $exigences = self::exigencesDuVoyage();
                 break;
-            case 'embarquer':
+            case Page::EMBARQUER:
                 $hotes = is_array($_POST['vaisseaux'] ?? null) ? $_POST['vaisseaux'] : array($_POST['vaisseau'] ?? 0);
                 $exigences[] = array(self::CLE_EMBARQUER_VALIDER.self::typeDuVaisseau((int) reset($hotes)));
                 break;
-            case 'embarquerPerso':
+            case Page::EMBARQUER_PERSO:
                 if($action === Perso::ACTION_MONTER_A_BORD){
-                    $exigences[] = array(self::CLE_MONTER.self::typeDuVaisseau((int) giveInputString($_POST, 'vaisseau')));
+                    $exigences[] = array(self::CLE_MONTER.self::typeDuVaisseau(Page::entierRecu('vaisseau')));
                     break;
                 }
                 $exigences[] = array($action);
                 break;
-            case 'gererFlotte':
+            case Page::GERER_FLOTTE:
                 $exigences[] = array($action);
                 break;
-            case 'recomposerFlotte':
-                $exigences[] = array(self::CLE_VALIDER_FLOTTE.(int) giveInputString($_POST, 'flotte'));
+            case Page::RECOMPOSER_FLOTTE:
+                $exigences[] = array(self::CLE_VALIDER_FLOTTE.Page::entierRecu('flotte'));
                 break;
-            case 'faireDiplomatie':
+            case Page::FAIRE_DIPLOMATIE:
                 if((int) $action === Perso::ACTION_CONQUETE){
                     $exigences[] = array(self::CLE_NEGOCIER);
                 }
                 break;
-            case 'combattre':
+            case Page::COMBATTRE:
                 $exigences[] = array($action === Combat::ACTION_DEBARQUER ? self::CLE_DEBARQUEMENT : $action);
                 break;
-            case 'creerFlotte':
+            case Page::CREER_FLOTTE:
                 $exigences[] = array(self::CLE_ENREGISTRER_FLOTTE);
                 break;
-            case 'renommerPlanete':
+            case Page::RENOMMER_PLANETE:
                 $exigences[] = array(self::CLE_RENOMMER_VALIDER);
                 break;
-            case 'reparer':
+            case Page::REPARER:
                 $exigences[] = array(self::CLE_REPARER);
                 break;
-            case 'saboter':
+            case Page::SABOTER:
                 $exigences[] = array(self::CLE_SABOTER);
                 break;
-            case 'assassinerGouverneur':
+            case Page::ASSASSINER_GOUVERNEUR:
                 $exigences[] = array(self::CLE_ASSASSIN);
                 break;
-            case 'acheterPalier':
+            case Page::ACHETER_PALIER:
                 $exigences[] = array(self::CLE_ACHETER_PALIER);
                 break;
-            case 'voler':
+            case Page::VOLER:
                 $exigences[] = array(self::CLE_VOLER);
                 break;
-            case 'capturer':
+            case Page::CAPTURER:
                 $exigences[] = array(self::CLE_CAPTURER);
                 break;
         }
@@ -293,14 +292,14 @@ class Tuto {
     }
 
     private static function exigencesDuVoyage(): array {
-        if(giveInputString($_POST, 'destination') === Vaisseau::DESTINATION_EXPLORATION){
+        if(Page::texteRecu('destination') === Vaisseau::DESTINATION_EXPLORATION){
             return array(array(self::CLE_CHERCHER));
         }
-        $exigences = array(array(self::CLE_PLANETE.(int) giveInputString($_POST, 'destination')));
+        $exigences = array(array(self::CLE_PLANETE.Page::entierRecu('destination')));
         if(is_array($_POST['flotte'] ?? null) && count($_POST['flotte']) > 0){
             $exigences[] = array(self::CLE_VOYAGER_FLOTTE);
         }
-        $vaisseau = (int) giveInputString($_POST, 'vaisseau');
+        $vaisseau = Page::entierRecu('vaisseau');
         if($vaisseau > 0){
             $exigences[] = array(self::CLE_VOYAGER_VAISSEAU.$vaisseau, self::CLE_VOYAGER.self::typeDuVaisseau($vaisseau));
         }
@@ -313,7 +312,7 @@ class Tuto {
     }
 
     private static function typeDuVaisseau(int $vaisseauId): string {
-        $lignes = MyPDO::getInstance()->query("SELECT type FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=?",$vaisseauId);
+        $lignes = MyPDO::getInstance()->query("SELECT type FROM vaisseau WHERE id=?",$vaisseauId);
         return count($lignes) === 0 ? '' : $lignes[0]->type;
     }
 
@@ -321,7 +320,7 @@ class Tuto {
         if(!$joueur->enTuto()){
             return;
         }
-        $query = "SELECT COALESCE(SUM(cout), 0) AS total FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND id_vaisseau IS NULL";
+        $query = "SELECT COALESCE(SUM(cout), 0) AS total FROM production WHERE id_joueur=? AND id_vaisseau IS NULL";
         $besoin = (int) MyPDO::getInstance()->query($query,$joueur->id)[0]->total + self::coutDeLEtape($joueur);
         if($joueur->credits < $besoin){
             $joueur->crediter($besoin - $joueur->credits);
@@ -367,7 +366,7 @@ class Tuto {
     }
 
     private static function routeVersPlanete(Planete $mere, string $cle, string $consigne, ?int $requis = null): array {
-        return array(self::niveau('listePlanete', self::CLE_PLANETE.$mere->id), self::niveau('affichePlanete', $cle, $consigne, $requis, $mere->id));
+        return array(self::niveau(Page::COLONIES, self::CLE_PLANETE.$mere->id), self::niveau(Page::PLANETE, $cle, $consigne, $requis, $mere->id));
     }
 
     private static function consigneConstruire(string $batiment): string {
@@ -396,7 +395,7 @@ class Tuto {
     }
 
     private static function explorationEnCours(Joueur $joueur): bool {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND exploration=1 AND arrivee IS NOT NULL";
+        $query = "SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND exploration=1 AND arrivee IS NOT NULL";
         return (int) MyPDO::getInstance()->query($query,$joueur->id)[0]->nombre > 0;
     }
 
@@ -406,11 +405,11 @@ class Tuto {
 
     // While ships travel, the countdown waits on the map, where their move is drawn.
     private static function routeDuVoyage(): array {
-        return array(self::niveau('carte', null));
+        return array(self::niveau(Page::CARTE, null));
     }
 
     private static function trajetEnCoursVers(Joueur $joueur, Planete $destination): bool {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_destination=? AND exploration=0 AND arrivee IS NOT NULL";
+        $query = "SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND id_destination=? AND exploration=0 AND arrivee IS NOT NULL";
         return (int) MyPDO::getInstance()->query($query,$joueur->id,$destination->id)[0]->nombre > 0;
     }
 
@@ -447,19 +446,19 @@ class Tuto {
     }
 
     private static function nombreDeVaisseaux(Joueur $joueur, string $type, bool $embarques): int {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND type=? AND id_hote IS " . ($embarques ? 'NOT ' : '') . "NULL";
+        $query = "SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND type=? AND id_hote IS " . ($embarques ? 'NOT ' : '') . "NULL";
         return (int) MyPDO::getInstance()->query($query,$joueur->id,$type)[0]->nombre;
     }
 
     private static function route(Joueur $joueur, string $page): array {
         if($joueur->etape_tuto === 0){
-            return array(self::niveau('listePerso', null, 'Ouvrir vos persos'));
+            return array(self::niveau(Page::PERSOS, null, 'Ouvrir vos persos'));
         }
         if($joueur->etape_tuto === self::ETAPE_DIPLOMATIE){
             if($joueur->giveMainPerso()->action_diplomatie !== null){
                 return array();
             }
-            return array(self::niveau('listePerso', 'perso', 'Ouvrir la fiche de votre perso'), self::niveau('affichePerso', self::CLE_NEGOCIER, 'Lancer la diplomatie'));
+            return array(self::niveau(Page::PERSOS, 'perso', 'Ouvrir la fiche de votre perso'), self::niveau(Page::PERSO, self::CLE_NEGOCIER, 'Lancer la diplomatie'));
         }
         $idPlanete = Planete::premiereGouvernee($joueur->id);
         if($idPlanete === null){
@@ -475,18 +474,18 @@ class Tuto {
                 if(self::explorationEnCours($joueur)){
                     return self::explicationEnAttente($joueur) ? array(self::niveau($page, self::CLE_EN_ROUTE)) : array();
                 }
-                return array(self::niveau('listeVaisseau', self::CLE_CHERCHER, 'Chercher un système voisin'));
+                return array(self::niveau(Page::FLOTTES, self::CLE_CHERCHER, 'Chercher un système voisin'));
             case self::ETAPE_PREPARATION:
                 $action = self::actionDePreparation($joueur, $mere);
                 return $action === null ? array() : self::routeVersPlanete($mere, $action['cle'], $action['consigne'], $action['requis']);
             case self::ETAPE_FLOTTE:
-                return array(self::niveau('listeVaisseau', self::CLE_ENREGISTRER_FLOTTE.' flotte-case creer-flotte', 'Créer une flotte avec la frégate et la barge'));
+                return array(self::niveau(Page::FLOTTES, self::CLE_ENREGISTRER_FLOTTE.' flotte-case creer-flotte', 'Créer une flotte avec la frégate et la barge'));
             case self::ETAPE_ENVOI:
                 if(self::trajetVersLaCibleEnCours($joueur)){
                     return self::routeDuVoyage();
                 }
                 $action = self::actionDEnvoi($joueur);
-                return self::routeVersLaCarte(array(self::niveau('listeVaisseau', $action['cle'], $action['consigne'], $action['requis'])), $action['cle'] === self::CLE_VOYAGER_FLOTTE ? self::planeteCible($joueur) : null);
+                return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, $action['cle'], $action['consigne'], $action['requis'])), $action['cle'] === self::CLE_VOYAGER_FLOTTE ? self::planeteCible($joueur) : null);
             case self::ETAPE_ASSAUT:
                 $cible = self::planeteCible($joueur);
                 return self::routeDeDebarquement($cible);
@@ -495,17 +494,17 @@ class Tuto {
                 if(self::trajetEnCoursVers($joueur, $deux)){
                     return self::routeDuVoyage();
                 }
-                return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER.Vaisseau::RECONNAISSANCE, 'Reconnaître '.$deux->nom)), $deux);
+                return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::CLE_VOYAGER.Vaisseau::RECONNAISSANCE, 'Reconnaître '.$deux->nom)), $deux);
             case self::ETAPE_ORBITE:
                 $chasseursEmbarques = self::nombreDeVaisseaux($joueur, Vaisseau::CHASSEUR, true) > 0;
                 if($chasseursEmbarques){
-                    return array(self::niveau('listeVaisseau', self::cleChargement('fregate', Vaisseau::CHASSEUR), 'Passer les chasseurs de la frégate à 0', 0));
+                    return array(self::niveau(Page::FLOTTES, self::cleChargement('fregate', Vaisseau::CHASSEUR), 'Passer les chasseurs de la frégate à 0', 0));
                 }
                 $deux = self::planeteDeux($joueur);
                 if(self::trajetEnCoursVers($joueur, $deux)){
                     return self::routeDuVoyage();
                 }
-                return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::CHASSEUR), 'Envoyer les chasseurs sur '.$deux->nom)), $deux);
+                return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::cleVoyager(Vaisseau::CHASSEUR), 'Envoyer les chasseurs sur '.$deux->nom)), $deux);
             case self::ETAPE_BOMBARDEMENT:
                 return self::routeDeBombardement($joueur, $mere);
             case self::ETAPE_REPARATION:
@@ -541,7 +540,7 @@ class Tuto {
     }
 
     private static function routeDeDebarquement(Planete $cible): array {
-        return array(self::niveau('listeVaisseau', self::CLE_DEBARQUEMENT, Combat::LIBELLE_DEBARQUER.' sur '.$cible->nom));
+        return array(self::niveau(Page::FLOTTES, self::CLE_DEBARQUEMENT, Combat::LIBELLE_DEBARQUER.' sur '.$cible->nom));
     }
 
     // The galaxy button comes last: the arrow falls back on it only when the player opened another system.
@@ -551,7 +550,7 @@ class Tuto {
 
     private static function routeVersLaCarte(array $route, ?Planete $cible): array {
         if($cible !== null){
-            array_push($route, self::niveau('carte', self::clesDeCarte($cible)));
+            array_push($route, self::niveau(Page::CARTE, self::clesDeCarte($cible)));
         }
         return $route;
     }
@@ -589,36 +588,36 @@ class Tuto {
 
     // The countdown waits on the planet, where its bar fills.
     private static function routeDAttente(Planete $mere): array {
-        return array(self::niveau('listePlanete', self::CLE_PLANETE.$mere->id), self::niveau('affichePlanete', null, null, null, $mere->id));
+        return array(self::niveau(Page::COLONIES, self::CLE_PLANETE.$mere->id), self::niveau(Page::PLANETE, null, null, null, $mere->id));
     }
 
     private static function routeDEspion(Joueur $joueur, Planete $mere, string $role, string $cleAction, string $consigneAction): array {
         if(!self::possedePerso($joueur, $role)){
             return self::routeDeRecrutement($joueur, $mere, $role);
         }
-        $espion = MyPDO::getInstance()->query("SELECT id, embarque, arrivee, sur_planete, action_diplomatie FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL ORDER BY id LIMIT 1",$joueur->id,$role)[0] ?? null;
-        $versLaFiche = array(self::niveau('listePerso', self::CLE_PERSO.$role));
+        $espion = MyPDO::getInstance()->query("SELECT id, embarque, arrivee, sur_planete, action_diplomatie FROM perso WHERE id_joueur=? AND role=? AND fin_mort IS NULL ORDER BY id LIMIT 1",$joueur->id,$role)[0] ?? null;
+        $versLaFiche = array(self::niveau(Page::PERSOS, self::CLE_PERSO.$role));
         if($espion === null){
             return $versLaFiche;
         }
         $deux = self::planeteDeux($joueur);
         if((int) $espion->embarque === 1){
-            return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::TRANSPORT_PERSO), 'Envoyer le transport sur '.$deux->nom)), $deux);
+            return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::cleVoyager(Vaisseau::TRANSPORT_PERSO), 'Envoyer le transport sur '.$deux->nom)), $deux);
         }
         if($espion->arrivee !== null){
             return array();
         }
         // A mission under way waits on the specialist's sheet, where its story scrolls.
         if($espion->action_diplomatie !== null){
-            return array_merge($versLaFiche, array(self::niveau('affichePerso', null, null, null, (int) $espion->id)));
+            return array_merge($versLaFiche, array(self::niveau(Page::PERSO, null, null, null, (int) $espion->id)));
         }
         if($deux !== null && (int) $espion->sur_planete === $deux->id){
-            return array_merge($versLaFiche, array(self::niveau('affichePerso', $cleAction, $consigneAction, null, (int) $espion->id)));
+            return array_merge($versLaFiche, array(self::niveau(Page::PERSO, $cleAction, $consigneAction, null, (int) $espion->id)));
         }
         if((Vaisseau::stockLibre((int) $espion->sur_planete, $joueur->id)[Vaisseau::TRANSPORT_PERSO] ?? 0) < 1){
             return self::routeDeProduction($mere, Vaisseau::TRANSPORT_PERSO);
         }
-        return array_merge($versLaFiche, array(self::niveau('affichePerso', self::CLE_EMBARQUER_PERSO, 'Embarquer le '.mb_strtolower(Perso::ROLES[$role]['nom']), null, (int) $espion->id)));
+        return array_merge($versLaFiche, array(self::niveau(Page::PERSO, self::CLE_EMBARQUER_PERSO, 'Embarquer le '.mb_strtolower(Perso::ROLES[$role]['nom']), null, (int) $espion->id)));
     }
 
     private static function routeDeCapture(Joueur $joueur, Planete $mere): array {
@@ -628,16 +627,16 @@ class Tuto {
         if(!self::possedePerso($joueur, Perso::ROLE_CHASSEUR)){
             return self::routeDeRecrutement($joueur, $mere, Perso::ROLE_CHASSEUR);
         }
-        $chasseur = MyPDO::getInstance()->query("SELECT id, action_diplomatie FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=? AND sur_planete=? AND fin_mort IS NULL AND arrivee IS NULL AND embarque=0 ORDER BY id LIMIT 1",$joueur->id,Perso::ROLE_CHASSEUR,$joueur->tuto_agent)[0] ?? null;
+        $chasseur = MyPDO::getInstance()->query("SELECT id, action_diplomatie FROM perso WHERE id_joueur=? AND role=? AND sur_planete=? AND fin_mort IS NULL AND arrivee IS NULL AND embarque=0 ORDER BY id LIMIT 1",$joueur->id,Perso::ROLE_CHASSEUR,$joueur->tuto_agent)[0] ?? null;
         if($chasseur === null){
             return array();
         }
-        $versLaFiche = array(self::niveau('listePerso', self::CLE_PERSO.Perso::ROLE_CHASSEUR));
+        $versLaFiche = array(self::niveau(Page::PERSOS, self::CLE_PERSO.Perso::ROLE_CHASSEUR));
         // The hunt under way waits on the hunter's sheet, where its story scrolls.
         if($chasseur->action_diplomatie !== null){
-            return array_merge($versLaFiche, array(self::niveau('affichePerso', null, null, null, (int) $chasseur->id)));
+            return array_merge($versLaFiche, array(self::niveau(Page::PERSO, null, null, null, (int) $chasseur->id)));
         }
-        return array_merge($versLaFiche, array(self::niveau('affichePerso', self::CLE_CAPTURER, 'Capturer l\'infiltrateur ennemi', null, (int) $chasseur->id)));
+        return array_merge($versLaFiche, array(self::niveau(Page::PERSO, self::CLE_CAPTURER, 'Capturer l\'infiltrateur ennemi', null, (int) $chasseur->id)));
     }
 
     public static function volScripte(Joueur $joueur, Planete $planete): bool {
@@ -666,7 +665,7 @@ class Tuto {
             if($bombardementPret){
                 return self::routeVersLeBombardement('Bombarder le canon de '.$deux->nom);
             }
-            return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_FLOTTE, 'Envoyer la flotte sur '.$deux->nom)), $deux);
+            return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::CLE_VOYAGER_FLOTTE, 'Envoyer la flotte sur '.$deux->nom)), $deux);
         }
         if(self::nombreDeVaisseaux($joueur, Vaisseau::BOMBARDIER, false) < 1){
             return self::routeDeProduction($mere, Vaisseau::BOMBARDIER);
@@ -674,11 +673,11 @@ class Tuto {
         if($bombardementPret){
             return self::routeVersLeBombardement('Bombarder le bouclier de '.$deux->nom);
         }
-        return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::BOMBARDIER), 'Envoyer le Bombardier sur '.$deux->nom)), $deux);
+        return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::cleVoyager(Vaisseau::BOMBARDIER), 'Envoyer le Bombardier sur '.$deux->nom)), $deux);
     }
 
     private static function routeVersLeBombardement(string $consigne): array {
-        return array(self::niveau('listeVaisseau', Combat::ACTION_BOMBARDER, $consigne));
+        return array(self::niveau(Page::FLOTTES, Combat::ACTION_BOMBARDER, $consigne));
     }
 
     private static function flotteDuTuto(Joueur $joueur): ?Flotte {
@@ -692,13 +691,13 @@ class Tuto {
             return array();
         }
         if($flotte->planeteAuRepos() !== $mere->id){
-            return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_FLOTTE, 'Ramener la flotte sur '.$mere->nom)), $mere);
+            return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::CLE_VOYAGER_FLOTTE, 'Ramener la flotte sur '.$mere->nom)), $mere);
         }
         if(count(Vaisseau::reparables($joueur, $mere)) > 0){
-            return array(self::niveau('listeVaisseau', self::CLE_REPARER, 'Réparer la flotte sur '.$mere->nom));
+            return array(self::niveau(Page::FLOTTES, self::CLE_REPARER, 'Réparer la flotte sur '.$mere->nom));
         }
         if(count(Vaisseau::besoinsRenflouement($joueur, $flotte)) > 0){
-            return array(self::niveau('listeVaisseau', self::CLE_RENFLOUER, 'Renflouer la flotte'));
+            return array(self::niveau(Page::FLOTTES, self::CLE_RENFLOUER, 'Renflouer la flotte'));
         }
         return array();
     }
@@ -713,7 +712,7 @@ class Tuto {
                 return false;
             }
         }
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "production p JOIN " . MyPDO::DB_FLAG . "vaisseau v ON v.id=p.id_hote WHERE v.id_flotte=?";
+        $query = "SELECT COUNT(*) AS nombre FROM production p JOIN vaisseau v ON v.id=p.id_hote WHERE v.id_flotte=?";
         if((int) MyPDO::getInstance()->query($query,$flotte->id)[0]->nombre > 0){
             return false;
         }
@@ -746,7 +745,7 @@ class Tuto {
         $heros = self::herosAEmbarquer($joueur);
         if($heros !== null){
             $bonus = Perso::bonusDeHeros((int) $heros->FO, Combat::HEROS_BONUS_PAR_ETOILE_POURCENT) + Heros::bonusDeFlotte(array(Heros::fiche($heros->heros, (int) $heros->FO)));
-            return array(self::niveau('listePerso', self::CLE_PERSO.Perso::ROLE_HEROS), self::niveau('affichePerso', self::CLE_MONTER.Vaisseau::RESTRICTOR, 'Embarquer '.$heros->nom.' dans le Restrictor : +'.$bonus.ESPACE_INSECABLE.'% de puissance au combat', null, (int) $heros->id));
+            return array(self::niveau(Page::PERSOS, self::CLE_PERSO.Perso::ROLE_HEROS), self::niveau(Page::PERSO, self::CLE_MONTER.Vaisseau::RESTRICTOR, 'Embarquer '.$heros->nom.' dans le Restrictor : +'.$bonus.ESPACE_INSECABLE.'% de puissance au combat', null, (int) $heros->id));
         }
         $deux = self::planeteDeux($joueur);
         $trois = self::planeteTrois($joueur);
@@ -754,24 +753,24 @@ class Tuto {
             return self::routeDuVoyage();
         }
         if(!self::restrictorSur($joueur, $deux)){
-            return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$deux->nom)), $deux);
+            return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$deux->nom)), $deux);
         }
         $capacite = Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_CHASSEURS];
         $chasseurs = $capacite - self::embarquesSur($joueur, Vaisseau::CHASSEUR, Vaisseau::RESTRICTOR);
         if($chasseurs > 0){
-            return array(self::niveau('listeVaisseau', self::cleChargement(Vaisseau::RESTRICTOR, Vaisseau::CHASSEUR), self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs), $capacite));
+            return array(self::niveau(Page::FLOTTES, self::cleChargement(Vaisseau::RESTRICTOR, Vaisseau::CHASSEUR), self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs), $capacite));
         }
-        return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$trois->nom)), $trois);
+        return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$trois->nom)), $trois);
     }
 
     // Only a free hero in orbit with a resting Restrictor boards, and only while no hero is aboard one yet.
     private static function herosAEmbarquer(Joueur $joueur): ?object {
         $db = MyPDO::getInstance();
-        $aBord = $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "vaisseau v ON v.id=p.id_vaisseau WHERE p.id_joueur=? AND p.role=? AND v.type=?",$joueur->id,Perso::ROLE_HEROS,Vaisseau::RESTRICTOR)[0]->nombre;
+        $aBord = $db->query("SELECT COUNT(*) AS nombre FROM perso p JOIN vaisseau v ON v.id=p.id_vaisseau WHERE p.id_joueur=? AND p.role=? AND v.type=?",$joueur->id,Perso::ROLE_HEROS,Vaisseau::RESTRICTOR)[0]->nombre;
         if((int) $aBord > 0){
             return null;
         }
-        $query = "SELECT p.id, p.nom, p.FO, p.heros FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "vaisseau v ON v.id_planete=p.sur_planete AND v.id_joueur=p.id_joueur WHERE p.id_joueur=? AND p.role=? AND p.embarque=0 AND p.arrivee IS NULL AND p.action_diplomatie IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND v.type=? AND v.arrivee IS NULL ORDER BY p.id LIMIT 1";
+        $query = "SELECT p.id, p.nom, p.FO, p.heros FROM perso p JOIN vaisseau v ON v.id_planete=p.sur_planete AND v.id_joueur=p.id_joueur WHERE p.id_joueur=? AND p.role=? AND p.embarque=0 AND p.arrivee IS NULL AND p.action_diplomatie IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND v.type=? AND v.arrivee IS NULL ORDER BY p.id LIMIT 1";
         return $db->query($query,$joueur->id,Perso::ROLE_HEROS,Tools::now(),Vaisseau::RESTRICTOR)[0] ?? null;
     }
 
@@ -808,18 +807,18 @@ class Tuto {
 
     private static function vider(Joueur $joueur, array $planetes): void {
         foreach($planetes as $planete){
-            $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, " . Batiment::sqlRases() . ", bouclier=0, canon=0, troupes=0, defense_maj=? WHERE id=?";
+            $query = "UPDATE planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, " . Batiment::sqlRases() . ", bouclier=0, canon=0, troupes=0, defense_maj=? WHERE id=?";
             MyPDO::getInstance()->query($query,Camp::PIRATES,Tools::now(),$planete->id);
         }
     }
 
     private static function bargeSur(Joueur $joueur, Planete $planete): ?object {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND type=? AND id_planete=? AND arrivee IS NULL AND id_flotte IS NULL ORDER BY id LIMIT 1";
+        $query = "SELECT id FROM vaisseau WHERE id_joueur=? AND type=? AND id_planete=? AND arrivee IS NULL AND id_flotte IS NULL ORDER BY id LIMIT 1";
         return MyPDO::getInstance()->query($query,$joueur->id,Vaisseau::BARGE,$planete->id)[0] ?? null;
     }
 
     private static function barges(Joueur $joueur): array {
-        $query = "SELECT b.id, b.type, b.id_planete, b.id_flotte, b.arrivee, (SELECT COUNT(*) FROM " . MyPDO::DB_FLAG . "vaisseau t WHERE t.id_hote=b.id AND t.type=?) AS troupes FROM " . MyPDO::DB_FLAG . "vaisseau b WHERE b.id_joueur=? AND b.type=? ORDER BY b.id";
+        $query = "SELECT b.id, b.type, b.id_planete, b.id_flotte, b.arrivee, (SELECT COUNT(*) FROM vaisseau t WHERE t.id_hote=b.id AND t.type=?) AS troupes FROM vaisseau b WHERE b.id_joueur=? AND b.type=? ORDER BY b.id";
         return MyPDO::getInstance()->query($query,Vaisseau::TROUPE,$joueur->id,Vaisseau::BARGE);
     }
 
@@ -837,7 +836,7 @@ class Tuto {
     }
 
     private static function porteurDeTroupes(Joueur $joueur, Planete $planete): ?object {
-        $query = "SELECT h.id, h.nom, h.type FROM " . MyPDO::DB_FLAG . "vaisseau h WHERE h.id_joueur=? AND h.id_planete=? AND h.arrivee IS NULL AND h.type<>? AND EXISTS (SELECT 1 FROM " . MyPDO::DB_FLAG . "vaisseau e WHERE e.id_hote=h.id AND e.type=?) ORDER BY h.id LIMIT 1";
+        $query = "SELECT h.id, h.nom, h.type FROM vaisseau h WHERE h.id_joueur=? AND h.id_planete=? AND h.arrivee IS NULL AND h.type<>? AND EXISTS (SELECT 1 FROM vaisseau e WHERE e.id_hote=h.id AND e.type=?) ORDER BY h.id LIMIT 1";
         return MyPDO::getInstance()->query($query,$joueur->id,$planete->id,Vaisseau::BARGE,Vaisseau::TROUPE)[0] ?? null;
     }
 
@@ -867,23 +866,23 @@ class Tuto {
         }
         $barge = self::bargeAPrendre($auRepos, $depart);
         if($barge->id_flotte !== null){
-            return array(self::niveau('listeVaisseau', self::CLE_CASE_VAISSEAU.$barge->id.' '.self::CLE_VALIDER_FLOTTE.$barge->id_flotte.' '.self::CLE_MODIFIER_FLOTTE.$barge->id_flotte, 'Sortir la barge de la flotte'));
+            return array(self::niveau(Page::FLOTTES, self::CLE_CASE_VAISSEAU.$barge->id.' '.self::CLE_VALIDER_FLOTTE.$barge->id_flotte.' '.self::CLE_MODIFIER_FLOTTE.$barge->id_flotte, 'Sortir la barge de la flotte'));
         }
         if((int) $barge->troupes > 0){
-            return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_VAISSEAU.$barge->id, 'Envoyer la barge sur '.$cible->nom)), $cible);
+            return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::CLE_VOYAGER_VAISSEAU.$barge->id, 'Envoyer la barge sur '.$cible->nom)), $cible);
         }
         $planete = new Planete((int) $barge->id_planete);
         if((Vaisseau::stockLibre($planete->id, $joueur->id)[Vaisseau::TROUPE] ?? 0) > 0){
-            return array(self::niveau('listeVaisseau', self::cleChargementVaisseau($barge, Vaisseau::TROUPE), self::consigneEmbarquer(Vaisseau::TROUPE, 1), 1));
+            return array(self::niveau(Page::FLOTTES, self::cleChargementVaisseau($barge, Vaisseau::TROUPE), self::consigneEmbarquer(Vaisseau::TROUPE, 1), 1));
         }
         $porteur = self::porteurDeTroupes($joueur, $planete);
         if($porteur !== null){
-            return array(self::niveau('listeVaisseau', self::cleChargementVaisseau($porteur, Vaisseau::TROUPE), 'Débarquer les troupes de '.$porteur->nom, 0));
+            return array(self::niveau(Page::FLOTTES, self::cleChargementVaisseau($porteur, Vaisseau::TROUPE), 'Débarquer les troupes de '.$porteur->nom, 0));
         }
         if($planete->id === $mere->id){
             return self::routeDeProduction($mere, Vaisseau::TROUPE);
         }
-        return self::routeVersLaCarte(array(self::niveau('listeVaisseau', self::CLE_VOYAGER_VAISSEAU.$barge->id, 'Ramener la barge sur '.$mere->nom)), $mere);
+        return self::routeVersLaCarte(array(self::niveau(Page::FLOTTES, self::CLE_VOYAGER_VAISSEAU.$barge->id, 'Ramener la barge sur '.$mere->nom)), $mere);
     }
 
     private static function envoyerRenfort(Joueur $joueur): void {
@@ -894,7 +893,7 @@ class Tuto {
         if(Vaisseau::troupesEnBarge($deux->id, $joueur->id) + (Vaisseau::stockLibre($deux->id, $joueur->id)[Vaisseau::TROUPE] ?? 0) > 0){
             return;
         }
-        MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "vaisseau (id_joueur,id_planete,type,creato) VALUES (?,?,?,?)",$joueur->id,$deux->id,Vaisseau::TROUPE,Tools::now());
+        MyPDO::getInstance()->query("INSERT INTO vaisseau (id_joueur,id_planete,type,creato) VALUES (?,?,?,?)",$joueur->id,$deux->id,Vaisseau::TROUPE,Tools::now());
         Tools::addMessage('Tutoriel : un renfort de troupes vous attend sur '.$deux->getNom().'.');
     }
 
@@ -940,7 +939,7 @@ class Tuto {
                     continue;
                 }
                 $joueur->crediter($planete->nombre($batiment) * Batiment::remboursement($batiment));
-                MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET $batiment=0 WHERE id=?",$planete->id);
+                MyPDO::getInstance()->query("UPDATE planete SET $batiment=0 WHERE id=?",$planete->id);
             }
         }
     }
@@ -949,12 +948,12 @@ class Tuto {
         if($planete === null){
             return false;
         }
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND type=? AND id_planete=? AND arrivee IS NULL";
+        $query = "SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND type=? AND id_planete=? AND arrivee IS NULL";
         return (int) MyPDO::getInstance()->query($query,$joueur->id,Vaisseau::RESTRICTOR,$planete->id)[0]->nombre > 0;
     }
 
     private static function embarquesSur(Joueur $joueur, string $type, string $hote): int {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau embarque JOIN " . MyPDO::DB_FLAG . "vaisseau hote ON hote.id=embarque.id_hote WHERE embarque.id_joueur=? AND embarque.type=? AND hote.type=?";
+        $query = "SELECT COUNT(*) AS nombre FROM vaisseau embarque JOIN vaisseau hote ON hote.id=embarque.id_hote WHERE embarque.id_joueur=? AND embarque.type=? AND hote.type=?";
         return (int) MyPDO::getInstance()->query($query,$joueur->id,$type,$hote)[0]->nombre;
     }
 
@@ -965,12 +964,12 @@ class Tuto {
         }
         $presents = (Vaisseau::stockLibre($deux->id, $joueur->id)[Vaisseau::CHASSEUR] ?? 0) + self::embarquesSur($joueur, Vaisseau::CHASSEUR, Vaisseau::RESTRICTOR);
         for($i = $presents; $i < Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_CHASSEURS]; $i++){
-            MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "vaisseau (id_joueur,id_planete,type,creato) VALUES (?,?,?,?)",$joueur->id,$deux->id,Vaisseau::CHASSEUR,Tools::now());
+            MyPDO::getInstance()->query("INSERT INTO vaisseau (id_joueur,id_planete,type,creato) VALUES (?,?,?,?)",$joueur->id,$deux->id,Vaisseau::CHASSEUR,Tools::now());
         }
     }
 
     private static function planeteDeux(Joueur $joueur): ?Planete {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE id_systeme=? AND id<>? ORDER BY id LIMIT 1";
+        $query = "SELECT id FROM planete WHERE id_systeme=? AND id<>? ORDER BY id LIMIT 1";
         $ligne = MyPDO::getInstance()->query($query,$joueur->id_systeme_voisin,self::planeteCible($joueur)->id)[0] ?? null;
         if($ligne === null){
             $idPlanete = Planete::premiereGouvernee($joueur->id);
@@ -981,7 +980,7 @@ class Tuto {
 
     private static function planeteTrois(Joueur $joueur): ?Planete {
         $deux = self::planeteDeux($joueur);
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE id_systeme=? AND id<>? AND id<>? ORDER BY id LIMIT 1";
+        $query = "SELECT id FROM planete WHERE id_systeme=? AND id<>? AND id<>? ORDER BY id LIMIT 1";
         $ligne = MyPDO::getInstance()->query($query,$joueur->id_systeme_voisin,self::planeteCible($joueur)->id,$deux === null ? 0 : $deux->id)[0] ?? null;
         return $ligne === null ? $deux : new Planete($ligne->id);
     }
@@ -991,7 +990,7 @@ class Tuto {
         if($cible === null){
             return;
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=?, flotte_ia=?, " . Batiment::sqlRases(array(Batiment::BOUCLIER_PLANETAIRE)) . ", nb_bouclier_planetaire=1, bouclier=?, canon=?, troupes=?, defense_maj=NULL WHERE id=?";
+        $query = "UPDATE planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=?, flotte_ia=?, " . Batiment::sqlRases(array(Batiment::BOUCLIER_PLANETAIRE)) . ", nb_bouclier_planetaire=1, bouclier=?, canon=?, troupes=?, defense_maj=NULL WHERE id=?";
         MyPDO::getInstance()->query($query,Camp::PIRATES,self::GOUVERNEUR_ETOILES,self::ORBITE_CHASSEURS,Planete::bouclierDeBase($cible->slot) + Planete::BOUCLIER_PAR_STRUCTURE,Planete::canonDeBase($cible->slot),Planete::troupesDeBase($cible->slot),$cible->id);
         Decouverte::ajouter($joueur->id, $cible->id_systeme);
     }
@@ -1001,7 +1000,7 @@ class Tuto {
         if($cible === null){
             return;
         }
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=?, " . Batiment::sqlRases() . ", bouclier=0, canon=0, troupes=0, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",Camp::PIRATES,self::FLOTTE_REDUITE,Tools::now(),$cible->id);
+        MyPDO::getInstance()->query("UPDATE planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=?, " . Batiment::sqlRases() . ", bouclier=0, canon=0, troupes=0, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",Camp::PIRATES,self::FLOTTE_REDUITE,Tools::now(),$cible->id);
         Decouverte::ajouter($joueur->id, $cible->id_systeme);
     }
 
@@ -1017,7 +1016,7 @@ class Tuto {
         elseif($etape === self::ETAPE_CHASSEUR){
             if(in_array($joueur->id_camp, Perso::CAMPS_CHASSEURS, true)){
                 $mere = new Planete(Planete::premiereGouvernee($joueur->id));
-                MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET tuto_agent=? WHERE id=?",$mere->id,$joueur->id);
+                MyPDO::getInstance()->query("UPDATE joueur SET tuto_agent=? WHERE id=?",$mere->id,$joueur->id);
                 $joueur->load($joueur->id);
                 Tools::addMessage(self::ETAPE_REUSSIE);
                 Tools::addMessage('Tutoriel : un infiltrateur ennemi est repéré sur '.$mere->nom.'.');
@@ -1060,8 +1059,8 @@ class Tuto {
             Tools::addMessage('Tutoriel : flotte remise en état.');
         }
         elseif($etape === Joueur::TUTO_END_STEP){
-            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET fin_tuto=? WHERE id=?",Tools::now(),$joueur->id);
-            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET revolte_maj=? WHERE gouverneur=?",Tools::now(),$joueur->id);
+            MyPDO::getInstance()->query("UPDATE joueur SET fin_tuto=? WHERE id=?",Tools::now(),$joueur->id);
+            MyPDO::getInstance()->query("UPDATE planete SET revolte_maj=? WHERE gouverneur=?",Tools::now(),$joueur->id);
             if($joueur->palier > Technologie::PALIER_DEPART){
                 Technologie::fixer($joueur, Technologie::PALIER_DEPART);
                 Tools::addInfo('Sabotage', 'Des saboteurs ont détruit vos plans : retour au palier '.Technologie::PALIER_DEPART.'.', Technologie::ILLUSTRATION_SABOTAGE);
@@ -1077,15 +1076,15 @@ class Tuto {
         $db = MyPDO::getInstance();
         switch($joueur->etape_tuto){
             case self::ETAPE_USINE:
-                $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND " . Batiment::USINE_LEGERE . ">=1";
+                $query = "SELECT COUNT(*) AS nombre FROM planete WHERE gouverneur=? AND " . Batiment::USINE_LEGERE . ">=1";
                 return $db->query($query,$joueur->id)[0]->nombre > 0;
             case self::ETAPE_RECONNAISSANCE:
-                $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND type=?";
+                $query = "SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND type=?";
                 return $db->query($query,$joueur->id,Vaisseau::RECONNAISSANCE)[0]->nombre > 0;
             case self::ETAPE_EXPLORATION:
                 return Decouverte::existe($joueur->id, $joueur->id_systeme_voisin);
             case self::ETAPE_FLOTTE:
-                $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "flotte WHERE id_joueur=?";
+                $query = "SELECT COUNT(*) AS nombre FROM flotte WHERE id_joueur=?";
                 return $db->query($query,$joueur->id)[0]->nombre > 0;
             case self::ETAPE_ANALYSE:
                 return Analyse::derniere($joueur->id, self::planeteDeux($joueur)->id) !== null;
@@ -1111,17 +1110,17 @@ class Tuto {
             case self::ETAPE_CONQUETE:
                 return self::planeteDeux($joueur)->gouverneur === $joueur->id && self::planeteTrois($joueur)->gouverneur === $joueur->id;
             case self::ETAPE_NOMMER:
-                return (int) $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND nom_origine IS NOT NULL",$joueur->id)[0]->nombre > 0;
+                return (int) $db->query("SELECT COUNT(*) AS nombre FROM planete WHERE gouverneur=? AND nom_origine IS NOT NULL",$joueur->id)[0]->nombre > 0;
             case self::ETAPE_FERMES:
                 return self::planeteSansFermes($joueur) === null;
             case self::ETAPE_RESTRICTOR:
-                return (int) $db->query("SELECT tuto_aneantie FROM " . MyPDO::DB_FLAG . "joueur WHERE id=?",$joueur->id)[0]->tuto_aneantie === 1;
+                return (int) $db->query("SELECT tuto_aneantie FROM joueur WHERE id=?",$joueur->id)[0]->tuto_aneantie === 1;
             case self::ETAPE_PREPARATION:
-                $query = "SELECT type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? GROUP BY type";
+                $query = "SELECT type, COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? GROUP BY type";
                 return self::atteint($db->query($query,$joueur->id), self::requis());
             case self::ETAPE_ENVOI:
                 $cible = self::planeteCible($joueur);
-                $query = "SELECT type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL GROUP BY type";
+                $query = "SELECT type, COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL GROUP BY type";
                 return Vaisseau::troupesEnBarge($cible->id, $joueur->id) > 0 && self::atteint($db->query($query,$joueur->id,$cible->id), array(Vaisseau::CHASSEUR => 1));
             case self::ETAPE_ASSAUT:
                 return self::planeteCible($joueur)->gouverneur === $joueur->id;
@@ -1155,8 +1154,8 @@ class Tuto {
             return 0;
         }
         $db = MyPDO::getInstance();
-        $possedes = (int) $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND type=?",$joueur->id,$type)[0]->nombre;
-        $enProduction = (int) $db->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "production WHERE id_joueur=? AND type=? AND id_vaisseau IS NULL AND id_hote IS NULL",$joueur->id,$type)[0]->nombre;
+        $possedes = (int) $db->query("SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND type=?",$joueur->id,$type)[0]->nombre;
+        $enProduction = (int) $db->query("SELECT COUNT(*) AS nombre FROM production WHERE id_joueur=? AND type=? AND id_vaisseau IS NULL AND id_hote IS NULL",$joueur->id,$type)[0]->nombre;
         return max(0, $demandes[$type] - $possedes - $enProduction);
     }
 
@@ -1197,7 +1196,7 @@ class Tuto {
         if(!$joueur->enTuto() || $joueur->etape_tuto !== self::ETAPE_EXPLORATION || $joueur->id_systeme_voisin === null || Decouverte::existe($joueur->id, $joueur->id_systeme_voisin)){
             return false;
         }
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND exploration=1";
+        $query = "SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND exploration=1";
         return (int) MyPDO::getInstance()->query($query,$joueur->id)[0]->nombre === 0;
     }
 
@@ -1231,7 +1230,7 @@ class Tuto {
     }
 
     private static function possedePerso(Joueur $joueur, string $role): bool {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "perso WHERE id_joueur=? AND role=?";
+        $query = "SELECT COUNT(*) AS nombre FROM perso WHERE id_joueur=? AND role=?";
         return MyPDO::getInstance()->query($query,$joueur->id,$role)[0]->nombre > 0;
     }
 
@@ -1253,7 +1252,7 @@ class Tuto {
     }
 
     private static function planeteCible(Joueur $joueur): Planete {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE id_systeme=? ORDER BY id LIMIT 1";
+        $query = "SELECT id FROM planete WHERE id_systeme=? ORDER BY id LIMIT 1";
         return new Planete(MyPDO::getInstance()->query($query,$joueur->id_systeme_voisin)[0]->id);
     }
 
@@ -1294,7 +1293,7 @@ class Tuto {
         $sources = array('production' => 'fin', 'construction' => 'fin', 'commande' => 'fin', 'vaisseau' => 'arrivee', 'perso' => 'fin_diplomatie');
         $requetes = array();
         foreach($sources as $table => $colonne){
-            $requetes[] = "SELECT MIN($colonne) AS fin FROM " . MyPDO::DB_FLAG . "$table WHERE id_joueur=?";
+            $requetes[] = "SELECT MIN($colonne) AS fin FROM $table WHERE id_joueur=?";
         }
         $query = "SELECT MIN(fin) AS fin FROM (" . implode(' UNION ALL ', $requetes) . ") AS echeances";
         return MyPDO::getInstance()->query($query,...array_fill(0, count($sources), $joueur->id))[0]->fin;

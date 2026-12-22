@@ -11,11 +11,8 @@
     <?php if($recrutement !== null){ ?>
     <?= Commande::progression($recrutement) ?>
     <?php } else { ?>
-    <form class="action" method="POST" action="?p=recruter">
-        <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-        <input type="hidden" name="role" value="<?= $role ?>" />
-        <?= csrfField() ?>
-        <?= Vue::boutonIcone('recruter', 'Recruter : '.$infosRole['nom'], false, '', ' data-tuto="'.Tuto::CLE_RECRUTER.$role.'"') ?>
+    <?= Vue::formulaire(Page::RECRUTER, array('planete' => $planete->id, 'role' => $role)) ?>
+        <?= Vue::boutonIcone(Icone::RECRUTER, 'Recruter : '.$infosRole['nom'], false, '', ' data-tuto="'.Tuto::CLE_RECRUTER.$role.'"') ?>
     </form>
     <?php } ?>
 </div>

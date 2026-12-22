@@ -1,12 +1,5 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$erreur = Vaisseau::renommer($Joueur, (int) ($_POST['vaisseau'] ?? 0), giveInputString($_POST, 'nom'));
+Page::exigerJeton();
+$erreur = Vaisseau::renommer($Joueur, Page::entierRecu('vaisseau'), Page::texteRecu('nom'));
 Tools::addMessage($erreur ?? 'Vaisseau renommé.');
-
-?>
-
-<script>
-    location.href='?p=listeVaisseau';
-</script>
+Page::aller(Page::lien(Page::FLOTTES));

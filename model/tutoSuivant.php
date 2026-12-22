@@ -1,10 +1,4 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
+Page::exigerJeton();
 Tuto::valider($Joueur);
-?>
-
-<script>
-    location.href='?p=<?= HOME_PAGE ?>';
-</script>
+Page::aller(Page::lien(Page::ACCUEIL_JOUEUR));

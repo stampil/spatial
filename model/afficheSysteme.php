@@ -20,14 +20,14 @@ foreach(Flotte::liste($Joueur->id) as $ligne){
     }
 }
 ?>
-<?= Vue::filAriane(array(array(PAGES_TITRES['carte'], '?p=carte&systeme='.$systeme->id), array($systeme->nom, null))) ?>
+<?= Vue::filAriane(array(array(Page::TITRES[Page::CARTE], '?p=carte&systeme='.$systeme->id), array($systeme->nom, null))) ?>
 <h1 class="titre-vue" style="--accent:<?= htmlspecialchars($couleur) ?>"><?= Vue::emblemeCamp($idCamp, 32) ?><?= htmlspecialchars($systeme->nom) ?></h1>
 <div class="pastilles">
     <?= Vue::pastille($nomCamp) ?>
     <?= Vue::pastille(count($systeme->planetes).' '.__('planete', 'planetes', count($systeme->planetes))) ?>
 </div>
 <?php foreach(Route::voisins($systeme->id) as $idVoisin){ $voisin = new Systeme($idVoisin); if(!$voisin->estConnuDe($Joueur->id)){ continue; } ?>
-<p class="ligne-jeu__info"><?= Icone::html('route_commerciale') ?>Route commerciale : <a href="?p=afficheSysteme&id_systeme=<?= $voisin->id ?>"><?= htmlspecialchars($voisin->nom) ?></a><?php if(Route::estTenue($Joueur, $systeme->id, $voisin->id)){ echo Vue::pastille('+'.Route::REVENU.ESPACE_INSECABLE.'cr/h, trajets -'.Route::REDUCTION_POURCENT.ESPACE_INSECABLE.'%', 'ok'); } ?></p>
+<p class="ligne-jeu__info"><?= Icone::html(Icone::ROUTE_COMMERCIALE) ?>Route commerciale : <a href="<?= Page::systeme($voisin->id) ?>"><?= htmlspecialchars($voisin->nom) ?></a><?php if(Route::estTenue($Joueur, $systeme->id, $voisin->id)){ echo Vue::pastille('+'.Route::REVENU.ESPACE_INSECABLE.'cr/h, trajets -'.Route::REDUCTION_POURCENT.ESPACE_INSECABLE.'%', 'ok'); } ?></p>
 <?php } ?>
 <?php if($systeme->gouverneTout($Joueur)){ ?>
 <div data-bloc>
@@ -36,12 +36,10 @@ foreach(Flotte::liste($Joueur->id) as $ligne){
         <?= Vue::basculeIcone('renommer', 'renommer', 'Renommer le système', false, 'md3-button--tonal') ?>
     </div>
     <div class="panneau-action" data-panneau="renommer" hidden>
-        <form class="systeme-details__corps" method="POST" action="?p=nommerSysteme">
-            <input type="hidden" name="systeme" value="<?= $systeme->id ?>" />
-            <?= csrfField() ?>
+        <?= Vue::formulaire(Page::NOMMER_SYSTEME, array('systeme' => $systeme->id), 'systeme-details__corps') ?>
             <div class="ligne-jeu">
                 <input type="text" class="md3-text" name="nom" maxlength="<?= Planete::NOM_LONGUEUR_MAX ?>" value="<?= htmlspecialchars($systeme->nom) ?>" required aria-label="Nom du système" />
-                <?= Vue::boutonIcone('valider', 'Renommer le système', false, 'md3-button--tonal') ?>
+                <?= Vue::boutonIcone(Icone::VALIDER, 'Renommer le système', false, 'md3-button--tonal') ?>
             </div>
         </form>
     </div>
@@ -63,7 +61,7 @@ foreach($systeme->planetes as $ligne){
         <div class="fiche__tete">
             <?= Vue::avatarPlanete($p, isset($herosSurPlanete[$p->id])) ?>
             <div>
-                <h2 class="fiche__nom"><a href="?p=affichePlanete&id_planete=<?= $p->id ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
+                <h2 class="fiche__nom"><a href="<?= Page::planete($p->id) ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
                 <?php if(!$p->detruite){ ?>
                 <p class="md3-secondary"><?= Camp::libelle($campPlanete) ?> · <?= $p->gouverneur === $Joueur->id ? 'Votre colonie' : ($p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'Libre' : $p->getGouverneurNom()) ?></p>
                 <?php } ?>

@@ -28,7 +28,7 @@ class Ia {
     public static function sourceLaPlusProche(Joueur $joueur, Planete $cible, array $camps = self::CAMPS): ?object {
         $camps = array_values(array_filter($camps, fn($camp) => !Camp::sontAllies($camp, $joueur->id_camp)));
         $marques = implode(',', array_fill(0, count($camps), '?'));
-        $query = "SELECT p.id, p.nom, p.slot, p.id_camp FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "systeme s ON s.id=p.id_systeme
+        $query = "SELECT p.id, p.nom, p.slot, p.id_camp FROM planete p JOIN systeme s ON s.id=p.id_systeme
             WHERE p.gouverneur=0 AND p.id_camp IN ($marques) AND p.bouclier+p.canon>0
             ORDER BY (s.x-?)*(s.x-?)+(s.y-?)*(s.y-?), p.id LIMIT 1";
         $x = $cible->systeme->x;
@@ -38,7 +38,7 @@ class Ia {
     }
 
     public static function enRoute(): array {
-        return MyPDO::getInstance()->query("SELECT * FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE arrivee>? ORDER BY arrivee",Tools::now());
+        return MyPDO::getInstance()->query("SELECT * FROM trajet_ia WHERE arrivee>? ORDER BY arrivee",Tools::now());
     }
 
     public static function briserBlocus(Joueur $joueur, Planete $planete): void {
@@ -55,11 +55,11 @@ class Ia {
             $joueur->crediter($bataille['epaves']);
         }
         if($restants === 0){
-            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=?",$planete->id);
+            $db->query("UPDATE planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=?",$planete->id);
             Tools::addMessage('Blocus levé sur '.$planete->nom.'.');
         }
         else{
-            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=? WHERE id=?",$restants,$planete->id);
+            $db->query("UPDATE planete SET flotte_adverse=? WHERE id=?",$restants,$planete->id);
         }
         Tools::addMessage($bataille['bilan']);
         Tools::addRapport($bataille['rapport']);
@@ -67,9 +67,9 @@ class Ia {
 
     private static function planetesADecider(): array {
         $marques = implode(',', array_fill(0, count(self::CAMPS), '?'));
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete
+        $query = "SELECT id FROM planete
             WHERE gouverneur=0 AND id_camp IN ($marques) AND (ia_decision IS NULL OR ia_decision<=?)
-            AND id_systeme NOT IN (SELECT id_systeme_voisin FROM " . MyPDO::DB_FLAG . "joueur WHERE etape_tuto<? AND id_systeme_voisin IS NOT NULL)
+            AND id_systeme NOT IN (SELECT id_systeme_voisin FROM joueur WHERE etape_tuto<? AND id_systeme_voisin IS NOT NULL)
             ORDER BY ia_decision, id LIMIT " . self::PLANETES_PAR_PASSAGE;
         return MyPDO::getInstance()->query($query,...array_merge(self::CAMPS, array(self::limiteDeDecision(), Joueur::TUTO_END_STEP)));
     }
@@ -80,7 +80,7 @@ class Ia {
 
     private static function reserverDecision(int $planeteId): bool {
         $db = MyPDO::getInstance();
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET ia_decision=? WHERE id=? AND (ia_decision IS NULL OR ia_decision<=?)",Tools::now(),$planeteId,self::limiteDeDecision());
+        $db->query("UPDATE planete SET ia_decision=? WHERE id=? AND (ia_decision IS NULL OR ia_decision<=?)",Tools::now(),$planeteId,self::limiteDeDecision());
         return $db->lastRowCount === 1;
     }
 
@@ -130,7 +130,7 @@ class Ia {
     }
 
     private static function trajetEnCoursDepuis(Planete $source): bool {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE id_depart=?";
+        $query = "SELECT COUNT(*) AS nombre FROM trajet_ia WHERE id_depart=?";
         return (int) MyPDO::getInstance()->query($query,$source->id)[0]->nombre > 0;
     }
 
@@ -143,9 +143,9 @@ class Ia {
     }
 
     private static function cible(Planete $source, string $condition, array $valeurs): ?Planete {
-        $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.gouverneur
+        $query = "SELECT p.id FROM planete p JOIN joueur j ON j.id=p.gouverneur
             WHERE p.id_systeme=? AND j.fin_tuto<=? AND (j.id_camp<>? OR j.id_camp=" . Camp::PIRATES . ") AND p.flotte_adverse=0 " . $condition . "
-            AND p.id NOT IN (SELECT id_destination FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE id_camp=?)
+            AND p.id NOT IN (SELECT id_destination FROM trajet_ia WHERE id_camp=?)
             ORDER BY p.id LIMIT 1";
         $finDeProtection = Tools::formatDate(time() - Joueur::PROTECTION_APRES_TUTO_SECONDES);
         return self::premiere(MyPDO::getInstance()->query($query,...array_merge(array($source->id_systeme, $finDeProtection, $source->id_camp), $valeurs, array($source->id_camp))));
@@ -157,7 +157,7 @@ class Ia {
 
     private static function envoyer(Planete $source, Planete $cible, int $chasseurs, int $troupes): void {
         $db = MyPDO::getInstance();
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_ia=flotte_ia-?, troupes=troupes-?, defense_maj=COALESCE(defense_maj, ?) WHERE id=? AND flotte_ia>=? AND troupes>=?";
+        $query = "UPDATE planete SET flotte_ia=flotte_ia-?, troupes=troupes-?, defense_maj=COALESCE(defense_maj, ?) WHERE id=? AND flotte_ia>=? AND troupes>=?";
         $db->query($query,$chasseurs,$troupes,Tools::now(),$source->id,$chasseurs,$troupes);
         if($db->lastRowCount !== 1){
             return;
@@ -171,14 +171,14 @@ class Ia {
         if($troupes > 0){
             $duree = max($duree, Vaisseau::dureeEntre(Vaisseau::TROUPE, $base, 0, false));
         }
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "trajet_ia (id_camp,id_depart,id_destination,chasseurs,troupes,heros,depart,arrivee) VALUES (?,?,?,?,?,?,?,?)";
+        $query = "INSERT INTO trajet_ia (id_camp,id_depart,id_destination,chasseurs,troupes,heros,depart,arrivee) VALUES (?,?,?,?,?,?,?,?)";
         MyPDO::getInstance()->query($query,$camp,$depart->id,$destination->id,$chasseurs,$troupes,Heros::tirerPourIa($camp, $chasseurs),Tools::now(),Tools::nowPlus($duree));
     }
 
     private static function resoudreArrivees(): void {
         $db = MyPDO::getInstance();
-        foreach($db->query("SELECT * FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE arrivee<=? ORDER BY arrivee",Tools::now()) as $trajet){
-            $db->query("DELETE FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE id=?",$trajet->id);
+        foreach($db->query("SELECT * FROM trajet_ia WHERE arrivee<=? ORDER BY arrivee",Tools::now()) as $trajet){
+            $db->query("DELETE FROM trajet_ia WHERE id=?",$trajet->id);
             if($db->lastRowCount === 1){
                 self::arriver($trajet);
             }
@@ -190,7 +190,7 @@ class Ia {
         $camp = new Camp((int) $trajet->id_camp);
         if($cible->gouverneur === 0){
             if($cible->id_camp === $camp->id){
-                $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_ia=flotte_ia+?, troupes=troupes+? WHERE id=?";
+                $query = "UPDATE planete SET flotte_ia=flotte_ia+?, troupes=troupes+? WHERE id=?";
                 MyPDO::getInstance()->query($query,(int) $trajet->chasseurs,(int) $trajet->troupes,$cible->id);
             }
             return;
@@ -226,12 +226,12 @@ class Ia {
             return;
         }
         list($bouclier, $canon) = Combat::infliger(Combat::forceTotale($bataille['survivants'][Combat::ATTAQUANT]), $cible->bouclier, $cible->canon);
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=?, canon=? WHERE id=?",$bouclier,$canon,$cible->id);
+        MyPDO::getInstance()->query("UPDATE planete SET bouclier=?, canon=? WHERE id=?",$bouclier,$canon,$cible->id);
         Combat::annoncerDefensesDetruites($cible, $bouclier, $canon, '', null, 'une attaque '.$camp->nom);
         if($troupes > 0 && $bouclier + $canon === 0 && self::reprendre($cible, $camp, $troupes, $restants, $heros)){
             return;
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=flotte_adverse+?, camp_adverse=?, blocus_source=?, blocus_debut=COALESCE(blocus_debut, ?) WHERE id=?";
+        $query = "UPDATE planete SET flotte_adverse=flotte_adverse+?, camp_adverse=?, blocus_source=?, blocus_debut=COALESCE(blocus_debut, ?) WHERE id=?";
         MyPDO::getInstance()->query($query,$restants,$camp->id,(int) $trajet->id_depart,Tools::now(),$cible->id);
         if($cible->flotte_adverse === 0){
             $cible->annoncerBlocus($camp->nom, $camp->id);
@@ -264,10 +264,10 @@ class Ia {
 
     private static function leverLesBlocusAnciens(): void {
         $db = MyPDO::getInstance();
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE flotte_adverse>0 AND blocus_debut<=?";
+        $query = "SELECT id FROM planete WHERE flotte_adverse>0 AND blocus_debut<=?";
         foreach($db->query($query,Tools::formatDate(time() - dureeDuJeu(self::BLOCUS_HEURES * Planete::SECONDS_PER_HOUR))) as $ligne){
             $planete = new Planete((int) $ligne->id);
-            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=? AND flotte_adverse=?",$planete->id,$planete->flotte_adverse);
+            $db->query("UPDATE planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=? AND flotte_adverse=?",$planete->id,$planete->flotte_adverse);
             if($db->lastRowCount !== 1){
                 continue;
             }

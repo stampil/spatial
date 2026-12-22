@@ -1,8 +1,7 @@
 <?php $ordresDonnes = array_merge(Ordres::du($Joueur), Ordres::auSolDe($Joueur)); ?>
 <section class="panneau" id="ordres">
-    <h2 class="panneau__titre"><?= Icone::html('attaque') ?>Ordres de bataille<?= Vue::boutonRepli('ordres') ?></h2>
-    <form class="ordres" method="POST" action="?p=donnerOrdres">
-        <?= csrfField() ?>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::ATTAQUE) ?>Ordres de bataille<?= Vue::boutonRepli('ordres') ?></h2>
+    <?= Vue::formulaire(Page::DONNER_ORDRES, array(), 'ordres') ?>
         <?php foreach(Ordres::champs() as $theatre => $champs){ ?>
         <fieldset class="ordres__theatre">
             <legend class="md3-secondary"><?= $theatre ?></legend>
@@ -17,6 +16,6 @@
             <?php } ?>
         </fieldset>
         <?php } ?>
-        <?= Vue::boutonIcone('valider', 'Donner ces ordres') ?>
+        <?= Vue::boutonIcone(Icone::VALIDER, 'Donner ces ordres') ?>
     </form>
 </section>

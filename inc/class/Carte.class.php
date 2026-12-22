@@ -58,7 +58,7 @@ class Carte {
         }
         $ordre = array('planete' => (int) $requete['ordre'], 'nombres' => array(), 'flottes' => array(), 'vaisseau' => null, 'libelle' => '');
         if(isset($requete['vaisseau'])){
-            $query = "SELECT id, type, nom FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=? AND id_joueur=? AND nom IS NOT NULL";
+            $query = "SELECT id, type, nom FROM vaisseau WHERE id=? AND id_joueur=? AND nom IS NOT NULL";
             $lignes = MyPDO::getInstance()->query($query,(int) $requete['vaisseau'],$joueur->id);
             if(count($lignes) === 0){
                 return null;
@@ -250,9 +250,9 @@ class Carte {
         $trajets = array();
         $scanner = Station::aUnScanner($joueur);
         $ecoutes = Analyse::systemesEcoutes($joueur);
-        $query = "SELECT v.id_planete, v.id_destination, v.depart, v.arrivee, j.nom, j.id_camp, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur
+        $query = "SELECT v.id_planete, v.id_destination, v.depart, v.arrivee, j.nom, j.id_camp, COUNT(*) AS nombre FROM vaisseau v JOIN joueur j ON j.id=v.id_joueur
             WHERE v.id_joueur<>? AND v.arrivee>? AND v.exploration=0 AND v.id_hote IS NULL
-            AND v.id_joueur NOT IN (SELECT id_joueur FROM " . MyPDO::DB_FLAG . "amelioration WHERE cle=?)
+            AND v.id_joueur NOT IN (SELECT id_joueur FROM amelioration WHERE cle=?)
             GROUP BY v.id_joueur, j.nom, j.id_camp, v.id_planete, v.id_destination, v.depart, v.arrivee";
         foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now(),MarcheNoir::FURTIVITE) as $ligne){
             $identifiee = $scanner || Camp::sontAllies((int) $ligne->id_camp, $joueur->id_camp) || self::estEcoute($ecoutes, (int) $ligne->id_planete, (int) $ligne->id_destination);

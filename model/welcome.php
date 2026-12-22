@@ -1,6 +1,6 @@
 <?php
 if(!empty($_SESSION['Sid'])){
-    header('Location: '.ENTREE_JEU);
+    header('Location: '.Page::ENTREE_JEU);
     exit();
 }
 $eres = array(
@@ -54,7 +54,7 @@ $ereCourante = null;
                 <?php if($etape['date'] === UNIVERS_ANNEE_2099){ ?>
                 <a class="md3-button md3-button--tonal" href="<?= UNIVERS_ADRESSE_2099 ?>" target="_blank" rel="noopener">Époque jouable ici</a>
                 <?php } elseif($etape['date'] === UNIVERS_ANNEE_JEU){ ?>
-                <a class="md3-button" href="?p=<?= PAGE_INSCRIPTION ?>">Époque jouable ici</a>
+                <a class="md3-button" href="?p=<?= Page::INSCRIPTION ?>">Époque jouable ici</a>
                 <?php } ?>
             </div>
         </div>

@@ -19,7 +19,7 @@ class Analyse {
             'station' => $planete->station_niveau,
             'sol' => Assaut::compter(Combat::bataillonDefenseur($planete)['unites']),
         );
-        $query = "REPLACE INTO " . MyPDO::DB_FLAG . "analyse_planete (id_joueur,id_planete,donnees,analyse_le) VALUES (?,?,?,?)";
+        $query = "REPLACE INTO analyse_planete (id_joueur,id_planete,donnees,analyse_le) VALUES (?,?,?,?)";
         MyPDO::getInstance()->query($query,$joueur->id,$planete->id,json_encode($donnees),Tools::now());
     }
 
@@ -35,7 +35,7 @@ class Analyse {
     // The systems a listening post covers: its own and those a trade route links to it.
     public static function systemesEcoutes(Joueur $joueur): array {
         $ecoutes = array();
-        $query = "SELECT DISTINCT id_systeme FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND " . Batiment::POSTE_ECOUTE . ">0";
+        $query = "SELECT DISTINCT id_systeme FROM planete WHERE gouverneur=? AND " . Batiment::POSTE_ECOUTE . ">0";
         foreach(MyPDO::getInstance()->query($query,$joueur->id) as $ligne){
             $ecoutes = array_merge($ecoutes, array((int) $ligne->id_systeme), Route::voisins((int) $ligne->id_systeme));
         }
@@ -43,7 +43,7 @@ class Analyse {
     }
 
     public static function ecouter(Joueur $joueur): void {
-        $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "planete p LEFT JOIN " . MyPDO::DB_FLAG . "analyse_planete a ON a.id_planete=p.id AND a.id_joueur=? WHERE p.id_systeme=? AND p.gouverneur<>? AND (a.analyse_le IS NULL OR a.analyse_le<=?)";
+        $query = "SELECT p.id FROM planete p LEFT JOIN analyse_planete a ON a.id_planete=p.id AND a.id_joueur=? WHERE p.id_systeme=? AND p.gouverneur<>? AND (a.analyse_le IS NULL OR a.analyse_le<=?)";
         foreach(self::systemesEcoutes($joueur) as $idSysteme){
             if(!(new Systeme($idSysteme))->estConnuDe($joueur->id)){
                 continue;
@@ -55,7 +55,7 @@ class Analyse {
     }
 
     public static function derniere(int $joueurId, int $planeteId): ?array {
-        $query = "SELECT donnees, analyse_le FROM " . MyPDO::DB_FLAG . "analyse_planete WHERE id_joueur=? AND id_planete=?";
+        $query = "SELECT donnees, analyse_le FROM analyse_planete WHERE id_joueur=? AND id_planete=?";
         $ligne = MyPDO::getInstance()->query($query,$joueurId,$planeteId)[0] ?? null;
         if($ligne === null){
             return null;
@@ -85,7 +85,7 @@ class Analyse {
 
     public static function planetesAnalysees(int $joueurId): array {
         $analysees = array();
-        foreach(MyPDO::getInstance()->query("SELECT id_planete FROM " . MyPDO::DB_FLAG . "analyse_planete WHERE id_joueur=?",$joueurId) as $ligne){
+        foreach(MyPDO::getInstance()->query("SELECT id_planete FROM analyse_planete WHERE id_joueur=?",$joueurId) as $ligne){
             $analysees[$ligne->id_planete] = true;
         }
         return $analysees;

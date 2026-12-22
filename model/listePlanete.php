@@ -1,4 +1,4 @@
-<h1 class="titre-vue"><?= Icone::html('planetes') ?>Colonies</h1>
+<h1 class="titre-vue"><?= Icone::html(Icone::PLANETES) ?>Colonies</h1>
 <?php
 $gouvernees = Planete::listeGouvernees($Joueur->id);
 $herosSurPlanete = Perso::herosParPlanete($Joueur);
@@ -20,7 +20,7 @@ foreach($gouvernees as $ligne){
         <div class="fiche__tete">
             <?= Vue::avatarPlanete($p, isset($herosSurPlanete[$p->id])) ?>
             <div>
-                <h2 class="fiche__nom"><a href="?p=affichePlanete&id_planete=<?= $p->id ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
+                <h2 class="fiche__nom"><a href="<?= Page::planete($p->id) ?>" data-tuto="<?= Tuto::CLE_PLANETE.$p->id ?>"><?= htmlspecialchars($p->nom) ?></a></h2>
                 <p class="md3-secondary">Système <?= $p->systeme->getNom() ?></p>
             </div>
             <?= Vue::boutonRepli('colonie-'.$p->id) ?>

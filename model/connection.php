@@ -5,7 +5,7 @@
     }
 ?>
 
-<h1 class="titre-vue"><?= Icone::html('connexion') ?>Connexion</h1>
+<h1 class="titre-vue"><?= Icone::html(Icone::CONNEXION) ?>Connexion</h1>
 
 <form class="formulaire" method="POST" action="index.php?p=connecter" data-navigation>
 

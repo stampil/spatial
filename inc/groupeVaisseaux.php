@@ -54,7 +54,7 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] + $infos[Vaisseau::CAPACITE_
             </div>
             <?php } ?>
         </div>
-        <?= Vue::boutonIcone('valider', 'Valider', false, 'md3-button--tonal', ' disabled') ?>
+        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider', false, 'md3-button--tonal', ' disabled') ?>
     </form>
     <?php } ?>
     <div class="panneau-action groupe-vaisseau__liste" data-panneau="liste" hidden>

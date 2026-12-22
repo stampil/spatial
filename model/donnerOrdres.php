@@ -1,7 +1,5 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
+Page::exigerJeton();
 $ordres = array();
 foreach(Ordres::champs() as $champs){
     foreach(array_keys($champs) as $cle){
@@ -10,8 +8,4 @@ foreach(Ordres::champs() as $champs){
 }
 $erreur = Ordres::donner($Joueur, $ordres);
 Tools::addMessage($erreur ?? 'Ordres transmis à vos flottes et à vos troupes.');
-?>
-
-<script>
-    location.href='?p=listeVaisseau';
-</script>
+Page::aller(Page::lien(Page::FLOTTES));

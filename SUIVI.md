@@ -2,6 +2,13 @@
 
 ## À faire
 
+### Nettoyage du code
+
+« refait une apsse en enelevant toute dette tecnhique du code, factorisze, aucune magic string ou magic number, laisse le lisible par un
+humais, ne fait pas des ternaires dans un ternaire par ex, faut presque que sa soit du code tuto » (22/12) : tout le code du jeu, sans
+changer le jeu. Ce qui se répète passe dans une fonction, chaque valeur a un nom, les longues fonctions et les longues lignes sont coupées,
+plus aucun ternaire dans un ternaire.
+
 ### Images à faire générer
 
 « refait les prompt atomic et tu me les donne 1 par 1, gemini gere la transparence fait lui faire direct en fond transparent quand c

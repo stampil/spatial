@@ -4,12 +4,12 @@ class Classement {
 
     public static function joueurs(): array {
         $planetes = array();
-        $query = "SELECT gouverneur, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur<>0 GROUP BY gouverneur";
+        $query = "SELECT gouverneur, COUNT(*) AS nombre FROM planete WHERE gouverneur<>0 GROUP BY gouverneur";
         foreach(MyPDO::getInstance()->query($query) as $ligne){
             $planetes[$ligne->gouverneur] = (int) $ligne->nombre;
         }
         $forces = array();
-        $query = "SELECT id_joueur, type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau GROUP BY id_joueur, type";
+        $query = "SELECT id_joueur, type, COUNT(*) AS nombre FROM vaisseau GROUP BY id_joueur, type";
         foreach(MyPDO::getInstance()->query($query) as $ligne){
             $forces[$ligne->id_joueur] = ($forces[$ligne->id_joueur] ?? 0) + $ligne->nombre * Vaisseau::CATALOGUE[$ligne->type]['force'];
         }
@@ -24,13 +24,13 @@ class Classement {
     }
 
     public static function planetesNeutres(): int {
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_camp IS NULL AND detruite=0";
+        $query = "SELECT COUNT(*) AS nombre FROM planete WHERE id_camp IS NULL AND detruite=0";
         return (int) MyPDO::getInstance()->query($query)[0]->nombre;
     }
 
     public static function camps(): array {
         $planetes = array();
-        $query = "SELECT id_camp, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_camp IS NOT NULL GROUP BY id_camp";
+        $query = "SELECT id_camp, COUNT(*) AS nombre FROM planete WHERE id_camp IS NOT NULL GROUP BY id_camp";
         foreach(MyPDO::getInstance()->query($query) as $ligne){
             $planetes[$ligne->id_camp] = (int) $ligne->nombre;
         }

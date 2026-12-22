@@ -22,11 +22,11 @@ class Victoire {
     }
 
     public static function palmares(): array {
-        return MyPDO::getInstance()->query("SELECT * FROM " . MyPDO::DB_FLAG . "victoire ORDER BY id DESC LIMIT " . self::PALMARES_LIGNES);
+        return MyPDO::getInstance()->query("SELECT * FROM victoire ORDER BY id DESC LIMIT " . self::PALMARES_LIGNES);
     }
 
     public static function nombre(int $idCamp): int {
-        return (int) MyPDO::getInstance()->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "victoire WHERE id_camp=?",$idCamp)[0]->nombre;
+        return (int) MyPDO::getInstance()->query("SELECT COUNT(*) AS nombre FROM victoire WHERE id_camp=?",$idCamp)[0]->nombre;
     }
 
     public static function resume(object $victoire): string {
@@ -40,12 +40,12 @@ class Victoire {
         }
         $db = MyPDO::getInstance();
         $finDeTreve = Tools::formatDate(time() - dureeDuJeu(self::TREVE_SECONDES));
-        if(!empty($db->query("SELECT id FROM " . MyPDO::DB_FLAG . "victoire WHERE objectif=? AND id_camp=? AND id_camp_vaincu=? AND creato>? LIMIT 1",$objectif,$idCamp,$idCampVaincu,$finDeTreve))){
+        if(!empty($db->query("SELECT id FROM victoire WHERE objectif=? AND id_camp=? AND id_camp_vaincu=? AND creato>? LIMIT 1",$objectif,$idCamp,$idCampVaincu,$finDeTreve))){
             return;
         }
-        $db->query("INSERT INTO " . MyPDO::DB_FLAG . "victoire (objectif,id_camp,id_camp_vaincu,detail,creato) VALUES (?,?,?,?,?)",$objectif,$idCamp,$idCampVaincu,$detail,Tools::now());
+        $db->query("INSERT INTO victoire (objectif,id_camp,id_camp_vaincu,detail,creato) VALUES (?,?,?,?,?)",$objectif,$idCamp,$idCampVaincu,$detail,Tools::now());
         $texte = (new Camp($idCamp))->nom.'. '.self::OBJECTIFS[$objectif]['fait'].' : '.$detail.'.';
-        foreach($db->query("SELECT id FROM " . MyPDO::DB_FLAG . "joueur WHERE etape_tuto>=?",Joueur::TUTO_END_STEP) as $ligne){
+        foreach($db->query("SELECT id FROM joueur WHERE etape_tuto>=?",Joueur::TUTO_END_STEP) as $ligne){
             Tools::addInfoPour((int) $ligne->id, 'Victoire', $texte, self::ILLUSTRATION, $idCamp);
         }
     }
@@ -72,7 +72,7 @@ class Victoire {
         if($idCampVaincu === null){
             return;
         }
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE id_camp=? LIMIT 1";
+        $query = "SELECT id FROM planete WHERE id_camp=? LIMIT 1";
         if(empty(MyPDO::getInstance()->query($query,$idCampVaincu))){
             self::remporter(self::CHASSE, $idCamp, $idCampVaincu, (new Camp($idCampVaincu))->nom);
         }

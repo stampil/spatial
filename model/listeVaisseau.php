@@ -1,4 +1,4 @@
-<h1 class="titre-vue"><?= Icone::html('fusee') ?>Flottes</h1>
+<h1 class="titre-vue"><?= Icone::html(Icone::FUSEE) ?>Flottes</h1>
 <?php
 $posees = Vaisseau::posees($Joueur->id);
 $degatsMaximaux = Vaisseau::degatsMaximaux($Joueur->id);
@@ -25,7 +25,7 @@ foreach($flottes as $ligne){
     $trajet = $flotte->enRoute();
 ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('flotte') ?><?= htmlspecialchars($flotte->nom) ?><?= Vue::boutonRepli('flotte-'.$flotte->id) ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= htmlspecialchars($flotte->nom) ?><?= Vue::boutonRepli('flotte-'.$flotte->id) ?></h2>
     <?php if($auRepos === null){ echo Vue::composition($flotte->composition(), $Joueur->id_camp, Vaisseau::viesParType($flotte->vaisseaux())); } ?>
     <?php if($auRepos !== null){ $planete = new Planete($auRepos); $libres = Vaisseau::stockLibre($planete->id, $Joueur->id); ?>
     <p>Au repos sur <?= $planete->getNom() ?></p>
@@ -34,33 +34,25 @@ foreach($flottes as $ligne){
             <?= Vue::lienTexte('?p=carte&ordre='.$planete->id.'&flotte='.$flotte->id, 'voyager', 'Voyager', '', ' data-tuto="voyager-flotte"') ?>
             <?php require 'inc/operations.php'; ?>
             <details class="menu-plus">
-                <summary class="md3-button md3-button--tonal"><?= Icone::html('menu') ?><span>Plus</span></summary>
+                <summary class="md3-button md3-button--tonal"><?= Icone::html(Icone::MENU) ?><span>Plus</span></summary>
                 <div class="menu-plus__liste" role="menu">
                     <?php $reparationEnMenu = true; require 'inc/reparation.php'; ?>
                     <?php $besoins = Vaisseau::besoinsRenflouement($Joueur, $flotte); if(count($besoins) > 0){ ?>
-                    <form method="POST" action="?p=gererFlotte">
-                        <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
-                        <input type="hidden" name="action" value="renflouer" />
-                        <?= csrfField() ?>
-                        <?= Vue::entreeMenu('submit', 'renflouer', 'Renflouer la flotte ('.Vaisseau::coutRenflouement($Joueur, $besoins).ESPACE_INSECABLE.'cr)', ' data-tuto="renflouer"') ?>
+                    <?= Vue::formulaire(Page::GERER_FLOTTE, array('flotte' => $flotte->id, 'action' => 'renflouer'), '') ?>
+                        <?= Vue::entreeMenu('submit', Icone::RENFLOUER, 'Renflouer la flotte ('.Vaisseau::coutRenflouement($Joueur, $besoins).ESPACE_INSECABLE.'cr)', ' data-tuto="renflouer"') ?>
                     </form>
                     <?php } ?>
                     <?= Vue::lienMenu('?p=carte&systeme='.$planete->id_systeme, 'carte', 'Voir sur la carte') ?>
-                    <?= Vue::entreeMenu('button', 'ajouter', 'Modifier la flotte', ' data-bascule="composer" aria-expanded="false" data-tuto="'.Tuto::CLE_MODIFIER_FLOTTE.$flotte->id.'"') ?>
-                    <?= Vue::entreeMenu('button', 'renommer', 'Renommer la flotte', ' data-bascule="renommer" aria-expanded="false"') ?>
-                    <form method="POST" action="?p=gererFlotte">
-                        <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
-                        <input type="hidden" name="action" value="dissoudre" />
-                        <?= csrfField() ?>
-                        <?= Vue::entreeMenu('submit', 'dissoudre', 'Dissoudre la flotte') ?>
+                    <?= Vue::entreeMenu('button', Icone::AJOUTER, 'Modifier la flotte', ' data-bascule="composer" aria-expanded="false" data-tuto="'.Tuto::CLE_MODIFIER_FLOTTE.$flotte->id.'"') ?>
+                    <?= Vue::entreeMenu('button', Icone::RENOMMER, 'Renommer la flotte', ' data-bascule="renommer" aria-expanded="false"') ?>
+                    <?= Vue::formulaire(Page::GERER_FLOTTE, array('flotte' => $flotte->id, 'action' => 'dissoudre'), '') ?>
+                        <?= Vue::entreeMenu('submit', Icone::DISSOUDRE, 'Dissoudre la flotte') ?>
                     </form>
                 </div>
             </details>
         </div>
         <div class="panneau-action" data-panneau="composer" hidden>
-            <form class="systeme-details__corps" method="POST" action="?p=recomposerFlotte">
-                <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
-                <?= csrfField() ?>
+            <?= Vue::formulaire(Page::RECOMPOSER_FLOTTE, array('flotte' => $flotte->id), 'systeme-details__corps') ?>
                 <?php
                 $candidats = array();
                 foreach($flotte->vaisseaux() as $membre){
@@ -79,17 +71,15 @@ foreach($flottes as $ligne){
                 </label>
                 <?php } ?>
                 <div class="ligne-jeu">
-                    <?= Vue::boutonIcone('valider', 'Valider la flotte', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_VALIDER_FLOTTE.$flotte->id.'"') ?>
+                    <?= Vue::boutonIcone(Icone::VALIDER, 'Valider la flotte', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_VALIDER_FLOTTE.$flotte->id.'"') ?>
                 </div>
             </form>
         </div>
         <div class="panneau-action" data-panneau="renommer" hidden>
-            <form class="systeme-details__corps" method="POST" action="?p=renommerFlotte">
-                <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
-                <?= csrfField() ?>
+            <?= Vue::formulaire(Page::RENOMMER_FLOTTE, array('flotte' => $flotte->id), 'systeme-details__corps') ?>
                 <div class="ligne-jeu">
                     <input type="text" class="md3-text" name="nom" maxlength="<?= Flotte::NOM_LONGUEUR_MAX ?>" value="<?= htmlspecialchars($flotte->nom) ?>" required aria-label="Nom de la flotte" />
-                    <?= Vue::boutonIcone('valider', 'Renommer la flotte', false, 'md3-button--tonal') ?>
+                    <?= Vue::boutonIcone(Icone::VALIDER, 'Renommer la flotte', false, 'md3-button--tonal') ?>
                 </div>
             </form>
         </div>
@@ -127,11 +117,11 @@ foreach(array_keys($posees) as $planeteId){
 ?>
 <section class="panneau" id="planete-<?= $planete->id ?>" data-minimum="<?= Flotte::VAISSEAUX_MINIMUM ?>">
     <div class="panneau__tete">
-        <h2 class="panneau__titre"><?= Icone::html('flotte') ?><?= $planete->getNom() ?><?= Vue::boutonRepli('stock-'.$planete->id) ?></h2>
+        <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= $planete->getNom() ?><?= Vue::boutonRepli('stock-'.$planete->id) ?></h2>
         <?php if($creationPossible){ ?>
         <div class="panneau__outils">
             <?= Vue::commandeIcone('creer_flotte', 'Créer une flotte', 'md3-button--tonal', ' data-flotte-creer data-tuto="creer-flotte"') ?>
-            <?= Vue::boutonIcone('valider', 'Enregistrer la flotte', false, '', ' form="creation-flotte-'.$planete->id.'" data-flotte-enregistrer data-tuto="enregistrer-flotte" disabled') ?>
+            <?= Vue::boutonIcone(Icone::VALIDER, 'Enregistrer la flotte', false, '', ' form="creation-flotte-'.$planete->id.'" data-flotte-enregistrer data-tuto="enregistrer-flotte" disabled') ?>
             <?= Vue::commandeIcone('fermer', 'Annuler', 'md3-button--tonal', ' data-flotte-annuler') ?>
         </div>
         <form id="creation-flotte-<?= $planete->id ?>" method="POST" action="?p=creerFlotte" hidden>
@@ -164,12 +154,8 @@ foreach(array_keys($posees) as $planeteId){
     <div class="ligne-jeu">
         <span class="ligne-jeu__info"><?= $visuelPile ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?></span>
         <div class="actions-icones">
-            <form method="POST" action="?p=deplacer">
-                <input type="hidden" name="depart" value="<?= $planete->id ?>" />
-                <input type="hidden" name="destination" value="<?= Vaisseau::DESTINATION_EXPLORATION ?>" />
-                <input type="hidden" name="nombre[<?= Vaisseau::RECONNAISSANCE ?>]" value="1" />
-                <?= csrfField() ?>
-                <?= Vue::boutonIcone('chercher', 'Chercher', false, 'md3-button--tonal', ' data-tuto="chercher"') ?>
+            <?= Vue::formulaire(Page::DEPLACER, array('depart' => $planete->id, 'destination' => Vaisseau::DESTINATION_EXPLORATION, 'nombre['.Vaisseau::RECONNAISSANCE.']' => '1'), '') ?>
+                <?= Vue::boutonIcone(Icone::CHERCHER, 'Chercher', false, 'md3-button--tonal', ' data-tuto="chercher"') ?>
             </form>
             <?= Vue::lienIcone('?p=carte&ordre='.$planete->id.'&type='.$type, 'reconnaitre', 'Reconnaître', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER.$type.'"') ?>
         </div>
@@ -186,7 +172,7 @@ foreach(array_keys($posees) as $planeteId){
         <input type="hidden" name="nombre" value="<?= $nombre ?>" />
         <?php } ?>
         <div class="actions-icones">
-            <?= Vue::boutonIcone('voyager', 'Voyager', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER_VALIDER.$type.' '.Tuto::CLE_VOYAGER.$type.'"') ?>
+            <?= Vue::boutonIcone(Icone::VOYAGER, 'Voyager', false, '', ' data-tuto="'.Tuto::CLE_VOYAGER_VALIDER.$type.' '.Tuto::CLE_VOYAGER.$type.'"') ?>
         </div>
     </form>
     <?php } ?>
@@ -200,7 +186,7 @@ foreach(array_keys($posees) as $planeteId){
 
 <?php if(count($enRoute) > 0){ ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('route') ?>En route<?= Vue::boutonRepli('en-route') ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::ROUTE) ?>En route<?= Vue::boutonRepli('en-route') ?></h2>
     <?php foreach($enRoute as $ligne){ $destination = new Planete($ligne->id_destination); ?>
     <div class="ligne-jeu">
         <div>
@@ -231,7 +217,7 @@ foreach($gouvernees as $ligne){
 if(count($productionsEnCours) > 0){
 ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('usine_legere') ?>Production en cours<?= Vue::boutonRepli('production') ?></h2>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::USINE_LEGERE) ?>Production en cours<?= Vue::boutonRepli('production') ?></h2>
     <?php foreach($productionsEnCours as $production){ ?>
     <?= Vue::progression(Vaisseau::CATALOGUE[$production['type']]['nom'].' · '.$production['restants'].' '.__('restant', 'restants', $production['restants']).' · '.$production['planete'], strtotime($production['fin']) - time(), $production['duree'], Vaisseau::CATALOGUE[$production['type']]['icone']) ?>
     <?php } ?>

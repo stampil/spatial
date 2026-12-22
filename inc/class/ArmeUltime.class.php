@@ -27,7 +27,7 @@ class ArmeUltime {
     const ILLUSTRATION_DETRUITE = 'evenement-arme-detruite';
 
     private static function enOrbite(Planete $planete): array {
-        $query = "SELECT id, id_joueur FROM " . MyPDO::DB_FLAG . "vaisseau WHERE type=? AND id_planete=? AND arrivee IS NULL ORDER BY id";
+        $query = "SELECT id, id_joueur FROM vaisseau WHERE type=? AND id_planete=? AND arrivee IS NULL ORDER BY id";
         return MyPDO::getInstance()->query($query,Vaisseau::ARME_ULTIME,$planete->id);
     }
 
@@ -42,12 +42,12 @@ class ArmeUltime {
 
     // The shots under way from this planet or at it.
     public static function tirsAutourDe(Planete $planete): array {
-        $query = "SELECT * FROM " . MyPDO::DB_FLAG . "tir_ultime WHERE issue IS NULL AND (id_depart=? OR id_cible=?) ORDER BY fin";
+        $query = "SELECT * FROM tir_ultime WHERE issue IS NULL AND (id_depart=? OR id_cible=?) ORDER BY fin";
         return MyPDO::getInstance()->query($query,$planete->id,$planete->id);
     }
 
     private static function tirsDepuis(Planete $planete, ?int $idJoueur): array {
-        $query = "SELECT * FROM " . MyPDO::DB_FLAG . "tir_ultime WHERE issue IS NULL AND id_depart=? AND id_joueur <=> ?";
+        $query = "SELECT * FROM tir_ultime WHERE issue IS NULL AND id_depart=? AND id_joueur <=> ?";
         return MyPDO::getInstance()->query($query,$planete->id,$idJoueur);
     }
 
@@ -56,7 +56,7 @@ class ArmeUltime {
         if($planete->detruite){
             return Planete::MESSAGE_DETRUITE;
         }
-        $query = "SELECT j.id FROM " . MyPDO::DB_FLAG . "joueur j LEFT JOIN " . MyPDO::DB_FLAG . "decouverte d ON d.id_joueur=j.id AND d.id_systeme=? WHERE j.etape_tuto<? AND (d.id_systeme IS NOT NULL OR j.id_systeme_voisin=?) LIMIT 1";
+        $query = "SELECT j.id FROM joueur j LEFT JOIN decouverte d ON d.id_joueur=j.id AND d.id_systeme=? WHERE j.etape_tuto<? AND (d.id_systeme IS NOT NULL OR j.id_systeme_voisin=?) LIMIT 1";
         if(!empty(MyPDO::getInstance()->query($query,$planete->id_systeme,Joueur::TUTO_END_STEP,$planete->id_systeme))){
             return 'Ce système est encore sous protection.';
         }
@@ -101,9 +101,9 @@ class ArmeUltime {
     // The governor under threat and the Rebels, the only ones able to destroy the weapon, are told at once.
     private static function charger(?int $idJoueur, Planete $depart, Planete $cible, int $secondes): void {
         $db = MyPDO::getInstance();
-        $db->query("INSERT INTO " . MyPDO::DB_FLAG . "tir_ultime (id_joueur,id_depart,id_cible,fin) VALUES (?,?,?,?)",$idJoueur,$depart->id,$cible->id,Tools::nowPlus($secondes));
+        $db->query("INSERT INTO tir_ultime (id_joueur,id_depart,id_cible,fin) VALUES (?,?,?,?)",$idJoueur,$depart->id,$cible->id,Tools::nowPlus($secondes));
         $texte = 'Position : '.$depart->nom.', système '.$depart->systeme->nom.'. Cible : '.$cible->nom.'. Tir dans '.Tools::dureeLisible($secondes).'.';
-        foreach($db->query("SELECT id FROM " . MyPDO::DB_FLAG . "joueur WHERE id=? OR (id_camp=? AND etape_tuto>=?)",$cible->gouverneur,Camp::REBELLION,Joueur::TUTO_END_STEP) as $ligne){
+        foreach($db->query("SELECT id FROM joueur WHERE id=? OR (id_camp=? AND etape_tuto>=?)",$cible->gouverneur,Camp::REBELLION,Joueur::TUTO_END_STEP) as $ligne){
             Tools::addInfoPour((int) $ligne->id, 'Arme ultime', $texte, self::ILLUSTRATION_ALERTE, Camp::EMPIRE);
         }
     }
@@ -193,12 +193,12 @@ class ArmeUltime {
     // Two pages can be served at once: only the one that closes the shot plays its outcome.
     private static function clore(object $tir, string $issue): bool {
         $db = MyPDO::getInstance();
-        $db->query("UPDATE " . MyPDO::DB_FLAG . "tir_ultime SET issue=? WHERE id=? AND issue IS NULL",$issue,$tir->id);
+        $db->query("UPDATE tir_ultime SET issue=? WHERE id=? AND issue IS NULL",$issue,$tir->id);
         return $db->lastRowCount === 1;
     }
 
     public static function resoudre(): void {
-        foreach(MyPDO::getInstance()->query("SELECT * FROM " . MyPDO::DB_FLAG . "tir_ultime WHERE issue IS NULL ORDER BY fin") as $tir){
+        foreach(MyPDO::getInstance()->query("SELECT * FROM tir_ultime WHERE issue IS NULL ORDER BY fin") as $tir){
             $cible = new Planete((int) $tir->id_cible);
             if(!self::tient($tir, $cible)){
                 if(self::clore($tir, self::ISSUE_ARRETE)){
@@ -253,11 +253,11 @@ class ArmeUltime {
         }
         $db = MyPDO::getInstance();
         $finDeTreve = Tools::formatDate(time() - dureeDuJeu(self::TREVE_IA_SECONDES));
-        if(!empty($db->query("SELECT id FROM " . MyPDO::DB_FLAG . "tir_ultime WHERE id_joueur IS NULL AND (issue IS NULL OR fin>?) LIMIT 1",$finDeTreve))){
+        if(!empty($db->query("SELECT id FROM tir_ultime WHERE id_joueur IS NULL AND (issue IS NULL OR fin>?) LIMIT 1",$finDeTreve))){
             return;
         }
-        $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.gouverneur JOIN " . MyPDO::DB_FLAG . "systeme s ON s.id=p.id_systeme
-            JOIN (SELECT gouverneur, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur<>0 GROUP BY gouverneur) e ON e.gouverneur=p.gouverneur
+        $query = "SELECT p.id FROM planete p JOIN joueur j ON j.id=p.gouverneur JOIN systeme s ON s.id=p.id_systeme
+            JOIN (SELECT gouverneur, COUNT(*) AS nombre FROM planete WHERE gouverneur<>0 GROUP BY gouverneur) e ON e.gouverneur=p.gouverneur
             WHERE j.id_camp<>? AND j.fin_tuto<=? AND e.nombre>=?
             ORDER BY e.nombre DESC, (s.x-?)*(s.x-?)+(s.y-?)*(s.y-?), p.id LIMIT 1";
         $x = $source->systeme->x;

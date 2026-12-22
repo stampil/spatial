@@ -20,7 +20,7 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
 <nav class="panneau mes-colonies" aria-label="Mes colonies">
     <h2 class="panneau__titre">Mes colonies</h2>
     <?php foreach($mesColonies as $ligneColonie){ $colonie = new Planete($ligneColonie->id); $revenuColonie = $colonie->revenuNet(); ?>
-    <a class="colonie<?= $colonie->id === $p->id ? ' colonie--active' : '' ?>" href="?p=affichePlanete&id_planete=<?= $colonie->id ?>"<?= $colonie->id === $p->id ? ' aria-current="page"' : '' ?>>
+    <a class="colonie<?= $colonie->id === $p->id ? ' colonie--active' : '' ?>" href="<?= Page::planete($colonie->id) ?>"<?= $colonie->id === $p->id ? ' aria-current="page"' : '' ?>>
         <?= Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vue::AVATAR_PETIT) ?>
         <span class="colonie__nom"><?= htmlspecialchars($colonie->nom) ?></span>
         <span class="<?= $revenuColonie < 0 ? 'chiffres-cles__valeur--negatif' : 'chiffres-cles__valeur--positif' ?>"><?= sprintf('%+d', $revenuColonie) ?></span>
@@ -29,7 +29,7 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
 </nav>
 <div class="colonies__detail">
 <?php } ?>
-<?= Vue::filAriane(array(array(PAGES_TITRES['carte'], '?p=carte&systeme='.$p->id_systeme), array($p->systeme->nom, '?p=afficheSysteme&id_systeme='.$p->id_systeme), array($p->nom, null))) ?>
+<?= Vue::filAriane(array(array(Page::TITRES[Page::CARTE], '?p=carte&systeme='.$p->id_systeme), array($p->systeme->nom, '?p=afficheSysteme&id_systeme='.$p->id_systeme), array($p->nom, null))) ?>
 <section class="panneau fiche-planete" style="--accent:<?= htmlspecialchars($couleur) ?>">
     <div class="fiche-planete__entete">
         <?= Vue::avatarPlanete($p, isset($herosSurPlanete[$p->id]), Vue::AVATAR_GRAND) ?>
@@ -63,12 +63,10 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
                     <?= Vue::basculeIcone('renommer', 'renommer', 'Renommer la planète', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_RENOMMER.'"') ?>
                 </div>
                 <div class="panneau-action" data-panneau="renommer" hidden>
-                    <form class="systeme-details__corps" method="POST" action="?p=renommerPlanete">
-                        <input type="hidden" name="planete" value="<?= $p->id ?>" />
-                        <?= csrfField() ?>
+                    <?= Vue::formulaire(Page::RENOMMER_PLANETE, array('planete' => $p->id), 'systeme-details__corps') ?>
                         <div class="ligne-jeu">
                             <input type="text" class="md3-text" name="nom" maxlength="<?= Planete::NOM_LONGUEUR_MAX ?>" value="<?= htmlspecialchars($p->nom) ?>" required aria-label="Nom de la planète" />
-                            <?= Vue::boutonIcone('valider', 'Renommer la planète', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_RENOMMER_VALIDER.'"') ?>
+                            <?= Vue::boutonIcone(Icone::VALIDER, 'Renommer la planète', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_RENOMMER_VALIDER.'"') ?>
                         </div>
                     </form>
                 </div>
@@ -113,7 +111,7 @@ if($proprietaire){
 if(!$p->detruite){
 ?>
 <section class="panneau" id="defense" style="--accent:<?= htmlspecialchars($couleur) ?>">
-    <h2 class="panneau__titre"><?= Icone::html('bouclier') ?>Défense</h2>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::BOUCLIER) ?>Défense</h2>
     <?php if($proprietaire || $analyse !== null){ ?>
     <?php
     $bouclier = $proprietaire ? $p->bouclier : $analyse['bouclier'];
@@ -165,10 +163,8 @@ if(!$p->detruite){
     <?php if($proprietaire && $p->reparation_defense_fin !== null){ ?>
     <p class="md3-secondary">Réparation de la défense : <span data-countdown="<?= htmlspecialchars($p->reparation_defense_fin) ?>"></span></p>
     <?php } elseif($proprietaire && $p->pointsDefenseManquants() > 0){ ?>
-    <form class="action" method="POST" action="?p=reparerDefense">
-        <input type="hidden" name="planete" value="<?= $p->id ?>" />
-        <?= csrfField() ?>
-        <?= Vue::boutonIcone('reparer', 'Réparer la défense', false, 'md3-button--tonal', ' data-tuto="reparer-defense"') ?>
+    <?= Vue::formulaire(Page::REPARER_DEFENSE, array('planete' => $p->id)) ?>
+        <?= Vue::boutonIcone(Icone::REPARER, 'Réparer la défense', false, 'md3-button--tonal', ' data-tuto="reparer-defense"') ?>
         <span class="md3-secondary"><?= $p->pointsDefenseManquants() ?> points · <?= $p->pointsDefenseManquants() * Planete::REPARATION_DEFENSE_CREDITS_PAR_POINT ?>&nbsp;cr · <?= gmdate('H:i:s', $p->dureeReparationDefense()) ?></span>
     </form>
     <?php } ?>
@@ -180,7 +176,7 @@ require 'inc/armeUltime.php';
 if(count(Operation::possibles($Joueur, $p)) > 0 || Combat::obstacleAuDebarquement($Joueur, $p) !== null){
 ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('canon') ?>Opérations</h2>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::CANON) ?>Opérations</h2>
     <div class="md3-actions">
         <?php require 'inc/operations.php'; ?>
     </div>

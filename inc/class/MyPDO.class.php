@@ -2,7 +2,6 @@
 
 class MyPDO extends PDO {
 
-    const DB_FLAG = '';
     const QUERY_FAILED = -1;
 
     public static array $cache = array();

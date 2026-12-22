@@ -1,13 +1,6 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$planete = new Planete((int) ($_POST['planete'] ?? 0));
-$erreur = $planete->renommer($Joueur, giveInputString($_POST, 'nom'));
+Page::exigerJeton();
+$planete = new Planete(Page::entierRecu('planete'));
+$erreur = $planete->renommer($Joueur, Page::texteRecu('nom'));
 Tools::addMessage($erreur ?? 'Planète renommée.');
-
-?>
-
-<script>
-    location.href='?p=affichePlanete&id_planete=<?= $planete->id ?>';
-</script>
+Page::aller(Page::planete($planete->id));

@@ -26,9 +26,7 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] + $infos[Vaisseau::CAPACITE_
         </div>
     </div>
     <?php if($peutEmbarquer){ ?>
-    <form class="chargement hors-creation" method="POST" action="?p=embarquer" data-curseurs-modifies>
-        <input type="hidden" name="vaisseau" value="<?= $vaisseau->id ?>" />
-        <?= csrfField() ?>
+    <?= Vue::formulaire(Page::EMBARQUER, array('vaisseau' => $vaisseau->id), 'chargement hors-creation', 'data-curseurs-modifies') ?>
         <div class="chargement__lignes">
             <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0 || !Vaisseau::aProposerABord($typeEmbarque, $embarques, $libres)){ continue; } $aBord = $embarques[$typeEmbarque] ?? 0; ?>
             <div class="ligne-jeu">
@@ -37,16 +35,14 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] + $infos[Vaisseau::CAPACITE_
             </div>
             <?php } ?>
         </div>
-        <?= Vue::boutonIcone('valider', 'Valider', false, 'md3-button--tonal', ' disabled data-tuto="embarquer-valider '.Tuto::CLE_EMBARQUER_VALIDER.$vaisseau->type.' '.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'"') ?>
+        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider', false, 'md3-button--tonal', ' disabled data-tuto="embarquer-valider '.Tuto::CLE_EMBARQUER_VALIDER.$vaisseau->type.' '.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'"') ?>
     </form>
     <?php } ?>
     <div class="panneau-action hors-creation" data-panneau="renommer" hidden>
-        <form class="systeme-details__corps" method="POST" action="?p=renommerVaisseau">
-            <input type="hidden" name="vaisseau" value="<?= $vaisseau->id ?>" />
-            <?= csrfField() ?>
+        <?= Vue::formulaire(Page::RENOMMER_VAISSEAU, array('vaisseau' => $vaisseau->id), 'systeme-details__corps') ?>
             <div class="ligne-jeu">
                 <input type="text" class="md3-text" name="nom" maxlength="<?= Vaisseau::NOM_LONGUEUR_MAX ?>" value="<?= htmlspecialchars($vaisseau->nom) ?>" required aria-label="Nom du vaisseau" />
-                <?= Vue::boutonIcone('valider', 'Renommer', false, 'md3-button--tonal') ?>
+                <?= Vue::boutonIcone(Icone::VALIDER, 'Renommer', false, 'md3-button--tonal') ?>
             </div>
         </form>
     </div>

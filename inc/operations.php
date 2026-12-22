@@ -1,8 +1,5 @@
 <?php foreach(Operation::possibles($Joueur, $planete) as $operation){ ?>
-<form method="POST" action="?p=combattre">
-    <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-    <input type="hidden" name="action" value="<?= $operation['action'] ?>" />
-    <?= csrfField() ?>
+<?= Vue::formulaire(Page::COMBATTRE, array('planete' => $planete->id, 'action' => $operation['action']), '') ?>
     <?= Vue::boutonTexte($operation['icone'], $operation['libelle'], '', ' data-tuto="'.$operation['cle'].'"') ?>
     <?php if($operation['action'] === ArmeUltime::ACTION_ATTAQUER){ ?>
     <span class="md3-secondary">réussite <?= ArmeUltime::chance($Joueur, $planete) ?>&nbsp;%</span>

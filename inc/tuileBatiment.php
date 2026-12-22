@@ -7,7 +7,7 @@
             <h3><?= $infos['nom'] ?></h3>
             <p><?= htmlspecialchars(Batiment::description($batiment, $Joueur->id_camp)) ?></p>
             <p class="md3-secondary"><?= $prixBatiment ?>&nbsp;cr · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h</p>
-            <form method="dialog"><?= Vue::boutonIcone('fermer', 'Fermer', false, 'md3-button--tonal') ?></form>
+            <form method="dialog"><?= Vue::boutonIcone(Icone::FERMER, 'Fermer', false, 'md3-button--tonal') ?></form>
         </dialog>
         <div>
             <strong><?= $infos['nom'] ?></strong> × <?= $planete->nombre($batiment) ?><br>
@@ -15,21 +15,13 @@
         </div>
     </div>
     <div class="md3-actions">
-        <form class="action" method="POST" action="?p=gererBatiment">
-            <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-            <input type="hidden" name="batiment" value="<?= $batiment ?>" />
-            <input type="hidden" name="operation" value="<?= Planete::OPERATION_CONSTRUIRE ?>" />
-            <?= csrfField() ?>
+        <?= Vue::formulaire(Page::GERER_BATIMENT, array('planete' => $planete->id, 'batiment' => $batiment, 'operation' => Planete::OPERATION_CONSTRUIRE)) ?>
             <?php $maximum = $palierBatimentManquant ? 0 : min($planete->placesPour($batiment), intdiv($Joueur->credits, $prixBatiment)); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_CONSTRUIRE.$batiment); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
             <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à construire : '.$infos['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_CONSTRUIRE.$batiment.'"') ?>
-            <?= Vue::boutonIcone('construire', 'Construire', false, '', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_CONSTRUIRE.$batiment.'"') ?>
+            <?= Vue::boutonIcone(Icone::CONSTRUIRE, 'Construire', false, '', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_CONSTRUIRE.$batiment.'"') ?>
         </form>
-        <form class="action" method="POST" action="?p=gererBatiment">
-            <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-            <input type="hidden" name="batiment" value="<?= $batiment ?>" />
-            <input type="hidden" name="operation" value="<?= Planete::OPERATION_DEMOLIR ?>" />
-            <?= csrfField() ?>
-            <?= Vue::boutonIcone('demolir', 'Démolir', false, 'md3-button--tonal', $planete->nombre($batiment) > 0 ? '' : ' disabled') ?>
+        <?= Vue::formulaire(Page::GERER_BATIMENT, array('planete' => $planete->id, 'batiment' => $batiment, 'operation' => Planete::OPERATION_DEMOLIR)) ?>
+            <?= Vue::boutonIcone(Icone::DEMOLIR, 'Démolir', false, 'md3-button--tonal', $planete->nombre($batiment) > 0 ? '' : ' disabled') ?>
             <span class="md3-secondary action__valeur">+<?= Batiment::remboursement($batiment) ?>&nbsp;cr</span>
         </form>
     </div>

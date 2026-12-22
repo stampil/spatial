@@ -1,4 +1,4 @@
-<h1 class="titre-vue"><?= Icone::html('quartier') ?>Quartier général</h1>
+<h1 class="titre-vue"><?= Icone::html(Icone::QUARTIER) ?>Quartier général</h1>
 <?php
 if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
     $Camp = $Joueur->getCamp();
@@ -60,7 +60,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
 
 <div class="rangee">
     <section class="panneau rangee__large">
-        <h2 class="panneau__titre"><?= Icone::html('planetes') ?>Colonies</h2>
+        <h2 class="panneau__titre"><?= Icone::html(Icone::PLANETES) ?>Colonies</h2>
         <div class="defilant">
             <table class="tableau">
                 <thead><tr><th>Planète</th><th>Revenu</th><th>Emplacements</th><th>Défense</th><th>En cours</th></tr></thead>
@@ -78,7 +78,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
                     $revenuColonie = $colonie->revenuNet();
                     ?>
                     <tr>
-                        <td><a class="tableau__planete" href="?p=affichePlanete&id_planete=<?= $colonie->id ?>"><?= Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vue::AVATAR_PETIT) ?><?= htmlspecialchars($colonie->nom) ?></a></td>
+                        <td><a class="tableau__planete" href="<?= Page::planete($colonie->id) ?>"><?= Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vue::AVATAR_PETIT) ?><?= htmlspecialchars($colonie->nom) ?></a></td>
                         <td class="<?= $revenuColonie < 0 ? 'chiffres-cles__valeur--negatif' : 'chiffres-cles__valeur--positif' ?>"><?= sprintf('%+d', $revenuColonie) ?></td>
                         <td><?= $colonie->batimentsTotal() ?> / <?= $colonie->slot ?></td>
                         <td><?= count($defenses) === 0 ? '—' : implode(' · ', $defenses) ?></td>
@@ -99,7 +99,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
     </section>
 
     <section class="panneau">
-        <h2 class="panneau__titre"><?= Icone::html('fusee') ?>En route</h2>
+        <h2 class="panneau__titre"><?= Icone::html(Icone::FUSEE) ?>En route</h2>
         <?php if(count($enRoute) === 0 && count($flottesEnRoute) === 0){ ?>
         <p class="md3-secondary">Aucun vaisseau en route.</p>
         <?php } ?>
@@ -109,12 +109,12 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
         <?php foreach($enRoute as $ligne){ if($ligne->depart === null){ continue; } $destination = new Planete($ligne->id_destination); ?>
         <?= Vue::progression($ligne->nombre.' × '.Vaisseau::CATALOGUE[$ligne->type]['nom'].' → '.($ligne->exploration ? 'exploration' : ($destination->systeme->estConnuDe($Joueur->id) ? $destination->nom : 'secteur inconnu')), strtotime($ligne->arrivee) - time(), strtotime($ligne->arrivee) - strtotime($ligne->depart), Vaisseau::CATALOGUE[$ligne->type]['icone']) ?>
         <?php } ?>
-        <a href="?p=listeVaisseau">Toutes les flottes</a>
+        <a href="<?= Page::lien(Page::FLOTTES) ?>">Toutes les flottes</a>
     </section>
 
     <?php $corrompues = Corruption::corrompues($Joueur); if(count($corrompues) > 0){ ?>
     <section class="panneau">
-        <h2 class="panneau__titre"><?= Icone::html('corrompre') ?>Corruption</h2>
+        <h2 class="panneau__titre"><?= Icone::html(Icone::CORROMPRE) ?>Corruption</h2>
         <?php foreach($corrompues as $ligne){ $corrompue = new Planete((int) $ligne->id); ?>
         <p><?= $corrompue->getNom() ?> · <?= Corruption::nom($corrompue->corruption) ?><?= Corruption::part($corrompue) > 0 ? ' · +'.Corruption::part($corrompue).ESPACE_INSECABLE.'cr/h' : '' ?></p>
         <?php } ?>
@@ -122,7 +122,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
     <?php } ?>
 
     <section class="panneau">
-        <h2 class="panneau__titre"><?= Icone::html('journal') ?>Journal<?= Vue::boutonRepli('tableau-journal') ?></h2>
+        <h2 class="panneau__titre"><?= Icone::html(Icone::JOURNAL) ?>Journal<?= Vue::boutonRepli('tableau-journal') ?></h2>
         <?php $evenements = Journal::depuisHier($Joueur->id); ?>
         <?php if(count($evenements) === 0){ ?>
         <p class="md3-secondary">Rien à signaler depuis hier.</p>
@@ -132,7 +132,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
             <li><span class="journal__date"><?= htmlspecialchars($evenement->creato) ?></span><?= htmlspecialchars($evenement->message) ?></li>
             <?php } ?>
         </ul>
-        <a href="?p=journal">Tout le journal</a>
+        <a href="<?= Page::lien(Page::JOURNAL) ?>">Tout le journal</a>
     </section>
 
     <section class="panneau" style="--accent:<?= htmlspecialchars($Camp->couleur) ?>">
@@ -143,7 +143,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
         </div>
         <p class="md3-secondary"><?= htmlspecialchars($Camp->histoire) ?></p>
         <p><strong>Avantage :</strong> <?= htmlspecialchars($Camp->avantage()) ?></p>
-        <a href="?p=listeCamp">Voir les camps</a>
+        <a href="<?= Page::lien(Page::CAMPS) ?>">Voir les camps</a>
     </section>
 </div>
 <?php
