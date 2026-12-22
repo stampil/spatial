@@ -1,7 +1,8 @@
 """Puts the built site on the hosting by FTP, then checks it there.
 
-Sends only the files that changed since the last successful publish, that are missing or that have a wrong size. Each one
-goes up under a temporary name and takes its place once its size is right, so the site never shows half a file.
+Sends only the files that changed since the last successful publish, and the ones that are missing, locked or that have a
+wrong size there. Each one goes up under a temporary name and takes its place once its size is right, so the site never
+shows half a file.
 Usage: publish-site.py LOCAL_DIR SERVER_DIR
 Uses FTP_SERVER, HOSTING_USER, HOSTING_PASSWORD and PUBLISHED_COMMIT (may be empty) from the environment.
 """
@@ -62,7 +63,7 @@ class Hosting:
             fields = line.split(None, LISTING_FIELDS - 1)
             if len(fields) == LISTING_FIELDS and line.startswith(FILE_TYPE):
                 path = (Path(folder) / fields[8]).as_posix()
-                files[path] = {'size': int(fields[4]), 'mode': fields[0], 'owner': fields[2]}
+                files[path] = {'size': int(fields[4]), 'mode': fields[0]}
         return files
 
     def read_listing(self, connection, folder):
@@ -86,8 +87,16 @@ class Hosting:
             received = connection.size(temporary_path)
             if received != file.stat().st_size:
                 raise EOFError(f'{path} arrived with {received} bytes')
-            connection.rename(temporary_path, self.server_path(path))
+            self.put_in_place(connection, temporary_path, self.server_path(path))
         self.retry(store)
+
+    def put_in_place(self, connection, temporary_path, final_path):
+        try:
+            connection.rename(temporary_path, final_path)
+        except ftplib.error_perm:
+            # The hosting can lock a file it failed to process: only removing it frees its name.
+            connection.delete(final_path)
+            connection.rename(temporary_path, final_path)
 
     def remove(self, path):
         self.retry(lambda connection: connection.delete(self.server_path(path)))
@@ -121,22 +130,19 @@ def list_folders(hosting, folders):
 
 
 def is_complete(path, size, server_file):
+    if server_file['mode'] != NORMAL_MODE:
+        return False
     if Path(path).suffix in PICTURE_SUFFIXES:
         return server_file['size'] > 0
     return server_file['size'] == size
 
 
-def locked_paths(sizes, server_files):
-    return {path for path in sizes if path in server_files and server_files[path]['mode'] != NORMAL_MODE}
-
-
 def incomplete_paths(sizes, server_files):
-    """The files to send again; a locked one is only reported at the end."""
     incomplete = set()
     for path, size in sizes.items():
         if path not in server_files or not is_complete(path, size, server_files[path]):
             incomplete.add(path)
-    return incomplete - locked_paths(sizes, server_files)
+    return incomplete
 
 
 def send_all(hosting, local_dir, paths):
@@ -171,9 +177,8 @@ def main():
 
     incomplete = incomplete_paths(sizes, server_files)
     for path in sorted(incomplete & server_files.keys()):
-        print(f'Wrong size on the server: {path}, {server_files[path]["size"]} instead of {sizes[path]}')
-    changed = changed_paths(published_commit, 'd') & sizes.keys()
-    to_send = incomplete | (changed - locked_paths(sizes, server_files))
+        print(f'Broken on the server: {path}, {server_files[path]["mode"]}, {server_files[path]["size"]} bytes instead of {sizes[path]}')
+    to_send = incomplete | (changed_paths(published_commit, 'd') & sizes.keys())
     refused = set()
     for attempt in range(ATTEMPTS):
         if not to_send:
@@ -182,10 +187,7 @@ def main():
         server_files.update(list_folders(hosting, folders_of(to_send)))
         to_send = incomplete_paths(sizes, server_files) - refused
 
-    locked = locked_paths(sizes, server_files)
-    for path in sorted(locked):
-        print(f'Locked on the server: {path}, {server_files[path]["mode"]} {server_files[path]["owner"]}')
-    broken = to_send | refused | locked
+    broken = to_send | refused
     if broken:
         print(f'::error::{len(broken)} files are not usable on the server: {", ".join(sorted(broken))}')
         sys.exit(1)
