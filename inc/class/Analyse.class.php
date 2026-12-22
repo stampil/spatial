@@ -65,6 +65,24 @@ class Analyse {
         return $analyse;
     }
 
+    // An old report may know nothing of the ground: its force stays unknown.
+    public static function forces(array $analyse): array {
+        $espace = ($analyse['station'] ?? 0) * Station::FORCE_PAR_NIVEAU;
+        foreach($analyse['flotte'] as $type => $nombre){
+            if($type !== Vaisseau::STATION){
+                $espace += $nombre * Vaisseau::CATALOGUE[$type]['force'];
+            }
+        }
+        if(!isset($analyse['sol'])){
+            return array('espace' => $espace, 'sol' => null);
+        }
+        $sol = 0;
+        foreach($analyse['sol'] as $type => $nombre){
+            $sol += $nombre * Assaut::unite($type, null, Assaut::SOURCE_GARNISON)['force'];
+        }
+        return array('espace' => $espace, 'sol' => $sol);
+    }
+
     public static function planetesAnalysees(int $joueurId): array {
         $analysees = array();
         foreach(MyPDO::getInstance()->query("SELECT id_planete FROM " . MyPDO::DB_FLAG . "analyse_planete WHERE id_joueur=?",$joueurId) as $ligne){

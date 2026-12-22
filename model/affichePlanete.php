@@ -147,6 +147,12 @@ if(!$p->detruite){
     <?php if($terrain !== null){ ?>
     <p class="md3-secondary"><?= Assaut::TERRAINS[$terrain]['nom'] ?> : <?= Assaut::TERRAINS[$terrain]['effet'] ?></p>
     <?php } ?>
+    <?php
+    if($analyse !== null && !$Joueur->enTuto() && $p->raisonInattaquable($Joueur) === null){
+        $forces = Analyse::forces($analyse);
+        require 'inc/forces.php';
+    }
+    ?>
     <?php if($p->habitants_camp !== null){ ?>
     <p class="md3-secondary">Habitants : <?= $p->habitants ?> × combattants pour <?= Camp::libelle($p->habitants_camp) ?></p>
     <?php } ?>

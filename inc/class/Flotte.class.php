@@ -85,6 +85,17 @@ class Flotte {
         return $composition;
     }
 
+    // Troops ride inside the ships of the fleet without belonging to it.
+    public function forces(): array {
+        $query = "SELECT v.type, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v LEFT JOIN " . MyPDO::DB_FLAG . "vaisseau h ON h.id=v.id_hote WHERE v.id_flotte=? OR h.id_flotte=? GROUP BY v.type";
+        $forces = array('espace' => 0, 'sol' => 0);
+        foreach($this->bdd->query($query,$this->id,$this->id) as $ligne){
+            $theatre = in_array($ligne->type, Vaisseau::AU_SOL, true) ? 'sol' : 'espace';
+            $forces[$theatre] += (int) $ligne->nombre * Vaisseau::CATALOGUE[$ligne->type]['force'];
+        }
+        return $forces;
+    }
+
     public function vaisseaux(): array {
         return $this->bdd->query("SELECT id, id_planete, type, nom, degats FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
     }
