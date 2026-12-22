@@ -1,6 +1,7 @@
 """Puts the built site on the hosting by FTP, then checks it there.
 
-Sends only the files that changed since the last successful publish, that are missing or that have a wrong size.
+Sends only the files that changed since the last successful publish, that are missing or that have a wrong size. Each one
+goes up under a temporary name and takes its place once its size is right, so the site never shows half a file.
 Usage: publish-site.py LOCAL_DIR SERVER_DIR
 Uses FTP_SERVER, HOSTING_USER, HOSTING_PASSWORD and PUBLISHED_COMMIT (may be empty) from the environment.
 """
@@ -17,6 +18,9 @@ PAUSE_SECONDS = 5
 NORMAL_MODE = '-rw-r--r--'
 FILE_TYPE = '-'
 LISTING_FIELDS = 9
+TEMPORARY_SUFFIX = '.part'
+# The hosting compresses the pictures again after each upload: their size there is never the one of the repository.
+PICTURE_SUFFIXES = {'.jpg', '.png', '.webp'}
 NETWORK_ERRORS = (OSError, EOFError, ftplib.error_temp, ftplib.error_proto)
 
 
@@ -73,9 +77,16 @@ class Hosting:
             print(f'{folder} already exists.')
 
     def send(self, local_dir, path):
+        file = local_dir / path
+        temporary_path = self.server_path(path) + TEMPORARY_SUFFIX
+
         def store(connection):
-            with open(local_dir / path, 'rb') as content:
-                connection.storbinary(f'STOR {self.server_path(path)}', content)
+            with open(file, 'rb') as content:
+                connection.storbinary(f'STOR {temporary_path}', content)
+            received = connection.size(temporary_path)
+            if received != file.stat().st_size:
+                raise EOFError(f'{path} arrived with {received} bytes')
+            connection.rename(temporary_path, self.server_path(path))
         self.retry(store)
 
     def remove(self, path):
@@ -109,12 +120,23 @@ def list_folders(hosting, folders):
     return files
 
 
+def is_complete(path, size, server_file):
+    if Path(path).suffix in PICTURE_SUFFIXES:
+        return server_file['size'] > 0
+    return server_file['size'] == size
+
+
+def locked_paths(sizes, server_files):
+    return {path for path in sizes if path in server_files and server_files[path]['mode'] != NORMAL_MODE}
+
+
 def incomplete_paths(sizes, server_files):
+    """The files to send again; a locked one is only reported at the end."""
     incomplete = set()
     for path, size in sizes.items():
-        if path not in server_files or server_files[path]['size'] != size:
+        if path not in server_files or not is_complete(path, size, server_files[path]):
             incomplete.add(path)
-    return incomplete
+    return incomplete - locked_paths(sizes, server_files)
 
 
 def send_all(hosting, local_dir, paths):
@@ -150,7 +172,8 @@ def main():
     incomplete = incomplete_paths(sizes, server_files)
     for path in sorted(incomplete & server_files.keys()):
         print(f'Wrong size on the server: {path}, {server_files[path]["size"]} instead of {sizes[path]}')
-    to_send = incomplete | (changed_paths(published_commit, 'd') & sizes.keys())
+    changed = changed_paths(published_commit, 'd') & sizes.keys()
+    to_send = incomplete | (changed - locked_paths(sizes, server_files))
     refused = set()
     for attempt in range(ATTEMPTS):
         if not to_send:
@@ -159,7 +182,7 @@ def main():
         server_files.update(list_folders(hosting, folders_of(to_send)))
         to_send = incomplete_paths(sizes, server_files) - refused
 
-    locked = {path for path in sizes if path in server_files and server_files[path]['mode'] != NORMAL_MODE}
+    locked = locked_paths(sizes, server_files)
     for path in sorted(locked):
         print(f'Locked on the server: {path}, {server_files[path]["mode"]} {server_files[path]["owner"]}')
     broken = to_send | refused | locked
