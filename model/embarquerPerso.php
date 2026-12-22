@@ -1,11 +1,7 @@
 <?php
 Page::exigerJeton();
-$perso = new Perso(Page::entierRecu('perso'));
+$perso = Page::persoRecu($Joueur);
 $action = Page::texteRecu('action');
-
-if($Joueur->id !== $perso->joueur->id){
-    exit("Ce perso ne vous appartient pas");
-}
 if($action === 'embarquer'){
     $erreur = $perso->embarquer();
     Tools::addMessage($erreur ?? $perso->nom.' est monté dans un transport : il partira avec lui.');

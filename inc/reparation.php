@@ -7,7 +7,7 @@ if(count($reparables) > 0){
     }
 ?>
 <?= Vue::formulaire(Page::REPARER, array('planete' => $planete->id), '') ?>
-    <?php $libelleReparation = 'Réparer '.count($reparables).' '.__('vaisseau', 'vaisseaux', count($reparables)).' ('.$coutReparation.ESPACE_INSECABLE.'cr)'; ?>
-    <?= $reparationEnMenu ? Vue::entreeMenu('submit', Icone::REPARER, $libelleReparation, ' data-tuto="reparer"') : Vue::boutonIcone(Icone::REPARER, $libelleReparation, true, 'md3-button--tonal', ' data-tuto="reparer"') ?>
+    <?php $libelleReparation = 'Réparer '.quantite('vaisseau', 'vaisseaux', count($reparables)).' ('.$coutReparation.ESPACE_INSECABLE.'cr)'; ?>
+    <?= $reparationEnMenu ? Vue::entreeMenu('submit', Icone::REPARER, $libelleReparation, ' data-tuto="'.Tuto::CLE_REPARER.'"') : Vue::boutonIcone(Icone::REPARER, $libelleReparation, true, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_REPARER.'"') ?>
 </form>
 <?php } ?>

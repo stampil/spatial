@@ -24,7 +24,7 @@ foreach(Flotte::liste($Joueur->id) as $ligne){
 <h1 class="titre-vue" style="--accent:<?= htmlspecialchars($couleur) ?>"><?= Vue::emblemeCamp($idCamp, 32) ?><?= htmlspecialchars($systeme->nom) ?></h1>
 <div class="pastilles">
     <?= Vue::pastille($nomCamp) ?>
-    <?= Vue::pastille(count($systeme->planetes).' '.__('planete', 'planetes', count($systeme->planetes))) ?>
+    <?= Vue::pastille(quantite('planete', 'planetes', count($systeme->planetes))) ?>
 </div>
 <?php foreach(Route::voisins($systeme->id) as $idVoisin){ $voisin = new Systeme($idVoisin); if(!$voisin->estConnuDe($Joueur->id)){ continue; } ?>
 <p class="ligne-jeu__info"><?= Icone::html(Icone::ROUTE_COMMERCIALE) ?>Route commerciale : <a href="<?= Page::systeme($voisin->id) ?>"><?= htmlspecialchars($voisin->nom) ?></a><?php if(Route::estTenue($Joueur, $systeme->id, $voisin->id)){ echo Vue::pastille('+'.Route::REVENU.ESPACE_INSECABLE.'cr/h, trajets -'.Route::REDUCTION_POURCENT.ESPACE_INSECABLE.'%', 'ok'); } ?></p>
@@ -70,7 +70,7 @@ foreach($systeme->planetes as $ligne){
         </div>
         <div class="pastilles">
             <?php if($p->detruite){ echo Vue::pastille(Carte::STATUT_DETRUITE, 'alerte'); } else { ?>
-            <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
+            <?= Vue::pastille(quantite('emplacement', 'emplacements', $p->slot)) ?>
             <?= Vue::pastille('Bouclier '.($releve['bouclier'] ?? '?')) ?>
             <?= Vue::pastille('Canon '.($releve['canon'] ?? '?')) ?>
             <?= Vue::pastille('Garnison '.($releve['troupes'] ?? '?')) ?>

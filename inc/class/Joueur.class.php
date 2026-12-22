@@ -84,7 +84,11 @@ class Joueur {
     }
 
     private static function remettreAuDepart(int $id): void{
-        MyPDO::getInstance()->query("UPDATE joueur SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0, tuto_aneantie=0, palier=?, tuto_agent=NULL WHERE id=?",self::$credits_depart,Technologie::PALIER_DEPART,$id);
+        $query = "UPDATE joueur
+            SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0,
+            tuto_aneantie=0, palier=?, tuto_agent=NULL
+            WHERE id=?";
+        MyPDO::getInstance()->query($query,self::$credits_depart,Technologie::PALIER_DEPART,$id);
         self::demarrer(new Joueur($id));
     }
 
@@ -139,31 +143,32 @@ class Joueur {
             throw new UnexpectedValueException("Ce joueur n'existe pas");
         }
         
-        $this->id = $ret[0]->id;
-        $this->nom = $ret[0]->nom;
-        $this->IPs = $ret[0]->IPs;
+        $ligne = $ret[0];
+        $this->id = $ligne->id;
+        $this->nom = $ligne->nom;
+        $this->IPs = $ligne->IPs;
 
-        $this->credits = $ret[0]->credits;
-        $this->credits_maj = $ret[0]->credits_maj;
-        $this->credits_reste = $ret[0]->credits_reste;
-        $this->mdp = $ret[0]->mdp;
-        $this->etape_tuto= $ret[0]->etape_tuto;
-        $this->id_camp = $ret[0]->id_camp;
-        $this->id_systeme_voisin = $ret[0]->id_systeme_voisin;
-        $this->fin_tuto = $ret[0]->fin_tuto;
-        $this->raid_maj = $ret[0]->raid_maj;
-        $this->aide_icones_masquee = (bool) $ret[0]->aide_icones_masquee;
-        $this->tuto_explication_lue = (int) $ret[0]->tuto_explication_lue;
-        $this->palier = (int) $ret[0]->palier;
-        $this->ordre_posture = $ret[0]->ordre_posture;
-        $this->ordre_cible = $ret[0]->ordre_cible;
-        $this->ordre_retraite = (int) $ret[0]->ordre_retraite;
-        $this->ordre_sol_posture = $ret[0]->ordre_sol_posture;
-        $this->ordre_sol_cible = $ret[0]->ordre_sol_cible;
-        $this->ordre_sol_repli = (int) $ret[0]->ordre_sol_repli;
-        $this->tuto_agent = $ret[0]->tuto_agent === null ? null : (int) $ret[0]->tuto_agent;
-        $this->creato = $ret[0]->creato;
-        $this->lastco = $ret[0]->lastco;
+        $this->credits = $ligne->credits;
+        $this->credits_maj = $ligne->credits_maj;
+        $this->credits_reste = $ligne->credits_reste;
+        $this->mdp = $ligne->mdp;
+        $this->etape_tuto= $ligne->etape_tuto;
+        $this->id_camp = $ligne->id_camp;
+        $this->id_systeme_voisin = $ligne->id_systeme_voisin;
+        $this->fin_tuto = $ligne->fin_tuto;
+        $this->raid_maj = $ligne->raid_maj;
+        $this->aide_icones_masquee = (bool) $ligne->aide_icones_masquee;
+        $this->tuto_explication_lue = (int) $ligne->tuto_explication_lue;
+        $this->palier = (int) $ligne->palier;
+        $this->ordre_posture = $ligne->ordre_posture;
+        $this->ordre_cible = $ligne->ordre_cible;
+        $this->ordre_retraite = (int) $ligne->ordre_retraite;
+        $this->ordre_sol_posture = $ligne->ordre_sol_posture;
+        $this->ordre_sol_cible = $ligne->ordre_sol_cible;
+        $this->ordre_sol_repli = (int) $ligne->ordre_sol_repli;
+        $this->tuto_agent = $ligne->tuto_agent === null ? null : (int) $ligne->tuto_agent;
+        $this->creato = $ligne->creato;
+        $this->lastco = $ligne->lastco;
 
     }
     
@@ -192,7 +197,17 @@ class Joueur {
     }
 
     public function revenuDetaille(): array {
-        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'blocus' => 0, 'vol' => 0, 'contrebande' => Perso::contrebandeDe($this), 'routes' => Route::revenuDe($this), 'corruption' => Corruption::revenuDe($this), 'bonus' => 0);
+        $detail = array(
+            'base' => 0,
+            'fermes' => 0,
+            'maintenance' => 0,
+            'blocus' => 0,
+            'vol' => 0,
+            'contrebande' => Perso::contrebandeDe($this),
+            'routes' => Route::revenuDe($this),
+            'corruption' => Corruption::revenuDe($this),
+            'bonus' => 0,
+        );
         foreach(Planete::listeGouvernees($this->id) as $ligne){
             $planete = new Planete($ligne->id);
             $fermes = $planete->revenuDesFermes();
@@ -203,7 +218,9 @@ class Joueur {
             $detail['blocus'] += $planete->revenuBloque($planete->revenuBrut());
             $detail['vol'] += $planete->revenuDetourne();
         }
-        $revenu = $detail['base'] + $detail['fermes'] + $detail['contrebande'] + $detail['routes'] + $detail['corruption'] - $detail['maintenance'] - $detail['blocus'] - $detail['vol'];
+        $gains = $detail['base'] + $detail['fermes'] + $detail['contrebande'] + $detail['routes'] + $detail['corruption'];
+        $pertes = $detail['maintenance'] + $detail['blocus'] + $detail['vol'];
+        $revenu = $gains - $pertes;
         if($revenu > 0 && $this->aBonus(Bonus::MARCHE)){
             $detail['bonus'] = intdiv($revenu * Bonus::valeur(Bonus::MARCHE), Bonus::PERCENT);
         }

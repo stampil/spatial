@@ -56,7 +56,10 @@ class ArmeUltime {
         if($planete->detruite){
             return Planete::MESSAGE_DETRUITE;
         }
-        $query = "SELECT j.id FROM joueur j LEFT JOIN decouverte d ON d.id_joueur=j.id AND d.id_systeme=? WHERE j.etape_tuto<? AND (d.id_systeme IS NOT NULL OR j.id_systeme_voisin=?) LIMIT 1";
+        $query = "SELECT j.id
+            FROM joueur j
+            LEFT JOIN decouverte d ON d.id_joueur=j.id AND d.id_systeme=?
+            WHERE j.etape_tuto<? AND (d.id_systeme IS NOT NULL OR j.id_systeme_voisin=?) LIMIT 1";
         if(!empty(MyPDO::getInstance()->query($query,$planete->id_systeme,Joueur::TUTO_END_STEP,$planete->id_systeme))){
             return 'Ce système est encore sous protection.';
         }
@@ -160,7 +163,7 @@ class ArmeUltime {
         $chasseurs = array_column(Vaisseau::flotteDeCombat($planete->id, $joueur->id)[Vaisseau::CHASSEUR], 'id');
         $perdus = array_slice($chasseurs, 0, intdiv(count($chasseurs), self::PERTES_DIVISEUR));
         Vaisseau::enregistrerCombat(array(), $perdus);
-        $pertes = count($perdus).' '.__('chasseur', 'chasseurs', count($perdus)).' en moins.';
+        $pertes = quantite('chasseur', 'chasseurs', count($perdus)).' en moins.';
         if(!$reussie){
             Tools::addInfo('Attaque manquée', 'L\'escadrille de '.$meneur.' n\'a pas percé l\'arme ultime : '.$pertes, Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $joueur->id_camp);
             return null;

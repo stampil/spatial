@@ -1,9 +1,6 @@
 <?php
 Page::exigerJeton();
-$perso = new Perso(Page::entierRecu('perso'));
-if($Joueur->id !== $perso->joueur->id){
-    exit("Ce perso ne vous appartient pas");
-}
+$perso = Page::persoRecu($Joueur);
 if(Page::texteRecu('cible') === Perso::CIBLE_AGENT){
     $erreur = $perso->capturerAgent();
 }

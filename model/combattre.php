@@ -1,6 +1,6 @@
 <?php
 Page::exigerJeton();
-$planete = new Planete(Page::entierRecu('planete'));
+$planete = Page::planeteRecue();
 $action = Page::texteRecu('action');
 
 if($action === Combat::ACTION_DEBARQUER){

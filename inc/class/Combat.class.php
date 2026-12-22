@@ -64,7 +64,8 @@ class Combat {
 
     public static function armeeDuJoueur(Joueur $joueur, Planete $planete, int $bonus): array {
         $chezLui = $planete->gouverneur === $joueur->id;
-        $armee = self::armee($joueur->nom, $joueur->id_camp, $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id), $bonus, Heros::enOrbite($joueur, $planete));
+        $flotte = $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id);
+        $armee = self::armee($joueur->nom, $joueur->id_camp, $flotte, $bonus, Heros::enOrbite($joueur, $planete));
         $armee['vie'] = Perso::vieDeFlotte($joueur, $planete);
         $armee = self::equiper($armee, $joueur);
         return $chezLui ? self::appuyer($armee, $planete) : $armee;
@@ -230,78 +231,51 @@ class Combat {
         }
         $heros = Heros::enOrbite($joueur, $planete);
         $bonusHeros = Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT) + Heros::bonusDeFlotte($heros);
+        $bonusDeLaFlotte = $bonusHeros + self::puissanceDuJoueur($joueur);
         $vieDeFlotte = Perso::vieDeFlotte($joueur, $planete) + Amelioration::pourcent($joueur, Amelioration::BLINDAGE);
-        $canons = self::puissanceDuJoueur($joueur);
         $resistance = $planete->profiteDe(Bonus::CITADELLE) ? Bonus::valeur(Bonus::CITADELLE) : 0;
         $scripte = $joueur->enTuto() && $planete->id_systeme === $joueur->id_systeme_voisin;
         $flotte = Vaisseau::flotteDeCombat($planete->id, $joueur->id);
         $nombres = self::compter($flotte);
+        $vue = self::vueDuBombardement($joueur, $heros, self::seulementLourds($flotte));
+        $defense = array(self::BOUCLIER => $planete->bouclier, self::CANON => $planete->canon);
         $pertes = array_fill_keys(self::ESCADRE, 0);
         $morts = array();
         $etapes = array();
-        $bouclier = $planete->bouclier;
-        $canon = $planete->canon;
-        $bonus = 0;
-        $lourds = self::seulementLourds($flotte);
-        $vue = array(
-            'gauche' => self::ATTAQUANT,
-            'camps' => array(self::ATTAQUANT => array('nom' => $joueur->nom, 'visuels' => self::visuels($lourds, $joueur->id_camp), 'heros' => $heros)),
-            'initial' => array(self::ATTAQUANT => self::etat($lourds)),
-            'noms' => self::nomsDesTypes(),
-        );
+        $bonusDePhase = 0;
         foreach(self::BOMBARDEMENT as $type => $cible){
-            $visee = $cible === self::BOUCLIER ? $bouclier : $canon;
-            if($nombres[$type] === 0 || $visee === 0){
+            if($nombres[$type] === 0 || $defense[$cible] === 0){
                 continue;
             }
-            $riposte = self::amortir($canon * self::RIPOSTE_CANON_MULTIPLICATEUR, $vieDeFlotte);
-            $degats = self::garantirDegats(self::puissanceDeFrappe($nombres[$type], $type, $bonus + $bonusHeros + $canons, $resistance), $nombres[$type], $scripte, $planete);
-            if($cible === self::BOUCLIER){
-                $bouclier = max(0, $bouclier - $degats);
-            }
-            else{
-                $canon = max(0, $canon - $degats);
-            }
-            $coup = self::encaisserType($flotte[$type], max(0, $riposte * Vaisseau::VIE_PAR_FORCE - ($scripte ? 0 : self::boucliersLeves($flotte[$type]))), !$scripte);
+            $riposte = self::amortir($defense[self::CANON] * self::RIPOSTE_CANON_MULTIPLICATEUR, $vieDeFlotte);
+            $frappe = self::puissanceDeFrappe($nombres[$type], $type, $bonusDePhase + $bonusDeLaFlotte, $resistance);
+            $degats = self::garantirDegats($frappe, $nombres[$type], $scripte, $planete);
+            $defense[$cible] = max(0, $defense[$cible] - $degats);
+
+            $protection = $scripte ? 0 : self::boucliersLeves($flotte[$type]);
+            $degatsRecus = max(0, $riposte * Vaisseau::VIE_PAR_FORCE - $protection);
+            $coup = self::encaisserType($flotte[$type], $degatsRecus, !$scripte);
             $detruits = count($coup['morts']);
             $morts = array_merge($morts, $coup['morts']);
             $pertes[$type] += $detruits;
-            self::noterFrappe($etapes, $nombres[$type], $type, $degats, $bouclier, $canon, $riposte, $detruits, $scripte, self::etat(self::seulementLourds($flotte)), $pertes);
-            $restant = $cible === self::BOUCLIER ? $bouclier : $canon;
-            $bonus = $restant === 0 ? self::BONUS_PHASE_POURCENT : 0;
+            $etat = self::etat(self::seulementLourds($flotte));
+            $etapes[] = self::etapeDeFrappe($nombres[$type], $type, $degats, $defense, $riposte, $detruits, $scripte, $etat, $pertes);
+            $bonusDePhase = $defense[$cible] === 0 ? self::BONUS_PHASE_POURCENT : 0;
         }
 
-        $db = MyPDO::getInstance();
-        $query = "UPDATE planete SET bouclier=?, canon=?, defense_maj=COALESCE(defense_maj, ?) WHERE id=? AND bouclier=? AND canon=?";
-        $db->query($query,$bouclier,$canon,Tools::now(),$planete->id,$planete->bouclier,$planete->canon);
-        if($db->lastRowCount !== 1){
+        if(!self::enregistrerDefense($planete, $defense)){
             return 'La situation a changé sur cette planète : recommencez.';
         }
         Analyse::enregistrer($joueur, new Planete($planete->id));
-
-        $rapport = array();
-        foreach($pertes as $type => $perdus){
-            if($perdus > 0){
-                array_push($rapport, $perdus.' × '.Vaisseau::CATALOGUE[$type]['nom']);
-            }
-        }
         Vaisseau::enregistrerCombat($flotte, $morts);
-        $message = 'Bombardement de '.$planete->nom.' : défense restante, bouclier '.$bouclier.' et canon '.$canon.'. Pertes : '.(count($rapport) > 0 ? implode(', ', $rapport) : 'aucune').'.';
-        if($resistance > 0){
-            $message .= ' Citadelle : défense +'.$resistance.ESPACE_INSECABLE.'%.';
-        }
-        if($bonusHeros > 0){
-            $message .= ' Héros présent : +'.$bonusHeros.ESPACE_INSECABLE.'% de puissance.';
-        }
-        if($bouclier + $canon === 0){
+        $message = self::bilanDuBombardement($planete, $defense, $pertes, $resistance, $bonusHeros);
+        if(array_sum($defense) === 0){
             $epaves = ($planete->bouclier + $planete->canon) * self::EPAVE_CREDITS_PAR_POINT;
             $joueur->crediter($epaves);
             $message .= ' Défense détruite : épaves récupérées, +'.$epaves.ESPACE_INSECABLE.'cr.';
-        }
-        Tools::addMessage($message);
-        if($bouclier + $canon === 0){
             $vue['issue'] = array(self::ATTAQUANT => self::ISSUE_VICTOIRE);
         }
+        Tools::addMessage($message);
         Tools::addRapport(array(
             'titre' => 'Bombardement de '.$planete->nom,
             'barres' => array(
@@ -313,8 +287,45 @@ class Combat {
             'pertes' => array(self::ATTAQUANT => $pertes),
             'bilan' => $message,
         ));
-        self::annoncerDefensesDetruites($planete, $bouclier, $canon, 'votre bombardement', $joueur, 'le bombardement de '.$joueur->nom);
+        self::annoncerDefensesDetruites($planete, $defense[self::BOUCLIER], $defense[self::CANON], 'votre bombardement', $joueur, 'le bombardement de '.$joueur->nom);
         return null;
+    }
+
+    private static function vueDuBombardement(Joueur $joueur, array $heros, array $lourds): array {
+        $attaquant = array('nom' => $joueur->nom, 'visuels' => self::visuels($lourds, $joueur->id_camp), 'heros' => $heros);
+        return array(
+            'gauche' => self::ATTAQUANT,
+            'camps' => array(self::ATTAQUANT => $attaquant),
+            'initial' => array(self::ATTAQUANT => self::etat($lourds)),
+            'noms' => self::nomsDesTypes(),
+        );
+    }
+
+    // False when another attack changed the defence meanwhile.
+    private static function enregistrerDefense(Planete $planete, array $defense): bool {
+        $db = MyPDO::getInstance();
+        $query = "UPDATE planete SET bouclier=?, canon=?, defense_maj=COALESCE(defense_maj, ?) WHERE id=? AND bouclier=? AND canon=?";
+        $db->query($query,$defense[self::BOUCLIER],$defense[self::CANON],Tools::now(),$planete->id,$planete->bouclier,$planete->canon);
+        return $db->lastRowCount === 1;
+    }
+
+    private static function bilanDuBombardement(Planete $planete, array $defense, array $pertes, int $resistance, int $bonusHeros): string {
+        $perdus = array();
+        foreach($pertes as $type => $nombre){
+            if($nombre > 0){
+                $perdus[] = $nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'];
+            }
+        }
+        $listeDesPertes = count($perdus) > 0 ? implode(', ', $perdus) : 'aucune';
+        $message = 'Bombardement de '.$planete->nom.' : défense restante, bouclier '.$defense[self::BOUCLIER].' et canon '.$defense[self::CANON].'.';
+        $message .= ' Pertes : '.$listeDesPertes.'.';
+        if($resistance > 0){
+            $message .= ' Citadelle : défense +'.$resistance.ESPACE_INSECABLE.'%.';
+        }
+        if($bonusHeros > 0){
+            $message .= ' Héros présent : +'.$bonusHeros.ESPACE_INSECABLE.'% de puissance.';
+        }
+        return $message;
     }
 
     public static function annoncerDefensesDetruites(Planete $planete, int $bouclier, int $canon, string $parPourLAttaquant, ?Joueur $attaquant, string $parPourLeDefenseur): void {
@@ -330,7 +341,8 @@ class Combat {
                 Tools::addInfo($chute['titre'], $chute['quoi'].' de '.$planete->nom.' est tombé sous '.$parPourLAttaquant.'.', $chute['illustration'], $attaquant->id_camp);
             }
             if($planete->gouverneur !== 0 && ($attaquant === null || $planete->gouverneur !== $attaquant->id)){
-                Tools::addInfoPour($planete->gouverneur, $chute['titre'], $chute['quoi'].' de votre planète '.$planete->nom.' est tombé sous '.$parPourLeDefenseur.'.', $chute['illustration'], $planete->id_camp);
+                $texte = $chute['quoi'].' de votre planète '.$planete->nom.' est tombé sous '.$parPourLeDefenseur.'.';
+                Tools::addInfoPour($planete->gouverneur, $chute['titre'], $texte, $chute['illustration'], $planete->id_camp);
             }
         }
     }
@@ -340,19 +352,23 @@ class Combat {
         if($planete->gouverneur === 0){
             $flotteIa = self::flotteIA(array(Vaisseau::CHASSEUR => $defenseurs[Vaisseau::CHASSEUR]));
             $flotteIa[Vaisseau::STATION] = Station::unites($planete);
-            $defense = self::appuyer(self::armee(self::nomDefenseur($planete), self::campDefenseur($planete), $flotteIa, self::bonusDefenseur($planete), array()), $planete);
+            $armeeIa = self::armee(self::nomDefenseur($planete), self::campDefenseur($planete), $flotteIa, self::bonusDefenseur($planete), array());
+            $defense = self::appuyer($armeeIa, $planete);
             $defense['fuite'] = $planete->refugeIA() !== null;
         }
         else{
             $defense = self::armeeDuJoueur(new Joueur($planete->gouverneur), $planete, self::bonusDefenseur($planete));
         }
         $defense['inoffensif'] = $scripte;
-        $bataille = Bataille::livrer('Combat aérien sur '.$planete->nom, array(self::ATTAQUANT => $attaque, self::DEFENSEUR => $defense), self::ATTAQUANT, $scripte ? null : $planete->zone);
+        $armees = array(self::ATTAQUANT => $attaque, self::DEFENSEUR => $defense);
+        $bataille = Bataille::livrer('Combat aérien sur '.$planete->nom, $armees, self::ATTAQUANT, $scripte ? null : $planete->zone);
         self::retirerDefenseurs($planete, $bataille, $joueur);
         if($bataille['fuite'][self::DEFENSEUR]){
             self::faireFuirIA($planete);
         }
-        if($planete->gouverneur === 0 && self::forceTotale($defenseurs) > 0 && self::forceTotale($bataille['survivants'][self::DEFENSEUR]) === 0 && $bataille['survivants'][self::ATTAQUANT][Vaisseau::RESTRICTOR] > 0){
+        $survivants = $bataille['survivants'];
+        $flotteAneantie = self::forceTotale($defenseurs) > 0 && self::forceTotale($survivants[self::DEFENSEUR]) === 0;
+        if($planete->gouverneur === 0 && $flotteAneantie && $survivants[self::ATTAQUANT][Vaisseau::RESTRICTOR] > 0){
             MyPDO::getInstance()->query("UPDATE joueur SET tuto_aneantie=1 WHERE id=?",$joueur->id);
         }
         $bataille['rapport']['illustration'] = self::ILLUSTRATION_SPATIALE;
@@ -491,9 +507,10 @@ class Combat {
         }
         $perdues = Vaisseau::troupesEnBarge($planete->id, $joueur->id);
         self::retirerLesTombes(self::enBarge($joueur, $planete, null), array());
-        Tools::addMessage('Raid intercepté sur '.$planete->nom.' : '.$perdues.' '.__('troupe','troupes',$perdues).' en moins.');
+        Tools::addMessage('Raid intercepté sur '.$planete->nom.' : '.quantite('troupe', 'troupes', $perdues).' en moins.');
         if($planete->gouverneur !== 0){
-            Tools::addInfoPour($planete->gouverneur, 'Raid intercepté', 'Un raid de '.$joueur->nom.' a été arrêté sur '.$planete->nom.'.', self::ILLUSTRATION_ATTAQUE_REPOUSSEE, $planete->id_camp);
+            $texte = 'Un raid de '.$joueur->nom.' a été arrêté sur '.$planete->nom.'.';
+            Tools::addInfoPour($planete->gouverneur, 'Raid intercepté', $texte, self::ILLUSTRATION_ATTAQUE_REPOUSSEE, $planete->id_camp);
         }
         return null;
     }
@@ -543,7 +560,7 @@ class Combat {
             MyPDO::getInstance()->query($query,$pertes[Vaisseau::CHASSEUR],Tools::now(),$planete->id);
             return;
         }
-        Journal::ajouter($planete->gouverneur, $attaquant->nom.' attaque '.$planete->nom.' : '.$total.' '.__('vaisseau','vaisseaux',$total).' détruit(s).');
+        Journal::ajouter($planete->gouverneur, $attaquant->nom.' attaque '.$planete->nom.' : '.quantite('vaisseau', 'vaisseaux', $total).' détruit(s).');
     }
 
     public static function debarquer(Joueur $joueur, Planete $planete): ?string {
@@ -561,9 +578,18 @@ class Combat {
         }
         $flotte = self::compter(Vaisseau::flotteDeCombat($planete->id, $joueur->id));
         // The enemy still holds the orbit during a raid: no ship can support it.
-        $appui = $raid ? array('raids' => 0, 'capitaux' => 0) : array('raids' => $flotte[Vaisseau::TORPILLEUR] + $flotte[Vaisseau::BOMBARDIER], 'capitaux' => $flotte[Vaisseau::CAPITAL]);
+        $appui = array('raids' => 0, 'capitaux' => 0);
+        if(!$raid){
+            $appui['raids'] = $flotte[Vaisseau::TORPILLEUR] + $flotte[Vaisseau::BOMBARDIER];
+            $appui['capitaux'] = $flotte[Vaisseau::CAPITAL];
+        }
         $assaut = Assaut::livrer($bataillons, $terrain, Assaut::base($planete), $appui, $joueur->enTuto());
-        $message = $assaut['conquete'] ? self::prendre($joueur, $planete, $bataillons, $assaut, $raid) : self::echouer($joueur, $planete, $bataillons, $assaut);
+        if($assaut['conquete']){
+            $message = self::prendre($joueur, $planete, $bataillons, $assaut, $raid);
+        }
+        else{
+            $message = self::echouer($joueur, $planete, $bataillons, $assaut);
+        }
         if($message === null){
             return 'La planète a changé de main : les troupes sont perdues.';
         }
@@ -620,7 +646,10 @@ class Combat {
             (new Perso($id))->revelerLeSysteme($planete);
         }
         $survivants = count($assaut['survivants'][self::ATTAQUANT]);
-        return 'Débarquement réussi : vous gouvernez maintenant '.$planete->nom.' ('.$survivants.' '.__('troupe','troupes',$survivants).' en garnison). La planète est révoltée à '.Planete::CAPTURE_REVOLTE.ESPACE_INSECABLE.'%.'.self::sortDesMeneurs($bataillons, true);
+        $garnison = quantite('troupe', 'troupes', $survivants).' en garnison';
+        return 'Débarquement réussi : vous gouvernez maintenant '.$planete->nom.' ('.$garnison.').'
+            .' La planète est révoltée à '.Planete::CAPTURE_REVOLTE.ESPACE_INSECABLE.'%.'
+            .self::sortDesMeneurs($bataillons, true);
     }
 
     private static function echouer(Joueur $joueur, Planete $planete, array $bataillons, array $assaut): string {
@@ -630,9 +659,10 @@ class Combat {
         $perdues = array_sum($assaut['pertes'][self::ATTAQUANT]);
         $abattues = array_sum($assaut['pertes'][self::DEFENSEUR]);
         if($planete->gouverneur !== 0){
-            Tools::addInfoPour($planete->gouverneur, 'Débarquement repoussé', $joueur->nom.' a échoué à prendre '.$planete->nom.'.', self::ILLUSTRATION_ATTAQUE_REPOUSSEE, $planete->id_camp);
+            $texte = $joueur->nom.' a échoué à prendre '.$planete->nom.'.';
+            Tools::addInfoPour($planete->gouverneur, 'Débarquement repoussé', $texte, self::ILLUSTRATION_ATTAQUE_REPOUSSEE, $planete->id_camp);
         }
-        $pertes = ' : vous perdez '.$perdues.' '.__('troupe','troupes',$perdues).', la défense '.$abattues.'.';
+        $pertes = ' : vous perdez '.quantite('troupe', 'troupes', $perdues).', la défense '.$abattues.'.';
         if($assaut['enlise']){
             return ($assaut['repli'] ? 'Repli ordonné' : 'Assaut enlisé').' sur '.$planete->nom.', vos survivants regagnent la barge'.$pertes;
         }
@@ -656,7 +686,8 @@ class Combat {
         $db->query("UPDATE planete SET troupes=LEAST(troupes,?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?",$garnison,Tools::now(),$planete->id);
         foreach(Assaut::LOCAUX as $type => $infos){
             if($infos['batiment'] !== null && $assaut['pertes'][self::DEFENSEUR][$type] > 0){
-                $db->query("UPDATE planete SET " . $infos['batiment'] . "=GREATEST(" . $infos['batiment'] . "-?,0) WHERE id=?",$assaut['pertes'][self::DEFENSEUR][$type],$planete->id);
+                $query = "UPDATE planete SET " . $infos['batiment'] . "=GREATEST(" . $infos['batiment'] . "-?,0) WHERE id=?";
+                $db->query($query,$assaut['pertes'][self::DEFENSEUR][$type],$planete->id);
             }
         }
     }
@@ -686,7 +717,9 @@ class Combat {
     }
 
     private static function bataillonDuJoueur(Joueur $joueur, Planete $planete, array $unites): array {
-        $bataillon = Assaut::bataillon($joueur->nom, $joueur->id_camp, $unites, Heros::auSol($joueur, $planete), Perso::vieDesTroupes($joueur, $planete), self::meneurs($joueur, $planete));
+        $heros = Heros::auSol($joueur, $planete);
+        $vie = Perso::vieDesTroupes($joueur, $planete);
+        $bataillon = Assaut::bataillon($joueur->nom, $joueur->id_camp, $unites, $heros, $vie, self::meneurs($joueur, $planete));
         return self::equiperBataillon($bataillon, $joueur);
     }
 
@@ -831,7 +864,13 @@ class Combat {
                     $faible = $vaisseau;
                 }
             }
-            $etat[$type] = array('nombre' => count($flotte[$type]), 'vie' => $faible['vie'], 'maximum' => $faible['maximum'], 'bouclier' => $faible['bouclier'], 'bouclierMaximum' => $faible['bouclierMax']);
+            $etat[$type] = array(
+                'nombre' => count($flotte[$type]),
+                'vie' => $faible['vie'],
+                'maximum' => $faible['maximum'],
+                'bouclier' => $faible['bouclier'],
+                'bouclierMaximum' => $faible['bouclierMax'],
+            );
         }
         return $etat;
     }
@@ -896,18 +935,20 @@ class Combat {
         return $lourds;
     }
 
-    private static function noterFrappe(array &$etapes, int $nombre, string $type, int $degats, int $bouclier, int $canon, int $riposte, int $detruits, bool $scripte, array $etat, array $pertes): void {
-        $texte = $nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].' : '.$degats.' de dégâts';
+    private static function etapeDeFrappe(int $nombre, string $type, int $degats, array $defense, int $riposte, int $detruits, bool $scripte, array $etat, array $pertes): array {
+        $nom = Vaisseau::CATALOGUE[$type]['nom'];
+        $texte = $nombre.' × '.$nom.' : '.$degats.' de dégâts';
         if($riposte > 0){
-            $texte .= ' ; riposte du canon : '.$riposte.' de dégâts, '.($scripte ? 'aucun vaisseau détruit' : 'pertes : '.$detruits.' × '.Vaisseau::CATALOGUE[$type]['nom']);
+            $bilan = $scripte ? 'aucun vaisseau détruit' : 'pertes : '.$detruits.' × '.$nom;
+            $texte .= ' ; riposte du canon : '.$riposte.' de dégâts, '.$bilan;
         }
-        array_push($etapes, array(
-            'phase' => 'Frappe : '.Vaisseau::CATALOGUE[$type]['nom'],
+        return array(
+            'phase' => 'Frappe : '.$nom,
             'texte' => $texte,
-            'valeurs' => array(self::BOUCLIER => $bouclier, self::CANON => $canon),
+            'valeurs' => $defense,
             'etat' => array(self::ATTAQUANT => $etat),
             'pertes' => array(self::ATTAQUANT => $pertes),
-        ));
+        );
     }
 
     public static function alea(int $force): int {

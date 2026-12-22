@@ -94,7 +94,7 @@ if($o->canAct()){
             $actions++;
 ?>
 <?= Vue::formulaire(Page::ASSASSINER_GOUVERNEUR, array('perso' => $o->id)) ?>
-    <?= Vue::boutonIcone(Icone::ASSASSIN, 'Assassiner', false, '', ' data-tuto="assassin"') ?>
+    <?= Vue::boutonIcone(Icone::ASSASSIN, 'Assassiner', false, '', ' data-tuto="'.Tuto::CLE_ASSASSIN.'"') ?>
     <span class="md3-secondary">Gouverneur de <?= htmlspecialchars($lieu->nom) ?> (<?= $lieu->pnj_endurance ?> <?= __('etoile', 'etoiles', $lieu->pnj_endurance) ?>) · réussite <?= $o->chanceAssassinatGouverneur($lieu) ?>&nbsp;%, orbite gardée : −<?= $lieu->penaliteOrbite() ?>&nbsp;%</span>
 </form>
 <?php
@@ -115,7 +115,7 @@ if($o->canAct()){
             $actions++;
 ?>
 <?= Vue::formulaire(Page::SABOTER_BOUCLIER, array('perso' => $o->id)) ?>
-    <?= Vue::boutonIcone(Icone::BOUCLIER, 'Saboter le bouclier', false, '', ' data-tuto="saboter-bouclier"') ?>
+    <?= Vue::boutonIcone(Icone::BOUCLIER, 'Saboter le bouclier', false, '', ' data-tuto="'.Tuto::CLE_SABOTER_BOUCLIER.'"') ?>
     <span class="md3-secondary">Bouclier <?= $lieu->bouclier ?> · <?= Tools::dureeLisible(Perso::dureeSabotageBouclier()) ?> · réussite <?= $o->chanceSabotageBouclier($lieu) ?>&nbsp;%, échec : capture</span>
 </form>
 <?php
@@ -127,7 +127,7 @@ if($o->canAct()){
             $actions++;
 ?>
 <?= Vue::formulaire(Page::SABOTER, array('perso' => $o->id, 'batiment' => $batiment)) ?>
-    <?= Vue::boutonIcone(Icone::SABOTER, 'Saboter', false, '', ' data-tuto="saboter"') ?>
+    <?= Vue::boutonIcone(Icone::SABOTER, 'Saboter', false, '', ' data-tuto="'.Tuto::CLE_SABOTER.'"') ?>
     <span class="md3-secondary"><?= htmlspecialchars($infosBatiment['nom'].' × '.$lieu->nombre($batiment)) ?> · réussite <?= $o->chanceSabotage($lieu) ?>&nbsp;%</span>
 </form>
 <?php
@@ -192,7 +192,7 @@ if($o->canAct()){
         $actions++;
 ?>
 <?= Vue::formulaire(Page::FAIRE_DIPLOMATIE, array('perso' => $o->id, 'action' => Perso::ACTION_CONQUETE)) ?>
-    <?= Vue::boutonIcone(Icone::NEGOCIER, 'Faire de la diplomatie', false, '', ' data-tuto="negocier"') ?>
+    <?= Vue::boutonIcone(Icone::NEGOCIER, 'Faire de la diplomatie', false, '', ' data-tuto="'.Tuto::CLE_NEGOCIER.'"') ?>
     <span class="md3-secondary">sur <?= $planete->getNom() ?></span>
 </form>
 <?php
@@ -214,7 +214,7 @@ Aucune action possible sur <?= $planete->getNom() ?>.
     if(Perso::placesLibres($Joueur, $planete) > 0){
 ?>
 <?= Vue::formulaire(Page::EMBARQUER_PERSO, array('perso' => $o->id, 'action' => 'embarquer')) ?>
-    <?= Vue::boutonIcone(Icone::EMBARQUER, 'Monter dans un transport', false, 'md3-button--tonal md3-button--plus', ' data-tuto="embarquer"') ?>
+    <?= Vue::boutonIcone(Icone::EMBARQUER, 'Monter dans un transport', false, 'md3-button--tonal md3-button--plus', ' data-tuto="'.Tuto::CLE_EMBARQUER_PERSO.'"') ?>
     <span class="md3-secondary">sur <?= $planete->getNom() ?></span>
 </form>
 <?php

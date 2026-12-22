@@ -29,7 +29,7 @@ class Carte {
             'flottes' => self::flottes($joueur, $systemes, $systemes),
             'enRoute' => $enRoute,
             'autresTrajets' => self::autresTrajets($joueur, $systemes),
-            'enRouteLibelle' => count($enRoute).' '.__('deplacement','deplacements',count($enRoute)),
+            'enRouteLibelle' => quantite('deplacement', 'deplacements', count($enRoute)),
             'suivreLesVoyages' => $joueur->enTuto(),
             'portraitHeros' => Vue::cheminPortraitHeros(),
         );
@@ -95,55 +95,76 @@ class Carte {
     }
 
     private static function systeme(Joueur $joueur, Systeme $systeme, array $camps, array $analysees, array $heros): array {
+        $couleur = Camp::SANS_CAMP_COULEUR;
+        $nomDuCamp = Camp::SANS_CAMP_NOM;
         $idCamp = $systeme->getIdCampPour($joueur);
+        if($idCamp !== null){
+            $couleur = $camps[$idCamp]->couleur;
+            $nomDuCamp = $camps[$idCamp]->nom;
+        }
         $planetes = array();
         $moi = false;
         foreach($systeme->planetes as $planete){
             if((int) $planete->gouverneur === $joueur->id){
                 $moi = true;
             }
-            $campPlanete = Planete::campApparent($joueur, (int) $planete->id, $planete->id_camp);
-            $gouverneurVisible = $planete->id_camp === null || $campPlanete !== null ? (int) $planete->gouverneur : 0;
-            $statut = $gouverneurVisible === 0 ? self::STATUT_LIBRE : self::STATUT_OCCUPE;
-            if((int) $planete->gouverneur === $joueur->id){
-                $statut = self::STATUT_MIEN;
-            }
-            if((bool) $planete->detruite){
-                $statut = self::STATUT_DETRUITE;
-            }
-            array_push($planetes, array(
-                'id' => (int) $planete->id,
-                'nom' => $planete->nom,
-                'x' => $planete->x,
-                'y' => $planete->y,
-                'couleur' => $campPlanete === null ? Camp::SANS_CAMP_COULEUR : $camps[$campPlanete]->couleur,
-                'statut' => $statut,
-                'moi' => $planete->gouverneur === $joueur->id,
-                'diametre' => Planete::diametreAffiche($planete->slot),
-                'texture' => Planete::cheminTextureDe($planete->id, (bool) $planete->detruite),
-                'detruite' => (bool) $planete->detruite,
-                'exploree' => $planete->gouverneur === $joueur->id || isset($analysees[$planete->id]),
-                'heros' => isset($heros[$planete->id]),
-            ));
+            $planetes[] = self::planete($joueur, $planete, $camps, $analysees, $heros);
         }
         return array(
             'id' => $systeme->id,
             'nom' => $systeme->nom,
             'x' => $systeme->x,
             'y' => $systeme->y,
-            'couleur' => $idCamp === null ? Camp::SANS_CAMP_COULEUR : $camps[$idCamp]->couleur,
+            'couleur' => $couleur,
             'etoile' => $systeme->couleurEtoile(),
-            'camp' => $idCamp === null ? Camp::SANS_CAMP_NOM : $camps[$idCamp]->nom,
+            'camp' => $nomDuCamp,
             'moi' => $moi,
             'planetes' => $planetes,
         );
+    }
+
+    private static function planete(Joueur $joueur, object $planete, array $camps, array $analysees, array $heros): array {
+        $campPlanete = Planete::campApparent($joueur, (int) $planete->id, $planete->id_camp);
+        $campVisible = $planete->id_camp === null || $campPlanete !== null;
+        $moi = $planete->gouverneur === $joueur->id;
+        return array(
+            'id' => (int) $planete->id,
+            'nom' => $planete->nom,
+            'x' => $planete->x,
+            'y' => $planete->y,
+            'couleur' => $campPlanete === null ? Camp::SANS_CAMP_COULEUR : $camps[$campPlanete]->couleur,
+            'statut' => self::statut($joueur, $planete, $campVisible),
+            'moi' => $moi,
+            'diametre' => Planete::diametreAffiche($planete->slot),
+            'texture' => Planete::cheminTextureDe($planete->id, (bool) $planete->detruite),
+            'detruite' => (bool) $planete->detruite,
+            'exploree' => $moi || isset($analysees[$planete->id]),
+            'heros' => isset($heros[$planete->id]),
+        );
+    }
+
+    // A planet whose camp is hidden from the player looks free.
+    private static function statut(Joueur $joueur, object $planete, bool $campVisible): string {
+        if((bool) $planete->detruite){
+            return self::STATUT_DETRUITE;
+        }
+        $gouverneur = (int) $planete->gouverneur;
+        if($gouverneur === $joueur->id){
+            return self::STATUT_MIEN;
+        }
+        if($gouverneur !== 0 && $campVisible){
+            return self::STATUT_OCCUPE;
+        }
+        return self::STATUT_LIBRE;
     }
 
     private static function secondes(Joueur $joueur, Planete $depart, array $types, array $destinations): array {
         $secondes = array();
         foreach($destinations as $destination){
             if($destination->id !== $depart->id_systeme){
-                $secondes[$destination->id] = self::dureeMaximale($types, $depart->systeme->distanceA($destination) * Vaisseau::TRAJET_SECONDES_PAR_UNITE, $depart->reductionTrajet($joueur, $destination->id), Tuto::trajetDeDemo($joueur, $destination->id));
+                $base = $depart->systeme->distanceA($destination) * Vaisseau::TRAJET_SECONDES_PAR_UNITE;
+                $reduction = $depart->reductionTrajet($joueur, $destination->id);
+                $secondes[$destination->id] = self::dureeMaximale($types, $base, $reduction, Tuto::trajetDeDemo($joueur, $destination->id));
             }
         }
         return $secondes;
@@ -154,7 +175,8 @@ class Carte {
         $secondes = array();
         foreach($depart->systeme->planetes as $destination){
             if($destination->id !== $depart->id){
-                $secondes[$destination->id] = self::dureeMaximale($types, Planete::secondesEntre($depart->x, $depart->y, $destination->x, $destination->y), $reduction, Tuto::trajetDeDemo($joueur, $destination->id_systeme));
+                $base = Planete::secondesEntre($depart->x, $depart->y, $destination->x, $destination->y);
+                $secondes[$destination->id] = self::dureeMaximale($types, $base, $reduction, Tuto::trajetDeDemo($joueur, $destination->id_systeme));
             }
         }
         return $secondes;
@@ -255,19 +277,36 @@ class Carte {
             AND v.id_joueur NOT IN (SELECT id_joueur FROM amelioration WHERE cle=?)
             GROUP BY v.id_joueur, j.nom, j.id_camp, v.id_planete, v.id_destination, v.depart, v.arrivee";
         foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now(),MarcheNoir::FURTIVITE) as $ligne){
-            $identifiee = $scanner || Camp::sontAllies((int) $ligne->id_camp, $joueur->id_camp) || self::estEcoute($ecoutes, (int) $ligne->id_planete, (int) $ligne->id_destination);
-            array_push($trajets, self::trajet($destinations, $identifiee ? $ligne->nombre.' '.__('vaisseau','vaisseaux',(int) $ligne->nombre).' de '.$ligne->nom : self::FLOTTE_INCONNUE, $ligne));
+            $identifiee = $scanner
+                || Camp::sontAllies((int) $ligne->id_camp, $joueur->id_camp)
+                || self::estEcoute($ecoutes, (int) $ligne->id_planete, (int) $ligne->id_destination);
+            $libelle = self::libelleDeFlotte($identifiee, (int) $ligne->nombre, $ligne->nom);
+            $trajets[] = self::trajet($destinations, $libelle, $ligne);
         }
         foreach(Ia::enRoute() as $trajetIa){
             // A raid without ships goes unseen.
             if((int) $trajetIa->chasseurs === 0){
                 continue;
             }
-            $ligne = (object) array('id_planete' => $trajetIa->id_depart, 'id_destination' => $trajetIa->id_destination, 'depart' => $trajetIa->depart, 'arrivee' => $trajetIa->arrivee);
+            $ligne = (object) array(
+                'id_planete' => $trajetIa->id_depart,
+                'id_destination' => $trajetIa->id_destination,
+                'depart' => $trajetIa->depart,
+                'arrivee' => $trajetIa->arrivee,
+            );
             $identifiee = $scanner || self::estEcoute($ecoutes, (int) $trajetIa->id_depart, (int) $trajetIa->id_destination);
-            array_push($trajets, self::trajet($destinations, $identifiee ? $trajetIa->chasseurs.' '.__('vaisseau','vaisseaux',(int) $trajetIa->chasseurs).' de '.(new Camp((int) $trajetIa->id_camp))->nom : self::FLOTTE_INCONNUE, $ligne, false, $identifiee && $trajetIa->heros !== null));
+            $camp = new Camp((int) $trajetIa->id_camp);
+            $libelle = self::libelleDeFlotte($identifiee, (int) $trajetIa->chasseurs, $camp->nom);
+            $trajets[] = self::trajet($destinations, $libelle, $ligne, false, $identifiee && $trajetIa->heros !== null);
         }
         return $trajets;
+    }
+
+    private static function libelleDeFlotte(bool $identifiee, int $nombre, string $proprietaire): string {
+        if(!$identifiee){
+            return self::FLOTTE_INCONNUE;
+        }
+        return quantite('vaisseau', 'vaisseaux', $nombre).' de '.$proprietaire;
     }
 
     private static function estEcoute(array $ecoutes, int $idDepart, int $idDestination): bool {

@@ -12,7 +12,7 @@ foreach(Perso::liste($Joueur) as $ligne){
             <span class="portrait__etat"><?= Vue::pastille($etat['libelle'], $etat['variante']) ?></span>
         </div>
         <div class="perso-carte__corps">
-            <h2 class="fiche__nom"><a href="<?= Page::perso($perso->id) ?>" data-tuto="perso <?= Tuto::CLE_PERSO.$perso->role ?>"><?= htmlspecialchars($perso->nom) ?></a></h2>
+            <h2 class="fiche__nom"><a href="<?= Page::perso($perso->id) ?>" data-tuto="<?= Tuto::CLE_UN_PERSO.' '.Tuto::CLE_PERSO.$perso->role ?>"><?= htmlspecialchars($perso->nom) ?></a></h2>
             <p class="md3-secondary"><?= htmlspecialchars($perso->getRole()) ?><?php if($perso->sur_planete !== null){ ?> · sur <?= $perso->sur_planete->getNom() ?><?php } ?></p>
             <?php if($perso->polyvalent()){ ?>
             <?= Vue::etoiles('Force', $perso->FO, Perso::MAX_STARS, 'force') ?>

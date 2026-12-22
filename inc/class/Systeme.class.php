@@ -107,11 +107,12 @@ class Systeme {
             throw new UnexpectedValueException("Ce système n'existe pas");
         }
         
-        $this->nom = $ret[0]->nom;
-        $this->visible = (bool) $ret[0]->visible;
-        $this->x = $ret[0]->x;
-        $this->y = $ret[0]->y;
-        $this->id = $ret[0]->id;
+        $ligne = $ret[0];
+        $this->nom = $ligne->nom;
+        $this->visible = (bool) $ligne->visible;
+        $this->x = $ligne->x;
+        $this->y = $ligne->y;
+        $this->id = $ligne->id;
         $this->planetes = Planete::liste($this->id);
         return $this;
     }
@@ -284,7 +285,7 @@ class Systeme {
             return 'Vous ne pouvez pas renommer ce système.';
         }
         $query = "SELECT COUNT(*) AS nombre FROM systeme WHERE LOWER(nom)=LOWER(?) AND id<>?";
-        if((int) $this->bdd->query($query,$nom,$this->id)[0]->nombre > 0){
+        if($this->bdd->compter($query,$nom,$this->id) > 0){
             return 'Un système porte déjà ce nom.';
         }
         $this->nom = $nom;

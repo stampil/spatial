@@ -1,6 +1,6 @@
 <?php
 Page::exigerJeton();
-$planete = new Planete(Page::entierRecu('planete'));
+$planete = Page::planeteRecue();
 $batiment = Page::texteRecu('batiment');
 $operation = Page::texteRecu('operation');
 $succes = '';

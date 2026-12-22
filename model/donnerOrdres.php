@@ -3,7 +3,7 @@ Page::exigerJeton();
 $ordres = array();
 foreach(Ordres::champs() as $champs){
     foreach(array_keys($champs) as $cle){
-        $ordres[$cle] = giveInputString($_POST, $cle);
+        $ordres[$cle] = Page::texteRecu($cle);
     }
 }
 $erreur = Ordres::donner($Joueur, $ordres);

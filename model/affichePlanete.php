@@ -43,7 +43,7 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
             <?php } else { ?>
             <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($p)) ?></p>
             <div class="pastilles">
-                <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
+                <?= Vue::pastille(quantite('emplacement', 'emplacements', $p->slot)) ?>
                 <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
                 <?php if($p->gouverneur !== 0 && !$p->estDeguiseePour($Joueur) && (new Joueur($p->gouverneur))->estProtege()){ echo Vue::pastille('Sous protection', 'ok'); } ?>
                 <?php if($p->sousBlocus()){ echo Vue::pastille('Sous blocus', 'alerte'); } ?>
@@ -130,7 +130,7 @@ if(!$p->detruite){
     <?= Vue::composition($flotteStationnee, $campApparent, $p->gouverneur === 0 ? Vaisseau::viesPleines($flotteStationnee) : array()) ?>
     <?php } ?>
     <?php if(!$proprietaire){ ?>
-    <p class="md3-secondary"><?= $analyse['batiments'] ?> <?= __('batiment', 'batiments', $analyse['batiments']) ?> · gouverneur : <?= $analyse['gouverneur'] === null ? 'aucun' : 'en place ('.$analyse['gouverneur'].' '.__('etoile', 'etoiles', $analyse['gouverneur']).')' ?> · analysée le <?= htmlspecialchars($analyse['le']) ?></p>
+    <p class="md3-secondary"><?= $analyse['batiments'] ?> <?= __('batiment', 'batiments', $analyse['batiments']) ?> · gouverneur : <?= $analyse['gouverneur'] === null ? 'aucun' : 'en place ('.quantite('etoile', 'etoiles', $analyse['gouverneur']).')' ?> · analysée le <?= htmlspecialchars($analyse['le']) ?></p>
     <?php } ?>
     <?php } else { ?>
     <p class="md3-secondary">Bouclier, canon, garnison, flotte en orbite, bâtiments et gouverneur : inconnus. Envoyez-y un vaisseau de reconnaissance pour relever la fiche complète.</p>
@@ -164,7 +164,7 @@ if(!$p->detruite){
     <p class="md3-secondary">Réparation de la défense : <span data-countdown="<?= htmlspecialchars($p->reparation_defense_fin) ?>"></span></p>
     <?php } elseif($proprietaire && $p->pointsDefenseManquants() > 0){ ?>
     <?= Vue::formulaire(Page::REPARER_DEFENSE, array('planete' => $p->id)) ?>
-        <?= Vue::boutonIcone(Icone::REPARER, 'Réparer la défense', false, 'md3-button--tonal', ' data-tuto="reparer-defense"') ?>
+        <?= Vue::boutonIcone(Icone::REPARER, 'Réparer la défense', false, 'md3-button--tonal', ' data-tuto="'.Tuto::CLE_REPARER_DEFENSE.'"') ?>
         <span class="md3-secondary"><?= $p->pointsDefenseManquants() ?> points · <?= $p->pointsDefenseManquants() * Planete::REPARATION_DEFENSE_CREDITS_PAR_POINT ?>&nbsp;cr · <?= gmdate('H:i:s', $p->dureeReparationDefense()) ?></span>
     </form>
     <?php } ?>

@@ -31,6 +31,11 @@ function __(string $cle, string $clePluriel, int $nombre): string{
     return $mots[$cleChoisie];
 }
 
+// The number followed by its word: "1 vaisseau", "3 vaisseaux".
+function quantite(string $cle, string $clePluriel, int $nombre): string{
+    return $nombre.' '.__($cle, $clePluriel, $nombre);
+}
+
 function elider(string $texte): string{
     return preg_replace_callback(ELISION_MOTIF, function (array $morceaux): string {
         return mb_substr($morceaux[1], 0, -1).'\'';

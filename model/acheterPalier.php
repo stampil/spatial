@@ -1,5 +1,5 @@
 <?php
 Page::exigerJeton();
-$planete = new Planete(Page::entierRecu('planete'));
+$planete = Page::planeteRecue();
 $erreur = Technologie::acheter($Joueur, $planete);
 Page::terminerAction($erreur, Page::planete($planete->id));

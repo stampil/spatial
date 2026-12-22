@@ -1,7 +1,7 @@
 <?php
 Page::exigerJeton();
 $depart = new Planete(Page::entierRecu('depart'));
-$nombres = is_array($_POST['nombre'] ?? null) ? $_POST['nombre'] : array();
+$nombres = Page::listeRecue('nombre');
 
 if(Page::texteRecu('destination') === Vaisseau::DESTINATION_EXPLORATION){
     $nombre = (int) giveInputString($nombres, Vaisseau::RECONNAISSANCE);
@@ -19,7 +19,7 @@ else{
         $choix[$type] = (int) giveInputString($nombres, $type);
     }
     $flottes = array();
-    foreach(is_array($_POST['flotte'] ?? null) ? $_POST['flotte'] : array() as $flotteId){
+    foreach(Page::listeRecue('flotte') as $flotteId){
         array_push($flottes, new Flotte((int) $flotteId));
     }
     $vaisseaux = array();

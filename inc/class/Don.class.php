@@ -25,7 +25,10 @@ class Don {
     // The ceiling is checked by the write itself: two sessions sending at once cannot go over it.
     private static function noter(Joueur $donneur, Joueur $receveur, int $montant): bool {
         $db = MyPDO::getInstance();
-        $query = "INSERT INTO don (id_joueur,id_receveur,montant,creato) SELECT id,?,?,? FROM joueur WHERE id=? AND (SELECT COALESCE(SUM(montant),0) FROM don WHERE id_receveur=? AND creato>?)<=?";
+        $query = "INSERT INTO don (id_joueur,id_receveur,montant,creato)
+            SELECT id,?,?,?
+            FROM joueur
+            WHERE id=? AND (SELECT COALESCE(SUM(montant),0) FROM don WHERE id_receveur=? AND creato>?)<=?";
         $db->query($query,$receveur->id,$montant,Tools::now(),$donneur->id,$receveur->id,Tools::formatDate(time() - self::PERIODE_SECONDES),self::PLAFOND - $montant);
         return $db->lastRowCount === 1;
     }

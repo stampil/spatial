@@ -1,7 +1,7 @@
 <?php
 Page::exigerJeton();
 $flotte = new Flotte(Page::entierRecu('flotte'));
-$vaisseaux = is_array($_POST['vaisseau'] ?? null) ? array_values(array_unique(array_map('intval', $_POST['vaisseau']))) : array();
+$vaisseaux = array_values(array_unique(array_map('intval', Page::listeRecue('vaisseau'))));
 
 if($flotte->id_joueur !== $Joueur->id){
     Tools::addMessage('Cette flotte ne vous appartient pas.');

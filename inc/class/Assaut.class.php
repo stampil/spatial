@@ -115,7 +115,16 @@ class Assaut {
 
     // One side of a landing: its units and those who lead them, who share the fate of the assault.
     public static function bataillon(string $nom, ?int $idCamp, array $unites, array $heros, int $vie, array $meneurs): array {
-        return array('nom' => $nom, 'id_camp' => $idCamp, 'unites' => $unites, 'heros' => $heros, 'bonus' => Heros::bonusDeTroupes($heros) + $vie, 'ameliorations' => array(self::INFANTERIE => 0, self::VEHICULES => 0, self::STRUCTURES => 0), 'meneurs' => $meneurs, 'ordres' => Ordres::parDefautAuSol());
+        return array(
+            'nom' => $nom,
+            'id_camp' => $idCamp,
+            'unites' => $unites,
+            'heros' => $heros,
+            'bonus' => Heros::bonusDeTroupes($heros) + $vie,
+            'ameliorations' => array(self::INFANTERIE => 0, self::VEHICULES => 0, self::STRUCTURES => 0),
+            'meneurs' => $meneurs,
+            'ordres' => Ordres::parDefautAuSol(),
+        );
     }
 
     const SANS_BASE = array('energie' => false, 'bouclier' => false, 'soin' => false, 'atelier' => false, 'capteur' => false, 'antiaeriens' => 0);
@@ -189,6 +198,14 @@ class Assaut {
         );
     }
 
+    private static function visuelDe(string $type, ?int $idCamp): string {
+        if(isset(self::LOCAUX[$type])){
+            $icone = self::LOCAUX[$type]['icone'];
+            return Vue::visuel('batiment', $icone, $icone);
+        }
+        return Vue::visuelVaisseau($type, $idCamp);
+    }
+
     private function vue(array $initial, bool $conquete, bool $repli): array {
         $echec = $repli ? Combat::ISSUE_RETRAITE : Combat::ISSUE_DEFAITE;
         $vue = array('gauche' => Combat::ATTAQUANT, 'camps' => array(), 'initial' => $initial, 'issue' => array(
@@ -198,7 +215,7 @@ class Assaut {
         foreach($this->bataillons as $camp => $bataillon){
             $visuels = array();
             foreach(array_keys(self::UNITES) as $type){
-                $visuels[$type] = isset(self::LOCAUX[$type]) ? Vue::visuel('batiment', self::LOCAUX[$type]['icone'], self::LOCAUX[$type]['icone']) : Vue::visuelVaisseau($type, $bataillon['id_camp']);
+                $visuels[$type] = self::visuelDe($type, $bataillon['id_camp']);
             }
             $vue['camps'][$camp] = array('nom' => $bataillon['nom'], 'visuels' => $visuels, 'heros' => $bataillon['heros']);
         }
@@ -301,7 +318,8 @@ class Assaut {
             $this->noterEtape('Raid de bombardiers');
         }
         if($this->appui['capitaux'] > 0 && $tour % self::TIR_ORBITAL_TOUS_LES === 0 && !$this->bouclierLeve()){
-            $this->toucher(Combat::DEFENSEUR, array_fill_keys(array(self::STRUCTURES, self::VEHICULES, self::INFANTERIE), self::PERCENT), $this->appui['capitaux'] * self::DEGATS_TIR_ORBITAL);
+            $toutesLesCibles = array_fill_keys(array(self::STRUCTURES, self::VEHICULES, self::INFANTERIE), self::PERCENT);
+            $this->toucher(Combat::DEFENSEUR, $toutesLesCibles, $this->appui['capitaux'] * self::DEGATS_TIR_ORBITAL);
             $this->noterEtape('Tir orbital');
         }
     }

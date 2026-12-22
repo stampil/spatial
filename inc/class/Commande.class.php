@@ -89,7 +89,7 @@ class Commande {
 
     // A lost planet takes the work still under way there; what was already finished waits for the player's return.
     public static function perdreCellesDe(Planete $planete): void {
-        $marques = implode(',', array_fill(0, count(self::LIES_A_LA_PLANETE), '?'));
+        $marques = MyPDO::marques(self::LIES_A_LA_PLANETE);
         $query = "DELETE FROM commande WHERE id_planete=? AND fin>? AND genre IN ($marques)";
         MyPDO::getInstance()->query($query,$planete->id,Tools::now(),...self::LIES_A_LA_PLANETE);
     }

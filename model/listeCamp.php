@@ -62,7 +62,7 @@ foreach(Camp::liste() as $ligne){
         <div>
             <h2 class="fiche__nom"><?= htmlspecialchars($camp->nom) ?></h2>
             <?= Vue::pastille($camp->jouable ? 'Jouable' : 'Piloté par l\'IA', $camp->jouable ? 'ok' : '') ?>
-            <?php $victoires = Victoire::nombre($camp->id); if($victoires > 0){ echo Vue::pastille($victoires.' '.__('victoire', 'victoires', $victoires), 'ok'); } ?>
+            <?php $victoires = Victoire::nombre($camp->id); if($victoires > 0){ echo Vue::pastille(quantite('victoire', 'victoires', $victoires), 'ok'); } ?>
         </div>
         <?= Vue::boutonRepli('camp-'.$camp->id) ?>
     </div>
@@ -80,7 +80,7 @@ foreach(Camp::liste() as $ligne){
                 <h3 class="fiche__nom"><a href="<?= Page::joueur($classe->id) ?>"><?= htmlspecialchars($classe->nom) ?></a></h3>
                 <div class="pastilles">
                     <?= Vue::pastille($rang === 0 ? '1er' : ($rang + 1).'e') ?>
-                    <?= Vue::pastille($ligne['planetes'].' '.__('planete', 'planetes', $ligne['planetes'])) ?>
+                    <?= Vue::pastille(quantite('planete', 'planetes', $ligne['planetes'])) ?>
                 </div>
                 <p class="md3-secondary">Flotte <?= $ligne['force'] ?></p>
             </div>

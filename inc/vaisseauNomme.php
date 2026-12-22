@@ -8,7 +8,7 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] + $infos[Vaisseau::CAPACITE_
     <div class="ligne-jeu">
         <<?= $avecCase ? 'label' : 'div' ?> class="ligne-jeu__info">
             <?php if($avecCase){ ?>
-            <span class="case-flotte"><input type="checkbox" form="creation-flotte-<?= $vaisseau->id_planete ?>" name="vaisseau[]" value="<?= $vaisseau->id ?>" data-tuto="flotte-case" aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte" /></span>
+            <span class="case-flotte"><input type="checkbox" form="creation-flotte-<?= $vaisseau->id_planete ?>" name="vaisseau[]" value="<?= $vaisseau->id ?>" data-tuto="<?= Tuto::CLE_CASE_FLOTTE ?>" aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte" /></span>
             <?php } ?>
             <?= Vue::visuelVaisseau($vaisseau->type, $Joueur->id_camp, array('vie' => Vaisseau::vie($vaisseau), 'maximum' => Vaisseau::vieMax($vaisseau->type)), 1, isset($herosABord[(int) $vaisseau->id])) ?>
             <span>
@@ -35,7 +35,7 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] + $infos[Vaisseau::CAPACITE_
             </div>
             <?php } ?>
         </div>
-        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider', false, 'md3-button--tonal', ' disabled data-tuto="embarquer-valider '.Tuto::CLE_EMBARQUER_VALIDER.$vaisseau->type.' '.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'"') ?>
+        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider', false, 'md3-button--tonal', ' disabled data-tuto="'.Tuto::CLE_UN_CHARGEMENT.' '.Tuto::CLE_EMBARQUER_VALIDER.$vaisseau->type.' '.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'"') ?>
     </form>
     <?php } ?>
     <div class="panneau-action hors-creation" data-panneau="renommer" hidden>

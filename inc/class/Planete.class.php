@@ -190,7 +190,7 @@ class Planete {
         MyPDO::getInstance()->query($query, $nom_planete,rand(0,self::INITIAL_REVOLTE_MAX),$slot,$gouverneur,$Systeme->id,$id_camp,$id_camp,$bouclier,$canon,$troupes,$flotteIa,0,0,0,0,0,$structures,$structures,$id_camp !== null && $slot >= self::CANON_IONS_IA_SLOT_MINIMUM ? 1 : 0,$pnj,$bonus,$id_camp === null ? 0 : Station::niveauPourIa($slot),self::tirerZone(),self::tirerSite());
         $idPlanete = MyPDO::getInstance()->lastInsertId();
         self::fortifier((int) $idPlanete, $id_camp === null ? 0 : $slot);
-        $rang = (int) MyPDO::getInstance()->query("SELECT COUNT(*) AS nombre FROM planete WHERE id_systeme=? AND id<?",$Systeme->id,$idPlanete)[0]->nombre;
+        $rang = MyPDO::getInstance()->compter("SELECT COUNT(*) AS nombre FROM planete WHERE id_systeme=? AND id<?",$Systeme->id,$idPlanete);
         $rayon = self::ORBITE_RAYON_MINIMUM + $rang * self::ORBITE_PAS;
         $angle = $rang * self::ORBITE_ANGLE_RADIANS + $Systeme->id;
         MyPDO::getInstance()->query("UPDATE planete SET x=?, y=? WHERE id=?",(int) round($rayon * cos($angle)),(int) round($rayon * sin($angle)),$idPlanete);
@@ -208,7 +208,8 @@ class Planete {
         }
         if(random_int(1, self::PERCENT) <= self::HABITANTS_POURCENT){
             $camps = Ia::CAMPS;
-            $db->query("UPDATE planete SET habitants=?, habitants_camp=? WHERE id=?",random_int(1, self::HABITANTS_MAXIMUM),$camps[random_int(0, count($camps) - 1)],$idPlanete);
+            $query = "UPDATE planete SET habitants=?, habitants_camp=? WHERE id=?";
+            $db->query($query,random_int(1, self::HABITANTS_MAXIMUM),$camps[random_int(0, count($camps) - 1)],$idPlanete);
         }
     }
 
@@ -349,7 +350,8 @@ class Planete {
         if(!$joueur->payer($cout)){
             return 'Crédits insuffisants : la réparation coûte '.$cout.ESPACE_INSECABLE.'cr.';
         }
-        $this->bdd->query("UPDATE planete SET reparation_defense_fin=? WHERE id=? AND reparation_defense_fin IS NULL",Tools::nowPlus($this->dureeReparationDefense()),$this->id);
+        $query = "UPDATE planete SET reparation_defense_fin=? WHERE id=? AND reparation_defense_fin IS NULL";
+        $this->bdd->query($query,Tools::nowPlus($this->dureeReparationDefense()),$this->id);
         Tools::addMessage('Réparation de la défense de '.$this->nom.' lancée : '.$cout.ESPACE_INSECABLE.'cr.');
         return null;
     }
@@ -358,7 +360,8 @@ class Planete {
         $db = MyPDO::getInstance();
         foreach($db->query("SELECT id FROM planete WHERE gouverneur=? AND reparation_defense_fin<=?",$joueur->id,Tools::now()) as $ligne){
             $planete = new Planete((int) $ligne->id);
-            $db->query("UPDATE planete SET bouclier=GREATEST(bouclier, ?), canon=GREATEST(canon, ?), reparation_defense_fin=NULL WHERE id=? AND reparation_defense_fin IS NOT NULL",$planete->bouclierMax(),$planete->canonMax(),$planete->id);
+            $query = "UPDATE planete SET bouclier=GREATEST(bouclier, ?), canon=GREATEST(canon, ?), reparation_defense_fin=NULL WHERE id=? AND reparation_defense_fin IS NOT NULL";
+            $db->query($query,$planete->bouclierMax(),$planete->canonMax(),$planete->id);
             if($db->lastRowCount === 1){
                 Tools::addMessage('Défense de '.$planete->nom.' réparée.');
             }
@@ -435,47 +438,48 @@ class Planete {
             throw new UnexpectedValueException("Cette planète n'existe pas");
         }
         
-        $this->nom = $ret[0]->nom;
-        $this->id = $ret[0]->id;
-        $this->perc_revolte = $ret[0]->perc_revolte;
-        $this->slot = $ret[0]->slot;
-        $this->gouverneur = $ret[0]->gouverneur;
-        $this->id_systeme = $ret[0]->id_systeme;
-        $this->x = (int) $ret[0]->x;
-        $this->y = (int) $ret[0]->y;
-        $this->nom_origine = $ret[0]->nom_origine;
+        $ligne = $ret[0];
+        $this->nom = $ligne->nom;
+        $this->id = $ligne->id;
+        $this->perc_revolte = $ligne->perc_revolte;
+        $this->slot = $ligne->slot;
+        $this->gouverneur = $ligne->gouverneur;
+        $this->id_systeme = $ligne->id_systeme;
+        $this->x = (int) $ligne->x;
+        $this->y = (int) $ligne->y;
+        $this->nom_origine = $ligne->nom_origine;
         foreach(array_keys(Batiment::CATALOGUE) as $batiment){
-            $this->$batiment = (int) $ret[0]->$batiment;
+            $this->$batiment = (int) $ligne->$batiment;
         }
-        $this->habitants = (int) $ret[0]->habitants;
-        $this->habitants_camp = $ret[0]->habitants_camp === null ? null : (int) $ret[0]->habitants_camp;
-        $this->zone = $ret[0]->zone;
-        $this->site = $ret[0]->site;
-        $this->detruite = (bool) $ret[0]->detruite;
-        $this->corruption = $ret[0]->corruption;
-        $this->corrupteur = $ret[0]->corrupteur === null ? null : (int) $ret[0]->corrupteur;
-        $this->station_niveau = (int) $ret[0]->station_niveau;
-        $this->station_degats = (int) $ret[0]->station_degats;
-        $this->station_points = $ret[0]->station_points;
-        $this->station_puits = (bool) $ret[0]->station_puits;
-        $this->station_scanner = (bool) $ret[0]->station_scanner;
-        $this->station_fin = $ret[0]->station_fin;
-        $this->revolte_maj = $ret[0]->revolte_maj;
-        $this->id_camp = $ret[0]->id_camp;
-        $this->bouclier = $ret[0]->bouclier;
-        $this->canon = $ret[0]->canon;
-        $this->troupes = $ret[0]->troupes;
-        $this->bonus = $ret[0]->bonus;
-        $this->defense_maj = $ret[0]->defense_maj;
-        $this->flotte_ia = $ret[0]->flotte_ia;
-        $this->pnj_endurance = $ret[0]->pnj_endurance === null ? null : (int) $ret[0]->pnj_endurance;
-        $this->occupee = (bool) $ret[0]->occupee;
-        $this->camp_origine = $ret[0]->camp_origine === null ? null : (int) $ret[0]->camp_origine;
-        $this->flotte_adverse = (int) $ret[0]->flotte_adverse;
-        $this->camp_adverse = $ret[0]->camp_adverse === null ? null : (int) $ret[0]->camp_adverse;
-        $this->blocus_source = $ret[0]->blocus_source === null ? null : (int) $ret[0]->blocus_source;
-        $this->blocus_debut = $ret[0]->blocus_debut;
-        $this->reparation_defense_fin = $ret[0]->reparation_defense_fin;
+        $this->habitants = (int) $ligne->habitants;
+        $this->habitants_camp = $ligne->habitants_camp === null ? null : (int) $ligne->habitants_camp;
+        $this->zone = $ligne->zone;
+        $this->site = $ligne->site;
+        $this->detruite = (bool) $ligne->detruite;
+        $this->corruption = $ligne->corruption;
+        $this->corrupteur = $ligne->corrupteur === null ? null : (int) $ligne->corrupteur;
+        $this->station_niveau = (int) $ligne->station_niveau;
+        $this->station_degats = (int) $ligne->station_degats;
+        $this->station_points = $ligne->station_points;
+        $this->station_puits = (bool) $ligne->station_puits;
+        $this->station_scanner = (bool) $ligne->station_scanner;
+        $this->station_fin = $ligne->station_fin;
+        $this->revolte_maj = $ligne->revolte_maj;
+        $this->id_camp = $ligne->id_camp;
+        $this->bouclier = $ligne->bouclier;
+        $this->canon = $ligne->canon;
+        $this->troupes = $ligne->troupes;
+        $this->bonus = $ligne->bonus;
+        $this->defense_maj = $ligne->defense_maj;
+        $this->flotte_ia = $ligne->flotte_ia;
+        $this->pnj_endurance = $ligne->pnj_endurance === null ? null : (int) $ligne->pnj_endurance;
+        $this->occupee = (bool) $ligne->occupee;
+        $this->camp_origine = $ligne->camp_origine === null ? null : (int) $ligne->camp_origine;
+        $this->flotte_adverse = (int) $ligne->flotte_adverse;
+        $this->camp_adverse = $ligne->camp_adverse === null ? null : (int) $ligne->camp_adverse;
+        $this->blocus_source = $ligne->blocus_source === null ? null : (int) $ligne->blocus_source;
+        $this->blocus_debut = $ligne->blocus_debut;
+        $this->reparation_defense_fin = $ligne->reparation_defense_fin;
         $this->systeme = new Systeme($this->id_systeme);
         return $this;
 
@@ -595,8 +599,11 @@ class Planete {
 
     // The players whose warships hold the orbit of a planet they are free to attack.
     public function assiegeants(): array {
-        $marques = implode(',', array_fill(0, count(Combat::ESCADRE), '?'));
-        $query = "SELECT DISTINCT v.id_joueur FROM vaisseau v JOIN joueur j ON j.id=v.id_joueur WHERE v.id_planete=? AND v.arrivee IS NULL AND v.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND v.type IN ($marques)";
+        $marques = MyPDO::marques(Combat::ESCADRE);
+        $query = "SELECT DISTINCT v.id_joueur
+            FROM vaisseau v
+            JOIN joueur j ON j.id=v.id_joueur
+            WHERE v.id_planete=? AND v.arrivee IS NULL AND v.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND v.type IN ($marques)";
         $assiegeants = array();
         foreach($this->bdd->query($query,$this->id,$this->gouverneur,$this->id_camp,Camp::PIRATES,...Combat::ESCADRE) as $ligne){
             $idJoueur = (int) $ligne->id_joueur;
@@ -671,7 +678,7 @@ class Planete {
             $query .= " AND batiment=?";
             array_push($parametres, $batiment);
         }
-        return (int) $this->bdd->query($query,...$parametres)[0]->nombre;
+        return $this->bdd->compter($query,...$parametres);
     }
 
     public function constructionsEnCours(): array {
@@ -699,12 +706,28 @@ class Planete {
 
     // Some buildings are limited to one per planet, whatever room is left.
     public function placesPour(string $batiment): int {
-        $libres = $this->emplacementsPour(Batiment::CATALOGUE[$batiment]['terrain'] ?? false);
+        $libres = $this->emplacementsPour(Batiment::estSurLeTerrain($batiment));
         $maximum = Batiment::CATALOGUE[$batiment]['maximum'] ?? null;
         return $maximum === null ? $libres : min($libres, $maximum - $this->nombre($batiment) - $this->nombreEnConstruction($batiment));
     }
 
     public function construire(Joueur $joueur, string $batiment, int $nombre): ?string {
+        $raison = $this->raisonPasDeConstruction($joueur, $batiment, $nombre);
+        if($raison !== null){
+            return $raison;
+        }
+        $cout = $nombre * $this->prixLocal($joueur, Batiment::CATALOGUE[$batiment]['prix']);
+        if(!$joueur->payer($cout)){
+            return 'Crédits insuffisants.';
+        }
+        if(!$this->ouvrirChantiers($joueur, $batiment, $nombre)){
+            $joueur->crediter($cout);
+            return "Il n'y a plus d'emplacement libre sur cette planète.";
+        }
+        return null;
+    }
+
+    private function raisonPasDeConstruction(Joueur $joueur, string $batiment, int $nombre): ?string {
         if(!isset(Batiment::CATALOGUE[$batiment])){
             return 'Bâtiment inconnu.';
         }
@@ -717,45 +740,63 @@ class Planete {
         if($joueur->revenuNet() < 0){
             return 'Votre revenu est négatif : plus de construction possible.';
         }
-        $infos = Batiment::CATALOGUE[$batiment];
-        if(($infos['palier'] ?? 0) > $joueur->palier){
-            return 'Palier '.$infos['palier'].' requis.';
+        $palierRequis = Batiment::palierRequis($batiment);
+        if($palierRequis > $joueur->palier){
+            return 'Palier '.$palierRequis.' requis.';
         }
         if(!$this->accueille($batiment)){
             return 'Ce bâtiment n\'a pas sa place sur cette planète.';
         }
-        $terrain = $infos['terrain'] ?? false;
-        if($nombre > $this->emplacementsPour($terrain)){
+        if($nombre > $this->emplacementsPour(Batiment::estSurLeTerrain($batiment))){
             return "Il n'y a pas assez d'emplacements libres sur cette planète.";
         }
         if($nombre > $this->placesPour($batiment)){
             return 'Un seul exemplaire possible par planète.';
         }
-        $cout = $nombre * $this->prixLocal($joueur, Batiment::CATALOGUE[$batiment]['prix']);
-        if(!$joueur->payer($cout)){
-            return 'Crédits insuffisants.';
-        }
-        $duree = $this->dureeProduction(Batiment::CATALOGUE[$batiment]['duree']);
-        $demo = min($nombre, Tuto::batimentsDeDemo($joueur, $this, $batiment));
-        $voisins = Batiment::surLeTerrain($terrain);
-        $total = implode('+', $voisins);
-        $marques = implode(',', array_fill(0, count($voisins), '?'));
-        $limite = $terrain ? Batiment::EMPLACEMENTS_TERRAIN : $this->slot;
-        $query = "INSERT INTO construction (id_joueur,id_planete,batiment,fin,duree) SELECT ?,id,?,?,? FROM planete WHERE id=? AND gouverneur=? AND ($total)+(SELECT COUNT(*) FROM construction WHERE id_planete=? AND batiment IN ($marques))<?";
-        $lancees = array();
-        for($i = 0; $i < $nombre; $i++){
-            $dureeLigne = $i < $demo ? Tuto::accelerer($duree) : $duree;
-            $this->bdd->query($query,$joueur->id,$batiment,Tools::formatDate(time() + $dureeLigne),$dureeLigne,$this->id,$joueur->id,$this->id,...array_merge($voisins, array($limite)));
-            if($this->bdd->lastRowCount !== 1){
-                if(count($lancees) > 0){
-                    $this->bdd->query("DELETE FROM construction WHERE id IN (" . implode(',', array_fill(0, count($lancees), '?')) . ")",...$lancees);
-                }
-                $joueur->crediter($cout);
-                return "Il n'y a plus d'emplacement libre sur cette planète.";
-            }
-            array_push($lancees, (int) $this->bdd->lastInsertId());
-        }
         return null;
+    }
+
+    // The room is checked again by each insert: another order may have taken the last slot meanwhile.
+    private function ouvrirChantiers(Joueur $joueur, string $batiment, int $nombre): bool {
+        $terrain = Batiment::estSurLeTerrain($batiment);
+        $voisins = Batiment::surLeTerrain($terrain);
+        $limite = $terrain ? Batiment::EMPLACEMENTS_TERRAIN : $this->slot;
+        $dejaBatis = implode('+', $voisins);
+        $enChantier = "SELECT COUNT(*) FROM construction WHERE id_planete=? AND batiment IN (" . MyPDO::marques($voisins) . ")";
+        $query = "INSERT INTO construction (id_joueur,id_planete,batiment,fin,duree) SELECT ?,id,?,?,? FROM planete WHERE id=? AND gouverneur=? AND ($dejaBatis)+($enChantier)<?";
+        $deDemo = Tuto::batimentsDeDemo($joueur, $this, $batiment);
+        $chantiers = array();
+        for($i = 0; $i < $nombre; $i++){
+            $duree = $this->dureeDeConstruction($batiment, $i < $deDemo);
+            $this->bdd->query($query,$joueur->id,$batiment,Tools::nowPlus($duree),$duree,$this->id,$joueur->id,$this->id,...array_merge($voisins, array($limite)));
+            if($this->bdd->lastRowCount !== 1){
+                $this->annulerChantiers($chantiers);
+                return false;
+            }
+            $chantiers[] = (int) $this->bdd->lastInsertId();
+        }
+        return true;
+    }
+
+    private function annulerChantiers(array $chantiers): void {
+        if(count($chantiers) > 0){
+            $this->bdd->query("DELETE FROM construction WHERE id IN (" . MyPDO::marques($chantiers) . ")",...$chantiers);
+        }
+    }
+
+    // The first buildings the tutorial asks for are built faster.
+    public function dureeDeConstruction(string $batiment, bool $deDemo): int {
+        $duree = $this->dureeProduction(Batiment::CATALOGUE[$batiment]['duree']);
+        return $deDemo ? Tuto::accelerer($duree) : $duree;
+    }
+
+    // How many of this building the player can order right now, for the slider.
+    public function maximumConstructible(Joueur $joueur, string $batiment): int {
+        if(Batiment::palierRequis($batiment) > $joueur->palier){
+            return 0;
+        }
+        $payables = intdiv($joueur->credits, $this->prixLocal($joueur, Batiment::CATALOGUE[$batiment]['prix']));
+        return Tuto::limiter($joueur, Tuto::CLE_CONSTRUIRE.$batiment, min($this->placesPour($batiment), $payables));
     }
 
     public static function resoudreConstructions(Joueur $joueur): void {
@@ -855,7 +896,10 @@ class Planete {
     public function capturer(Joueur $joueur, int $troupes, bool $raid): bool {
         $blocus = $raid && $this->flotte_ia > 0;
         $orbiteLibre = $raid ? "" : " AND bouclier=0 AND canon=0 AND flotte_ia=0";
-        $query = "UPDATE planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?, defense_maj=?, flotte_adverse=?, camp_adverse=?, blocus_source=NULL, blocus_debut=?, " . Batiment::sqlRases() . ", flotte_ia=0, occupee=1 WHERE id=? AND gouverneur=?" . $orbiteLibre . " AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
+        $query = "UPDATE planete
+            SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?,
+            defense_maj=?, flotte_adverse=?, camp_adverse=?, blocus_source=NULL, blocus_debut=?, " . Batiment::sqlRases() . ", flotte_ia=0, occupee=1
+            WHERE id=? AND gouverneur=?" . $orbiteLibre . " AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
         $this->bdd->query($query,$joueur->id,$joueur->id_camp,$troupes,self::CAPTURE_REVOLTE,Tools::now(),Tools::now(),$blocus ? $this->flotte_ia : 0,$blocus ? $this->id_camp : null,$blocus ? Tools::now() : null,$this->id,$this->gouverneur);
         if($this->bdd->lastRowCount !== 1){
             return false;
@@ -900,7 +944,7 @@ class Planete {
             return 'La révolte doit être à 0'.ESPACE_INSECABLE.'% pour renommer la planète.';
         }
         $query = "SELECT COUNT(*) AS nombre FROM perso WHERE id_joueur=? AND sur_planete=? AND fin_mort IS NULL AND embarque=0 AND arrivee IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
-        if((int) $this->bdd->query($query,$joueur->id,$this->id,Tools::now())[0]->nombre === 0){
+        if($this->bdd->compter($query,$joueur->id,$this->id,Tools::now()) === 0){
             return 'Il faut un de vos persos sur la planète pour la renommer.';
         }
         return null;
@@ -945,13 +989,17 @@ class Planete {
         if($this->troupes > 0){
             return true;
         }
-        $marques = implode(',', array_fill(0, count(Vaisseau::AU_SOL), '?'));
+        $marques = MyPDO::marques(Vaisseau::AU_SOL);
         $query = "SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL AND type IN ($marques)";
-        return (int) $this->bdd->query($query,$this->gouverneur,$this->id,...Vaisseau::AU_SOL)[0]->nombre > 0;
+        return $this->bdd->compter($query,$this->gouverneur,$this->id,...Vaisseau::AU_SOL) > 0;
     }
 
     public function redevenirNeutre(): void {
-        $query = "UPDATE planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=NULL, perc_revolte=?, revolte_maj=NULL, bouclier=0, canon=0, troupes=0, flotte_ia=0, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, " . Batiment::sqlRases() . ", pnj_endurance=? WHERE id=?";
+        $query = "UPDATE planete
+            SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=NULL, perc_revolte=?, revolte_maj=NULL, bouclier=0, canon=0,
+            troupes=0, flotte_ia=0, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
+            " . Batiment::sqlRases() . ", pnj_endurance=?
+            WHERE id=?";
         $pnj = null;
         if(random_int(1, self::PERCENT) <= self::GOUVERNEUR_NEUTRE_POURCENT){
             $pnj = random_int(1, self::GOUVERNEUR_ETOILES_MAX);
@@ -961,7 +1009,11 @@ class Planete {
     }
 
     public function reprendreParIa(int $idCamp, int $troupes, int $chasseurs): void {
-        $query = "UPDATE planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=?, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0, troupes=?, flotte_ia=?, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, " . Batiment::sqlRases() . " WHERE id=?";
+        $query = "UPDATE planete
+            SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=?, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0,
+            troupes=?, flotte_ia=?, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
+            " . Batiment::sqlRases() . "
+            WHERE id=?";
         $this->bdd->query($query,$idCamp,$troupes,$chasseurs,Tools::now(),$this->id);
         $this->oublierLeGouverneur();
         Victoire::siCampChasse($this->id_camp, $idCamp);
@@ -982,7 +1034,11 @@ class Planete {
 
     // Nothing is left but rocks: no owner, no works, nobody.
     public function detruire(): void {
-        $query = "UPDATE planete SET detruite=1, gouverneur=0, id_camp=NULL, camp_origine=NULL, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0, troupes=0, flotte_ia=0, occupee=0, defense_maj=NULL, reparation_defense_fin=NULL, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, pnj_endurance=NULL, habitants=0, habitants_camp=NULL, bonus=NULL, site=NULL, zone=?, " . Batiment::sqlRases() . " WHERE id=?";
+        $query = "UPDATE planete
+            SET detruite=1, gouverneur=0, id_camp=NULL, camp_origine=NULL, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0, troupes=0, flotte_ia=0,
+            occupee=0, defense_maj=NULL, reparation_defense_fin=NULL, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
+            pnj_endurance=NULL, habitants=0, habitants_camp=NULL, bonus=NULL, site=NULL, zone=?, " . Batiment::sqlRases() . "
+            WHERE id=?";
         $this->bdd->query($query,Bataille::ZONE_ASTEROIDES,$this->id);
         $this->oublierLeGouverneur();
     }

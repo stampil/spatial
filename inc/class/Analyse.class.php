@@ -43,7 +43,10 @@ class Analyse {
     }
 
     public static function ecouter(Joueur $joueur): void {
-        $query = "SELECT p.id FROM planete p LEFT JOIN analyse_planete a ON a.id_planete=p.id AND a.id_joueur=? WHERE p.id_systeme=? AND p.gouverneur<>? AND (a.analyse_le IS NULL OR a.analyse_le<=?)";
+        $query = "SELECT p.id
+            FROM planete p
+            LEFT JOIN analyse_planete a ON a.id_planete=p.id AND a.id_joueur=?
+            WHERE p.id_systeme=? AND p.gouverneur<>? AND (a.analyse_le IS NULL OR a.analyse_le<=?)";
         foreach(self::systemesEcoutes($joueur) as $idSysteme){
             if(!(new Systeme($idSysteme))->estConnuDe($joueur->id)){
                 continue;

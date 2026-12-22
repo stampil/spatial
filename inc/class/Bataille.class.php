@@ -78,13 +78,14 @@ class Bataille {
     // The posture chosen by the player sets how much shield each ship raises, a nebula cuts them all.
     private function armer(string $camp, int $brouillage): array {
         $armee = $this->camps[$camp];
+        $puissance = self::PERCENT + $armee['boucliers'] - $brouillage + Ordres::POSTURES[$armee['ordres']['posture']]['boucliers'];
         $flotte = array_fill_keys(Combat::ESCADRE, array());
         foreach($armee['flotte'] as $type => $unites){
             foreach($unites as $unite){
                 if($this->combatComme($camp, Camp::REBELLION) && in_array($type, self::ESCADRILLES, true)){
                     $unite['bouclierMax'] = self::BOUCLIER_ESCADRILLE;
                 }
-                $maximum = $this->zone === self::ZONE_NEBULEUSE ? 0 : intdiv($unite['bouclierMax'] * (self::PERCENT + $armee['boucliers'] - $brouillage + Ordres::POSTURES[$armee['ordres']['posture']]['boucliers']), self::PERCENT);
+                $maximum = $this->zone === self::ZONE_NEBULEUSE ? 0 : intdiv($unite['bouclierMax'] * $puissance, self::PERCENT);
                 $unite['bouclierMax'] = $maximum;
                 $unite['bouclier'] = in_array(self::BOUCLIERS, $unite['perdus'], true) ? 0 : $maximum;
                 $flotte[$type][] = $unite;
@@ -135,7 +136,8 @@ class Bataille {
         $survivants = array();
         foreach(Combat::ADVERSAIRE as $camp => $adversaire){
             foreach(Combat::ESCADRE as $type){
-                $flottes[$camp][$type] = array_values(array_filter(array_merge($this->flottes[$camp][$type], $this->reserves[$camp][$type], $this->enFuite[$camp][$type]), fn($unite) => !$unite['lance']));
+                $unites = array_merge($this->flottes[$camp][$type], $this->reserves[$camp][$type], $this->enFuite[$camp][$type]);
+                $flottes[$camp][$type] = array_values(array_filter($unites, fn($unite) => !$unite['lance']));
             }
             $survivants[$camp] = Combat::compter($flottes[$camp]);
         }
@@ -146,7 +148,7 @@ class Bataille {
         }
         $epaves = $vainqueur === null ? 0 : self::valeurEpaves($pertes[Combat::ADVERSAIRE[$vainqueur]]);
         foreach(Combat::ADVERSAIRE as $camp => $adversaire){
-            $vue['issue'][$camp] = $this->retraite[$camp] ? Combat::ISSUE_RETRAITE : ($vainqueur === $camp ? Combat::ISSUE_VICTOIRE : Combat::ISSUE_DEFAITE);
+            $vue['issue'][$camp] = $this->issueDe($camp, $vainqueur);
         }
         $vue['epaves'] = $epaves;
         $bilan = $this->bilan($vainqueur, $pertes, $epaves);
@@ -170,6 +172,13 @@ class Bataille {
         );
     }
 
+    private function issueDe(string $camp, ?string $vainqueur): string {
+        if($this->retraite[$camp]){
+            return Combat::ISSUE_RETRAITE;
+        }
+        return $vainqueur === $camp ? Combat::ISSUE_VICTOIRE : Combat::ISSUE_DEFAITE;
+    }
+
     private function vainqueur(): ?string {
         $forces = array();
         foreach(Combat::ADVERSAIRE as $camp => $adversaire){
@@ -189,7 +198,11 @@ class Bataille {
             $bilan = 'Aucun vaisseau de '.$defenseur.' en orbite : '.$attaquant.' domine l\'espace aérien.';
         }
         elseif($vainqueur !== null){
-            $bilan = 'Victoire de '.$this->camps[$vainqueur]['nom'].' : '.$attaquant.' perd '.array_sum($pertes[Combat::ATTAQUANT]).' '.__('vaisseau','vaisseaux',array_sum($pertes[Combat::ATTAQUANT])).', '.$defenseur.' perd '.array_sum($pertes[Combat::DEFENSEUR]).' '.__('vaisseau','vaisseaux',array_sum($pertes[Combat::DEFENSEUR])).'. Épaves récupérées : +'.$epaves.ESPACE_INSECABLE.'cr.';
+            $perdusParLAttaquant = quantite('vaisseau', 'vaisseaux', array_sum($pertes[Combat::ATTAQUANT]));
+            $perdusParLeDefenseur = quantite('vaisseau', 'vaisseaux', array_sum($pertes[Combat::DEFENSEUR]));
+            $bilan = 'Victoire de '.$this->camps[$vainqueur]['nom'].' : ';
+            $bilan .= $attaquant.' perd '.$perdusParLAttaquant.', '.$defenseur.' perd '.$perdusParLeDefenseur.'.';
+            $bilan .= ' Épaves récupérées : +'.$epaves.ESPACE_INSECABLE.'cr.';
         }
         foreach(Combat::ADVERSAIRE as $camp => $adversaire){
             if($this->retraite[$camp]){
@@ -253,7 +266,7 @@ class Bataille {
                 $this->rechargerLesBoucliers($camp);
             }
             $this->lancerLesChasseurs($camp);
-            $this->aTracter[$camp] = $this->zone === self::ZONE_NEBULEUSE ? 0 : count(array_filter($this->flottes[$adversaire][Vaisseau::CAPITAL], fn($unite) => !in_array(self::ARMES, $unite['perdus'], true)));
+            $this->aTracter[$camp] = $this->rayonsTracteurs($adversaire);
         }
         if($this->zone === self::ZONE_ASTEROIDES){
             $this->traverserLesAsteroides();
@@ -261,11 +274,26 @@ class Bataille {
         $this->tirerDepuisLeSol();
     }
 
+    // One beam per capital ship whose weapons still work, none in a nebula.
+    private function rayonsTracteurs(string $camp): int {
+        if($this->zone === self::ZONE_NEBULEUSE){
+            return 0;
+        }
+        $rayons = 0;
+        foreach($this->flottes[$camp][Vaisseau::CAPITAL] as $unite){
+            if(!in_array(self::ARMES, $unite['perdus'], true)){
+                $rayons++;
+            }
+        }
+        return $rayons;
+    }
+
     private function rechargerLesBoucliers(string $camp): void {
         foreach($this->flottes[$camp] as $type => $unites){
             foreach($unites as $rang => $unite){
                 if(!in_array(self::BOUCLIERS, $unite['perdus'], true)){
-                    $this->flottes[$camp][$type][$rang]['bouclier'] = min($unite['bouclierMax'], $unite['bouclier'] + intdiv($unite['bouclierMax'] * self::RECHARGE_POURCENT, self::PERCENT));
+                    $recharge = intdiv($unite['bouclierMax'] * self::RECHARGE_POURCENT, self::PERCENT);
+                    $this->flottes[$camp][$type][$rang]['bouclier'] = min($unite['bouclierMax'], $unite['bouclier'] + $recharge);
                 }
             }
         }
@@ -299,7 +327,7 @@ class Bataille {
                 $chasseur['lance'] = true;
                 $this->flottes[$camp][Vaisseau::CHASSEUR][] = $chasseur;
             }
-            $this->noterEtape(Vaisseau::CATALOGUE[$type]['nom'].' : '.$nombre.' '.__('chasseur', 'chasseurs', $nombre));
+            $this->noterEtape(Vaisseau::CATALOGUE[$type]['nom'].' : '.quantite('chasseur', 'chasseurs', $nombre));
         }
     }
 

@@ -119,10 +119,19 @@ class Batiment {
         return $texte;
     }
 
+    public static function palierRequis(string $batiment): int {
+        return self::CATALOGUE[$batiment]['palier'] ?? 0;
+    }
+
+    // Ground defences have their own slots, apart from those of the city.
+    public static function estSurLeTerrain(string $batiment): bool {
+        return self::CATALOGUE[$batiment]['terrain'] ?? false;
+    }
+
     public static function surLeTerrain(bool $terrain): array {
         $batiments = array();
-        foreach(self::CATALOGUE as $batiment => $infos){
-            if(($infos['terrain'] ?? false) === $terrain){
+        foreach(array_keys(self::CATALOGUE) as $batiment){
+            if(self::estSurLeTerrain($batiment) === $terrain){
                 $batiments[] = $batiment;
             }
         }

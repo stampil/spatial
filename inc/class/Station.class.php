@@ -80,7 +80,8 @@ class Station {
             }
             return;
         }
-        $db->query("UPDATE planete SET station_degats=?, station_points=? WHERE id=?",$unites[0]['maximum'] - $unites[0]['vie'],implode(',', $unites[0]['perdus']),$planete->id);
+        $query = "UPDATE planete SET station_degats=?, station_points=? WHERE id=?";
+        $db->query($query,$unites[0]['maximum'] - $unites[0]['vie'],implode(',', $unites[0]['perdus']),$planete->id);
     }
 
     private static function refus(Joueur $joueur, Planete $planete): ?string {
@@ -200,7 +201,8 @@ class Station {
         $parts = count(Vaisseau::COMBAT[Vaisseau::STATION]['points']) + 1;
         $degats = intdiv(self::vieMax($planete->station_niveau) * count($restants), $parts);
         $db = MyPDO::getInstance();
-        $db->query("UPDATE planete SET station_degats=LEAST(station_degats, ?), station_points=? WHERE id=? AND gouverneur=? AND station_niveau>0",$degats,implode(',', $restants),$planete->id,$joueur->id);
+        $query = "UPDATE planete SET station_degats=LEAST(station_degats, ?), station_points=? WHERE id=? AND gouverneur=? AND station_niveau>0";
+        $db->query($query,$degats,implode(',', $restants),$planete->id,$joueur->id);
         if($db->lastRowCount === 1){
             Tools::addMessage('Réparation terminée : '.self::nomDePartie($partie).' sur '.$planete->nom.'.');
         }

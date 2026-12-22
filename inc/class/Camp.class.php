@@ -90,11 +90,12 @@ class Camp {
             throw new UnexpectedValueException("Ce camp n'existe pas");
         }
 
-        $this->id = $ret[0]->id;
-        $this->nom = $ret[0]->nom;
-        $this->histoire = $ret[0]->histoire;
-        $this->jouable = (bool) $ret[0]->jouable;
-        $this->couleur = $ret[0]->couleur;
+        $ligne = $ret[0];
+        $this->id = $ligne->id;
+        $this->nom = $ligne->nom;
+        $this->histoire = $ligne->histoire;
+        $this->jouable = (bool) $ligne->jouable;
+        $this->couleur = $ligne->couleur;
     }
 
     public static function libelle(?int $id_camp): string {

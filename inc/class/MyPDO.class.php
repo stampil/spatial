@@ -38,6 +38,16 @@ class MyPDO extends PDO {
         return self::$_instance;
     }
 
+    // One question mark per value, for the "IN (?,?,?)" conditions.
+    public static function marques(array $valeurs): string {
+        return implode(',', array_fill(0, count($valeurs), '?'));
+    }
+
+    // For the queries that only ask "SELECT COUNT(*) AS nombre".
+    public function compter(string $query, ...$args): int {
+        return (int) $this->query($query, ...$args)[0]->nombre;
+    }
+
     #[\ReturnTypeWillChange]
     public function query(string $query, ...$args) { //secured query with prepare and execute
         if (is_array($args[0] ?? null)) {

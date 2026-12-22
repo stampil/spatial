@@ -236,36 +236,37 @@ class Perso {
         if(empty($ret[0])){
             throw new UnexpectedValueException("Ce perso n'existe pas");
         }
-        if($ret[0]->sur_planete){
-            $planete = new Planete($ret[0]->sur_planete);
+        $ligne = $ret[0];
+        if($ligne->sur_planete){
+            $planete = new Planete($ligne->sur_planete);
              $this->sur_planete = $planete;
              $this->sur_systeme = new Systeme($planete->id_systeme);
         }
-        $joueur = new Joueur($ret[0]->id_joueur);
+        $joueur = new Joueur($ligne->id_joueur);
         
-        $this->id = $ret[0]->id;
+        $this->id = $ligne->id;
         $this->joueur = $joueur;
-        $this->nom = $ret[0]->nom;
-        $this->PV = $ret[0]->PV;
-        $this->FO = $ret[0]->FO;
-        $this->diplomatie= $ret[0]->diplomatie;  
+        $this->nom = $ligne->nom;
+        $this->PV = $ligne->PV;
+        $this->FO = $ligne->FO;
+        $this->diplomatie= $ligne->diplomatie;  
        
-        $this->fin_diplomatie = $ret[0]->fin_diplomatie;  
-        $this->fin_voyage_planetaire = $ret[0]->fin_voyage_planetaire;  
-        $this->fin_prison = $ret[0]->fin_prison;
-        $this->fin_peine = $ret[0]->fin_peine;
-        $this->fin_mort = $ret[0]->fin_mort;
-        $this->action_diplomatie = $ret[0]->action_diplomatie;
-        $this->diplomatie_reussie = (bool) $ret[0]->diplomatie_reussie;
-        $this->mission_cible = $ret[0]->mission_cible;
-        $this->mission_objet = $ret[0]->mission_objet;
-        $this->role = $ret[0]->role;
-        $this->heros = $ret[0]->heros;
-        $this->embarque = (bool) $ret[0]->embarque;
-        $this->id_vaisseau = $ret[0]->id_vaisseau;
-        $this->id_destination = $ret[0]->id_destination;
-        $this->arrivee = $ret[0]->arrivee;
-        $this->creato = $ret[0]->creato;
+        $this->fin_diplomatie = $ligne->fin_diplomatie;  
+        $this->fin_voyage_planetaire = $ligne->fin_voyage_planetaire;  
+        $this->fin_prison = $ligne->fin_prison;
+        $this->fin_peine = $ligne->fin_peine;
+        $this->fin_mort = $ligne->fin_mort;
+        $this->action_diplomatie = $ligne->action_diplomatie;
+        $this->diplomatie_reussie = (bool) $ligne->diplomatie_reussie;
+        $this->mission_cible = $ligne->mission_cible;
+        $this->mission_objet = $ligne->mission_objet;
+        $this->role = $ligne->role;
+        $this->heros = $ligne->heros;
+        $this->embarque = (bool) $ligne->embarque;
+        $this->id_vaisseau = $ligne->id_vaisseau;
+        $this->id_destination = $ligne->id_destination;
+        $this->arrivee = $ligne->arrivee;
+        $this->creato = $ligne->creato;
         
     }
     
@@ -317,7 +318,12 @@ class Perso {
 
     // Fit for action on the ground of the planet or aboard one of the player's ships in its orbit; porteur is that ship's type.
     public static function presents(Joueur $joueur, Planete $planete, string $role): array {
-        $query = "SELECT p.id, p.FO, p.diplomatie, p.heros, v.type AS porteur FROM perso p LEFT JOIN vaisseau v ON v.id=p.id_vaisseau WHERE p.id_joueur=? AND p.role=? AND p.fin_mort IS NULL AND p.arrivee IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND ((p.sur_planete=? AND p.embarque=0) OR (v.id_planete=? AND v.arrivee IS NULL)) ORDER BY p.id";
+        $query = "SELECT p.id, p.FO, p.diplomatie, p.heros, v.type AS porteur
+            FROM perso p
+            LEFT JOIN vaisseau v ON v.id=p.id_vaisseau
+            WHERE p.id_joueur=? AND p.role=? AND p.fin_mort IS NULL AND p.arrivee IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?)
+            AND ((p.sur_planete=? AND p.embarque=0) OR (v.id_planete=? AND v.arrivee IS NULL))
+            ORDER BY p.id";
         return MyPDO::getInstance()->query($query,$joueur->id,$role,Tools::now(),$planete->id,$planete->id);
     }
 
@@ -332,7 +338,7 @@ class Perso {
                 $contrebandiers[] = $cle;
             }
         }
-        $marques = implode(',', array_fill(0, count($contrebandiers), '?'));
+        $marques = MyPDO::marques($contrebandiers);
         $query = "SELECT p.id_joueur, p.sur_planete FROM perso p JOIN joueur j ON j.id=p.id_joueur WHERE (p.role=? OR p.heros IN ($marques)) AND p.embarque=0 AND p.arrivee IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND " . $condition;
         return MyPDO::getInstance()->query($query,...array_merge(array(self::ROLE_CONTREBANDIER), $contrebandiers, array(Tools::now()), $valeurs));
     }
@@ -386,7 +392,11 @@ class Perso {
     }
 
     public static function ennemis(Joueur $joueur, Planete $planete): array {
-        $query = "SELECT p.id, p.id_joueur FROM perso p JOIN joueur j ON j.id=p.id_joueur WHERE p.sur_planete=? AND p.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND p.fin_mort IS NULL AND p.arrivee IS NULL ORDER BY p.id";
+        $query = "SELECT p.id, p.id_joueur
+            FROM perso p
+            JOIN joueur j ON j.id=p.id_joueur
+            WHERE p.sur_planete=? AND p.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND p.fin_mort IS NULL AND p.arrivee IS NULL
+            ORDER BY p.id";
         $presents = MyPDO::getInstance()->query($query,$planete->id,$joueur->id,$joueur->id_camp,Camp::PIRATES);
         return array_values(array_filter($presents, fn($ligne) => $joueur->raisonDEpargner(new Joueur((int) $ligne->id_joueur)) === null));
     }
@@ -554,7 +564,10 @@ class Perso {
     // Before a player starts over, whoever was after his persos is called back, the hunters with their bounty.
     public static function abandonnerLesTraques(Joueur $joueur): void {
         $db = MyPDO::getInstance();
-        $query = "SELECT c.id, c.nom, c.id_joueur, c.action_diplomatie, c.mission_cible FROM perso c JOIN perso p ON p.id=c.mission_cible WHERE p.id_joueur=? AND c.action_diplomatie IN (?,?)";
+        $query = "SELECT c.id, c.nom, c.id_joueur, c.action_diplomatie, c.mission_cible
+            FROM perso c
+            JOIN perso p ON p.id=c.mission_cible
+            WHERE p.id_joueur=? AND c.action_diplomatie IN (?,?)";
         foreach($db->query($query,$joueur->id,self::ACTION_ASSASSINAT,self::ACTION_CAPTURE) as $ligne){
             $db->query("UPDATE perso SET action_diplomatie=NULL, fin_diplomatie=NULL, mission_cible=NULL WHERE id=? AND action_diplomatie IS NOT NULL",$ligne->id);
             if($db->lastRowCount !== 1){
@@ -593,7 +606,9 @@ class Perso {
             Tools::addMessage($cible->nom.' a quitté '.$this->sur_planete->nom.' : capture annulée, prime remboursée.');
             return;
         }
-        $query = "UPDATE perso SET fin_prison=?, fin_peine=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0, id_vaisseau=NULL WHERE id=? AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
+        $query = "UPDATE perso
+            SET fin_prison=?, fin_peine=?, action_diplomatie=NULL, fin_diplomatie=NULL, embarque=0, id_vaisseau=NULL
+            WHERE id=? AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
         $this->bdd->query($query,Tools::nowPlus($cible->secondesAvantSortie()),Tools::nowPlus(self::PRISON_SECONDS),$cible->id,Tools::now());
         if($this->bdd->lastRowCount !== 1){
             $this->joueur->crediter($prime);
@@ -846,7 +861,7 @@ class Perso {
     public static function placesLibres(Joueur $joueur, Planete $planete): int {
         $transports = Vaisseau::stock($planete->id, $joueur->id)[Vaisseau::TRANSPORT_PERSO] ?? 0;
         $query = "SELECT COUNT(*) AS nombre FROM perso WHERE id_joueur=? AND sur_planete=? AND embarque=1 AND id_vaisseau IS NULL";
-        return $transports * Vaisseau::CAPACITE_TRANSPORT_PERSO - (int) MyPDO::getInstance()->query($query,$joueur->id,$planete->id)[0]->nombre;
+        return $transports * Vaisseau::CAPACITE_TRANSPORT_PERSO - MyPDO::getInstance()->compter($query,$joueur->id,$planete->id);
     }
 
     public static function embarques(Joueur $joueur, Planete $planete): array {
@@ -978,6 +993,24 @@ class Perso {
     }
 
     public function startDiplomatie(int $action): ?string {
+        $raison = $this->raisonPasDeDiplomatie($action);
+        if($raison !== null){
+            return $raison;
+        }
+        // The outcome is drawn at launch so that the story told during the wait leads to it.
+        $reussie = true;
+        if($action === self::ACTION_CONQUETE){
+            $reussie = random_int(1, self::MAX_PERCENT) <= $this->chanceDeSucces($this->joueur);
+        }
+        $query = "UPDATE perso SET action_diplomatie=?, fin_diplomatie=?, diplomatie_reussie=? WHERE id=? AND action_diplomatie IS NULL";
+        $this->bdd->query($query,$action,Tools::nowPlus($this->dureeDiplomatie()),(int) $reussie,$this->id);
+        if($this->bdd->lastRowCount !== 1){
+            return 'Une diplomatie est déjà en cours.';
+        }
+        return null;
+    }
+
+    private function raisonPasDeDiplomatie(int $action): ?string {
         if($action !== self::ACTION_CONQUETE && $action !== self::ACTION_APAISER){
             return 'Action de diplomatie inconnue.';
         }
@@ -996,27 +1029,30 @@ class Perso {
         if($this->sur_planete->detruite){
             return Planete::MESSAGE_DETRUITE;
         }
-        if($action === self::ACTION_CONQUETE && $this->sur_planete->gouverneur !== 0){
+        if($action === self::ACTION_CONQUETE){
+            return $this->raisonPasDeConquete();
+        }
+        return $this->raisonPasDApaisement();
+    }
+
+    private function raisonPasDeConquete(): ?string {
+        $planete = $this->sur_planete;
+        if($planete->gouverneur !== 0){
             return 'Cette planète a déjà un gouverneur.';
         }
-        if($action === self::ACTION_CONQUETE && $this->sur_planete->pnj_endurance !== null){
+        if($planete->pnj_endurance !== null){
             return 'Un gouverneur est en place : un assassin doit d\'abord l\'éliminer.';
         }
-        if($action === self::ACTION_CONQUETE && $this->sur_planete->id_camp !== null){
-            return 'Cette planète est tenue par '.(new Camp($this->sur_planete->id_camp))->nom.'.';
+        if($planete->id_camp !== null){
+            return 'Cette planète est tenue par '.(new Camp($planete->id_camp))->nom.'.';
         }
-        if($action === self::ACTION_APAISER && ($this->sur_planete->gouverneur !== $this->joueur->id || $this->sur_planete->perc_revolte === 0)){
+        return null;
+    }
+
+    private function raisonPasDApaisement(): ?string {
+        $planete = $this->sur_planete;
+        if($planete->gouverneur !== $this->joueur->id || $planete->perc_revolte === 0){
             return "Cette planète n'a pas besoin d'être apaisée.";
-        }
-        // The outcome is drawn at launch so that the story told during the wait leads to it.
-        $reussie = true;
-        if($action === self::ACTION_CONQUETE){
-            $reussie = random_int(1, self::MAX_PERCENT) <= $this->chanceDeSucces($this->joueur);
-        }
-        $query = "UPDATE perso SET action_diplomatie=?, fin_diplomatie=?, diplomatie_reussie=? WHERE id=? AND action_diplomatie IS NULL";
-        $this->bdd->query($query,$action,Tools::nowPlus($this->dureeDiplomatie()),(int) $reussie,$this->id);
-        if($this->bdd->lastRowCount !== 1){
-            return 'Une diplomatie est déjà en cours.';
         }
         return null;
     }
@@ -1092,48 +1128,51 @@ class Perso {
         if($this->bdd->lastRowCount !== 1){
             return;
         }
-        $planete = $this->sur_planete;
-        if($action === self::ACTION_SABOTAGE_BOUCLIER){
-            $this->terminerSabotageBouclier();
-            return;
+        switch($action){
+            case self::ACTION_SABOTAGE_BOUCLIER:
+                $this->terminerSabotageBouclier();
+                break;
+            case self::ACTION_ASSASSINAT:
+                $this->terminerAssassinat();
+                break;
+            case self::ACTION_ASSASSINAT_GOUVERNEUR:
+                $this->terminerAssassinatGouverneur();
+                break;
+            case self::ACTION_SABOTAGE:
+                $this->terminerSabotage();
+                break;
+            case self::ACTION_CAPTURE:
+                $this->terminerCapture();
+                break;
+            case self::ACTION_CAPTURE_AGENT:
+                $this->terminerCaptureAgent();
+                break;
+            case self::ACTION_CORRUPTION:
+                $this->terminerCorruption();
+                break;
+            case self::ACTION_GUERISON:
+                $this->terminerGuerison();
+                break;
+            case self::ACTION_APAISER:
+                $this->terminerApaisement();
+                break;
+            default:
+                $this->terminerConquete($joueur);
         }
-        if($action === self::ACTION_ASSASSINAT){
-            $this->terminerAssassinat();
-            return;
-        }
-        if($action === self::ACTION_ASSASSINAT_GOUVERNEUR){
-            $this->terminerAssassinatGouverneur();
-            return;
-        }
-        if($action === self::ACTION_SABOTAGE){
-            $this->terminerSabotage();
-            return;
-        }
-        if($action === self::ACTION_CAPTURE){
-            $this->terminerCapture();
-            return;
-        }
-        if($action === self::ACTION_CAPTURE_AGENT){
-            $this->terminerCaptureAgent();
-            return;
-        }
-        if($action === self::ACTION_CORRUPTION){
-            $this->terminerCorruption();
-            return;
-        }
-        if($action === self::ACTION_GUERISON){
-            $this->terminerGuerison();
-            return;
-        }
-        if($action === self::ACTION_APAISER){
-            $planete->apaiser(intdiv($this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE) * self::APAISER_PER_DIPLOMATIE, self::DEMIS_PAR_ETOILE));
-            Tools::addMessage($this->nom.' a apaisé la révolte sur '.$planete->nom.'.');
-            return;
-        }
+    }
+
+    private function terminerApaisement(): void {
+        $demiEtoiles = $this->etoiles(self::CARACTERISTIQUE_DIPLOMATIE, self::ROLE_DIPLOMATE);
+        $this->sur_planete->apaiser(intdiv($demiEtoiles * self::APAISER_PER_DIPLOMATIE, self::DEMIS_PAR_ETOILE));
+        Tools::addMessage($this->nom.' a apaisé la révolte sur '.$this->sur_planete->nom.'.');
+    }
+
+    private function terminerConquete(Joueur $joueur): void {
         if(!$this->diplomatie_reussie){
             $this->fail();
             return;
         }
+        $planete = $this->sur_planete;
         if(!$planete->gouverner($joueur)){
             Tools::addMessage($planete->nom.' a déjà un gouverneur : la diplomatie de '.$this->nom.' est annulée.');
             return;

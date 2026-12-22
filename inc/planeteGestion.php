@@ -19,7 +19,7 @@ $blocus = $planete->sousBlocus();
         <?php } ?>
     </div>
     <?php foreach($constructions as $construction){ ?>
-    <?= Vue::progression(Batiment::CATALOGUE[$construction->batiment]['nom'].' · '.$construction->restants.' '.__('restant', 'restants', $construction->restants), strtotime($construction->fin) - time(), (int) $construction->duree, Batiment::CATALOGUE[$construction->batiment]['icone']) ?>
+    <?= Vue::progression(Batiment::CATALOGUE[$construction->batiment]['nom'].' · '.quantite('restant', 'restants', $construction->restants), strtotime($construction->fin) - time(), (int) $construction->duree, Batiment::CATALOGUE[$construction->batiment]['icone']) ?>
     <?php } ?>
     <p class="md3-secondary">Revenu net de la planète : <?= sprintf('%+d', $planete->revenuNet()) ?>&nbsp;cr/h</p>
 </section>
@@ -88,7 +88,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
     <h2 class="panneau__titre"><?= Icone::html($infosUsine['icone']) ?><?= $infosUsine['nom'] ?> × <?= $planete->nombre($usine) ?> (<?= Vaisseau::nombreEnProduction($planete->id, $usine) ?> en production)<?= Vue::boutonRepli('usine-'.$usine) ?></h2>
     <?php foreach($file as $ligne){ if(Vaisseau::CATALOGUE[$ligne['type']]['usine'] !== $usine){ continue; } ?>
     <div class="file-production">
-        <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.$ligne['restants'].' '.__('restant', 'restants', $ligne['restants']).($ligne['en_pause'] ? ($blocus ? ' · blocus' : ' · crédits insuffisants') : ''), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone'], $ligne['en_pause']) ?>
+        <?= Vue::progression(Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.quantite('restant', 'restants', $ligne['restants']).($ligne['en_pause'] ? ($blocus ? ' · blocus' : ' · crédits insuffisants') : ''), strtotime($ligne['fin']) - time(), $ligne['duree'], Vaisseau::CATALOGUE[$ligne['type']]['icone'], $ligne['en_pause']) ?>
         <?php if(!$ligne['reparation']){ ?>
         <?= Vue::formulaire(Page::ANNULER_PRODUCTION, array('planete' => $planete->id, 'type' => $ligne['type']), '') ?>
             <?= Vue::boutonIcone(Icone::FERMER, 'Annuler', false, 'md3-button--tonal') ?>

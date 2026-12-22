@@ -26,7 +26,7 @@ class Victoire {
     }
 
     public static function nombre(int $idCamp): int {
-        return (int) MyPDO::getInstance()->query("SELECT COUNT(*) AS nombre FROM victoire WHERE id_camp=?",$idCamp)[0]->nombre;
+        return MyPDO::getInstance()->compter("SELECT COUNT(*) AS nombre FROM victoire WHERE id_camp=?",$idCamp);
     }
 
     public static function resume(object $victoire): string {

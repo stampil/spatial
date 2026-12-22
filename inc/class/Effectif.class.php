@@ -35,9 +35,15 @@ class Effectif {
     }
 
     public static function maximum(Joueur $joueur): int {
-        $query = "SELECT COUNT(*) AS planetes, COALESCE(SUM(" . Batiment::AVANT_POSTE . "),0) AS postes, COALESCE(SUM(bonus=? AND " . Corruption::sqlSans(Corruption::INTIMIDATION) . "),0) AS metropoles FROM planete WHERE gouverneur=?";
+        $query = "SELECT COUNT(*) AS planetes, COALESCE(SUM(" . Batiment::AVANT_POSTE . "),0) AS postes,
+            COALESCE(SUM(bonus=? AND " . Corruption::sqlSans(Corruption::INTIMIDATION) . "),0) AS metropoles
+            FROM planete
+            WHERE gouverneur=?";
         $ligne = MyPDO::getInstance()->query($query,Bonus::METROPOLE,$joueur->id)[0];
-        return self::DE_BASE + (int) $ligne->planetes * self::PAR_PLANETE + (int) $ligne->postes * self::PAR_AVANT_POSTE + (int) $ligne->metropoles * Bonus::valeur(Bonus::METROPOLE);
+        return self::DE_BASE
+            + (int) $ligne->planetes * self::PAR_PLANETE
+            + (int) $ligne->postes * self::PAR_AVANT_POSTE
+            + (int) $ligne->metropoles * Bonus::valeur(Bonus::METROPOLE);
     }
 
     // The tutorial never blocks a production it asks for.

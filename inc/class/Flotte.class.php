@@ -22,12 +22,12 @@ class Flotte {
             return 'Une flotte demande au moins '.self::VAISSEAUX_MINIMUM.' '.__('vaisseau', 'vaisseaux', self::VAISSEAUX_MINIMUM).'.';
         }
         $db = MyPDO::getInstance();
-        $marquesIds = implode(',', array_fill(0, count($ids), '?'));
+        $marquesIds = MyPDO::marques($ids);
         $types = Vaisseau::typesDeFlotte();
-        $marquesTypes = implode(',', array_fill(0, count($types), '?'));
+        $marquesTypes = MyPDO::marques($types);
         $conditions = "WHERE id IN ($marquesIds) AND id_joueur=? AND id_planete=? AND arrivee IS NULL AND id_flotte IS NULL AND type IN ($marquesTypes)";
         $parametres = array_merge($ids, array($joueur->id, $planete->id), $types);
-        $eligibles = (int) $db->query("SELECT COUNT(*) AS nombre FROM vaisseau " . $conditions,...$parametres)[0]->nombre;
+        $eligibles = $db->compter("SELECT COUNT(*) AS nombre FROM vaisseau " . $conditions,...$parametres);
         if($eligibles !== count($ids)){
             return 'La situation a changé sur cette planète : recommencez.';
         }
@@ -71,9 +71,10 @@ class Flotte {
         if(empty($ret)){
             throw new UnexpectedValueException("Cette flotte n'existe pas");
         }
-        $this->id = $ret[0]->id;
-        $this->id_joueur = $ret[0]->id_joueur;
-        $this->nom = $ret[0]->nom;
+        $ligne = $ret[0];
+        $this->id = $ligne->id;
+        $this->id_joueur = $ligne->id_joueur;
+        $this->nom = $ligne->nom;
     }
 
     public function composition(): array {
@@ -152,12 +153,12 @@ class Flotte {
         if($planeteId === null){
             return 'Cette flotte n\'est pas au repos : recomposez-la une fois arrivée.';
         }
-        $marquesIds = implode(',', array_fill(0, count($vaisseauxIds), '?'));
+        $marquesIds = MyPDO::marques($vaisseauxIds);
         $types = Vaisseau::typesDeFlotte();
-        $marquesTypes = implode(',', array_fill(0, count($types), '?'));
+        $marquesTypes = MyPDO::marques($types);
         $conditions = "WHERE id IN ($marquesIds) AND id_joueur=? AND id_planete=? AND arrivee IS NULL AND (id_flotte IS NULL OR id_flotte=?) AND type IN ($marquesTypes)";
         $parametres = array_merge($vaisseauxIds, array($this->id_joueur, $planeteId, $this->id), $types);
-        $eligibles = (int) $this->bdd->query("SELECT COUNT(*) AS nombre FROM vaisseau " . $conditions,...$parametres)[0]->nombre;
+        $eligibles = $this->bdd->compter("SELECT COUNT(*) AS nombre FROM vaisseau " . $conditions,...$parametres);
         if($eligibles !== count($vaisseauxIds)){
             return 'La situation a changé sur cette planète : recommencez.';
         }

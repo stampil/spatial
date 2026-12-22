@@ -27,16 +27,16 @@ foreach($gouvernees as $ligne){
         </div>
         <div class="pastilles">
             <?= Vue::pastille(sprintf('%+d', $p->revenuNet()).ESPACE_INSECABLE.'cr/h') ?>
-            <?= Vue::pastille($p->batimentsTotal().ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
+            <?= Vue::pastille($p->batimentsTotal().ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.quantite('emplacement', 'emplacements', $p->slot)) ?>
             <?php if($p->bonus !== null){ echo Vue::pastille(Bonus::libelle($p->bonus), 'ok'); } ?>
             <?php if($p->perc_revolte >= Planete::REVOLTE_ALERTE){ echo Vue::pastille('Révolte élevée', 'alerte'); } ?>
         </div>
         <?= Vue::jauge('Révolte', $p->perc_revolte, Planete::MAX_REVOLTE, 'revolte', 'revolte') ?>
         <?php foreach($file as $ligneFile){ ?>
         <?php if($ligneFile['reparation']){ ?>
-        <?= Vue::progression('Réparation : '.Vaisseau::CATALOGUE[$ligneFile['type']]['nom'].' · '.$ligneFile['restants'].' '.__('restant', 'restants', $ligneFile['restants']), strtotime($ligneFile['fin']) - time(), $ligneFile['duree'], 'reparer') ?>
+        <?= Vue::progression('Réparation : '.Vaisseau::CATALOGUE[$ligneFile['type']]['nom'].' · '.quantite('restant', 'restants', $ligneFile['restants']), strtotime($ligneFile['fin']) - time(), $ligneFile['duree'], 'reparer') ?>
         <?php } else { ?>
-        <?= Vue::progression(Vaisseau::CATALOGUE[$ligneFile['type']]['nom'].' · '.$ligneFile['restants'].' '.__('restant', 'restants', $ligneFile['restants']), strtotime($ligneFile['fin']) - time(), $ligneFile['duree'], Vaisseau::CATALOGUE[$ligneFile['type']]['icone']) ?>
+        <?= Vue::progression(Vaisseau::CATALOGUE[$ligneFile['type']]['nom'].' · '.quantite('restant', 'restants', $ligneFile['restants']), strtotime($ligneFile['fin']) - time(), $ligneFile['duree'], Vaisseau::CATALOGUE[$ligneFile['type']]['icone']) ?>
         <?php } ?>
         <?php } ?>
         <?php if(count($stock) > 0){ echo Vue::composition($stock, $Joueur->id_camp, Vaisseau::viesParType(Vaisseau::duStock($p->id, $Joueur->id))); } ?>

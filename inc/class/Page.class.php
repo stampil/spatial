@@ -188,6 +188,23 @@ class Page {
         return (int) self::texteRecu($champ);
     }
 
+    public static function listeRecue(string $champ): array {
+        $liste = $_POST[$champ] ?? null;
+        return is_array($liste) ? $liste : array();
+    }
+
+    public static function planeteRecue(): Planete {
+        return new Planete(self::entierRecu('planete'));
+    }
+
+    public static function persoRecu(Joueur $joueur): Perso {
+        $perso = new Perso(self::entierRecu('perso'));
+        if($joueur->id !== $perso->joueur->id){
+            exit('Ce perso ne vous appartient pas');
+        }
+        return $perso;
+    }
+
     // The page header is already sent when an action runs, hence a script rather than a Location header.
     public static function aller(string $lien): void {
         echo '<script>location.href=\''.$lien.'\';</script>';
