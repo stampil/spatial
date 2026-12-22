@@ -57,7 +57,7 @@ class Bataille {
         foreach(Combat::ADVERSAIRE as $camp => $adversaire){
             $this->flottes[$camp] = array_fill_keys(Combat::ESCADRE, array());
             $this->enFuite[$camp] = array_fill_keys(Combat::ESCADRE, array());
-            $this->reserves[$camp] = $this->armer($camps[$camp]);
+            $this->reserves[$camp] = $this->armer($camps[$camp], $camps[$adversaire]['brouillage']);
             $this->vieDepart[$camp] = self::vieTotale($this->reserves[$camp]);
             $this->pertes[$camp] = array_fill_keys(Combat::ESCADRE, 0);
             $this->pertesLancees[$camp] = 0;
@@ -71,11 +71,11 @@ class Bataille {
     }
 
     // The posture chosen by the player sets how much shield each ship raises, a nebula cuts them all.
-    private function armer(array $armee): array {
+    private function armer(array $armee, int $brouillage): array {
         $flotte = array_fill_keys(Combat::ESCADRE, array());
         foreach($armee['flotte'] as $type => $unites){
             foreach($unites as $unite){
-                $maximum = $this->zone === self::ZONE_NEBULEUSE ? 0 : intdiv($unite['bouclierMax'] * (self::PERCENT + $armee['boucliers'] + Ordres::POSTURES[$armee['ordres']['posture']]['boucliers']), self::PERCENT);
+                $maximum = $this->zone === self::ZONE_NEBULEUSE ? 0 : intdiv($unite['bouclierMax'] * (self::PERCENT + $armee['boucliers'] - $brouillage + Ordres::POSTURES[$armee['ordres']['posture']]['boucliers']), self::PERCENT);
                 $unite['bouclierMax'] = $maximum;
                 $unite['bouclier'] = in_array(self::BOUCLIERS, $unite['perdus'], true) ? 0 : $maximum;
                 $flotte[$type][] = $unite;

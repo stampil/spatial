@@ -243,8 +243,9 @@ class Carte {
         $ecoutes = Analyse::systemesEcoutes($joueur);
         $query = "SELECT v.id_planete, v.id_destination, v.depart, v.arrivee, j.nom, j.id_camp, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur
             WHERE v.id_joueur<>? AND v.arrivee>? AND v.exploration=0 AND v.id_hote IS NULL
+            AND v.id_joueur NOT IN (SELECT id_joueur FROM " . MyPDO::DB_FLAG . "amelioration WHERE cle=?)
             GROUP BY v.id_joueur, j.nom, j.id_camp, v.id_planete, v.id_destination, v.depart, v.arrivee";
-        foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now()) as $ligne){
+        foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now(),MarcheNoir::FURTIVITE) as $ligne){
             $identifiee = $scanner || Camp::sontAllies((int) $ligne->id_camp, $joueur->id_camp) || self::estEcoute($ecoutes, (int) $ligne->id_planete, (int) $ligne->id_destination);
             array_push($trajets, self::trajet($destinations, $identifiee ? $ligne->nombre.' '.__('vaisseau','vaisseaux',(int) $ligne->nombre).' de '.$ligne->nom : self::FLOTTE_INCONNUE, $ligne));
         }

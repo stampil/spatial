@@ -85,6 +85,7 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
 
 <?php
 $proprietaire = $p->gouverneur === $Joueur->id;
+$corruptionConnue = $p->corruption !== null && ($proprietaire || $p->corrupteur === $Joueur->id);
 $analyse = $proprietaire ? null : Analyse::derniere($Joueur->id, $p->id);
 if($proprietaire){
     $usineProduction = null;
@@ -161,8 +162,8 @@ if($proprietaire){
     <?php } ?>
 </section>
 <?php
+$planete = $p;
 if(Combat::operationPossible($Joueur, $p)){
-    $planete = $p;
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('canon') ?>Opérations</h2>
@@ -172,8 +173,10 @@ if(Combat::operationPossible($Joueur, $p)){
 </section>
 <?php
 }
+if($corruptionConnue){
+    require 'inc/corruption.php';
+}
 if($proprietaire){
-    $planete = $p;
     if(!$Joueur->enTuto()){
         require 'inc/station.php';
     }

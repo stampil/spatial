@@ -27,7 +27,7 @@ foreach(Flotte::liste($Joueur->id) as $ligne){
     <?= Vue::pastille(count($systeme->planetes).' '.__('planete', 'planetes', count($systeme->planetes))) ?>
 </div>
 <?php foreach(Route::voisins($systeme->id) as $idVoisin){ $voisin = new Systeme($idVoisin); if(!$voisin->estConnuDe($Joueur->id)){ continue; } ?>
-<p class="ligne-jeu__info"><?= Icone::html('route') ?>Route commerciale : <a href="?p=afficheSysteme&id_systeme=<?= $voisin->id ?>"><?= htmlspecialchars($voisin->nom) ?></a><?php if(Route::estTenue($Joueur, $systeme->id, $voisin->id)){ echo Vue::pastille('+'.Route::REVENU.ESPACE_INSECABLE.'cr/h, trajets -'.Route::REDUCTION_POURCENT.ESPACE_INSECABLE.'%', 'ok'); } ?></p>
+<p class="ligne-jeu__info"><?= Icone::html('route_commerciale') ?>Route commerciale : <a href="?p=afficheSysteme&id_systeme=<?= $voisin->id ?>"><?= htmlspecialchars($voisin->nom) ?></a><?php if(Route::estTenue($Joueur, $systeme->id, $voisin->id)){ echo Vue::pastille('+'.Route::REVENU.ESPACE_INSECABLE.'cr/h, trajets -'.Route::REDUCTION_POURCENT.ESPACE_INSECABLE.'%', 'ok'); } ?></p>
 <?php } ?>
 <?php if($systeme->gouverneTout($Joueur)){ ?>
 <div data-bloc>

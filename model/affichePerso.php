@@ -184,6 +184,33 @@ if($o->canAct()){
 <?php
         }
     }
+    if($o->peut(Perso::ROLE_CORRUPTEUR)){
+        foreach(Corruption::possibles($Joueur, $lieu) as $genre){
+            $infosGenre = Corruption::CATALOGUE[$genre];
+            $ouverte = Corruption::estOuverte($Joueur, $genre);
+            $actions++;
+?>
+<form class="action" method="POST" action="?p=corrompre">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <input type="hidden" name="genre" value="<?= $genre ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('corrompre', $infosGenre['nom'], false, '', $ouverte ? '' : ' disabled') ?>
+    <span class="md3-secondary"><?= $infosGenre['nom'] ?> · <?= $infosGenre['effet'] ?> <?= $infosGenre['prix'] ?>&nbsp;cr · <?= $ouverte ? 'réussite '.$o->chanceCorruption($lieu).ESPACE_INSECABLE.'%' : 'requiert : '.Corruption::nom($infosGenre['requiert']) ?></span>
+</form>
+<?php
+        }
+    }
+    if($o->peutGuerir($lieu)){
+        $actions++;
+?>
+<form class="action" method="POST" action="?p=guerir">
+    <input type="hidden" name="perso" value="<?= $o->id ?>" />
+    <?= csrfField() ?>
+    <?= Vue::boutonIcone('guerir', 'Chasser la corruption') ?>
+    <span class="md3-secondary"><?= Corruption::nom($lieu->corruption) ?> · <?= Corruption::PRIX_GUERISON ?>&nbsp;cr</span>
+</form>
+<?php
+    }
     if($o->peut(Perso::ROLE_DIPLOMATE) && $planete->gouverneur === 0){
         $actions++;
 ?>

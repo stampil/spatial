@@ -15,6 +15,8 @@ class Perso {
     const ACTION_SABOTAGE = 6;
     const ACTION_CAPTURE = 7;
     const ACTION_CAPTURE_AGENT = 8;
+    const ACTION_CORRUPTION = 9;
+    const ACTION_GUERISON = 10;
     const ACTION_MONTER_A_BORD = 'monter';
     const MISSION_SECONDS = self::DIPLOMATIE_SECONDS;
     // A perso with no star in the skill still finishes, as slowly as a single half-star allows.
@@ -22,7 +24,11 @@ class Perso {
     const RECIT_ASSASSINAT = 'assassinat';
     const RECIT_SABOTAGE = 'sabotage';
     const RECIT_TRAQUE = 'traque';
+    const RECIT_CORRUPTION = 'corruption';
+    const RECIT_ENQUETE = 'enquete';
     const RECITS_MISSION = array(
+        self::ACTION_CORRUPTION => self::RECIT_CORRUPTION,
+        self::ACTION_GUERISON => self::RECIT_ENQUETE,
         self::ACTION_ASSASSINAT => self::RECIT_ASSASSINAT,
         self::ACTION_ASSASSINAT_GOUVERNEUR => self::RECIT_ASSASSINAT,
         self::ACTION_SABOTAGE => self::RECIT_SABOTAGE,
@@ -31,6 +37,8 @@ class Perso {
         self::ACTION_CAPTURE_AGENT => self::RECIT_TRAQUE,
     );
     const LIBELLES_FIN_ACTION = array(
+        self::ACTION_CORRUPTION => 'Fin de la corruption',
+        self::ACTION_GUERISON => 'Fin de l\'enquête',
         self::ACTION_CONQUETE => 'Fin de la diplomatie',
         self::ACTION_APAISER => 'Fin de la diplomatie',
         self::ACTION_SABOTAGE_BOUCLIER => 'Fin du sabotage du bouclier',
@@ -61,6 +69,7 @@ class Perso {
     const ROLE_INFILTRATEUR = 'infiltrateur';
     const ROLE_CHASSEUR = 'chasseur_primes';
     const ROLE_CONTREBANDIER = 'contrebandier';
+    const ROLE_CORRUPTEUR = 'corrupteur';
     const ROLE_COMMANDANT_FLOTTE = 'commandant_flotte';
     const ROLE_COMMANDANT_TERRAIN = 'commandant_terrain';
     const ROLES_A_BORD = array(self::ROLE_HEROS, self::ROLE_COMMANDANT_FLOTTE, self::ROLE_COMMANDANT_TERRAIN);
@@ -81,6 +90,7 @@ class Perso {
         self::ROLE_INFILTRATEUR => array('nom' => 'Infiltrateur', 'icone' => 'voler', 'prix' => 150, 'camps' => Technologie::CAMPS_VOLEURS),
         self::ROLE_CHASSEUR => array('nom' => 'Chasseur de primes', 'icone' => 'capturer', 'prix' => 200, 'camps' => self::CAMPS_CHASSEURS, 'lieu' => Batiment::PALAIS),
         self::ROLE_CONTREBANDIER => array('nom' => 'Contrebandier', 'icone' => 'contrebandier', 'prix' => 200, 'camps' => array(), 'lieu' => Batiment::CANTINA, 'effet' => Heros::ARCHETYPES[Heros::CONTREBANDIER]['effet']),
+        self::ROLE_CORRUPTEUR => array('nom' => 'Corrupteur', 'icone' => 'corrompre', 'prix' => 200, 'camps' => array(Camp::PIRATES)),
         self::ROLE_COMMANDANT_FLOTTE => array('nom' => 'Commandant de flotte', 'icone' => 'flotte', 'prix' => 250, 'effet' => '+'.self::COMMANDANT_VIE_POURCENT.ESPACE_INSECABLE.'% de vie aux vaisseaux qu\'il accompagne'),
         self::ROLE_COMMANDANT_TERRAIN => array('nom' => 'Commandant de terrain', 'icone' => 'troupe', 'prix' => 250, 'effet' => '+'.self::COMMANDANT_VIE_POURCENT.ESPACE_INSECABLE.'% de vie aux troupes qu\'il accompagne'),
     );
@@ -134,7 +144,7 @@ class Perso {
     public ?int $action_diplomatie;
     public bool $diplomatie_reussie;
     public ?int $mission_cible;
-    public ?string $mission_batiment;
+    public ?string $mission_objet;
     public string $role;
     public ?string $heros;
     public bool $embarque;
@@ -248,7 +258,7 @@ class Perso {
         $this->action_diplomatie = $ret[0]->action_diplomatie;
         $this->diplomatie_reussie = (bool) $ret[0]->diplomatie_reussie;
         $this->mission_cible = $ret[0]->mission_cible;
-        $this->mission_batiment = $ret[0]->mission_batiment;
+        $this->mission_objet = $ret[0]->mission_objet;
         $this->role = $ret[0]->role;
         $this->heros = $ret[0]->heros;
         $this->embarque = (bool) $ret[0]->embarque;
@@ -461,10 +471,10 @@ class Perso {
     }
 
     // The outcome is drawn at launch so that the story told during the wait leads to it.
-    private function lancerMission(int $action, string $specialite, bool $reussie, ?int $cible, ?string $batiment, string $depart): ?string {
+    private function lancerMission(int $action, string $specialite, bool $reussie, ?int $cible, ?string $objet, string $depart): ?string {
         $duree = $this->dureeSelonEtoiles(self::MISSION_SECONDS, self::CARACTERISTIQUE_FORCE, $specialite);
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=?, fin_diplomatie=?, diplomatie_reussie=?, mission_cible=?, mission_batiment=? WHERE id=? AND action_diplomatie IS NULL";
-        $this->bdd->query($query,$action,Tools::nowPlus($duree),(int) $reussie,$cible,$batiment,$this->id);
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=?, fin_diplomatie=?, diplomatie_reussie=?, mission_cible=?, mission_objet=? WHERE id=? AND action_diplomatie IS NULL";
+        $this->bdd->query($query,$action,Tools::nowPlus($duree),(int) $reussie,$cible,$objet,$this->id);
         if($this->bdd->lastRowCount !== 1){
             return 'Ce perso est déjà occupé.';
         }
@@ -538,7 +548,7 @@ class Perso {
         if($cible->fin_mort !== null || $cible->isImprisoned()){
             return 'La cible est déjà hors de combat.';
         }
-        return $this->lancerTraque(self::ACTION_CAPTURE, self::primeDe($cible), $cible->id, 'part capturer '.$cible->nom);
+        return $this->lancerMissionPayee(self::primeDe($cible), self::ACTION_CAPTURE, self::ROLE_CHASSEUR, true, $cible->id, null, 'part capturer '.$cible->nom);
     }
 
     private function terminerCapture(): void {
@@ -569,7 +579,7 @@ class Perso {
         if($this->joueur->tuto_agent !== $this->sur_planete->id){
             return 'Aucun agent ennemi sur cette planète.';
         }
-        return $this->lancerTraque(self::ACTION_CAPTURE_AGENT, self::ROLES[self::ROLE_INFILTRATEUR]['prix'], null, 'part capturer l\'infiltrateur ennemi');
+        return $this->lancerMissionPayee(self::ROLES[self::ROLE_INFILTRATEUR]['prix'], self::ACTION_CAPTURE_AGENT, self::ROLE_CHASSEUR, true, null, null, 'part capturer l\'infiltrateur ennemi');
     }
 
     private function terminerCaptureAgent(): void {
@@ -582,16 +592,82 @@ class Perso {
         Tools::addInfo('Capture', $this->nom.' a capturé l\'infiltrateur ennemi : prison '.Tools::dureeLisible(self::PRISON_SECONDS).'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
     }
 
-    // A bounty hunter always brings the target back: the bounty is paid up front and refunded only if the target is gone.
-    private function lancerTraque(int $action, int $prime, ?int $cible, string $depart): ?string {
-        if(!$this->joueur->payer($prime)){
-            return 'Crédits insuffisants : la prime coûte '.$prime.ESPACE_INSECABLE.'cr.';
+    // Paid up front, and given back when the mission cannot start. A bounty hunter always brings the target back.
+    private function lancerMissionPayee(int $prix, int $action, string $specialite, bool $reussie, ?int $cible, ?string $objet, string $depart): ?string {
+        if(!$this->joueur->payer($prix)){
+            return 'Crédits insuffisants : il faut '.$prix.ESPACE_INSECABLE.'cr.';
         }
-        $erreur = $this->lancerMission($action, self::ROLE_CHASSEUR, true, $cible, null, $depart);
+        $erreur = $this->lancerMission($action, $specialite, $reussie, $cible, $objet, $depart);
         if($erreur !== null){
-            $this->joueur->crediter($prime);
+            $this->joueur->crediter($prix);
         }
         return $erreur;
+    }
+
+    public function chanceCorruption(Planete $planete): int {
+        return $this->chanceMission($planete, self::ROLE_CORRUPTEUR);
+    }
+
+    public function corrompre(string $genre): ?string {
+        $erreur = $this->verifierEspion(self::ROLE_CORRUPTEUR);
+        if($erreur !== null){
+            return $erreur;
+        }
+        $planete = new Planete($this->sur_planete->id);
+        if(!in_array($genre, Corruption::possibles($this->joueur, $planete), true)){
+            return 'Cette corruption n\'est pas possible ici.';
+        }
+        if(!Corruption::estOuverte($this->joueur, $genre)){
+            return 'Il faut d\'abord : '.Corruption::nom(Corruption::CATALOGUE[$genre]['requiert']).'.';
+        }
+        return $this->lancerMissionPayee(Corruption::CATALOGUE[$genre]['prix'], self::ACTION_CORRUPTION, self::ROLE_CORRUPTEUR, $this->reussit($this->chanceCorruption($planete)), null, $genre, 'part corrompre '.$planete->nom.' ('.Corruption::nom($genre).')');
+    }
+
+    private function terminerCorruption(): void {
+        if(!$this->diplomatie_reussie){
+            $this->fail();
+            return;
+        }
+        $planete = $this->sur_planete;
+        $genre = $this->mission_objet;
+        if(!in_array($genre, Corruption::possibles($this->joueur, $planete), true)){
+            Tools::addMessage($planete->nom.' n\'est plus à corrompre : la mission de '.$this->nom.' est annulée.');
+            return;
+        }
+        Corruption::installer($planete, $this->joueur->id, $genre);
+        $texte = $this->nom.' a corrompu '.$planete->nom.' : '.Corruption::nom($genre).'.';
+        if($genre === Corruption::ENLEVEMENT){
+            $rancon = $planete->slot * Corruption::RANCON_PAR_SLOT;
+            $this->joueur->crediter($rancon);
+            $texte .= ' Rançon : '.$rancon.ESPACE_INSECABLE.'cr.';
+        }
+        Tools::addInfo('Corruption', $texte, Corruption::ILLUSTRATION, $this->joueur->id_camp);
+    }
+
+    // Only a hero can drive the corruption out of a planet of his side.
+    public function peutGuerir(Planete $planete): bool {
+        return $this->polyvalent() && $planete->gouverneur === $this->joueur->id && $planete->corruption !== null;
+    }
+
+    public function guerir(): ?string {
+        if(!$this->canAct()){
+            return 'Ce perso ne peut pas agir maintenant.';
+        }
+        $planete = new Planete($this->sur_planete->id);
+        if(!$this->peutGuerir($planete)){
+            return 'Aucune corruption à chasser ici.';
+        }
+        return $this->lancerMissionPayee(Corruption::PRIX_GUERISON, self::ACTION_GUERISON, self::ROLE_HEROS, true, null, null, 'chasse la corruption de '.$planete->nom);
+    }
+
+    private function terminerGuerison(): void {
+        $planete = $this->sur_planete;
+        if(!$this->peutGuerir($planete)){
+            Tools::addMessage('La corruption de '.$planete->nom.' a déjà disparu.');
+            return;
+        }
+        Corruption::lever($planete);
+        Tools::addMessage($this->nom.' a chassé la corruption de '.$planete->nom.'.');
     }
 
     public function peutChasser(): bool {
@@ -676,7 +752,7 @@ class Perso {
             return;
         }
         $planete = $this->sur_planete;
-        $batiment = $this->mission_batiment;
+        $batiment = $this->mission_objet;
         $this->bdd->query("UPDATE " . MyPDO::DB_FLAG . "planete SET $batiment=$batiment-1 WHERE id=? AND $batiment>0",$planete->id);
         if($this->bdd->lastRowCount !== 1){
             Tools::addMessage(Batiment::CATALOGUE[$batiment]['nom'].' a été détruit entre-temps sur '.$planete->nom.'.');
@@ -972,7 +1048,7 @@ class Perso {
 
     private function finishDiplomatie(Joueur $joueur): void {
         $action = $this->action_diplomatie;
-        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=NULL, fin_diplomatie=NULL, mission_cible=NULL, mission_batiment=NULL WHERE id=? AND action_diplomatie IS NOT NULL";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=NULL, fin_diplomatie=NULL, mission_cible=NULL, mission_objet=NULL WHERE id=? AND action_diplomatie IS NOT NULL";
         $this->bdd->query($query,$this->id);
         if($this->bdd->lastRowCount !== 1){
             return;
@@ -1000,6 +1076,14 @@ class Perso {
         }
         if($action === self::ACTION_CAPTURE_AGENT){
             $this->terminerCaptureAgent();
+            return;
+        }
+        if($action === self::ACTION_CORRUPTION){
+            $this->terminerCorruption();
+            return;
+        }
+        if($action === self::ACTION_GUERISON){
+            $this->terminerGuerison();
             return;
         }
         if($action === self::ACTION_APAISER){

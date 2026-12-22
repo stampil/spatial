@@ -47,6 +47,7 @@ class Combat {
             'heros' => $heros,
             'vie' => 0,
             'boucliers' => 0,
+            'brouillage' => 0,
             'ordres' => Ordres::parDefaut(),
             'appuis' => array(),
             'puits' => false,
@@ -57,11 +58,16 @@ class Combat {
 
     public static function armeeDuJoueur(Joueur $joueur, Planete $planete, int $bonus): array {
         $chezLui = $planete->gouverneur === $joueur->id;
-        $armee = self::armee($joueur->nom, $joueur->id_camp, $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id), $bonus + Amelioration::pourcent($joueur, Amelioration::CANONS), Heros::enOrbite($joueur, $planete));
+        $armee = self::armee($joueur->nom, $joueur->id_camp, $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id), $bonus + self::puissanceDuJoueur($joueur), Heros::enOrbite($joueur, $planete));
         $armee['vie'] = Perso::vieDeFlotte($joueur, $planete) + Amelioration::pourcent($joueur, Amelioration::BLINDAGE);
         $armee['boucliers'] = Amelioration::pourcent($joueur, Amelioration::BOUCLIERS);
+        $armee['brouillage'] = MarcheNoir::pourcent($joueur, MarcheNoir::BROUILLEUR);
         $armee['ordres'] = Ordres::du($joueur);
         return $chezLui ? self::appuyer($armee, $planete) : $armee;
+    }
+
+    private static function puissanceDuJoueur(Joueur $joueur): int {
+        return Amelioration::pourcent($joueur, Amelioration::CANONS) + MarcheNoir::pourcent($joueur, MarcheNoir::MUNITIONS);
     }
 
     // What the planet itself adds to the side that holds it.
@@ -158,8 +164,8 @@ class Combat {
         $heros = Heros::enOrbite($joueur, $planete);
         $bonusHeros = Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT) + Heros::bonusDeFlotte($heros);
         $vieDeFlotte = Perso::vieDeFlotte($joueur, $planete) + Amelioration::pourcent($joueur, Amelioration::BLINDAGE);
-        $canons = Amelioration::pourcent($joueur, Amelioration::CANONS);
-        $resistance = $planete->bonus === Bonus::CITADELLE ? Bonus::valeur(Bonus::CITADELLE) : 0;
+        $canons = self::puissanceDuJoueur($joueur);
+        $resistance = $planete->profiteDe(Bonus::CITADELLE) ? Bonus::valeur(Bonus::CITADELLE) : 0;
         $scripte = $joueur->enTuto() && $planete->id_systeme === $joueur->id_systeme_voisin;
         $flotte = Vaisseau::flotteDeCombat($planete->id, $joueur->id);
         $nombres = self::compter($flotte);
@@ -379,7 +385,7 @@ class Combat {
     }
 
     public static function bonusDefenseur(Planete $planete): int {
-        $bonus = $planete->bonus === Bonus::CITADELLE ? Bonus::valeur(Bonus::CITADELLE) : 0;
+        $bonus = $planete->profiteDe(Bonus::CITADELLE) ? Bonus::valeur(Bonus::CITADELLE) : 0;
         if($planete->gouverneur === 0){
             return $bonus;
         }
@@ -517,8 +523,15 @@ class Combat {
         return $meneurs;
     }
 
-    private static function habitantsPour(Planete $planete, ?int $idCamp): array {
-        if($planete->habitants_camp === null || $planete->habitants_camp !== $idCamp){
+    // The people side with their camp, unless a pirate has corrupted the militia.
+    private static function habitantsPour(Planete $planete, ?int $idCamp, ?int $idJoueur): array {
+        if($planete->corruption === Corruption::MILICE){
+            $rallies = $planete->corrupteur === $idJoueur;
+        }
+        else{
+            $rallies = $planete->habitants_camp !== null && $planete->habitants_camp === $idCamp;
+        }
+        if(!$rallies){
             return array();
         }
         return Assaut::unites(Assaut::HABITANTS, $planete->habitants, Assaut::SOURCE_PASSAGERE);
@@ -526,7 +539,7 @@ class Combat {
 
     private static function bataillonDuJoueur(Joueur $joueur, Planete $planete, array $unites): array {
         $bataillon = Assaut::bataillon($joueur->nom, $joueur->id_camp, $unites, Heros::auSol($joueur, $planete), Perso::vieDesTroupes($joueur, $planete), self::meneurs($joueur, $planete));
-        $bataillon['ameliorations'][Assaut::INFANTERIE] = Amelioration::pourcent($joueur, Amelioration::INFANTERIE);
+        $bataillon['ameliorations'][Assaut::INFANTERIE] = Amelioration::pourcent($joueur, Amelioration::INFANTERIE) + MarcheNoir::pourcent($joueur, MarcheNoir::STIMULANTS);
         $bataillon['ameliorations'][Assaut::VEHICULES] = Amelioration::pourcent($joueur, Amelioration::VEHICULES);
         return $bataillon;
     }
@@ -539,14 +552,16 @@ class Combat {
             }
         }
         if(count($unites) > 0){
-            $unites = array_merge($unites, self::habitantsPour($planete, $joueur->id_camp));
+            $esclaves = Corruption::nombre($joueur, Corruption::ESCLAVAGE) * Corruption::ESCLAVES_PAR_PLANETE;
+            $unites = array_merge($unites, self::habitantsPour($planete, $joueur->id_camp, $joueur->id), Assaut::unites(Assaut::HABITANTS, $esclaves, Assaut::SOURCE_PASSAGERE));
         }
         return self::bataillonDuJoueur($joueur, $planete, $unites);
     }
 
     public static function bataillonDefenseur(Planete $planete): array {
         $unites = Assaut::unites(Vaisseau::TROUPE, $planete->troupes, Assaut::SOURCE_GARNISON);
-        foreach(Assaut::GARNISONS as $batiment => $garnison){
+        $garnisons = $planete->corruption === Corruption::POT_DE_VIN ? array() : Assaut::GARNISONS;
+        foreach($garnisons as $batiment => $garnison){
             foreach($garnison as $type => $nombre){
                 $unites = array_merge($unites, Assaut::unites($type, $nombre * $planete->nombre($batiment), Assaut::SOURCE_PASSAGERE));
             }
@@ -556,7 +571,7 @@ class Combat {
                 $unites = array_merge($unites, Assaut::unites($type, $planete->nombre($infos['batiment']), Assaut::SOURCE_PASSAGERE));
             }
         }
-        $unites = array_merge($unites, self::habitantsPour($planete, $planete->id_camp));
+        $unites = array_merge($unites, self::habitantsPour($planete, $planete->id_camp, $planete->gouverneur === 0 ? null : $planete->gouverneur));
         if($planete->gouverneur === 0){
             return Assaut::bataillon(self::nomDefenseur($planete), $planete->id_camp, $unites, array(), 0, array());
         }

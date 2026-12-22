@@ -38,6 +38,10 @@ class Amelioration {
         return sprintf(self::CATALOGUE[$cle]['effet'], $niveau * self::CATALOGUE[$cle]['pourcent']);
     }
 
+    public static function fixer(Joueur $joueur, string $cle, int $niveau): void {
+        MyPDO::getInstance()->query("REPLACE INTO " . MyPDO::DB_FLAG . "amelioration (id_joueur,cle,niveau) VALUES (?,?,?)",$joueur->id,$cle,$niveau);
+    }
+
     public static function acheter(Joueur $joueur, Planete $planete, string $cle): ?string {
         if(!isset(self::CATALOGUE[$cle])){
             return 'Amélioration inconnue.';
@@ -55,7 +59,7 @@ class Amelioration {
         if(!$joueur->payer($planete->prixLocal($joueur, self::PRIX[$niveau]))){
             return 'Crédits insuffisants.';
         }
-        MyPDO::getInstance()->query("REPLACE INTO " . MyPDO::DB_FLAG . "amelioration (id_joueur,cle,niveau) VALUES (?,?,?)",$joueur->id,$cle,$niveau);
+        self::fixer($joueur, $cle, $niveau);
         Tools::addMessage(self::CATALOGUE[$cle]['nom'].' : niveau '.$niveau.'.');
         return null;
     }

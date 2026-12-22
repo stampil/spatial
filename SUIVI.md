@@ -27,21 +27,10 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
 bannière et leur logo. Il leur manque 14 images, prompts prêts à coller dans tools/prompts-pirates.md : 4 héros, corvette,
 torpilleur, station, 6 troupes au sol, corrupteur. À la réception : `detourer-magenta.py`, puis intégration.
 
-Empire et Rébellion : 8 héros, 2 officiers, le contrebandier, 18 vaisseaux et troupes, 19 bâtiments, 11 bonus, prompts dans tools/prompts-images.md. Sans image,
+Empire et Rébellion : 8 héros, 2 officiers, le contrebandier, 18 vaisseaux et troupes, 19 bâtiments, 11 bonus, 1 événement, prompts dans tools/prompts-images.md. Sans image,
 le jeu montre l'icône ou le portrait commun.
 
-### Lot 6 : pirates et corruption (en cours)
-
-34. L'avantage affiché des Pirates, « Détourne les ressources des planètes sans les conquérir », n'existe plus dans le code depuis
-    le retrait du détournement (7ddd4b9). Ce lot le rend vrai.
-35. La corruption d'une planète ennemie par un corrupteur : enlèvement (gros gain, ouvre le pot-de-vin), pot-de-vin (la garnison ne
-    se renouvelle plus), piraterie (ouvre le marché noir et l'esclavage), esclavage (les habitants se battent pour vous sur
-    d'autres planètes), intimidation (coupe le bonus de la planète, ouvre le racket), racket (revenu), milice corrompue (les
-    habitants s'allient à vous).
-36. Le marché noir : des équipements interdits aux autres camps.
-37. La guérison : l'adversaire amène un héros et paie pour retirer la corruption.
-
-### Lot 7 : raid furtif
+### Lot 7 : raid furtif (en cours)
 
 38. Une petite troupe rebelle, 3 unités au plus, débarque sans avoir à gagner l'orbite. Des héros en garnison peuvent l'arrêter.
 

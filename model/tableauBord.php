@@ -37,7 +37,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
     <div class="panneau">
         <span class="chiffres-cles__titre">Revenu net</span>
         <span class="chiffres-cles__valeur<?= $revenu['net'] < 0 ? ' chiffres-cles__valeur--negatif' : ' chiffres-cles__valeur--positif' ?>"><?= sprintf('%+d', $revenu['net']) ?> cr/h</span>
-        <span class="md3-secondary">Fermes <?= sprintf('%+d', $revenu['fermes']) ?> · base <?= sprintf('%+d', $revenu['base']) ?> · maintenance −<?= $revenu['maintenance'] ?><?= $revenu['blocus'] > 0 ? ' · blocus −'.$revenu['blocus'] : '' ?><?= $revenu['vol'] > 0 ? ' · contrebande ennemie −'.$revenu['vol'] : '' ?><?= $revenu['contrebande'] > 0 ? ' · contrebande '.sprintf('%+d', $revenu['contrebande']) : '' ?><?= $revenu['routes'] > 0 ? ' · routes commerciales '.sprintf('%+d', $revenu['routes']) : '' ?><?= $revenu['bonus'] > 0 ? ' · bonus '.sprintf('%+d', $revenu['bonus']) : '' ?></span>
+        <span class="md3-secondary">Fermes <?= sprintf('%+d', $revenu['fermes']) ?> · base <?= sprintf('%+d', $revenu['base']) ?> · maintenance −<?= $revenu['maintenance'] ?><?= $revenu['blocus'] > 0 ? ' · blocus −'.$revenu['blocus'] : '' ?><?= $revenu['vol'] > 0 ? ' · contrebande et corruption ennemies −'.$revenu['vol'] : '' ?><?= $revenu['contrebande'] > 0 ? ' · contrebande '.sprintf('%+d', $revenu['contrebande']) : '' ?><?= $revenu['routes'] > 0 ? ' · routes commerciales '.sprintf('%+d', $revenu['routes']) : '' ?><?= $revenu['corruption'] > 0 ? ' · corruption '.sprintf('%+d', $revenu['corruption']) : '' ?><?= $revenu['bonus'] > 0 ? ' · bonus '.sprintf('%+d', $revenu['bonus']) : '' ?></span>
     </div>
     <div class="panneau">
         <span class="chiffres-cles__titre">Colonies</span>
@@ -110,6 +110,15 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
         <?php } ?>
         <a href="?p=listeVaisseau">Toutes les flottes</a>
     </section>
+
+    <?php $corrompues = Corruption::corrompues($Joueur); if(count($corrompues) > 0){ ?>
+    <section class="panneau">
+        <h2 class="panneau__titre"><?= Icone::html('corrompre') ?>Corruption</h2>
+        <?php foreach($corrompues as $ligne){ $corrompue = new Planete((int) $ligne->id); ?>
+        <p><?= $corrompue->getNom() ?> · <?= Corruption::nom($corrompue->corruption) ?><?= Corruption::part($corrompue) > 0 ? ' · +'.Corruption::part($corrompue).ESPACE_INSECABLE.'cr/h' : '' ?></p>
+        <?php } ?>
+    </section>
+    <?php } ?>
 
     <section class="panneau">
         <h2 class="panneau__titre"><?= Icone::html('journal') ?>Journal<?= Vue::boutonRepli('tableau-journal') ?></h2>

@@ -1011,7 +1011,7 @@ class Vaisseau {
     public static function coutReparation(Joueur $joueur, Planete $planete, object $vaisseau): int {
         $diviseur = self::REPARATION_DIVISEUR * self::vieMax($vaisseau->type);
         $cout = intdiv($joueur->prixVaisseau($vaisseau->type) * (int) $vaisseau->degats + $diviseur - 1, $diviseur);
-        return $planete->bonus === Bonus::CALE ? Bonus::reduire(Bonus::CALE, $cout) : $cout;
+        return $planete->profiteDe(Bonus::CALE) ? Bonus::reduire(Bonus::CALE, $cout) : $cout;
     }
 
     public static function reparer(Joueur $joueur, Planete $planete): ?string {

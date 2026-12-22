@@ -70,6 +70,7 @@ class Joueur {
         foreach(Planete::listeGouvernees($this->id) as $ligne){
             (new Planete($ligne->id))->redevenirNeutre();
         }
+        Corruption::leverCellesDe($this);
         foreach(self::TABLES_DU_JOUEUR as $table){
             $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . $table . " WHERE id_joueur=?",$this->id);
         }
@@ -183,7 +184,7 @@ class Joueur {
     }
 
     public function revenuDetaille(): array {
-        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'blocus' => 0, 'vol' => 0, 'contrebande' => Perso::contrebandeDe($this), 'routes' => Route::revenuDe($this), 'bonus' => 0);
+        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'blocus' => 0, 'vol' => 0, 'contrebande' => Perso::contrebandeDe($this), 'routes' => Route::revenuDe($this), 'corruption' => Corruption::revenuDe($this), 'bonus' => 0);
         foreach(Planete::listeGouvernees($this->id) as $ligne){
             $planete = new Planete($ligne->id);
             $fermes = $planete->revenuDesFermes();
@@ -194,7 +195,7 @@ class Joueur {
             $detail['blocus'] += $planete->revenuBloque($planete->revenuBrut());
             $detail['vol'] += $planete->revenuDetourne();
         }
-        $revenu = $detail['base'] + $detail['fermes'] + $detail['contrebande'] + $detail['routes'] - $detail['maintenance'] - $detail['blocus'] - $detail['vol'];
+        $revenu = $detail['base'] + $detail['fermes'] + $detail['contrebande'] + $detail['routes'] + $detail['corruption'] - $detail['maintenance'] - $detail['blocus'] - $detail['vol'];
         if($revenu > 0 && $this->aBonus(Bonus::MARCHE)){
             $detail['bonus'] = intdiv($revenu * Bonus::valeur(Bonus::MARCHE), Bonus::PERCENT);
         }
@@ -203,7 +204,7 @@ class Joueur {
     }
 
     public function aBonus(string $bonus): bool {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND bonus=? LIMIT 1";
+        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND bonus=? AND " . Corruption::sqlSans(Corruption::INTIMIDATION) . " LIMIT 1";
         return !empty($this->bdd->query($query,$this->id,$bonus));
     }
 
@@ -300,6 +301,10 @@ class Joueur {
 
     public function enTuto(): bool {
         return $this->etape_tuto < self::TUTO_END_STEP;
+    }
+
+    public function estProtege(): bool {
+        return $this->enTuto() || ($this->fin_tuto !== null && strtotime($this->fin_tuto) > time() - self::PROTECTION_APRES_TUTO_SECONDES);
     }
 
     public function prixUnite(int $prix): int {

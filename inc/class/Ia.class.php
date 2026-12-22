@@ -10,11 +10,13 @@ class Ia {
     const BLOCUS_HEURES = 6;
     const RAID_MENE_PAR_UN_HEROS_POURCENT = 25;
     const TROUPES_PAR_CHAR = 4;
+    const CORRUPTION_POURCENT = 10;
     const PERCENT = 100;
 
     public static function jouer(): void {
         self::resoudreArrivees();
         self::leverLesBlocusAnciens();
+        Corruption::guerirLIa();
         foreach(self::planetesADecider() as $ligne){
             if(self::reserverDecision((int) $ligne->id)){
                 self::decider(new Planete((int) $ligne->id));
@@ -81,7 +83,18 @@ class Ia {
         return $db->lastRowCount === 1;
     }
 
+    private static function corrompre(Planete $source): void {
+        if($source->id_camp !== Camp::PIRATES || random_int(1, self::PERCENT) > self::CORRUPTION_POURCENT){
+            return;
+        }
+        $cible = self::cible($source, "AND p.corruption IS NULL", array());
+        if($cible !== null){
+            Corruption::installer($cible, Corruption::PAR_IA, Corruption::GENRES_IA[random_int(0, count(Corruption::GENRES_IA) - 1)]);
+        }
+    }
+
     private static function decider(Planete $source): void {
+        self::corrompre($source);
         if($source->flotte_ia < self::CHASSEURS_MINIMUM_ENVOI || self::trajetEnCoursDepuis($source)){
             return;
         }

@@ -113,6 +113,8 @@ class Planete {
     public int $nb_cantina;
     public int $nb_palais;
     public ?string $site;
+    public ?string $corruption;
+    public ?int $corrupteur;
     public int $habitants;
     public ?int $habitants_camp;
     public ?string $zone;
@@ -303,8 +305,8 @@ class Planete {
         $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET "
             . self::expressionRegeneration('bouclier', self::expressionBouclierMax()) . ", "
             . self::expressionRegeneration('canon', self::expressionCanonMax()) . ", "
-            . "flotte_ia = IF(gouverneur=0, " . self::valeurRegeneree('flotte_ia', self::expressionFlotteDeBase()) . ", flotte_ia), "
-            . "troupes = IF(gouverneur=0, GREATEST(troupes, LEAST(slot DIV " . self::TROUPES_DIVISEUR_SLOT . " + " . self::TROUPES_DE_BASE_MINIMUM . ", troupes + TIMESTAMPDIFF(HOUR, defense_maj, ?) * " . self::TROUPES_PAR_HEURE . ")), troupes), "
+            . "flotte_ia = IF(gouverneur=0 AND " . Corruption::sqlSans(Corruption::POT_DE_VIN) . ", " . self::valeurRegeneree('flotte_ia', self::expressionFlotteDeBase()) . ", flotte_ia), "
+            . "troupes = IF(gouverneur=0 AND " . Corruption::sqlSans(Corruption::POT_DE_VIN) . ", GREATEST(troupes, LEAST(slot DIV " . self::TROUPES_DIVISEUR_SLOT . " + " . self::TROUPES_DE_BASE_MINIMUM . ", troupes + TIMESTAMPDIFF(HOUR, defense_maj, ?) * " . self::TROUPES_PAR_HEURE . ")), troupes), "
             . "defense_maj = DATE_ADD(defense_maj, INTERVAL TIMESTAMPDIFF(HOUR, defense_maj, ?) HOUR) "
             . "WHERE defense_maj IS NOT NULL AND defense_maj <= ? "
             . "AND id_systeme NOT IN (SELECT id_systeme_voisin FROM " . MyPDO::DB_FLAG . "joueur WHERE etape_tuto < ? AND id_systeme_voisin IS NOT NULL)";
@@ -445,6 +447,8 @@ class Planete {
         $this->habitants_camp = $ret[0]->habitants_camp === null ? null : (int) $ret[0]->habitants_camp;
         $this->zone = $ret[0]->zone;
         $this->site = $ret[0]->site;
+        $this->corruption = $ret[0]->corruption;
+        $this->corrupteur = $ret[0]->corrupteur === null ? null : (int) $ret[0]->corrupteur;
         $this->station_niveau = (int) $ret[0]->station_niveau;
         $this->station_degats = (int) $ret[0]->station_degats;
         $this->station_points = $ret[0]->station_points;
@@ -491,9 +495,14 @@ class Planete {
                 );
     }
 
+    // Pirates who intimidate a planet cut its bonus.
+    public function profiteDe(string $bonus): bool {
+        return $this->bonus === $bonus && $this->corruption !== Corruption::INTIMIDATION;
+    }
+
     public function reductionTrajet(Joueur $joueur, int $idSystemeDestination): int {
         $reduction = Amelioration::pourcent($joueur, Amelioration::REACTEURS);
-        if($this->bonus === Bonus::RELAIS && $this->gouverneur === $joueur->id){
+        if($this->profiteDe(Bonus::RELAIS) && $this->gouverneur === $joueur->id){
             $reduction += Bonus::valeur(Bonus::RELAIS);
         }
         if(Route::estTenue($joueur, $this->id_systeme, $idSystemeDestination)){
@@ -579,17 +588,17 @@ class Planete {
 
     public function revenuDesFermes(): int {
         $revenu = $this->nombre(Batiment::FERME) * Batiment::FERME_INCOME;
-        if($this->bonus === Bonus::FERTILE){
+        if($this->profiteDe(Bonus::FERTILE)){
             $revenu += intdiv($revenu * Bonus::valeur(Bonus::FERTILE), self::PERCENT);
         }
         return $revenu;
     }
 
     public function revenuDeBase(): int {
-        return Batiment::BASE_INCOME + ($this->bonus === Bonus::MINES ? Bonus::valeur(Bonus::MINES) : 0);
+        return Batiment::BASE_INCOME + ($this->profiteDe(Bonus::MINES) ? Bonus::valeur(Bonus::MINES) : 0);
     }
 
-    // What the governor would earn here if no blockade or smuggler took a share.
+    // What the governor would earn here if no blockade, smuggler or pirate took a share.
     public function revenuBrut(): int {
         return $this->revenuDeBase() + $this->revenuDesFermes() - $this->maintenance();
     }
@@ -602,7 +611,7 @@ class Planete {
         if($this->gouverneur === 0){
             return 0;
         }
-        return min(max(0, $this->revenuBrut()), Perso::contrebandiersEnnemis($this) * $this->partContrebandier());
+        return min(max(0, $this->revenuBrut()), Perso::contrebandiersEnnemis($this) * $this->partContrebandier() + Corruption::part($this));
     }
 
     // A faction leader gets everything cheaper on the planet where he stands.
@@ -796,7 +805,18 @@ class Planete {
     public function gouverner(Joueur $joueur): bool {
         $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET gouverneur=?, id_camp=?, revolte_maj=?, defense_maj=? WHERE id=? AND gouverneur=0 AND id_camp IS NULL AND pnj_endurance IS NULL";
         $this->bdd->query($query,$joueur->id,$joueur->id_camp,Tools::now(),Tools::now(),$this->id);
-        return $this->bdd->lastRowCount === 1;
+        if($this->bdd->lastRowCount !== 1){
+            return false;
+        }
+        $this->chasserLeCorrupteur($joueur);
+        return true;
+    }
+
+    // Nobody corrupts a planet he governs himself.
+    private function chasserLeCorrupteur(Joueur $nouveauGouverneur): void {
+        if($this->corrupteur === $nouveauGouverneur->id){
+            Corruption::lever($this);
+        }
     }
 
     public function capturer(Joueur $joueur, int $troupes): bool {
@@ -805,6 +825,7 @@ class Planete {
         if($this->bdd->lastRowCount !== 1){
             return false;
         }
+        $this->chasserLeCorrupteur($joueur);
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
         return true;
@@ -898,6 +919,9 @@ class Planete {
             $pnj = random_int(1, self::GOUVERNEUR_ETOILES_MAX);
         }
         $this->bdd->query($query,rand(0,self::INITIAL_REVOLTE_MAX),Tools::now(),$pnj,$this->id);
+        if($this->corruption !== null){
+            Corruption::lever($this);
+        }
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
     }
@@ -905,6 +929,9 @@ class Planete {
     public function reprendreParIa(int $idCamp, int $troupes, int $chasseurs): void {
         $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=?, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0, troupes=?, flotte_ia=?, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, " . Batiment::sqlRases() . " WHERE id=?";
         $this->bdd->query($query,$idCamp,$troupes,$chasseurs,Tools::now(),$this->id);
+        if($this->corruption !== null){
+            Corruption::lever($this);
+        }
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "production WHERE id_planete=?",$this->id);
         $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?",$this->id);
     }
@@ -917,7 +944,7 @@ class Planete {
 
     public function dureeProduction(int $duree): int {
         $duree = dureeDuJeu($duree);
-        if($this->bonus === Bonus::CADENCE){
+        if($this->profiteDe(Bonus::CADENCE)){
             $duree = Bonus::reduire(Bonus::CADENCE, $duree);
         }
         if($this->occupee){
@@ -952,7 +979,7 @@ class Planete {
             return;
         }
         $revolte = $this->perc_revolte;
-        if(!$occupee && $this->bonus !== Bonus::LOYAUTE){
+        if(!$occupee && !$this->profiteDe(Bonus::LOYAUTE)){
             $revolte = min($revolte + $heures * self::REVOLTE_PER_HOUR, self::MAX_REVOLTE);
         }
         $nouvelleMaj = Tools::formatDate($depuis + $heures * self::SECONDS_PER_HOUR);

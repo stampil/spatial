@@ -152,6 +152,17 @@
             'fouille une planque abandonnée', 'prépare ses entraves', 'resserre le filet', 'charge son paralyseur',
             'remonte la trace d\'un paiement',
         ],
+        corruption: [
+            'glisse une enveloppe à un douanier', 'invite un ministre à une partie de cartes truquée', 'rachète les dettes d\'un juge',
+            'promet une villa à un colonel', 'fait chanter un comptable', 'offre des bijoux à une conseillère',
+            'recrute les gros bras du port', 'falsifie un registre de cargaisons', 'compromet un officier de la garde',
+            'ouvre un compte au nom d\'un notable', 'fait disparaître un dossier gênant', 'loue un entrepôt sans poser de questions',
+        ],
+        enquete: [
+            'interroge un douanier trop bien habillé', 'épluche les comptes du palais', 'fait perquisitionner un entrepôt',
+            'protège un témoin', 'remplace le chef de la garde', 'suit une mallette de crédits', 'fait arrêter un intermédiaire',
+            'rallume les caméras du port', 'promet l\'amnistie à un comptable', 'démasque une société écran',
+        ],
     };
     const LIEUX_MISSION = [
         'dans les bas quartiers', 'près du palais', 'sous une pluie acide', 'à la tombée de la nuit', 'dans les égouts',
@@ -176,6 +187,16 @@
             'La piste {de_nom} se refroidit.', 'Un indicateur ment à {nom}.', 'La cible change de planque.',
             'Un concurrent vise la même prime que {nom}.', 'La milice demande sa licence à {nom}.',
             'Un faux signalement envoie {nom} à l\'autre bout de la ville.', 'La cible brouille ses traces.',
+        ],
+        corruption: [
+            'Un juge refuse l\'enveloppe {de_nom}.', 'Un journaliste photographie {nom} au mauvais moment.',
+            'Le ministre exige le double à {nom}.', 'Un rival surenchérit sur l\'offre {de_nom}.',
+            'La garde fouille la chambre {de_nom}.', 'Un complice {de_nom} parle trop au comptoir.',
+            'Le comptable prend la fuite avec l\'argent {de_nom}.',
+        ],
+        enquete: [
+            'Un témoin change de version devant {nom}.', 'Des archives brûlent avant l\'arrivée {de_nom}.',
+            'Un garde prévient les corrompus du passage {de_nom}.', 'Une fausse piste fait perdre du temps à {nom}.',
         ],
     };
 
