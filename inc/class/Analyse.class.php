@@ -4,6 +4,7 @@ class Analyse {
 
     const PAR_RECONNAISSANCE = 'votre vaisseau de reconnaissance';
     const PAR_FLOTTE = 'votre flotte';
+    const ECOUTE_SECONDES = 300;
 
     public static function enregistrer(Joueur $joueur, Planete $planete): void {
         $donnees = array(
@@ -29,6 +30,28 @@ class Analyse {
             Journal::ajouter($joueur->id, 'Planète découverte : '.$planete->nom.' (système '.$planete->systeme->nom.'), par '.$par.'.');
         }
         return $premiere;
+    }
+
+    // The systems a listening post covers: its own and those a trade route links to it.
+    public static function systemesEcoutes(Joueur $joueur): array {
+        $ecoutes = array();
+        $query = "SELECT DISTINCT id_systeme FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND " . Batiment::POSTE_ECOUTE . ">0";
+        foreach(MyPDO::getInstance()->query($query,$joueur->id) as $ligne){
+            $ecoutes = array_merge($ecoutes, array((int) $ligne->id_systeme), Route::voisins((int) $ligne->id_systeme));
+        }
+        return array_values(array_unique($ecoutes));
+    }
+
+    public static function ecouter(Joueur $joueur): void {
+        $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "planete p LEFT JOIN " . MyPDO::DB_FLAG . "analyse_planete a ON a.id_planete=p.id AND a.id_joueur=? WHERE p.id_systeme=? AND p.gouverneur<>? AND (a.analyse_le IS NULL OR a.analyse_le<=?)";
+        foreach(self::systemesEcoutes($joueur) as $idSysteme){
+            if(!(new Systeme($idSysteme))->estConnuDe($joueur->id)){
+                continue;
+            }
+            foreach(MyPDO::getInstance()->query($query,$joueur->id,$idSysteme,$joueur->id,Tools::formatDate(time() - self::ECOUTE_SECONDES)) as $ligne){
+                self::enregistrer($joueur, new Planete((int) $ligne->id));
+            }
+        }
     }
 
     public static function derniere(int $joueurId, int $planeteId): ?array {

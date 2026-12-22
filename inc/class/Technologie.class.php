@@ -3,8 +3,11 @@
 class Technologie {
 
     const PALIER_DEPART = 1;
-    const PALIER_MAX = 3;
-    const PRIX_PALIERS = array(2 => 1000, 3 => 2000);
+    const PALIER_MAX = 5;
+    const PALIER_DU_CENTRE = 4;
+    const PRIX_PALIERS = array(2 => 1000, 3 => 2000, 4 => 4000, 5 => 7000);
+    // Plans kept on an AI planet of a buying camp, by smallest size.
+    const PALIERS_IA = array(14 => 5, 12 => 4, 10 => 3, 6 => 2);
     const PALIERS_REQUIS = array(Vaisseau::CAPITAL => 2, Vaisseau::RESTRICTOR => 3);
     const CAMPS_ACHETEURS = array(Camp::EMPIRE);
     const CAMPS_VOLEURS = array(Camp::REBELLION, Camp::PIRATES);
@@ -24,6 +27,25 @@ class Technologie {
         return in_array($joueur->id_camp, self::CAMPS_VOLEURS, true);
     }
 
+    public static function seRechercheSur(Planete $planete, int $palier): bool {
+        return $planete->nombre(Batiment::CENTRE_RECHERCHE) > 0 || ($palier < self::PALIER_DU_CENTRE && $planete->nombre(Batiment::ACADEMIE) > 0);
+    }
+
+    // The highest level whose plans can be stolen on a planet.
+    public static function palierDe(Planete $planete): int {
+        if($planete->gouverneur !== 0){
+            return (new Joueur($planete->gouverneur))->palier;
+        }
+        if(in_array($planete->id_camp, self::CAMPS_ACHETEURS, true)){
+            foreach(self::PALIERS_IA as $slot => $palier){
+                if($planete->slot >= $slot){
+                    return $palier;
+                }
+            }
+        }
+        return self::PALIER_DEPART;
+    }
+
     public static function prixDuSuivant(Joueur $joueur): int {
         return self::PRIX_PALIERS[$joueur->palier + 1];
     }
@@ -32,11 +54,11 @@ class Technologie {
         if(!self::achete($joueur)){
             return 'Votre camp vole ses paliers avec un infiltrateur.';
         }
-        if($planete->gouverneur !== $joueur->id || $planete->nombre(Batiment::ACADEMIE) < 1){
-            return 'Il faut une académie sur une de vos planètes.';
-        }
         if($joueur->palier >= self::PALIER_MAX){
             return 'Vous avez déjà le dernier palier.';
+        }
+        if($planete->gouverneur !== $joueur->id || !self::seRechercheSur($planete, $joueur->palier + 1)){
+            return $joueur->palier + 1 < self::PALIER_DU_CENTRE ? 'Il faut une académie sur une de vos planètes.' : 'Il faut un centre de recherche sur une de vos planètes.';
         }
         if(!$joueur->payer(self::prixDuSuivant($joueur))){
             return 'Crédits insuffisants.';
@@ -61,6 +83,16 @@ class Technologie {
         foreach(self::PALIERS_REQUIS as $type => $requis){
             if($requis === $palier){
                 $noms[] = Vaisseau::CATALOGUE[$type]['nom'];
+            }
+        }
+        foreach(Batiment::CATALOGUE as $infos){
+            if(($infos['palier'] ?? null) === $palier){
+                $noms[] = $infos['nom'];
+            }
+        }
+        foreach(Amelioration::PALIERS_REQUIS as $niveau => $requis){
+            if($requis === $palier){
+                $noms[] = 'Améliorations de niveau '.$niveau;
             }
         }
         return implode(', ', $noms);

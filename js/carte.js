@@ -376,6 +376,15 @@
         });
     }
 
+    function dessinerRouteCommerciale(route) {
+        const depart = positions[route.de];
+        const arrivee = positions[route.vers];
+        calqueLignes.appendChild(creerSvg('line', {
+            'class': route.tenue ? 'carte__commerce carte__commerce--tenu' : 'carte__commerce',
+            x1: depart.x, y1: depart.y, x2: arrivee.x, y2: arrivee.y
+        }));
+    }
+
     function tracerTrajet(trajet, depart, arrivee, calqueRoutes, calqueVaisseaux, liste) {
         calqueRoutes.appendChild(creerSvg('line', {
             'class': 'carte__route',
@@ -904,6 +913,7 @@
     }
 
     dessinerEtoiles();
+    DONNEES.routes.forEach(dessinerRouteCommerciale);
     DONNEES.enRoute.concat(DONNEES.autresTrajets).forEach(dessinerTrajet);
     DONNEES.systemes.forEach(dessinerSysteme);
     installerGestes();

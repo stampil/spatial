@@ -34,7 +34,7 @@ class Joueur {
     const JETON_OCTETS = 32;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
     const PROTECTION_APRES_TUTO_SECONDES = 24 * 3600;
-    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente');
+    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente', 'amelioration');
     const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
 
     private static int $credits_depart = 500;
@@ -183,20 +183,20 @@ class Joueur {
     }
 
     public function revenuDetaille(): array {
-        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'blocus' => 0, 'vol' => 0, 'contrebande' => Perso::contrebandeDe($this), 'bonus' => 0);
+        $detail = array('base' => 0, 'fermes' => 0, 'maintenance' => 0, 'blocus' => 0, 'vol' => 0, 'contrebande' => Perso::contrebandeDe($this), 'routes' => Route::revenuDe($this), 'bonus' => 0);
         foreach(Planete::listeGouvernees($this->id) as $ligne){
             $planete = new Planete($ligne->id);
             $fermes = $planete->revenuDesFermes();
             $maintenance = $planete->maintenance();
-            $detail['base'] += Batiment::BASE_INCOME;
+            $detail['base'] += $planete->revenuDeBase();
             $detail['fermes'] += $fermes;
             $detail['maintenance'] += $maintenance;
             $detail['blocus'] += $planete->revenuBloque($planete->revenuBrut());
             $detail['vol'] += $planete->revenuDetourne();
         }
-        $revenu = $detail['base'] + $detail['fermes'] + $detail['contrebande'] - $detail['maintenance'] - $detail['blocus'] - $detail['vol'];
+        $revenu = $detail['base'] + $detail['fermes'] + $detail['contrebande'] + $detail['routes'] - $detail['maintenance'] - $detail['blocus'] - $detail['vol'];
         if($revenu > 0 && $this->aBonus(Bonus::MARCHE)){
-            $detail['bonus'] = intdiv($revenu * Bonus::pourcent(Bonus::MARCHE), Bonus::PERCENT);
+            $detail['bonus'] = intdiv($revenu * Bonus::valeur(Bonus::MARCHE), Bonus::PERCENT);
         }
         $detail['net'] = $revenu + $detail['bonus'];
         return $detail;
@@ -269,6 +269,7 @@ class Joueur {
         Vaisseau::resolveProduction($this);
         Vaisseau::resolveArrivees($this);
         Vaisseau::resoudreExpeditions($this);
+        Analyse::ecouter($this);
         Tuto::avancer($this);
         Ia::jouer();
         foreach(Perso::liste($this) as $ligne){
@@ -310,12 +311,17 @@ class Joueur {
 
     public function prixVaisseau(string $type): int {
         $prix = $this->prixUnite(Vaisseau::CATALOGUE[$type]['prix']);
-        foreach(Bonus::REMISES_VAISSEAU as $bonus => $typeRemise){
-            if($typeRemise === $type && $this->aBonus($bonus)){
-                $prix = intdiv($prix * (Bonus::PERCENT - Bonus::pourcent($bonus)), Bonus::PERCENT);
+        foreach(Bonus::REMISES_VAISSEAU as $bonus => $typesRemises){
+            if(in_array($type, $typesRemises, true) && $this->aBonus($bonus)){
+                $prix = Bonus::reduire($bonus, $prix);
             }
         }
         return $prix;
+    }
+
+    public function prixRole(string $role): int {
+        $prix = $this->prixUnite(Perso::ROLES[$role]['prix']);
+        return $this->aBonus(Bonus::RESEAU) ? Bonus::reduire(Bonus::RESEAU, $prix) : $prix;
     }
 
     public function peutCibler(Systeme $systeme): bool {

@@ -27,20 +27,10 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
 bannière et leur logo. Il leur manque 14 images, prompts prêts à coller dans tools/prompts-pirates.md : 4 héros, corvette,
 torpilleur, station, 6 troupes au sol, corrupteur. À la réception : `detourer-magenta.py`, puis intégration.
 
-Empire et Rébellion : 8 héros, 2 officiers, 18 vaisseaux et troupes, 14 bâtiments, prompts dans tools/prompts-images.md. Sans image,
+Empire et Rébellion : 8 héros, 2 officiers, le contrebandier, 18 vaisseaux et troupes, 19 bâtiments, 11 bonus, prompts dans tools/prompts-images.md. Sans image,
 le jeu montre l'icône ou le portrait commun.
 
-### Lot 5 : économie et carte (en cours)
-
-27. Des routes commerciales : tenir les deux bouts rapporte et accélère les trajets.
-28. Un bonus différent par planète. Il n'y en a que 5 sortes, et certaines planètes n'en ont aucun.
-29. Une limite d'unités, relevée par chaque planète et par l'avant-poste.
-30. Le poste d'écoute, qui montre ce qui se passe sur les planètes voisines.
-31. Bâtiments propres à certaines planètes : cantina (contrebandiers), palais (chasseurs de primes).
-32. Le contrebandier : posé chez l'ennemi, il détourne une part du revenu.
-33. Recherche sur 5 niveaux au lieu de 3, dans un centre de recherche, avec des améliorations d'unités.
-
-### Lot 6 : pirates et corruption
+### Lot 6 : pirates et corruption (en cours)
 
 34. L'avantage affiché des Pirates, « Détourne les ressources des planètes sans les conquérir », n'existe plus dans le code depuis
     le retrait du détournement (7ddd4b9). Ce lot le rend vrai.

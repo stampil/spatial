@@ -75,7 +75,7 @@ class Bataille {
         $flotte = array_fill_keys(Combat::ESCADRE, array());
         foreach($armee['flotte'] as $type => $unites){
             foreach($unites as $unite){
-                $maximum = $this->zone === self::ZONE_NEBULEUSE ? 0 : intdiv($unite['bouclierMax'] * (self::PERCENT + Ordres::POSTURES[$armee['ordres']['posture']]['boucliers']), self::PERCENT);
+                $maximum = $this->zone === self::ZONE_NEBULEUSE ? 0 : intdiv($unite['bouclierMax'] * (self::PERCENT + $armee['boucliers'] + Ordres::POSTURES[$armee['ordres']['posture']]['boucliers']), self::PERCENT);
                 $unite['bouclierMax'] = $maximum;
                 $unite['bouclier'] = in_array(self::BOUCLIERS, $unite['perdus'], true) ? 0 : $maximum;
                 $flotte[$type][] = $unite;

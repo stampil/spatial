@@ -45,6 +45,7 @@ const CARTE_TITRE = 'Carte galactique';
 const CARTE_JOURNAL_LIGNES = 2;
 const CARTE_LEGENDE_VOUS = ' (vous)';
 const CARTE_LEGENDE_TRAJET = 'Trajet';
+const CARTE_LEGENDE_ROUTE = 'Route commerciale';
 const CARTE_JOURNAL_TOUT = 'Tout le journal';
 const MENU_ICON_LABEL = 'Menu';
 const RESET_PAGE = 'reset';

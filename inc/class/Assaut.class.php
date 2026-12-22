@@ -115,7 +115,7 @@ class Assaut {
 
     // One side of a landing: its units and those who lead them, who share the fate of the assault.
     public static function bataillon(string $nom, ?int $idCamp, array $unites, array $heros, int $vie, array $meneurs): array {
-        return array('nom' => $nom, 'id_camp' => $idCamp, 'unites' => $unites, 'heros' => $heros, 'bonus' => Heros::bonusDeTroupes($heros) + $vie, 'meneurs' => $meneurs);
+        return array('nom' => $nom, 'id_camp' => $idCamp, 'unites' => $unites, 'heros' => $heros, 'bonus' => Heros::bonusDeTroupes($heros) + $vie, 'ameliorations' => array(self::INFANTERIE => 0, self::VEHICULES => 0, self::STRUCTURES => 0), 'meneurs' => $meneurs);
     }
 
     // What the planet opposes to a landing on top of its troops.
@@ -318,7 +318,7 @@ class Assaut {
             $pourcent = intdiv($pourcent * self::BLIZZARD_POURCENT, self::PERCENT);
         }
         foreach($forces as $type => $force){
-            $forces[$type] = intdiv(Combat::alea($force) * $pourcent, self::PERCENT);
+            $forces[$type] = intdiv(Combat::alea($force) * ($pourcent + $this->bataillons[$camp]['ameliorations'][self::UNITES[$type]['famille']]), self::PERCENT);
         }
         return $forces;
     }

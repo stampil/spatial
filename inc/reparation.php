@@ -3,7 +3,7 @@ $reparables = Vaisseau::reparables($Joueur, $planete);
 if(count($reparables) > 0){
     $coutReparation = 0;
     foreach($reparables as $reparable){
-        $coutReparation += Vaisseau::coutReparation($Joueur, $reparable);
+        $coutReparation += Vaisseau::coutReparation($Joueur, $planete, $reparable);
     }
 ?>
 <form method="POST" action="?p=reparer">

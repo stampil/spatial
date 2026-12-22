@@ -60,6 +60,7 @@ class Perso {
     const ROLE_SABOTEUR = 'saboteur';
     const ROLE_INFILTRATEUR = 'infiltrateur';
     const ROLE_CHASSEUR = 'chasseur_primes';
+    const ROLE_CONTREBANDIER = 'contrebandier';
     const ROLE_COMMANDANT_FLOTTE = 'commandant_flotte';
     const ROLE_COMMANDANT_TERRAIN = 'commandant_terrain';
     const ROLES_A_BORD = array(self::ROLE_HEROS, self::ROLE_COMMANDANT_FLOTTE, self::ROLE_COMMANDANT_TERRAIN);
@@ -78,7 +79,8 @@ class Perso {
         self::ROLE_ASSASSIN => array('nom' => 'Assassin', 'icone' => 'assassin', 'prix' => 200),
         self::ROLE_SABOTEUR => array('nom' => 'Saboteur', 'icone' => 'saboter', 'prix' => 150),
         self::ROLE_INFILTRATEUR => array('nom' => 'Infiltrateur', 'icone' => 'voler', 'prix' => 150, 'camps' => Technologie::CAMPS_VOLEURS),
-        self::ROLE_CHASSEUR => array('nom' => 'Chasseur de primes', 'icone' => 'capturer', 'prix' => 200, 'camps' => self::CAMPS_CHASSEURS),
+        self::ROLE_CHASSEUR => array('nom' => 'Chasseur de primes', 'icone' => 'capturer', 'prix' => 200, 'camps' => self::CAMPS_CHASSEURS, 'lieu' => Batiment::PALAIS),
+        self::ROLE_CONTREBANDIER => array('nom' => 'Contrebandier', 'icone' => 'contrebandier', 'prix' => 200, 'camps' => array(), 'lieu' => Batiment::CANTINA, 'effet' => Heros::ARCHETYPES[Heros::CONTREBANDIER]['effet']),
         self::ROLE_COMMANDANT_FLOTTE => array('nom' => 'Commandant de flotte', 'icone' => 'flotte', 'prix' => 250, 'effet' => '+'.self::COMMANDANT_VIE_POURCENT.ESPACE_INSECABLE.'% de vie aux vaisseaux qu\'il accompagne'),
         self::ROLE_COMMANDANT_TERRAIN => array('nom' => 'Commandant de terrain', 'icone' => 'troupe', 'prix' => 250, 'effet' => '+'.self::COMMANDANT_VIE_POURCENT.ESPACE_INSECABLE.'% de vie aux troupes qu\'il accompagne'),
     );
@@ -321,8 +323,8 @@ class Perso {
             }
         }
         $marques = implode(',', array_fill(0, count($contrebandiers), '?'));
-        $query = "SELECT p.id, p.sur_planete FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.id_joueur WHERE p.heros IN ($marques) AND p.embarque=0 AND p.arrivee IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND " . $condition;
-        return MyPDO::getInstance()->query($query,...array_merge($contrebandiers, array(Tools::now()), $valeurs));
+        $query = "SELECT p.id, p.sur_planete FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.id_joueur WHERE (p.role=? OR p.heros IN ($marques)) AND p.embarque=0 AND p.arrivee IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND " . $condition;
+        return MyPDO::getInstance()->query($query,...array_merge(array(self::ROLE_CONTREBANDIER), $contrebandiers, array(Tools::now()), $valeurs));
     }
 
     public static function contrebandiersEnnemis(Planete $planete): int {
@@ -491,11 +493,7 @@ class Perso {
         if(Tuto::volScripte($this->joueur, $planete)){
             return true;
         }
-        if($planete->gouverneur === 0 || $planete->gouverneur === $this->joueur->id){
-            return false;
-        }
-        $gouverneur = new Joueur($planete->gouverneur);
-        return !$planete->estAmieDe($this->joueur) && $gouverneur->palier > $this->joueur->palier;
+        return !$planete->estAmieDe($this->joueur) && Technologie::palierDe($planete) > $this->joueur->palier;
     }
 
     public function voler(): ?string {
@@ -511,7 +509,7 @@ class Perso {
         }
         $planete = new Planete($this->sur_planete->id);
         if(!$this->volPossible($planete)){
-            return 'Le gouverneur de cette planète n\'a pas le palier '.($this->joueur->palier + 1).'.';
+            return 'Aucun plan du palier '.($this->joueur->palier + 1).' sur cette planète.';
         }
         if(!$this->reussit($this->chanceVol($planete))){
             $this->fail();
@@ -596,12 +594,16 @@ class Perso {
         return $erreur;
     }
 
+    public function peutChasser(): bool {
+        return $this->role === self::ROLE_CHASSEUR || ($this->polyvalent() && in_array($this->joueur->id_camp, self::CAMPS_CHASSEURS, true));
+    }
+
     private function verifierChasseur(): ?string {
         $erreur = $this->verifierEspion(self::ROLE_CHASSEUR);
         if($erreur !== null){
             return $erreur;
         }
-        if(!in_array($this->joueur->id_camp, self::CAMPS_CHASSEURS, true)){
+        if(!$this->peutChasser()){
             return 'Votre camp n\'engage pas de chasseur de primes.';
         }
         return null;

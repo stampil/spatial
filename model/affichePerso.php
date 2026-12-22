@@ -154,7 +154,7 @@ if($o->canAct()){
 </form>
 <?php
     }
-    if($o->peut(Perso::ROLE_CHASSEUR) && in_array($Joueur->id_camp, Perso::CAMPS_CHASSEURS, true)){
+    if($o->peutChasser()){
         if($Joueur->tuto_agent === $lieu->id){
             $actions++;
 ?>

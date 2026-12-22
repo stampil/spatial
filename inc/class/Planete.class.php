@@ -34,6 +34,10 @@ class Planete {
     const SEUIL_INDEPENDANCE = 51;
     const TEXTURES = 165;
     const ZONE_POURCENT = 33;
+    const SITE_POURCENT = 30;
+    const SITE_CANTINA = 'cantina';
+    const SITE_PALAIS = 'palais';
+    const SITES = array(self::SITE_CANTINA => 'Repaire de contrebandiers', self::SITE_PALAIS => 'Fief de chasseurs de primes');
     const NOM_LONGUEUR_MAX = 32;
     const DOSSIER_TEXTURES = 'img/texture';
     const ORBITE_RAYON_MINIMUM = 100;
@@ -103,6 +107,12 @@ class Planete {
     public int $nb_station_soin;
     public int $nb_atelier;
     public int $nb_capteur;
+    public int $nb_centre_recherche;
+    public int $nb_avant_poste;
+    public int $nb_poste_ecoute;
+    public int $nb_cantina;
+    public int $nb_palais;
+    public ?string $site;
     public int $habitants;
     public ?int $habitants_camp;
     public ?string $zone;
@@ -151,10 +161,10 @@ class Planete {
         return $ret[0]->id;
     }
 
-    public static function create(Systeme $Systeme, int $numero, int $slot, ?int $id_camp, ?string $bonus = null, bool $avecGouverneur = false): int{
+    public static function create(Systeme $Systeme, int $numero, int $slot, ?int $id_camp, string $bonus, bool $avecGouverneur = false): int{
         $nom_planete = preg_replace("/-[0-9]+/",' '.$numero,$Systeme->nom);
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "planete(nom,perc_revolte,slot,gouverneur,id_systeme,id_camp,camp_origine,bouclier,canon,troupes,flotte_ia,nb_usine_vaiss_leger,nb_usine_vaiss_moyen,nb_usine_vaiss_lourd,nb_usine_ressource,nb_academie,nb_bouclier_planetaire,nb_canon_orbital,nb_canon_ions,pnj_endurance,bonus,station_niveau,zone,creato)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,now());";
+        $query = "INSERT INTO " . MyPDO::DB_FLAG . "planete(nom,perc_revolte,slot,gouverneur,id_systeme,id_camp,camp_origine,bouclier,canon,troupes,flotte_ia,nb_usine_vaiss_leger,nb_usine_vaiss_moyen,nb_usine_vaiss_lourd,nb_usine_ressource,nb_academie,nb_bouclier_planetaire,nb_canon_orbital,nb_canon_ions,pnj_endurance,bonus,station_niveau,zone,site,creato)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,now());";
         $gouverneur=0;
         $bouclier = 0;
         $canon = 0;
@@ -172,7 +182,7 @@ class Planete {
         if($avecGouverneur && random_int(1, self::PERCENT) <= self::GOUVERNEUR_POURCENT){
             $pnj = random_int(1, self::GOUVERNEUR_ETOILES_MAX);
         }
-        MyPDO::getInstance()->query($query, $nom_planete,rand(0,self::INITIAL_REVOLTE_MAX),$slot,$gouverneur,$Systeme->id,$id_camp,$id_camp,$bouclier,$canon,$troupes,$flotteIa,0,0,0,0,0,$structures,$structures,$id_camp !== null && $slot >= self::CANON_IONS_IA_SLOT_MINIMUM ? 1 : 0,$pnj,$bonus,$id_camp === null ? 0 : Station::niveauPourIa($slot),self::tirerZone());
+        MyPDO::getInstance()->query($query, $nom_planete,rand(0,self::INITIAL_REVOLTE_MAX),$slot,$gouverneur,$Systeme->id,$id_camp,$id_camp,$bouclier,$canon,$troupes,$flotteIa,0,0,0,0,0,$structures,$structures,$id_camp !== null && $slot >= self::CANON_IONS_IA_SLOT_MINIMUM ? 1 : 0,$pnj,$bonus,$id_camp === null ? 0 : Station::niveauPourIa($slot),self::tirerZone(),self::tirerSite());
         $idPlanete = MyPDO::getInstance()->lastInsertId();
         self::fortifier((int) $idPlanete, $id_camp === null ? 0 : $slot);
         $rang = (int) MyPDO::getInstance()->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_systeme=? AND id<?",$Systeme->id,$idPlanete)[0]->nombre;
@@ -195,6 +205,14 @@ class Planete {
             $camps = Ia::CAMPS;
             $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET habitants=?, habitants_camp=? WHERE id=?",random_int(1, self::HABITANTS_MAXIMUM),$camps[random_int(0, count($camps) - 1)],$idPlanete);
         }
+    }
+
+    private static function tirerSite(): ?string {
+        if(random_int(1, self::PERCENT) > self::SITE_POURCENT){
+            return null;
+        }
+        $sites = array_keys(self::SITES);
+        return $sites[random_int(0, count($sites) - 1)];
     }
 
     private static function tirerZone(): ?string {
@@ -348,13 +366,14 @@ class Planete {
 
     public static function fillSysteme(Perso $Perso,Systeme $Systeme): void{
         $nb_planetes = rand(self::MIN_PLANETES, self::MAX_PLANETES);
+        $bonus = array_merge(array(Bonus::METROPOLE), Bonus::repartir($nb_planetes - 1, array(Bonus::METROPOLE)));
         
         for ($i=1; $i<=$nb_planetes; $i++){
             $slot =rand(self::$min_slot,self::$max_slot);
             if($i==1){//premiere planete créer : base du joueur, le tuto la fera gouverner
                 $slot = self::SLOT_DEPART; //meme base de depart pour tout les joueurs et permettre une bonne expension
             }
-            $id_planete = self::create($Systeme, $i, $slot, null);
+            $id_planete = self::create($Systeme, $i, $slot, null, $bonus[$i - 1]);
             if($i==1){
                 $Planete = new Planete($id_planete);
                 $Perso->goToPlanete($Planete);
@@ -363,20 +382,22 @@ class Planete {
         }
     }
 
-    public static function fillSystemeIA(Systeme $Systeme, array $id_camps, ?int $id_camp_premiere = null, bool $avecBonus = false): void{
+    public static function fillSystemeIA(Systeme $Systeme, array $id_camps, ?int $id_camp_premiere = null, array $bonusExclus = array()): void{
         $nb_planetes = rand(self::MIN_PLANETES, self::MAX_PLANETES);
+        $bonus = Bonus::repartir($nb_planetes, $bonusExclus);
 
         for ($i=1; $i<=$nb_planetes; $i++){
             $id_camp = $id_camps[rand(0,count($id_camps)-1)];
             if($i==1 && $id_camp_premiere !== null){
                 $id_camp = $id_camp_premiere;
             }
-            self::create($Systeme, $i, rand(self::$min_slot,self::$max_slot), $id_camp, $avecBonus ? Bonus::tirer() : null, true);
+            self::create($Systeme, $i, rand(self::$min_slot,self::$max_slot), $id_camp, $bonus[$i - 1], true);
         }
     }
 
-    public static function fillSystemeImperial(Systeme $Systeme, bool $avecBonus = false): void{
+    public static function fillSystemeImperial(Systeme $Systeme): void{
         $nb_planetes = rand(self::MIN_PLANETES, self::MAX_PLANETES);
+        $bonus = Bonus::repartir($nb_planetes, array());
         $infiltres = array_merge(
             array_fill(0, rand(0, self::IMPERIAL_REBELLES_MAX), Camp::REBELLION),
             array_fill(0, rand(0, self::IMPERIAL_PIRATES_MAX), Camp::PIRATES)
@@ -384,7 +405,7 @@ class Planete {
         $id_camps = array_pad(array_slice($infiltres, 0, $nb_planetes - 1), $nb_planetes, Camp::EMPIRE);
         shuffle($id_camps);
         foreach($id_camps as $i => $id_camp){
-            self::create($Systeme, $i + 1, rand(self::$min_slot,self::$max_slot), $id_camp, $avecBonus ? Bonus::tirer() : null, true);
+            self::create($Systeme, $i + 1, rand(self::$min_slot,self::$max_slot), $id_camp, $bonus[$i], true);
         }
     }
 
@@ -423,6 +444,7 @@ class Planete {
         $this->habitants = (int) $ret[0]->habitants;
         $this->habitants_camp = $ret[0]->habitants_camp === null ? null : (int) $ret[0]->habitants_camp;
         $this->zone = $ret[0]->zone;
+        $this->site = $ret[0]->site;
         $this->station_niveau = (int) $ret[0]->station_niveau;
         $this->station_degats = (int) $ret[0]->station_degats;
         $this->station_points = $ret[0]->station_points;
@@ -469,11 +491,15 @@ class Planete {
                 );
     }
 
-    public function reductionTrajet(Joueur $joueur): int {
+    public function reductionTrajet(Joueur $joueur, int $idSystemeDestination): int {
+        $reduction = Amelioration::pourcent($joueur, Amelioration::REACTEURS);
         if($this->bonus === Bonus::RELAIS && $this->gouverneur === $joueur->id){
-            return Bonus::pourcent(Bonus::RELAIS);
+            $reduction += Bonus::valeur(Bonus::RELAIS);
         }
-        return 0;
+        if(Route::estTenue($joueur, $this->id_systeme, $idSystemeDestination)){
+            $reduction += Route::REDUCTION_POURCENT;
+        }
+        return $reduction;
     }
 
     // A discreet camp's planet (pirate, rebel) passes for neutral to another camp until one of its players has been there (an analysis exists).
@@ -552,12 +578,20 @@ class Planete {
     }
 
     public function revenuDesFermes(): int {
-        return $this->nombre(Batiment::FERME) * Batiment::FERME_INCOME;
+        $revenu = $this->nombre(Batiment::FERME) * Batiment::FERME_INCOME;
+        if($this->bonus === Bonus::FERTILE){
+            $revenu += intdiv($revenu * Bonus::valeur(Bonus::FERTILE), self::PERCENT);
+        }
+        return $revenu;
+    }
+
+    public function revenuDeBase(): int {
+        return Batiment::BASE_INCOME + ($this->bonus === Bonus::MINES ? Bonus::valeur(Bonus::MINES) : 0);
     }
 
     // What the governor would earn here if no blockade or smuggler took a share.
     public function revenuBrut(): int {
-        return Batiment::BASE_INCOME + $this->revenuDesFermes() - $this->maintenance();
+        return $this->revenuDeBase() + $this->revenuDesFermes() - $this->maintenance();
     }
 
     public function partContrebandier(): int {
@@ -620,6 +654,12 @@ class Planete {
         return ($terrain ? Batiment::EMPLACEMENTS_TERRAIN : $this->slot) - $this->batimentsTotal($terrain) - $enCours;
     }
 
+    // Some buildings only stand on the planets made for them.
+    public function accueille(string $batiment): bool {
+        $site = Batiment::CATALOGUE[$batiment]['site'] ?? null;
+        return $site === null || $site === $this->site;
+    }
+
     // Some buildings are limited to one per planet, whatever room is left.
     public function placesPour(string $batiment): int {
         $libres = $this->emplacementsPour(Batiment::CATALOGUE[$batiment]['terrain'] ?? false);
@@ -643,6 +683,9 @@ class Planete {
         $infos = Batiment::CATALOGUE[$batiment];
         if(($infos['palier'] ?? 0) > $joueur->palier){
             return 'Palier '.$infos['palier'].' requis.';
+        }
+        if(!$this->accueille($batiment)){
+            return 'Ce bâtiment n\'a pas sa place sur cette planète.';
         }
         $terrain = $infos['terrain'] ?? false;
         if($nombre > $this->emplacementsPour($terrain)){
@@ -717,23 +760,29 @@ class Planete {
         return null;
     }
 
+    // An academy trains the roles of the camp, some places offer theirs to any camp.
+    private function recrute(string $role, int $idCamp): bool {
+        $lieu = Perso::ROLES[$role]['lieu'] ?? null;
+        if($lieu !== null && $this->nombre($lieu) > 0){
+            return true;
+        }
+        return $this->nombre(Batiment::ACADEMIE) > 0 && Perso::recrutable($role, $idCamp);
+    }
+
     public function recruter(Joueur $joueur, string $role, string $heros): ?string {
         if(!isset(Perso::ROLES[$role])){
             return 'Rôle inconnu.';
         }
-        if(!Perso::recrutable($role, $joueur->id_camp)){
-            return 'Ce rôle ne se recrute pas dans votre camp.';
-        }
         if($this->gouverneur !== $joueur->id){
             return 'Vous ne gouvernez pas cette planète.';
         }
-        if($this->nombre(Batiment::ACADEMIE) < 1){
-            return "Cette planète n'a pas d'académie.";
+        if(!$this->recrute($role, $joueur->id_camp)){
+            return 'Ce rôle ne se recrute pas sur cette planète.';
         }
         if($role === Perso::ROLE_HEROS && !in_array($heros, Heros::aRecruter($joueur), true)){
             return 'Ce héros n\'est pas disponible.';
         }
-        if(!$joueur->payer($this->prixLocal($joueur, $joueur->prixUnite(Perso::ROLES[$role]['prix'])))){
+        if(!$joueur->payer($this->prixLocal($joueur, $joueur->prixRole($role)))){
             return 'Crédits insuffisants.';
         }
         if($role === Perso::ROLE_HEROS){
@@ -868,6 +917,9 @@ class Planete {
 
     public function dureeProduction(int $duree): int {
         $duree = dureeDuJeu($duree);
+        if($this->bonus === Bonus::CADENCE){
+            $duree = Bonus::reduire(Bonus::CADENCE, $duree);
+        }
         if($this->occupee){
             return intdiv($duree * (self::PERCENT + self::MALUS_OCCUPATION_POURCENT), self::PERCENT);
         }
@@ -900,7 +952,7 @@ class Planete {
             return;
         }
         $revolte = $this->perc_revolte;
-        if(!$occupee){
+        if(!$occupee && $this->bonus !== Bonus::LOYAUTE){
             $revolte = min($revolte + $heures * self::REVOLTE_PER_HOUR, self::MAX_REVOLTE);
         }
         $nouvelleMaj = Tools::formatDate($depuis + $heures * self::SECONDS_PER_HOUR);

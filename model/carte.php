@@ -8,6 +8,7 @@
         <?php } ?>
         <span><span class="md3-camp-dot" style="background:<?= Camp::SANS_CAMP_COULEUR ?>"></span><?= Camp::SANS_CAMP_NOM ?></span>
         <span><span class="carte__legende-trajet"></span><?= CARTE_LEGENDE_TRAJET ?></span>
+        <span><span class="carte__legende-trajet carte__legende-trajet--commerce"></span><?= CARTE_LEGENDE_ROUTE ?></span>
     </div>
     <div class="carte__commandes">
         <button type="button" class="carte__commande" id="carte-retour" data-tuto="<?= Tuto::CLE_GALAXIE ?>" hidden>Galaxie</button>

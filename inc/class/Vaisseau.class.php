@@ -323,7 +323,7 @@ class Vaisseau {
     }
 
     public static function dureeTrajet(Joueur $joueur, string $type, Planete $depart, Planete $destination): int {
-        return self::dureeEntre($type, self::secondesDeBase($depart, $destination), $depart->reductionTrajet($joueur), Tuto::trajetDeDemo($joueur, $destination->id_systeme));
+        return self::dureeEntre($type, self::secondesDeBase($depart, $destination), $depart->reductionTrajet($joueur, $destination->id_systeme), Tuto::trajetDeDemo($joueur, $destination->id_systeme));
     }
 
     public static function dureeEntre(string $type, int $baseSecondes, int $reductionPourcent, bool $demo): int {
@@ -941,6 +941,9 @@ class Vaisseau {
         if(Station::niveauRequis($joueur, $type) > $planete->station_niveau){
             return 'Station de niveau '.Station::niveauRequis($joueur, $type).' requise.';
         }
+        if(Effectif::limiter($joueur, $type, $nombre) < $nombre){
+            return 'Limite d\'unités atteinte.';
+        }
         $prix = $planete->prixLocal($joueur, $joueur->prixVaisseau($type));
         if($joueur->credits < $nombre * $prix){
             return 'Crédits insuffisants.';
@@ -1005,9 +1008,10 @@ class Vaisseau {
         return $reparables;
     }
 
-    public static function coutReparation(Joueur $joueur, object $vaisseau): int {
+    public static function coutReparation(Joueur $joueur, Planete $planete, object $vaisseau): int {
         $diviseur = self::REPARATION_DIVISEUR * self::vieMax($vaisseau->type);
-        return intdiv($joueur->prixVaisseau($vaisseau->type) * (int) $vaisseau->degats + $diviseur - 1, $diviseur);
+        $cout = intdiv($joueur->prixVaisseau($vaisseau->type) * (int) $vaisseau->degats + $diviseur - 1, $diviseur);
+        return $planete->bonus === Bonus::CALE ? Bonus::reduire(Bonus::CALE, $cout) : $cout;
     }
 
     public static function reparer(Joueur $joueur, Planete $planete): ?string {
@@ -1017,7 +1021,7 @@ class Vaisseau {
         }
         $cout = 0;
         foreach($reparables as $vaisseau){
-            $cout += self::coutReparation($joueur, $vaisseau);
+            $cout += self::coutReparation($joueur, $planete, $vaisseau);
         }
         if(!$joueur->payer($cout)){
             return 'Crédits insuffisants : la réparation coûte '.$cout.ESPACE_INSECABLE.'cr.';
@@ -1029,7 +1033,7 @@ class Vaisseau {
                 $duree = max(1, Tuto::accelerer($duree));
             }
             $fin = self::finsDeFile($planete, $usine, 1, $duree)[0];
-            MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin,id_vaisseau,cout,duree) VALUES (?,?,?,?,?,?,?)",$joueur->id,$planete->id,$vaisseau->type,$fin,$vaisseau->id,self::coutReparation($joueur, $vaisseau),$duree);
+            MyPDO::getInstance()->query("INSERT INTO " . MyPDO::DB_FLAG . "production (id_joueur,id_planete,type,fin,id_vaisseau,cout,duree) VALUES (?,?,?,?,?,?,?)",$joueur->id,$planete->id,$vaisseau->type,$fin,$vaisseau->id,self::coutReparation($joueur, $planete, $vaisseau),$duree);
         }
         Tools::addMessage('Réparation lancée sur '.$planete->nom.' : '.count($reparables).' '.__('vaisseau','vaisseaux',count($reparables)).', '.$cout.ESPACE_INSECABLE.'cr.');
         return null;
@@ -1081,6 +1085,13 @@ class Vaisseau {
         $besoins = self::besoinsRenflouement($joueur, $flotte);
         if(count($besoins) === 0){
             return $flotte->nom.' est déjà pleine, ou la planète n\'a pas les usines nécessaires.';
+        }
+        $poids = 0;
+        foreach($besoins as $type => $hotes){
+            $poids += count($hotes) * Effectif::poids($type);
+        }
+        if($poids > Effectif::libre($joueur)){
+            return 'Limite d\'unités atteinte.';
         }
         $cout = self::coutRenflouement($joueur, $besoins);
         if(!$joueur->payer($cout)){

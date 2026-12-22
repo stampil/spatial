@@ -46,6 +46,7 @@ class Combat {
             'bonus' => $bonus + Heros::bonusDeFlotte($heros),
             'heros' => $heros,
             'vie' => 0,
+            'boucliers' => 0,
             'ordres' => Ordres::parDefaut(),
             'appuis' => array(),
             'puits' => false,
@@ -56,8 +57,9 @@ class Combat {
 
     public static function armeeDuJoueur(Joueur $joueur, Planete $planete, int $bonus): array {
         $chezLui = $planete->gouverneur === $joueur->id;
-        $armee = self::armee($joueur->nom, $joueur->id_camp, $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id), $bonus, Heros::enOrbite($joueur, $planete));
-        $armee['vie'] = Perso::vieDeFlotte($joueur, $planete);
+        $armee = self::armee($joueur->nom, $joueur->id_camp, $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id), $bonus + Amelioration::pourcent($joueur, Amelioration::CANONS), Heros::enOrbite($joueur, $planete));
+        $armee['vie'] = Perso::vieDeFlotte($joueur, $planete) + Amelioration::pourcent($joueur, Amelioration::BLINDAGE);
+        $armee['boucliers'] = Amelioration::pourcent($joueur, Amelioration::BOUCLIERS);
         $armee['ordres'] = Ordres::du($joueur);
         return $chezLui ? self::appuyer($armee, $planete) : $armee;
     }
@@ -155,8 +157,9 @@ class Combat {
         }
         $heros = Heros::enOrbite($joueur, $planete);
         $bonusHeros = Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT) + Heros::bonusDeFlotte($heros);
-        $vieDeFlotte = Perso::vieDeFlotte($joueur, $planete);
-        $resistance = $planete->bonus === Bonus::CITADELLE ? Bonus::pourcent(Bonus::CITADELLE) : 0;
+        $vieDeFlotte = Perso::vieDeFlotte($joueur, $planete) + Amelioration::pourcent($joueur, Amelioration::BLINDAGE);
+        $canons = Amelioration::pourcent($joueur, Amelioration::CANONS);
+        $resistance = $planete->bonus === Bonus::CITADELLE ? Bonus::valeur(Bonus::CITADELLE) : 0;
         $scripte = $joueur->enTuto() && $planete->id_systeme === $joueur->id_systeme_voisin;
         $flotte = Vaisseau::flotteDeCombat($planete->id, $joueur->id);
         $nombres = self::compter($flotte);
@@ -179,7 +182,7 @@ class Combat {
                 continue;
             }
             $riposte = self::amortir($canon * self::RIPOSTE_CANON_MULTIPLICATEUR, $vieDeFlotte);
-            $degats = self::garantirDegats(self::puissanceDeFrappe($nombres[$type], $type, $bonus + $bonusHeros, $resistance), $nombres[$type], $scripte, $planete);
+            $degats = self::garantirDegats(self::puissanceDeFrappe($nombres[$type], $type, $bonus + $bonusHeros + $canons, $resistance), $nombres[$type], $scripte, $planete);
             if($cible === self::BOUCLIER){
                 $bouclier = max(0, $bouclier - $degats);
             }
@@ -376,7 +379,7 @@ class Combat {
     }
 
     public static function bonusDefenseur(Planete $planete): int {
-        $bonus = $planete->bonus === Bonus::CITADELLE ? Bonus::pourcent(Bonus::CITADELLE) : 0;
+        $bonus = $planete->bonus === Bonus::CITADELLE ? Bonus::valeur(Bonus::CITADELLE) : 0;
         if($planete->gouverneur === 0){
             return $bonus;
         }
@@ -521,6 +524,13 @@ class Combat {
         return Assaut::unites(Assaut::HABITANTS, $planete->habitants, Assaut::SOURCE_PASSAGERE);
     }
 
+    private static function bataillonDuJoueur(Joueur $joueur, Planete $planete, array $unites): array {
+        $bataillon = Assaut::bataillon($joueur->nom, $joueur->id_camp, $unites, Heros::auSol($joueur, $planete), Perso::vieDesTroupes($joueur, $planete), self::meneurs($joueur, $planete));
+        $bataillon['ameliorations'][Assaut::INFANTERIE] = Amelioration::pourcent($joueur, Amelioration::INFANTERIE);
+        $bataillon['ameliorations'][Assaut::VEHICULES] = Amelioration::pourcent($joueur, Amelioration::VEHICULES);
+        return $bataillon;
+    }
+
     private static function bataillonDAssaut(Joueur $joueur, Planete $planete, ?string $terrain): array {
         $unites = array();
         foreach(Vaisseau::enBarge($planete->id, $joueur->id) as $ligne){
@@ -531,7 +541,7 @@ class Combat {
         if(count($unites) > 0){
             $unites = array_merge($unites, self::habitantsPour($planete, $joueur->id_camp));
         }
-        return Assaut::bataillon($joueur->nom, $joueur->id_camp, $unites, Heros::auSol($joueur, $planete), Perso::vieDesTroupes($joueur, $planete), self::meneurs($joueur, $planete));
+        return self::bataillonDuJoueur($joueur, $planete, $unites);
     }
 
     public static function bataillonDefenseur(Planete $planete): array {
@@ -553,8 +563,7 @@ class Combat {
         foreach(Vaisseau::auSol($planete) as $ligne){
             $unites[] = Assaut::unite($ligne->type, (int) $ligne->id, Assaut::SOURCE_ARMEE);
         }
-        $gouverneur = new Joueur($planete->gouverneur);
-        return Assaut::bataillon($gouverneur->nom, $gouverneur->id_camp, $unites, Heros::auSol($gouverneur, $planete), Perso::vieDesTroupes($gouverneur, $planete), self::meneurs($gouverneur, $planete));
+        return self::bataillonDuJoueur(new Joueur($planete->gouverneur), $planete, $unites);
     }
 
     // The leaders of the losing side fall, those of a victorious landing set foot on the planet.

@@ -80,7 +80,7 @@ class Systeme {
         }
         else{
             $systeme = new Systeme(self::create(true, self::positionLibre(array($origine->x, $origine->y))));
-            Planete::fillSystemeIA($systeme, Univers::CAMPS_DECOUVERTE, null, true);
+            Planete::fillSystemeIA($systeme, Univers::CAMPS_DECOUVERTE);
             $systeme = new Systeme($systeme->id);
         }
         Decouverte::ajouter($joueur->id, $systeme->id);
@@ -144,7 +144,9 @@ class Systeme {
          $query = "INSERT INTO " . MyPDO::DB_FLAG . "systeme (nom,visible,x,y,creato) VALUES(?,?,?,?,now()) ";
         MyPDO::getInstance()->query($query,$nom,(int) $visible,$x,$y); //nom vide a la charge du joueur de le renommer la premiere fois
         
-        return MyPDO::getInstance()->lastInsertId();
+        $id = (int) MyPDO::getInstance()->lastInsertId();
+        Route::relier($id, $x, $y);
+        return $id;
          
      }
      

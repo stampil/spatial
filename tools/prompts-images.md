@@ -149,6 +149,17 @@ Chaque bâtiment est posé sur une petite plateforme plate, sans décor autour.
 | `bonus-marche` | `A bustling interstellar market hub: stacked cargo crates and stalls with green and orange awnings, merchants, hovering cargo drones, holographic price boards without readable text. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
 | `bonus-citadelle` | `A planetary citadel fortress: thick bastion walls of concrete, heavy defense cannons on towers, an energy shield generator dish glowing pale blue, an armored gate. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
 | `bonus-relais` | `A hyperspace relay station: a tall antenna mast array with a large parabolic dish and a glowing beacon ring, solar panels, a small control cabin. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-arsenal` | `A bomber arsenal: a heavy ordnance rack holding rows of large torpedoes under a loading crane, warning stripes, amber lights. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-escorte` | `A small escort dock: a slender mooring tower with two short docking arms holding a compact warship hull section, white floodlights. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-ecole` | `A war academy training ground: a small parade square with a tactical hologram table, helmets and rifles on a rack, a flag mast without emblem. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-fonderie` | `A vehicle foundry: a glowing crucible pouring molten steel into a tank track mould, heavy rollers and chains. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-fertile` | `A fertile farmland sample: a thick block of rich dark soil with tall golden crops, a small irrigation canal and a harvesting drone. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-mines` | `A mining shaft head: a drilling derrick over a deep pit, ore carts filled with shining blue and copper minerals, work lights. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-cale` | `A dry dock for repairs: a damaged armored hull section held by clamps while two robotic arms weld it, bright sparks. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-reseau` | `A secret agent network hub: a disguised safehouse module with encrypted antennas, holographic faces without identity floating above a table. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-cadence` | `A fast automated assembly line: a conveyor belt with identical machine parts and four robotic arms working in rhythm, green status lights. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-metropole` | `A miniature megacity: a dense cluster of tall glass and steel towers with flying traffic lanes and glowing windows. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
+| `bonus-loyaute` | `A peaceful civic square: a white stone monument with two clasped hands, trees, banners without emblem and warm lanterns. Standing on a small flat platform, no surrounding terrain. Three-quarter view.` |
 
 ## Fonds plein cadre (sans magenta, 16:9, blocs STYLE et DESIGN ORIGINAL seulement)
 
@@ -358,6 +369,7 @@ Icônes (bloc DUOTONE de la section « Icônes de l'interface », puis bloc FOND
 | `role-nesta` | `Waist-up portrait of an elegant female black-market smuggler from the year 3046 in her forties, long black hair with a grey streak, a long dark green coat with hidden pockets, several rings, a small sealed cargo case held against her side, an amused look, no weapon. Three-quarter view. Isolated on a perfectly flat, uniform pure magenta (#FF00FF) background filling the whole image: no room, no scenery, no props, no shadows on the background.` |
 | `role-commandant_flotte` | `Waist-up portrait of a male fleet commander from the year 3046 in his forties, short brown hair, a fitted dark blue officer jacket with one plain rank bar, a headset microphone, holding a thin command tablet, focused expression, no hat, no weapon. Three-quarter view. Isolated on a perfectly flat, uniform pure magenta (#FF00FF) background filling the whole image: no room, no scenery, no props, no shadows on the background.` |
 | `role-commandant_terrain` | `Waist-up portrait of a female field commander from the year 3046 in her forties, short black hair, a dusty sand-colored combat vest with radio pouches, a folded map case under her arm, resolute expression, no helmet, no weapon. Three-quarter view. Isolated on a perfectly flat, uniform pure magenta (#FF00FF) background filling the whole image: no room, no scenery, no props, no shadows on the background.` |
+| `role-contrebandier` | `Waist-up portrait of a sly smuggler from the year 3046 in his thirties, messy dark blond hair, a worn brown leather pilot jacket with many hidden pockets, a small sealed cargo capsule in one hand and a forged transit chip in the other, crooked confident smile, no helmet, no weapon. Three-quarter view. Isolated on a perfectly flat, uniform pure magenta (#FF00FF) background filling the whole image: no room, no scenery, no props, no shadows on the background.` |
 
 ## Nouveaux vaisseaux et troupes : Empire et Rébellion
 
@@ -386,7 +398,7 @@ Icônes (bloc DUOTONE de la section « Icônes de l'interface », puis bloc FOND
 
 ## Nouveaux bâtiments : `batiment-<clé>`
 
-14 images (blocs STYLE, DESIGN ORIGINAL et FOND MAGENTA). Sans image, le jeu affiche l'icône.
+19 images (blocs STYLE, DESIGN ORIGINAL et FOND MAGENTA). Sans image, le jeu affiche l'icône.
 
 | Fichier | Prompt |
 |---|---|
@@ -404,6 +416,11 @@ Icônes (bloc DUOTONE de la section « Icônes de l'interface », puis bloc FOND
 | `batiment-station_soin` | `A futuristic field medical station: a compact module with medical arms, treatment tanks and soft white lights, no cross symbol. Three-quarter view, slightly from above, the whole subject visible.` |
 | `batiment-atelier` | `A futuristic field repair station: a compact workshop with robotic arms, tools and spare parts around a vehicle lift. Three-quarter view, slightly from above, the whole subject visible.` |
 | `batiment-capteur` | `A futuristic ground sensor node: a slim mast with several rotating sensor heads and a small dish, on a tripod base. Three-quarter view, slightly from above, the whole subject visible.` |
+| `batiment-centre_recherche` | `A futuristic research centre: a glass laboratory dome on a clean white base, a large particle ring, holographic screens without text. Three-quarter view, slightly from above, the whole subject visible.` |
+| `batiment-avant_poste` | `A futuristic military outpost: a compact fortified command tower with a landing pad, supply crates and antennas. Three-quarter view, slightly from above, the whole subject visible.` |
+| `batiment-poste_ecoute` | `A futuristic listening post: a large tilted parabolic dish on a bunker, several thin antennas and a small radar. Three-quarter view, slightly from above, the whole subject visible.` |
+| `batiment-cantina` | `A shady spaceport cantina: a low round adobe-like building with a neon sign without text, a curtain door, barrels and parked cargo sleds outside. Three-quarter view, slightly from above, the whole subject visible.` |
+| `batiment-palais` | `The fortified palace of a crime lord: a massive domed sandstone building with an iron gate, narrow windows, torches and guard towers. Three-quarter view, slightly from above, the whole subject visible.` |
 
 ## Illustrations de la frise de l'accueil : `univers-<clé>` (sans magenta, 16:9, blocs STYLE et DESIGN ORIGINAL seulement)
 

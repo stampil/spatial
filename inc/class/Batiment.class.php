@@ -23,6 +23,11 @@ class Batiment {
     const STATION_SOIN = 'nb_station_soin';
     const ATELIER = 'nb_atelier';
     const CAPTEUR = 'nb_capteur';
+    const CENTRE_RECHERCHE = 'nb_centre_recherche';
+    const AVANT_POSTE = 'nb_avant_poste';
+    const POSTE_ECOUTE = 'nb_poste_ecoute';
+    const CANTINA = 'nb_cantina';
+    const PALAIS = 'nb_palais';
     // Ground defences stand on their own sites, apart from the slots of the planet.
     const EMPLACEMENTS_TERRAIN = 6;
     const BASE_INCOME = 10;
@@ -44,6 +49,11 @@ class Batiment {
         self::USINE_CHARS => array('nom' => 'Usine de chars', 'court' => 'Chars', 'icone' => 'usine_chars', 'prix' => 500, 'maintenance' => 8, 'duree' => 240, 'palier' => 2),
         self::GENERATEUR_ENERGIE => array('nom' => 'Générateur d\'énergie', 'court' => 'Énergie', 'icone' => 'generateur_energie', 'prix' => 200, 'maintenance' => 3, 'duree' => 120, 'maximum' => 1),
         self::GENERATEUR_BOUCLIER => array('nom' => 'Bouclier de base', 'court' => 'Bouclier de base', 'icone' => 'generateur_bouclier', 'prix' => 400, 'maintenance' => 6, 'duree' => 180, 'maximum' => 1),
+        self::CENTRE_RECHERCHE => array('nom' => 'Centre de recherche', 'court' => 'Recherche', 'icone' => 'centre_recherche', 'prix' => 600, 'maintenance' => 8, 'duree' => 240, 'maximum' => 1),
+        self::AVANT_POSTE => array('nom' => 'Avant-poste', 'court' => 'Avant-poste', 'icone' => 'avant_poste', 'prix' => 350, 'maintenance' => 4, 'duree' => 150, 'maximum' => 1),
+        self::POSTE_ECOUTE => array('nom' => 'Poste d\'écoute', 'court' => 'Écoute', 'icone' => 'poste_ecoute', 'prix' => 250, 'maintenance' => 3, 'duree' => 120, 'maximum' => 1),
+        self::CANTINA => array('nom' => 'Cantina', 'court' => 'Cantina', 'icone' => 'cantina', 'prix' => 300, 'maintenance' => 4, 'duree' => 120, 'maximum' => 1, 'site' => Planete::SITE_CANTINA),
+        self::PALAIS => array('nom' => 'Palais', 'court' => 'Palais', 'icone' => 'palais', 'prix' => 400, 'maintenance' => 5, 'duree' => 150, 'maximum' => 1, 'site' => Planete::SITE_PALAIS),
         self::TOUR_LASER => array('nom' => 'Tour laser', 'court' => 'Tour', 'icone' => 'tour_laser', 'prix' => 180, 'maintenance' => 3, 'duree' => 100, 'terrain' => true),
         self::TOURELLE_INFANTERIE => array('nom' => 'Tourelle anti-infanterie', 'court' => 'Anti-infanterie', 'icone' => 'tourelle_infanterie', 'prix' => 100, 'maintenance' => 2, 'duree' => 60, 'terrain' => true),
         self::TOURELLE_CHAR => array('nom' => 'Tourelle antichar', 'court' => 'Antichar', 'icone' => 'tourelle_char', 'prix' => 120, 'maintenance' => 2, 'duree' => 60, 'terrain' => true),
@@ -53,6 +63,11 @@ class Batiment {
         self::CAPTEUR => array('nom' => 'Capteur', 'court' => 'Capteur', 'icone' => 'capteur', 'prix' => 100, 'maintenance' => 1, 'duree' => 60, 'terrain' => true, 'maximum' => 1),
     );
     const DESCRIPTIONS = array(
+        self::CENTRE_RECHERCHE => 'Paliers '.Technologie::PALIER_DU_CENTRE.' et plus, améliorations des unités.',
+        self::AVANT_POSTE => 'Limite d\'unités à +'.Effectif::PAR_AVANT_POSTE.'.',
+        self::POSTE_ECOUTE => 'Fiches de défense et flottes du système et des systèmes reliés par une route.',
+        self::CANTINA => 'Recrute des contrebandiers.',
+        self::PALAIS => 'Recrute des chasseurs de primes.',
         self::GENERATEUR_ENERGIE => 'Alimente le bouclier de base et les tours laser.',
         self::GENERATEUR_BOUCLIER => 'Avec l\'énergie : dégâts des assaillants réduits de '.Assaut::BOUCLIER_POURCENT.ESPACE_INSECABLE.'%, aucun tir orbital.',
         self::TOUR_LASER => 'Avec l\'énergie : tire sur les assaillants, surtout les véhicules.',
@@ -94,6 +109,9 @@ class Batiment {
         if($batiment === self::ACADEMIE){
             $roles = array();
             foreach(Perso::ROLES as $infosRole){
+                if(($infosRole['camps'] ?? null) === array()){
+                    continue;
+                }
                 array_push($roles, $infosRole['nom']);
             }
             $texte = 'Recrute des persos ('.implode(', ', $roles).'). '.$texte;

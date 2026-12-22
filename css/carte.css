@@ -43,6 +43,11 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
     border-top: 2px dashed var(--carte-trait);
 }
 
+.carte__legende-trajet--commerce {
+    border-top-style: solid;
+    border-top-color: var(--md-sys-color-tertiary);
+}
+
 .carte--voyage .carte__legende {
     display: none;
 }
@@ -117,6 +122,19 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
     stroke-dasharray: 6 6;
     opacity: 0.8;
     vector-effect: non-scaling-stroke;
+}
+
+.carte__commerce {
+    stroke: var(--carte-trait);
+    stroke-width: 1;
+    opacity: 0.3;
+    vector-effect: non-scaling-stroke;
+}
+
+.carte__commerce--tenu {
+    stroke: var(--md-sys-color-tertiary);
+    stroke-width: 2;
+    opacity: 0.9;
 }
 
 .carte__vaisseau {

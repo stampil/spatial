@@ -37,7 +37,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
     <div class="panneau">
         <span class="chiffres-cles__titre">Revenu net</span>
         <span class="chiffres-cles__valeur<?= $revenu['net'] < 0 ? ' chiffres-cles__valeur--negatif' : ' chiffres-cles__valeur--positif' ?>"><?= sprintf('%+d', $revenu['net']) ?> cr/h</span>
-        <span class="md3-secondary">Fermes <?= sprintf('%+d', $revenu['fermes']) ?> · base <?= sprintf('%+d', $revenu['base']) ?> · maintenance −<?= $revenu['maintenance'] ?><?= $revenu['blocus'] > 0 ? ' · blocus −'.$revenu['blocus'] : '' ?><?= $revenu['vol'] > 0 ? ' · contrebande ennemie −'.$revenu['vol'] : '' ?><?= $revenu['contrebande'] > 0 ? ' · contrebande '.sprintf('%+d', $revenu['contrebande']) : '' ?><?= $revenu['bonus'] > 0 ? ' · bonus '.sprintf('%+d', $revenu['bonus']) : '' ?></span>
+        <span class="md3-secondary">Fermes <?= sprintf('%+d', $revenu['fermes']) ?> · base <?= sprintf('%+d', $revenu['base']) ?> · maintenance −<?= $revenu['maintenance'] ?><?= $revenu['blocus'] > 0 ? ' · blocus −'.$revenu['blocus'] : '' ?><?= $revenu['vol'] > 0 ? ' · contrebande ennemie −'.$revenu['vol'] : '' ?><?= $revenu['contrebande'] > 0 ? ' · contrebande '.sprintf('%+d', $revenu['contrebande']) : '' ?><?= $revenu['routes'] > 0 ? ' · routes commerciales '.sprintf('%+d', $revenu['routes']) : '' ?><?= $revenu['bonus'] > 0 ? ' · bonus '.sprintf('%+d', $revenu['bonus']) : '' ?></span>
     </div>
     <div class="panneau">
         <span class="chiffres-cles__titre">Colonies</span>
@@ -49,6 +49,12 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
         <span class="chiffres-cles__valeur"><?= $force ?></span>
         <span class="md3-secondary"><?= $vaisseaux ?> <?= __('vaisseau', 'vaisseaux', $vaisseaux) ?> · <?= $troupes ?> <?= __('troupe', 'troupes', $troupes) ?></span>
     </div>
+    <?php if(!$Joueur->enTuto()){ ?>
+    <div class="panneau">
+        <span class="chiffres-cles__titre">Unités</span>
+        <span class="chiffres-cles__valeur"><?= Effectif::occupe($Joueur) ?>&nbsp;/&nbsp;<?= Effectif::maximum($Joueur) ?></span>
+    </div>
+    <?php } ?>
 </div>
 
 <div class="rangee">

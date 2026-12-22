@@ -44,6 +44,7 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
                 <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
                 <?php if($p->sousBlocus()){ echo Vue::pastille('Sous blocus', 'alerte'); } ?>
                 <?php if($p->zone !== null){ echo Vue::pastille(Bataille::ZONES[$p->zone]['nom']); } ?>
+                <?php if($p->site !== null){ echo Vue::pastille(Planete::SITES[$p->site]); } ?>
             </div>
             <p>Gouverneur : <?= $p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
             <?php if($p->gouverneur === $Joueur->id){ $raisonRenommage = $p->raisonNonRenommable($Joueur); ?>
@@ -98,6 +99,7 @@ if($proprietaire){
     <?php if(!$Joueur->enTuto()){ ?><a href="#station">Station</a><?php } ?>
     <a href="#batiments">Bâtiments</a>
     <?php if($p->nombre(Batiment::ACADEMIE) > 0){ ?><a href="#academie">Académie</a><?php } ?>
+    <?php if($p->nombre(Batiment::CENTRE_RECHERCHE) > 0){ ?><a href="#recherche">Recherche</a><?php } ?>
     <?php if($usineProduction !== null){ ?><a href="#usine-<?= $usineProduction ?>">Production</a><?php } ?>
 </nav>
 <?php

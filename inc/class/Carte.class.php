@@ -23,6 +23,7 @@ class Carte {
             'maintenant' => time(),
             'base' => self::systemeDeBase($joueur),
             'systemes' => array(),
+            'routes' => self::routes($joueur, $systemes),
             'stocks' => self::stocks($joueur, $systemes, $systemes),
             'flottes' => self::flottes($joueur, $systemes, $systemes),
             'enRoute' => $enRoute,
@@ -36,6 +37,18 @@ class Carte {
             array_push($donnees['systemes'], self::systeme($joueur, $systeme, $camps, $analysees, $heros));
         }
         return $donnees;
+    }
+
+    private static function routes(Joueur $joueur, array $systemes): array {
+        $routes = array();
+        foreach(Route::toutes() as $route){
+            $de = (int) $route->id_systeme_a;
+            $vers = (int) $route->id_systeme_b;
+            if(isset($systemes[$de], $systemes[$vers])){
+                $routes[] = array('de' => $de, 'vers' => $vers, 'tenue' => Route::estTenue($joueur, $de, $vers));
+            }
+        }
+        return $routes;
     }
 
     public static function ordreDeLaRequete(Joueur $joueur, array $requete): ?array {
@@ -118,18 +131,17 @@ class Carte {
     }
 
     private static function secondes(Joueur $joueur, Planete $depart, array $types, array $destinations): array {
-        $reduction = $depart->reductionTrajet($joueur);
         $secondes = array();
         foreach($destinations as $destination){
             if($destination->id !== $depart->id_systeme){
-                $secondes[$destination->id] = self::dureeMaximale($types, $depart->systeme->distanceA($destination) * Vaisseau::TRAJET_SECONDES_PAR_UNITE, $reduction, Tuto::trajetDeDemo($joueur, $destination->id));
+                $secondes[$destination->id] = self::dureeMaximale($types, $depart->systeme->distanceA($destination) * Vaisseau::TRAJET_SECONDES_PAR_UNITE, $depart->reductionTrajet($joueur, $destination->id), Tuto::trajetDeDemo($joueur, $destination->id));
             }
         }
         return $secondes;
     }
 
     private static function secondesLocales(Joueur $joueur, Planete $depart, array $types): array {
-        $reduction = $depart->reductionTrajet($joueur);
+        $reduction = $depart->reductionTrajet($joueur, $depart->id_systeme);
         $secondes = array();
         foreach($depart->systeme->planetes as $destination){
             if($destination->id !== $depart->id){
@@ -228,18 +240,24 @@ class Carte {
     private static function autresTrajets(Joueur $joueur, array $destinations): array {
         $trajets = array();
         $scanner = Station::aUnScanner($joueur);
+        $ecoutes = Analyse::systemesEcoutes($joueur);
         $query = "SELECT v.id_planete, v.id_destination, v.depart, v.arrivee, j.nom, j.id_camp, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur
             WHERE v.id_joueur<>? AND v.arrivee>? AND v.exploration=0 AND v.id_hote IS NULL
             GROUP BY v.id_joueur, j.nom, j.id_camp, v.id_planete, v.id_destination, v.depart, v.arrivee";
         foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now()) as $ligne){
-            $identifiee = $scanner || Camp::sontAllies((int) $ligne->id_camp, $joueur->id_camp);
+            $identifiee = $scanner || Camp::sontAllies((int) $ligne->id_camp, $joueur->id_camp) || self::estEcoute($ecoutes, (int) $ligne->id_planete, (int) $ligne->id_destination);
             array_push($trajets, self::trajet($destinations, $identifiee ? $ligne->nombre.' '.__('vaisseau','vaisseaux',(int) $ligne->nombre).' de '.$ligne->nom : self::FLOTTE_INCONNUE, $ligne));
         }
         foreach(Ia::enRoute() as $trajetIa){
             $ligne = (object) array('id_planete' => $trajetIa->id_depart, 'id_destination' => $trajetIa->id_destination, 'depart' => $trajetIa->depart, 'arrivee' => $trajetIa->arrivee);
-            array_push($trajets, self::trajet($destinations, $scanner ? $trajetIa->chasseurs.' '.__('vaisseau','vaisseaux',(int) $trajetIa->chasseurs).' de '.(new Camp((int) $trajetIa->id_camp))->nom : self::FLOTTE_INCONNUE, $ligne, false, $scanner && $trajetIa->heros !== null));
+            $identifiee = $scanner || self::estEcoute($ecoutes, (int) $trajetIa->id_depart, (int) $trajetIa->id_destination);
+            array_push($trajets, self::trajet($destinations, $identifiee ? $trajetIa->chasseurs.' '.__('vaisseau','vaisseaux',(int) $trajetIa->chasseurs).' de '.(new Camp((int) $trajetIa->id_camp))->nom : self::FLOTTE_INCONNUE, $ligne, false, $identifiee && $trajetIa->heros !== null));
         }
         return $trajets;
+    }
+
+    private static function estEcoute(array $ecoutes, int $idDepart, int $idDestination): bool {
+        return in_array((new Planete($idDepart))->id_systeme, $ecoutes, true) || in_array((new Planete($idDestination))->id_systeme, $ecoutes, true);
     }
 
     private static function trajet(array $destinations, string $libelle, object $ligne, bool $expedition = false, bool $heros = false): array {
