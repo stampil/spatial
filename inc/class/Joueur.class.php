@@ -26,6 +26,9 @@ class Joueur {
     public string $ordre_posture;
     public string $ordre_cible;
     public int $ordre_retraite;
+    public string $ordre_sol_posture;
+    public string $ordre_sol_cible;
+    public int $ordre_sol_repli;
     public ?int $tuto_agent;
 
     public string $IPs;
@@ -155,6 +158,9 @@ class Joueur {
         $this->ordre_posture = $ret[0]->ordre_posture;
         $this->ordre_cible = $ret[0]->ordre_cible;
         $this->ordre_retraite = (int) $ret[0]->ordre_retraite;
+        $this->ordre_sol_posture = $ret[0]->ordre_sol_posture;
+        $this->ordre_sol_cible = $ret[0]->ordre_sol_cible;
+        $this->ordre_sol_repli = (int) $ret[0]->ordre_sol_repli;
         $this->tuto_agent = $ret[0]->tuto_agent === null ? null : (int) $ret[0]->tuto_agent;
         $this->creato = $ret[0]->creato;
         $this->lastco = $ret[0]->lastco;

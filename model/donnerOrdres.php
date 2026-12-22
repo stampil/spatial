@@ -2,8 +2,14 @@
 if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
     exit('Jeton invalide');
 }
-$erreur = Ordres::donner($Joueur, giveInputString($_POST, 'posture'), giveInputString($_POST, 'cible'), (int) giveInputString($_POST, 'retraite'));
-Tools::addMessage($erreur ?? 'Ordres transmis à vos flottes.');
+$ordres = array();
+foreach(Ordres::champs() as $champs){
+    foreach(array_keys($champs) as $cle){
+        $ordres[$cle] = giveInputString($_POST, $cle);
+    }
+}
+$erreur = Ordres::donner($Joueur, $ordres);
+Tools::addMessage($erreur ?? 'Ordres transmis à vos flottes et à vos troupes.');
 ?>
 
 <script>

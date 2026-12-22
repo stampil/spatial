@@ -614,7 +614,7 @@ class Combat {
         }
         $pertes = ' : vous perdez '.$perdues.' '.__('troupe','troupes',$perdues).', la défense '.$abattues.'.';
         if($assaut['enlise']){
-            return 'Assaut enlisé sur '.$planete->nom.', vos survivants regagnent la barge'.$pertes;
+            return ($assaut['repli'] ? 'Repli ordonné' : 'Assaut enlisé').' sur '.$planete->nom.', vos survivants regagnent la barge'.$pertes;
         }
         return 'Débarquement repoussé sur '.$planete->nom.$pertes.self::sortDesMeneurs($bataillons, false);
     }
@@ -673,6 +673,7 @@ class Combat {
     public static function equiperBataillon(array $bataillon, Joueur $joueur): array {
         $bataillon['ameliorations'][Assaut::INFANTERIE] = Amelioration::pourcent($joueur, Amelioration::INFANTERIE) + MarcheNoir::pourcent($joueur, MarcheNoir::STIMULANTS);
         $bataillon['ameliorations'][Assaut::VEHICULES] = Amelioration::pourcent($joueur, Amelioration::VEHICULES);
+        $bataillon['ordres'] = Ordres::auSolDe($joueur);
         return $bataillon;
     }
 

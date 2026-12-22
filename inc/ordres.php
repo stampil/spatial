@@ -1,28 +1,22 @@
+<?php $ordresDonnes = array_merge(Ordres::du($Joueur), Ordres::auSolDe($Joueur)); ?>
 <section class="panneau" id="ordres">
     <h2 class="panneau__titre"><?= Icone::html('attaque') ?>Ordres de bataille<?= Vue::boutonRepli('ordres') ?></h2>
     <form class="ordres" method="POST" action="?p=donnerOrdres">
         <?= csrfField() ?>
-        <label class="ordres__champ"><span class="md3-secondary">Énergie</span>
-            <select class="md3-text" name="posture">
-                <?php foreach(Ordres::POSTURES as $posture => $infosPosture){ ?>
-                <option value="<?= $posture ?>"<?= $posture === $Joueur->ordre_posture ? ' selected' : '' ?>><?= $infosPosture['nom'] ?> · <?= $infosPosture['effet'] ?></option>
-                <?php } ?>
-            </select>
-        </label>
-        <label class="ordres__champ"><span class="md3-secondary">Cible</span>
-            <select class="md3-text" name="cible">
-                <?php foreach(Ordres::CIBLES as $cible => $libelleCible){ ?>
-                <option value="<?= $cible ?>"<?= $cible === $Joueur->ordre_cible ? ' selected' : '' ?>><?= $libelleCible ?></option>
-                <?php } ?>
-            </select>
-        </label>
-        <label class="ordres__champ"><span class="md3-secondary">Retraite</span>
-            <select class="md3-text" name="retraite">
-                <?php foreach(Ordres::RETRAITES as $seuil => $libelleRetraite){ ?>
-                <option value="<?= $seuil ?>"<?= $seuil === $Joueur->ordre_retraite ? ' selected' : '' ?>><?= $libelleRetraite ?></option>
-                <?php } ?>
-            </select>
-        </label>
+        <?php foreach(Ordres::champs() as $theatre => $champs){ ?>
+        <fieldset class="ordres__theatre">
+            <legend class="md3-secondary"><?= $theatre ?></legend>
+            <?php foreach($champs as $cle => $champ){ ?>
+            <label class="ordres__champ"><span class="md3-secondary"><?= $champ['nom'] ?></span>
+                <select class="md3-text" name="<?= $cle ?>">
+                    <?php foreach($champ['choix'] as $valeur => $libelle){ ?>
+                    <option value="<?= $valeur ?>"<?= $valeur === $ordresDonnes[$cle] ? ' selected' : '' ?>><?= $libelle ?></option>
+                    <?php } ?>
+                </select>
+            </label>
+            <?php } ?>
+        </fieldset>
+        <?php } ?>
         <?= Vue::boutonIcone('valider', 'Donner ces ordres') ?>
     </form>
 </section>

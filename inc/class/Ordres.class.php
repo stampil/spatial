@@ -21,7 +21,23 @@ class Ordres {
         Bataille::MOTEURS => 'Moteurs : il ne peut plus fuir',
     );
     const RETRAITE_PAR_DEFAUT = 55;
-    const RETRAITES = array(25 => 'À 25 % de pertes', self::RETRAITE_PAR_DEFAUT => 'À 55 % de pertes', 75 => 'À 75 % de pertes', 100 => 'Jamais');
+    const JAMAIS = 100;
+    const RETRAITES = array(25 => 'À 25 % de pertes', self::RETRAITE_PAR_DEFAUT => 'À 55 % de pertes', 75 => 'À 75 % de pertes', self::JAMAIS => 'Jamais');
+    const CHARGE = 'charge';
+    const COUVERT = 'couvert';
+    // What each ground posture adds to the damage dealt and to the damage taken, in percent.
+    const POSTURES_AU_SOL = array(
+        self::EQUILIBREE => array('nom' => 'Équilibrée', 'effet' => 'Aucun changement', 'degats' => 0, 'subis' => 0),
+        self::CHARGE => array('nom' => 'Charge', 'effet' => 'Dégâts +20 %, coups reçus +20 %', 'degats' => 20, 'subis' => 20),
+        self::COUVERT => array('nom' => 'À couvert', 'effet' => 'Coups reçus −20 %, dégâts −20 %', 'degats' => -20, 'subis' => -20),
+    );
+    const CHACUN_SA_CIBLE = 'chacun';
+    const CIBLES_AU_SOL = array(
+        self::CHACUN_SA_CIBLE => 'Chaque arme vise ce qu\'elle abat le mieux',
+        Assaut::INFANTERIE => 'L\'infanterie d\'abord',
+        Assaut::VEHICULES => 'Les véhicules d\'abord',
+        Assaut::STRUCTURES => 'Les structures d\'abord',
+    );
 
     public static function parDefaut(): array {
         return array('posture' => self::EQUILIBREE, 'cible' => Bataille::ARMES, 'retraite' => self::RETRAITE_PAR_DEFAUT);
@@ -31,11 +47,48 @@ class Ordres {
         return array('posture' => $joueur->ordre_posture, 'cible' => $joueur->ordre_cible, 'retraite' => $joueur->ordre_retraite);
     }
 
-    public static function donner(Joueur $joueur, string $posture, string $cible, int $retraite): ?string {
-        if(!isset(self::POSTURES[$posture]) || !isset(self::CIBLES[$cible]) || !isset(self::RETRAITES[$retraite])){
-            return 'Ordre inconnu.';
+    public static function parDefautAuSol(): array {
+        return array('sol_posture' => self::EQUILIBREE, 'sol_cible' => self::CHACUN_SA_CIBLE, 'sol_repli' => self::JAMAIS);
+    }
+
+    public static function auSolDe(Joueur $joueur): array {
+        return array('sol_posture' => $joueur->ordre_sol_posture, 'sol_cible' => $joueur->ordre_sol_cible, 'sol_repli' => $joueur->ordre_sol_repli);
+    }
+
+    // Every order of the form, by theatre, with the choices it accepts.
+    public static function champs(): array {
+        return array(
+            'Espace' => array(
+                'posture' => array('nom' => 'Énergie', 'choix' => self::libelles(self::POSTURES)),
+                'cible' => array('nom' => 'Cible', 'choix' => self::CIBLES),
+                'retraite' => array('nom' => 'Retraite', 'choix' => self::RETRAITES),
+            ),
+            'Sol' => array(
+                'sol_posture' => array('nom' => 'Posture', 'choix' => self::libelles(self::POSTURES_AU_SOL)),
+                'sol_cible' => array('nom' => 'Cible', 'choix' => self::CIBLES_AU_SOL),
+                'sol_repli' => array('nom' => 'Repli vers les barges', 'choix' => self::RETRAITES),
+            ),
+        );
+    }
+
+    private static function libelles(array $postures): array {
+        $libelles = array();
+        foreach($postures as $cle => $infos){
+            $libelles[$cle] = $infos['nom'].' · '.$infos['effet'];
         }
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET ordre_posture=?, ordre_cible=?, ordre_retraite=? WHERE id=?",$posture,$cible,$retraite,$joueur->id);
+        return $libelles;
+    }
+
+    public static function donner(Joueur $joueur, array $ordres): ?string {
+        foreach(self::champs() as $champs){
+            foreach($champs as $cle => $champ){
+                if(!isset($champ['choix'][$ordres[$cle]])){
+                    return 'Ordre inconnu.';
+                }
+            }
+        }
+        $query = "UPDATE " . MyPDO::DB_FLAG . "joueur SET ordre_posture=?, ordre_cible=?, ordre_retraite=?, ordre_sol_posture=?, ordre_sol_cible=?, ordre_sol_repli=? WHERE id=?";
+        MyPDO::getInstance()->query($query,$ordres['posture'],$ordres['cible'],$ordres['retraite'],$ordres['sol_posture'],$ordres['sol_cible'],$ordres['sol_repli'],$joueur->id);
         Mission::reussir($joueur, Mission::ORDRES);
         return null;
     }

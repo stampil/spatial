@@ -115,7 +115,7 @@ class Assaut {
 
     // One side of a landing: its units and those who lead them, who share the fate of the assault.
     public static function bataillon(string $nom, ?int $idCamp, array $unites, array $heros, int $vie, array $meneurs): array {
-        return array('nom' => $nom, 'id_camp' => $idCamp, 'unites' => $unites, 'heros' => $heros, 'bonus' => Heros::bonusDeTroupes($heros) + $vie, 'ameliorations' => array(self::INFANTERIE => 0, self::VEHICULES => 0, self::STRUCTURES => 0), 'meneurs' => $meneurs);
+        return array('nom' => $nom, 'id_camp' => $idCamp, 'unites' => $unites, 'heros' => $heros, 'bonus' => Heros::bonusDeTroupes($heros) + $vie, 'ameliorations' => array(self::INFANTERIE => 0, self::VEHICULES => 0, self::STRUCTURES => 0), 'meneurs' => $meneurs, 'ordres' => Ordres::parDefautAuSol());
     }
 
     const SANS_BASE = array('energie' => false, 'bouclier' => false, 'soin' => false, 'atelier' => false, 'capteur' => false, 'antiaeriens' => 0);
@@ -153,17 +153,22 @@ class Assaut {
         $this->engager(Combat::DEFENSEUR);
         $initial = array(Combat::ATTAQUANT => $this->etat(Combat::ATTAQUANT), Combat::DEFENSEUR => $this->etat(Combat::DEFENSEUR));
         $this->jouerLesPouvoirs();
-        for($tour = 1; $tour <= self::TOURS_MAXIMUM && !$this->estFini(); $tour++){
+        $repli = false;
+        for($tour = 1; $tour <= self::TOURS_MAXIMUM && !$repli && !$this->estFini(); $tour++){
             $this->saboter();
             $this->bombarder($tour);
             $this->soigner();
             $this->tirer($tour);
+            $repli = !$conqueteAssuree && !$this->estFini() && $this->doitSeReplier();
             foreach(Combat::ADVERSAIRE as $camp => $adversaire){
                 $this->engager($camp);
             }
         }
         if($conqueteAssuree){
             $this->assurerLaConquete();
+        }
+        if($repli){
+            $this->noterEtape('Repli vers les barges');
         }
         if(count($this->etapes) === 0){
             $this->noterEtape(Combat::PHASE_ASSAUT);
@@ -176,16 +181,18 @@ class Assaut {
         return array(
             'conquete' => $conquete,
             'enlise' => !$conquete && count($survivants[Combat::ATTAQUANT]) > 0,
+            'repli' => $repli,
             'survivants' => $survivants,
             'pertes' => $this->pertes,
             'etapes' => $this->etapes,
-            'combat' => $this->vue($initial, $conquete),
+            'combat' => $this->vue($initial, $conquete, $repli),
         );
     }
 
-    private function vue(array $initial, bool $conquete): array {
+    private function vue(array $initial, bool $conquete, bool $repli): array {
+        $echec = $repli ? Combat::ISSUE_RETRAITE : Combat::ISSUE_DEFAITE;
         $vue = array('gauche' => Combat::ATTAQUANT, 'camps' => array(), 'initial' => $initial, 'issue' => array(
-            Combat::ATTAQUANT => $conquete ? Combat::ISSUE_VICTOIRE : Combat::ISSUE_DEFAITE,
+            Combat::ATTAQUANT => $conquete ? Combat::ISSUE_VICTOIRE : $echec,
             Combat::DEFENSEUR => $conquete ? Combat::ISSUE_DEFAITE : Combat::ISSUE_VICTOIRE,
         ));
         foreach($this->bataillons as $camp => $bataillon){
@@ -196,6 +203,17 @@ class Assaut {
             $vue['camps'][$camp] = array('nom' => $bataillon['nom'], 'visuels' => $visuels, 'heros' => $bataillon['heros']);
         }
         return $vue;
+    }
+
+    // Only the attacker has barges to go back to.
+    private function doitSeReplier(): bool {
+        $seuil = $this->bataillons[Combat::ATTAQUANT]['ordres']['sol_repli'];
+        $engagees = count($this->bataillons[Combat::ATTAQUANT]['unites']);
+        return $seuil !== Ordres::JAMAIS && array_sum($this->pertes[Combat::ATTAQUANT]) * self::PERCENT >= $engagees * $seuil;
+    }
+
+    private function posture(string $camp): array {
+        return Ordres::POSTURES_AU_SOL[$this->bataillons[$camp]['ordres']['sol_posture']];
     }
 
     private function estFini(): bool {
@@ -312,7 +330,7 @@ class Assaut {
         if($etoiles > 0){
             $forces[Vaisseau::TROUPE] = ($forces[Vaisseau::TROUPE] ?? 0) + $etoiles * Heros::FORCE_AU_SOL_PAR_ETOILE;
         }
-        $pourcent = self::PERCENT + $this->bataillons[$camp]['bonus'];
+        $pourcent = self::PERCENT + $this->bataillons[$camp]['bonus'] + $this->posture($camp)['degats'];
         if($tour === 1 && $camp === Combat::DEFENSEUR && $this->base['capteur']){
             $pourcent += self::CAPTEUR_POURCENT;
         }
@@ -337,8 +355,9 @@ class Assaut {
                 if($camp === Combat::ATTAQUANT && $this->bouclierLeve()){
                     $degats = intdiv($degats * (self::PERCENT - self::BOUCLIER_POURCENT), self::PERCENT);
                 }
+                $degats = intdiv($degats * (self::PERCENT + $this->posture($adversaire)['subis']), self::PERCENT);
                 $infliges[$camp] += $degats;
-                $this->toucher($adversaire, self::efficacites($type), $degats);
+                $this->toucher($adversaire, self::efficacites($type, $this->bataillons[$camp]['ordres']['sol_cible']), $degats);
             }
         }
         if($infliges[Combat::ATTAQUANT] > $infliges[Combat::DEFENSEUR] && $this->points < self::POINTS_DE_RENFORT){
@@ -350,8 +369,8 @@ class Assaut {
         $this->noterEtape(Combat::PHASE_ASSAUT.' : tour '.$tour);
     }
 
-    // The families a type can hurt, the one it hurts most first.
-    private static function efficacites(string $type): array {
+    // The families a type can hurt: the one it was told to aim at, then the one it hurts most.
+    private static function efficacites(string $type, string $cible): array {
         $efficacites = array();
         foreach(array(self::INFANTERIE, self::VEHICULES, self::STRUCTURES) as $famille){
             if(self::UNITES[$type][$famille] > 0){
@@ -359,7 +378,14 @@ class Assaut {
             }
         }
         arsort($efficacites);
-        return $efficacites;
+        if(!isset($efficacites[$cible])){
+            return $efficacites;
+        }
+        $ordonnees = array($cible => $efficacites[$cible]);
+        foreach($efficacites as $famille => $efficacite){
+            $ordonnees[$famille] = $efficacite;
+        }
+        return $ordonnees;
     }
 
     private function toucher(string $camp, array $efficacites, int $degats): void {
