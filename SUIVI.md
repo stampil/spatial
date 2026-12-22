@@ -18,7 +18,9 @@ pour les objets et les portraits, plein cadre pour les scènes. Que des hommes (
 « les vehicule leger et lourd sont trop comptemporain, pas sc fi ultra futur » (22/12) : véhicules des trois camps refaits en engins à
 antigravité, armes à énergie, sans roues ni chenilles.
 
-67 images dans tools/prompts-a-generer.md, les Pirates d'abord (« top prio », 22/12) : l'antiaérien pirate, 11 héros et officiers, 19
+« k ( reprend prio prompt generation img ) » (22/12) : les images passent avant le nettoyage du code, qui reprend entre deux.
+
+66 images dans tools/prompts-a-generer.md, tous les vaisseaux et engins pirates sont faits, l'Empire suit : 11 héros et officiers, 19
 vaisseaux et troupes de l'Empire et de la Rébellion, 19 bâtiments, 11 bonus, 5 événements, la planète détruite. Je récupère les images
 dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou le portrait commun.
 

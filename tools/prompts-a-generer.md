@@ -1,4 +1,4 @@
-# 67 images à générer
+# 66 images à générer
 
 Un bloc = une image : colle-le seul dans Gemini. Objets et portraits sortent en PNG transparent, scènes et texture en plein cadre.
 
@@ -8,18 +8,6 @@ Images rangées dans un même dossier, sous le nom donné :
 
 ```bash
 python3 /home/sgd/PERSONNEL/spatial/tools/detourer-magenta.py <dossier des images>
-```
-
-## Pirates : sol
-
-### 14. `vaisseau-pirates-antiaerien` : Antiaérien
-
-```
-A compact hover anti-aircraft machine: a small armored base with a rotating ring on top carrying four short pulse-energy emitters aimed at the sky, a flat hexagonal sensor panel tracking targets, glowing energy cells around the ring. The four emitters do not match. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
-Pirate look: kitbashed from wrecked starship parts, mismatched high-tech hull plates of different colors fused together, exposed glowing power conduits, scorch marks and soot, crude hand-painted stripes, asymmetrical but plausible.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
 
 ## Empire : personnages
