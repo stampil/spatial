@@ -839,6 +839,7 @@ class Planete {
         }
         $this->chasserLeCorrupteur($joueur);
         $this->abandonnerLesChantiers();
+        Victoire::siCampChasse($this->id_camp, $joueur->id_camp);
         return true;
     }
 
@@ -940,6 +941,7 @@ class Planete {
         $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=?, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0, troupes=?, flotte_ia=?, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, " . Batiment::sqlRases() . " WHERE id=?";
         $this->bdd->query($query,$idCamp,$troupes,$chasseurs,Tools::now(),$this->id);
         $this->oublierLeGouverneur();
+        Victoire::siCampChasse($this->id_camp, $idCamp);
     }
 
     private function abandonnerLesChantiers(): void {

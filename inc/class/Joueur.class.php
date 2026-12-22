@@ -34,7 +34,7 @@ class Joueur {
     const JETON_OCTETS = 32;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
     const PROTECTION_APRES_TUTO_SECONDES = 24 * 3600;
-    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente', 'amelioration');
+    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente', 'amelioration', 'mission_reussie');
     const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
 
     private static int $credits_depart = 500;
@@ -277,6 +277,7 @@ class Joueur {
         foreach(Perso::liste($this) as $ligne){
             (new Perso($ligne->id))->resolve($this);
         }
+        Mission::avancer($this);
     }
 
     public static function observer(Joueur $joueur): void {

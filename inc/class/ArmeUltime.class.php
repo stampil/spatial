@@ -163,6 +163,7 @@ class ArmeUltime {
         $texte = 'L\'escadrille de '.$meneur.' a détruit l\'arme ultime au-dessus de '.$planete->nom.'.';
         self::perdre($cible, $planete, $texte);
         Tools::addInfo('Arme ultime détruite', $texte.' '.$pertes, self::ILLUSTRATION_DETRUITE, $joueur->id_camp);
+        Victoire::remporter(Victoire::ARME_DETRUITE, Camp::REBELLION, Camp::EMPIRE, $planete->nom);
         return null;
     }
 
@@ -234,6 +235,10 @@ class ArmeUltime {
         Perso::perirSur($cible);
         Vaisseau::perirAuSol($cible);
         $cible->detruire();
+        if($cible->id_camp !== null){
+            Victoire::remporter(Victoire::ARME_TIREE, Camp::EMPIRE, $cible->id_camp, $cible->nom);
+            Victoire::siCampChasse($cible->id_camp, Camp::EMPIRE);
+        }
     }
 
     // The machine arms one weapon at a time, against the player who holds the most planets, then leaves a truce.

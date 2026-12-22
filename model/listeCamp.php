@@ -28,6 +28,16 @@ $parts[] = array('nom' => Camp::SANS_CAMP_NOM, 'couleur' => Camp::SANS_CAMP_COUL
     </p>
 </section>
 <?php } ?>
+<?php $palmares = Victoire::palmares(); if(count($palmares) > 0){ ?>
+<section class="panneau">
+    <h2 class="panneau__titre"><?= Icone::html('mission') ?>Palmarès<?= Vue::boutonRepli('palmares') ?></h2>
+    <ul class="journal">
+        <?php foreach($palmares as $victoire){ ?>
+        <li><span class="journal__date"><?= htmlspecialchars($victoire->creato) ?></span><span><?= Camp::libelle((int) $victoire->id_camp) ?> · <?= htmlspecialchars(Victoire::resume($victoire)) ?></span></li>
+        <?php } ?>
+    </ul>
+</section>
+<?php } ?>
 <div class="fiches fiches--remplies">
 <?php
 $campDuJoueur = array();
@@ -52,11 +62,13 @@ foreach(Camp::liste() as $ligne){
         <div>
             <h2 class="fiche__nom"><?= htmlspecialchars($camp->nom) ?></h2>
             <?= Vue::pastille($camp->jouable ? 'Jouable' : 'Piloté par l\'IA', $camp->jouable ? 'ok' : '') ?>
+            <?php $victoires = Victoire::nombre($camp->id); if($victoires > 0){ echo Vue::pastille($victoires.' '.__('victoire', 'victoires', $victoires), 'ok'); } ?>
         </div>
         <?= Vue::boutonRepli('camp-'.$camp->id) ?>
     </div>
     <p class="md3-secondary"><?= htmlspecialchars($camp->histoire) ?></p>
     <p><strong>Avantage :</strong> <?= htmlspecialchars($camp->avantage()) ?></p>
+    <p><strong>Objectifs :</strong> <?= htmlspecialchars(implode(' · ', array_column(Victoire::objectifsDe($camp->id), 'nom'))) ?></p>
     <?= Vue::jauge('Planètes', $comptes[$camp->id], $total, 'planetes') ?>
     <?php if($camp->jouable){ $classes = $classementParCamp[$camp->id] ?? array(); ?>
     <p><strong><?= count($classes) ?> <?= __('joueur', 'joueurs', count($classes)) ?></strong></p>

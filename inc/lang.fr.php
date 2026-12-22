@@ -16,6 +16,8 @@ return array(
     'vaisseau' => 'vaisseau',
     'vaisseaux' => 'vaisseaux',
     'troupe' => 'troupe',
+    'victoire' => 'victoire',
+    'victoires' => 'victoires',
     'troupes' => 'troupes',
     'chasseur' => 'chasseur',
     'chasseurs' => 'chasseurs',

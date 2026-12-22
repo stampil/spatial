@@ -426,6 +426,7 @@ class Perso {
             return;
         }
         Tools::addMessage($this->nom.' a assassiné '.$cible->nom.' de '.$cible->joueur->nom.'.');
+        Victoire::siDirigeantTombe($cible, $this->joueur->id_camp);
     }
 
     public static function tuer(int $id): bool {

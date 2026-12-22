@@ -540,6 +540,9 @@ class Combat {
             'pertes' => $assaut['pertes'],
             'bilan' => $message,
         );
+        if($assaut['conquete'] && $raid){
+            Mission::reussir($joueur, Mission::RAID);
+        }
         if($assaut['conquete']){
             $rapport['id_camp'] = $joueur->id_camp;
             $rapport['illustration_finale'] = Vue::fichierFond(Planete::ILLUSTRATION_CONQUISE);
@@ -698,10 +701,12 @@ class Combat {
     // The leaders of the losing side fall, those of a victorious landing set foot on the planet.
     public static function sortDesMeneurs(array $bataillons, bool $conquete): string {
         $perdants = $conquete ? self::DEFENSEUR : self::ATTAQUANT;
+        $vainqueurs = $conquete ? self::ATTAQUANT : self::DEFENSEUR;
         $tombes = array();
         foreach($bataillons[$perdants]['meneurs'] as $id => $nom){
             if(Perso::tuer($id)){
                 $tombes[] = $nom;
+                Victoire::siDirigeantTombe(new Perso($id), $bataillons[$vainqueurs]['id_camp']);
             }
         }
         if($conquete){

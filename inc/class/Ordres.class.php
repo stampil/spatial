@@ -36,6 +36,7 @@ class Ordres {
             return 'Ordre inconnu.';
         }
         MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "joueur SET ordre_posture=?, ordre_cible=?, ordre_retraite=? WHERE id=?",$posture,$cible,$retraite,$joueur->id);
+        Mission::reussir($joueur, Mission::ORDRES);
         return null;
     }
 

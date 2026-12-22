@@ -56,6 +56,7 @@ if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
     </div>
     <?php } ?>
 </div>
+<?php require 'inc/mission.php'; ?>
 
 <div class="rangee">
     <section class="panneau rangee__large">

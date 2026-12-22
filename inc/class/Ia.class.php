@@ -198,6 +198,9 @@ class Ia {
         if($bataille['vainqueur'] !== Combat::ATTAQUANT || $restants === 0){
             $defenseur->crediter($bataille['epaves']);
             Tools::addInfoPour($defenseur->id, 'Attaque repoussée', $bataille['bilan'], Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $defenseur->id_camp);
+            if($restants === 0){
+                Victoire::siDirigeantIaTombe($heros, $camp->id, $defenseur->id_camp);
+            }
             return;
         }
         list($bouclier, $canon) = Combat::infliger(Combat::forceTotale($bataille['survivants'][Combat::ATTAQUANT]), $cible->bouclier, $cible->canon);
