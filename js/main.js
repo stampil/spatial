@@ -14,6 +14,7 @@ $(function () {
     const SELECTEUR_PAGE = 'main.md3-page';
     const SELECTEURS_REMPLACES = [SELECTEUR_PAGE, '.hud'];
     const SELECTEUR_RAPPORT = '.md3-dialog';
+    const SELECTEUR_RAPPORT_OUVERT = '.md3-dialog:not([hidden])';
     const SELECTEUR_PANNEAU = '.panneau';
     const SELECTEUR_PISTE = '.curseur__piste';
     const SELECTEUR_NOMBRE = '.curseur__valeur';
@@ -134,6 +135,11 @@ $(function () {
         return actif !== null && actif.matches('main.md3-page input, main.md3-page select, main.md3-page textarea');
     }
 
+    // A refresh replaces the page: it would wipe a battle report being played, or what the player is typing.
+    function joueurOccupe() {
+        return saisieEnCours() || document.querySelector(SELECTEUR_RAPPORT_OUVERT) !== null;
+    }
+
     // Gives null when the page is up to date, or the cause of the failure.
     async function chargerLaPage() {
         try {
@@ -160,7 +166,7 @@ $(function () {
             setTimeout(rafraichir, attente);
             return Promise.resolve(null);
         }
-        if (!apresAction && saisieEnCours()) {
+        if (!apresAction && joueurOccupe()) {
             setTimeout(rafraichir, DELAI_RAFRAICHISSEMENT_MIN);
             return Promise.resolve(null);
         }
