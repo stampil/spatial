@@ -15,6 +15,10 @@ antigravité, armes à énergie, sans roues ni chenilles.
 vaisseaux et troupes de l'Empire et de la Rébellion, 19 bâtiments, 11 bonus, 5 événements, la planète détruite. Je récupère les images
 dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou le portrait commun.
 
+## Choix retenus
+
+« Oui, on garde » (22/12) : les combats se jouent seuls, d'après les ordres donnés avant. Pas de batailles pilotées en direct.
+
 ## Questions en suspens
 
 Aucune.
