@@ -22,3 +22,4 @@ if(!is_array($ret) || count($ret) !== 1){
 $termine = true;
 ob_end_clean();
 echo json_encode(array('ok' => true));
+
