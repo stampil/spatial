@@ -10,9 +10,9 @@ class Camp {
     const BONUS_INSCRIPTION = 250;
     const PERCENT = 100;
     const AVANTAGES = array(
-        self::PIRATES => 'Détourne les ressources des planètes sans les conquérir.',
-        self::EMPIRE => 'Unités à -%d %%, toujours visible sur la carte.',
-        self::REBELLION => 'Invisible sur la carte tant qu\'on ne l\'a pas découverte.',
+        self::PIRATES => 'Détourne les ressources des planètes sans les conquérir. '.Bataille::PERCEE_POURCENT.ESPACE_INSECABLE.'% de ses dégâts dans l\'espace percent les boucliers.',
+        self::EMPIRE => 'Unités à -'.self::EMPIRE_REMISE_POURCENT.ESPACE_INSECABLE.'%, toujours visible sur la carte. Chaque vaisseau capital lance '.Bataille::CHASSEURS_PAR_CAPITAL.' chasseurs par tour de combat.',
+        self::REBELLION => 'Invisible sur la carte tant qu\'on ne l\'a pas découverte. Ses chasseurs et torpilleurs ont un bouclier.',
     );
     const VISUELS = array(self::PIRATES => 'pirates', self::EMPIRE => 'empire', self::REBELLION => 'rebellion');
     const SANS_CAMP_NOM = 'Neutre';
@@ -109,7 +109,7 @@ class Camp {
     }
 
     public function avantage(): string {
-        return sprintf(self::AVANTAGES[$this->id], self::EMPIRE_REMISE_POURCENT);
+        return self::AVANTAGES[$this->id];
     }
 
     public function adversaires(): array {
