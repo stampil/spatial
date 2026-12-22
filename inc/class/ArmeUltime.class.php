@@ -76,7 +76,7 @@ class ArmeUltime {
         if(!self::estPosteeParJoueur($joueur->id, $planete)){
             return 'Aucune arme ultime en orbite.';
         }
-        if($planete->estAmieDe($joueur)){
+        if($planete->id_camp === $joueur->id_camp){
             return Combat::PLANETE_ALLIEE;
         }
         if(array_sum(Combat::defenseurs($planete)) > 0){
@@ -208,14 +208,14 @@ class ArmeUltime {
 
     // A shot stops when its weapon leaves, when the orbit is defended again, or when the target changes side.
     private static function tient(object $tir, Planete $cible): bool {
-        if(self::raisonIntouchable($cible) !== null){
+        if(self::raisonIntouchable($cible) !== null || $cible->id_camp === Camp::EMPIRE){
             return false;
         }
         if($tir->id_joueur === null){
             $depart = new Planete((int) $tir->id_depart);
-            return $depart->gouverneur === 0 && $depart->id_camp === Camp::EMPIRE && $cible->gouverneur !== 0 && $cible->id_camp !== Camp::EMPIRE;
+            return $depart->gouverneur === 0 && $depart->id_camp === Camp::EMPIRE && $cible->gouverneur !== 0;
         }
-        return self::estPosteeParJoueur((int) $tir->id_joueur, $cible) && !$cible->estAmieDe(new Joueur((int) $tir->id_joueur)) && array_sum(Combat::defenseurs($cible)) === 0;
+        return self::estPosteeParJoueur((int) $tir->id_joueur, $cible) && array_sum(Combat::defenseurs($cible)) === 0;
     }
 
     private static function annoncerLArret(object $tir, Planete $cible): void {

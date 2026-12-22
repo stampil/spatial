@@ -96,7 +96,11 @@ class Ia {
     private static function decider(Planete $source): void {
         self::corrompre($source);
         ArmeUltime::armerParLIa($source);
-        if($source->flotte_ia < self::CHASSEURS_MINIMUM_ENVOI || self::trajetEnCoursDepuis($source)){
+        if(self::trajetEnCoursDepuis($source)){
+            return;
+        }
+        if($source->flotte_ia < self::CHASSEURS_MINIMUM_ENVOI){
+            self::tenterUnRaid($source);
             return;
         }
         $cible = self::cibleDeReprise($source);
@@ -110,6 +114,18 @@ class Ia {
         }
         $chasseurs = max(self::CHASSEURS_MINIMUM_ENVOI, intdiv($source->flotte_ia * self::PART_ENVOYEE_POURCENT, self::PERCENT));
         self::envoyer($source, $cible, $chasseurs, $troupes);
+    }
+
+    // Rebels keep no fleet on their planets: a handful of troops slips in without one.
+    private static function tenterUnRaid(Planete $source): void {
+        $troupes = min(Combat::RAID_UNITES_MAXIMUM, intdiv($source->troupes * self::PART_ENVOYEE_POURCENT, self::PERCENT));
+        if($source->id_camp !== Camp::REBELLION || $troupes === 0){
+            return;
+        }
+        $cible = self::cibleDeReprise($source);
+        if($cible !== null && $cible->nb_bouclier_planetaire === 0){
+            self::envoyer($source, $cible, 0, $troupes);
+        }
     }
 
     private static function trajetEnCoursDepuis(Planete $source): bool {
@@ -186,6 +202,11 @@ class Ia {
                 return;
             }
             $troupes = 0;
+            if((int) $trajet->chasseurs === 0){
+                Tools::addInfoPour($defenseur->id, 'Raid repoussé', 'Un raid '.$camp->nom.' a été arrêté sur '.$cible->nom.'.', Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $defenseur->id_camp);
+                Victoire::siDirigeantIaTombe($heros, $camp->id, $defenseur->id_camp);
+                return;
+            }
         }
         $bataille = Bataille::livrer('Attaque '.$camp->nom.' sur '.$cible->nom, array(
             Combat::ATTAQUANT => Combat::armee(count($heros) === 0 ? $camp->nom : $camp->nom.' (avec '.$heros[0]['nom'].')', $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => (int) $trajet->chasseurs)), 0, $heros),

@@ -58,6 +58,15 @@ class Tools {
         }
     }
     
+    // The orders of a player who is not the one browsing go to his journal.
+    public static function addMessagePour(int $idJoueur, string $message): void{
+        if((int) ($_SESSION['Sid'] ?? 0) === $idJoueur){
+            self::addMessage($message);
+            return;
+        }
+        Journal::ajouter($idJoueur, $message);
+    }
+
     public static function takeMessages(): array{
         $messages = $_SESSION[MESSAGES_KEY] ?? array();
         unset($_SESSION[MESSAGES_KEY]);

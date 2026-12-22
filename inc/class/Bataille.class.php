@@ -547,7 +547,7 @@ class Bataille {
             return;
         }
         $vieRestante = self::vieTotale($this->flottes[$camp]) + self::vieTotale($this->reserves[$camp]);
-        if($vieRestante * self::PERCENT > $this->vieDepart[$camp] * (self::PERCENT - $this->camps[$camp]['ordres']['retraite'])){
+        if($vieRestante === 0 || $vieRestante * self::PERCENT > $this->vieDepart[$camp] * (self::PERCENT - $this->camps[$camp]['ordres']['retraite'])){
             return;
         }
         $this->retraite[$camp] = true;

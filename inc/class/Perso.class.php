@@ -545,6 +545,22 @@ class Perso {
         return null;
     }
 
+    // Before a player starts over, whoever was after his persos is called back, the hunters with their bounty.
+    public static function abandonnerLesTraques(Joueur $joueur): void {
+        $db = MyPDO::getInstance();
+        $query = "SELECT c.id, c.nom, c.id_joueur, c.action_diplomatie, c.mission_cible FROM " . MyPDO::DB_FLAG . "perso c JOIN " . MyPDO::DB_FLAG . "perso p ON p.id=c.mission_cible WHERE p.id_joueur=? AND c.action_diplomatie IN (?,?)";
+        foreach($db->query($query,$joueur->id,self::ACTION_ASSASSINAT,self::ACTION_CAPTURE) as $ligne){
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "perso SET action_diplomatie=NULL, fin_diplomatie=NULL, mission_cible=NULL WHERE id=? AND action_diplomatie IS NOT NULL",$ligne->id);
+            if($db->lastRowCount !== 1){
+                continue;
+            }
+            if((int) $ligne->action_diplomatie === self::ACTION_CAPTURE){
+                (new Joueur((int) $ligne->id_joueur))->crediter(self::primeDe(new Perso((int) $ligne->mission_cible)));
+            }
+            Tools::addMessagePour((int) $ligne->id_joueur, $ligne->nom.' : la cible a disparu, mission annulée.');
+        }
+    }
+
     public static function primeDe(Perso $cible): int {
         return self::ROLES[$cible->role === self::ROLE_JOUEUR ? self::ROLE_HEROS : $cible->role]['prix'];
     }

@@ -12,7 +12,7 @@ j'aurai pas du te le dire » (22/12) : Empire at War (et son extension Forces of
 - arme ultime : jamais sur la dernière planète d'un joueur, ni sur un joueur encore protégé ;
 - victoire : annoncée et gardée au palmarès, l'univers continue ;
 - même camp : alliés, on ne s'attaque plus, sauf chez les Pirates : « tu rend les pirates jouables et eux s'attaque qand meem si meme
-  camps, pas d'alliance de pirate » (22/12) .
+  camps, pas d'alliance de pirate » (22/12).
 
 ### Images à faire générer
 
@@ -25,7 +25,8 @@ planète détruite, prompts dans tools/prompts-images.md. Sans image, le jeu mon
 
 ## Questions en suspens
 
-Aucune.
+- Protection d'après tuto : elle arrête l'IA, la corruption et l'arme ultime, mais pas l'attaque d'un autre joueur. Faut-il qu'elle
+  l'arrête aussi ?
 
 ## Mis en pause
 

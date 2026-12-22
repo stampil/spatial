@@ -128,10 +128,16 @@ class Combat {
         if($planete->flotte_adverse > 0){
             Ia::briserBlocus($joueur, $planete);
         }
+        $combat = $planete->flotte_adverse > 0;
         foreach($assiegeants as $idAssiegeant){
-            self::chasser($joueur, new Planete($planete->id), new Joueur($idAssiegeant));
+            $actuelle = new Planete($planete->id);
+            if(array_sum(self::defenseurs($actuelle)) === 0){
+                break;
+            }
+            self::chasser($joueur, $actuelle, new Joueur($idAssiegeant));
+            $combat = true;
         }
-        return $planete->flotte_adverse > 0 || count($assiegeants) > 0;
+        return $combat;
     }
 
     private static function chasser(Joueur $joueur, Planete $planete, Joueur $assiegeant): void {
@@ -176,7 +182,7 @@ class Combat {
         }
         $joueur->crediter($bataille['epaves']);
         $suite = '';
-        if(array_sum($bataille['survivants'][self::DEFENSEUR]) > 0){
+        if(array_sum(self::defenseurs(new Planete($planete->id))) > 0){
             $suite = ' L\'ennemi tient encore l\'orbite.';
         }
         elseif(self::bombardiersUtiles(self::compter($flotte), $planete->bouclier, $planete->canon) > 0){
@@ -681,8 +687,10 @@ class Combat {
     private static function bataillonDAssaut(Joueur $joueur, Planete $planete, ?string $terrain): array {
         $unites = self::enBarge($joueur, $planete, $terrain);
         if(count($unites) > 0){
+            // Between two players of one camp the people stay with their governor.
+            $campRallie = $planete->id_camp === $joueur->id_camp ? null : $joueur->id_camp;
             $esclaves = Corruption::nombre($joueur, Corruption::ESCLAVAGE) * Corruption::ESCLAVES_PAR_PLANETE;
-            $unites = array_merge($unites, self::habitantsPour($planete, $joueur->id_camp, $joueur->id), Assaut::unites(Assaut::HABITANTS, $esclaves, Assaut::SOURCE_PASSAGERE));
+            $unites = array_merge($unites, self::habitantsPour($planete, $campRallie, $joueur->id), Assaut::unites(Assaut::HABITANTS, $esclaves, Assaut::SOURCE_PASSAGERE));
         }
         return self::bataillonDuJoueur($joueur, $planete, $unites);
     }

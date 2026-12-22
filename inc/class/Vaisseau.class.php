@@ -549,8 +549,8 @@ class Vaisseau {
             return;
         }
         $marques = implode(',', array_fill(0, count(Combat::ESCADRE), '?'));
-        $query = "SELECT id, type, nom FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL AND type IN ($marques)";
-        $parametres = array_merge(array($joueur->id, $depart->id), Combat::ESCADRE);
+        $query = "SELECT id, type, nom FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL AND FIND_IN_SET(?, points_perdus)=0 AND type IN ($marques)";
+        $parametres = array_merge(array($joueur->id, $depart->id, Bataille::MOTEURS), Combat::ESCADRE);
         $anonymes = array();
         foreach(MyPDO::getInstance()->query($query,...$parametres) as $ligne){
             if(self::estNomme($ligne->type)){
@@ -566,7 +566,10 @@ class Vaisseau {
         }
     }
 
+    // Ships whose engines are out leave their fleet and stay behind.
     public static function fuirTous(Joueur $joueur, Planete $depart, Planete $refuge): void {
+        $query = "UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_flotte=NULL WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL AND FIND_IN_SET(?, points_perdus)>0";
+        MyPDO::getInstance()->query($query,$joueur->id,$depart->id,Bataille::MOTEURS);
         foreach(Flotte::liste($joueur->id) as $ligne){
             $flotte = new Flotte($ligne->id);
             if($flotte->planeteAuRepos() === $depart->id){
@@ -620,7 +623,7 @@ class Vaisseau {
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_destination=?, depart=?, arrivee=? WHERE id_hote=? AND arrivee IS NULL";
         $db->query($query,$destination->id,$heureDepart,$arrivee,$vaisseau->id);
-        Tools::addMessage($vaisseau->nom.' : départ vers '.$destination->nom.', arrivée dans '.gmdate('i:s', $duree).'.');
+        Tools::addMessagePour($joueur->id, $vaisseau->nom.' : départ vers '.$destination->nom.', arrivée dans '.gmdate('i:s', $duree).'.');
         return null;
     }
 
@@ -869,7 +872,7 @@ class Vaisseau {
         if($db->lastRowCount !== $nombre){
             return __('seul','seuls',$db->lastRowCount).' '.$db->lastRowCount.' '.__('vaisseau','vaisseaux',$db->lastRowCount).' '.__('disponible','disponibles',$db->lastRowCount).' : '.self::CATALOGUE[$type]['nom'].'.';
         }
-        Tools::addMessage($nombre.' × '.self::CATALOGUE[$type]['nom'].' : départ vers '.$destination->nom.', arrivée dans '.gmdate('i:s', $duree).'.');
+        Tools::addMessagePour($joueur->id, $nombre.' × '.self::CATALOGUE[$type]['nom'].' : départ vers '.$destination->nom.', arrivée dans '.gmdate('i:s', $duree).'.');
         if($type === self::TRANSPORT_PERSO){
             $passagers = Perso::emmener($joueur, $depart, $destination, $nombre * self::CAPACITE_TRANSPORT_PERSO, $arrivee);
             if($passagers > 0){

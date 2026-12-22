@@ -259,6 +259,10 @@ class Carte {
             array_push($trajets, self::trajet($destinations, $identifiee ? $ligne->nombre.' '.__('vaisseau','vaisseaux',(int) $ligne->nombre).' de '.$ligne->nom : self::FLOTTE_INCONNUE, $ligne));
         }
         foreach(Ia::enRoute() as $trajetIa){
+            // A raid without ships goes unseen.
+            if((int) $trajetIa->chasseurs === 0){
+                continue;
+            }
             $ligne = (object) array('id_planete' => $trajetIa->id_depart, 'id_destination' => $trajetIa->id_destination, 'depart' => $trajetIa->depart, 'arrivee' => $trajetIa->arrivee);
             $identifiee = $scanner || self::estEcoute($ecoutes, (int) $trajetIa->id_depart, (int) $trajetIa->id_destination);
             array_push($trajets, self::trajet($destinations, $identifiee ? $trajetIa->chasseurs.' '.__('vaisseau','vaisseaux',(int) $trajetIa->chasseurs).' de '.(new Camp((int) $trajetIa->id_camp))->nom : self::FLOTTE_INCONNUE, $ligne, false, $identifiee && $trajetIa->heros !== null));

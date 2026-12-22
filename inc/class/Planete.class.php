@@ -312,6 +312,7 @@ class Planete {
             . "troupes = IF(gouverneur=0 AND " . Corruption::sqlSans(Corruption::POT_DE_VIN) . ", GREATEST(troupes, LEAST(slot DIV " . self::TROUPES_DIVISEUR_SLOT . " + " . self::TROUPES_DE_BASE_MINIMUM . ", troupes + TIMESTAMPDIFF(HOUR, defense_maj, ?) * " . self::TROUPES_PAR_HEURE . ")), troupes), "
             . "defense_maj = DATE_ADD(defense_maj, INTERVAL TIMESTAMPDIFF(HOUR, defense_maj, ?) HOUR) "
             . "WHERE defense_maj IS NOT NULL AND defense_maj <= ? "
+            . "AND id NOT IN (SELECT id_cible FROM " . MyPDO::DB_FLAG . "tir_ultime WHERE issue IS NULL) "
             . "AND id_systeme NOT IN (SELECT id_systeme_voisin FROM " . MyPDO::DB_FLAG . "joueur WHERE etape_tuto < ? AND id_systeme_voisin IS NOT NULL)";
         $db = MyPDO::getInstance();
         $db->query($query,$maintenant,$maintenant,$maintenant,$maintenant,$maintenant,Tools::formatDate(time() - self::SECONDS_PER_HOUR),Joueur::TUTO_END_STEP);

@@ -71,6 +71,7 @@ class Joueur {
             (new Planete($ligne->id))->redevenirNeutre();
         }
         Corruption::leverCellesDe($this);
+        Perso::abandonnerLesTraques($this);
         foreach(self::TABLES_DU_JOUEUR as $table){
             $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . $table . " WHERE id_joueur=?",$this->id);
         }
