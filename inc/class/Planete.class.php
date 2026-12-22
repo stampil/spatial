@@ -20,6 +20,10 @@ class Planete {
     const CANON_PAR_STRUCTURE = 1;
     const STRUCTURES_IA_SLOT_MINIMUM = 6;
     const CANON_IONS_IA_SLOT_MINIMUM = 14;
+    const CASERNE_IA_SLOT_MINIMUM = 10;
+    const BASE_IA_SLOT_MINIMUM = 13;
+    const HABITANTS_POURCENT = 40;
+    const HABITANTS_MAXIMUM = 4;
     const GOUVERNEUR_POURCENT = 75;
     const GOUVERNEUR_NEUTRE_POURCENT = 50;
     const GOUVERNEUR_ETOILES_MAX = 3;
@@ -87,6 +91,20 @@ class Planete {
     public int $nb_canon_orbital;
     public int $nb_canon_ions;
     public int $nb_canon_hypervitesse;
+    public int $nb_caserne;
+    public int $nb_usine_vehicules;
+    public int $nb_usine_chars;
+    public int $nb_generateur_energie;
+    public int $nb_generateur_bouclier;
+    public int $nb_tour_laser;
+    public int $nb_tourelle_infanterie;
+    public int $nb_tourelle_char;
+    public int $nb_tourelle_air;
+    public int $nb_station_soin;
+    public int $nb_atelier;
+    public int $nb_capteur;
+    public int $habitants;
+    public ?int $habitants_camp;
     public ?string $zone;
     public int $station_niveau;
     public int $station_degats;
@@ -156,11 +174,27 @@ class Planete {
         }
         MyPDO::getInstance()->query($query, $nom_planete,rand(0,self::INITIAL_REVOLTE_MAX),$slot,$gouverneur,$Systeme->id,$id_camp,$id_camp,$bouclier,$canon,$troupes,$flotteIa,0,0,0,0,0,$structures,$structures,$id_camp !== null && $slot >= self::CANON_IONS_IA_SLOT_MINIMUM ? 1 : 0,$pnj,$bonus,$id_camp === null ? 0 : Station::niveauPourIa($slot),self::tirerZone());
         $idPlanete = MyPDO::getInstance()->lastInsertId();
+        self::fortifier((int) $idPlanete, $id_camp === null ? 0 : $slot);
         $rang = (int) MyPDO::getInstance()->query("SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "planete WHERE id_systeme=? AND id<?",$Systeme->id,$idPlanete)[0]->nombre;
         $rayon = self::ORBITE_RAYON_MINIMUM + $rang * self::ORBITE_PAS;
         $angle = $rang * self::ORBITE_ANGLE_RADIANS + $Systeme->id;
         MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET x=?, y=? WHERE id=?",(int) round($rayon * cos($angle)),(int) round($rayon * sin($angle)),$idPlanete);
         return $idPlanete;
+    }
+
+    // The ground works of an AI planet grow with its size; its people may side with any faction.
+    private static function fortifier(int $idPlanete, int $slot): void {
+        $db = MyPDO::getInstance();
+        if($slot >= self::CASERNE_IA_SLOT_MINIMUM){
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET nb_caserne=1 WHERE id=?",$idPlanete);
+        }
+        if($slot >= self::BASE_IA_SLOT_MINIMUM){
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET nb_generateur_energie=1, nb_generateur_bouclier=1, nb_tour_laser=1 WHERE id=?",$idPlanete);
+        }
+        if(random_int(1, self::PERCENT) <= self::HABITANTS_POURCENT){
+            $camps = Ia::CAMPS;
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET habitants=?, habitants_camp=? WHERE id=?",random_int(1, self::HABITANTS_MAXIMUM),$camps[random_int(0, count($camps) - 1)],$idPlanete);
+        }
     }
 
     private static function tirerZone(): ?string {
@@ -386,6 +420,8 @@ class Planete {
         foreach(array_keys(Batiment::CATALOGUE) as $batiment){
             $this->$batiment = (int) $ret[0]->$batiment;
         }
+        $this->habitants = (int) $ret[0]->habitants;
+        $this->habitants_camp = $ret[0]->habitants_camp === null ? null : (int) $ret[0]->habitants_camp;
         $this->zone = $ret[0]->zone;
         $this->station_niveau = (int) $ret[0]->station_niveau;
         $this->station_degats = (int) $ret[0]->station_degats;
@@ -478,9 +514,9 @@ class Planete {
         return $this->$batiment;
     }
 
-    public function batimentsTotal(): int {
+    public function batimentsTotal(bool $terrain = false): int {
         $total = 0;
-        foreach(array_keys(Batiment::CATALOGUE) as $batiment){
+        foreach(Batiment::surLeTerrain($terrain) as $batiment){
             $total += $this->nombre($batiment);
         }
         return $total;
@@ -573,12 +609,20 @@ class Planete {
     }
 
     public function emplacementsLibres(): int {
-        return $this->slot - $this->batimentsTotal() - $this->nombreEnConstruction();
+        return $this->emplacementsPour(false);
+    }
+
+    public function emplacementsPour(bool $terrain): int {
+        $enCours = 0;
+        foreach(Batiment::surLeTerrain($terrain) as $batiment){
+            $enCours += $this->nombreEnConstruction($batiment);
+        }
+        return ($terrain ? Batiment::EMPLACEMENTS_TERRAIN : $this->slot) - $this->batimentsTotal($terrain) - $enCours;
     }
 
     // Some buildings are limited to one per planet, whatever room is left.
     public function placesPour(string $batiment): int {
-        $libres = $this->emplacementsLibres();
+        $libres = $this->emplacementsPour(Batiment::CATALOGUE[$batiment]['terrain'] ?? false);
         $maximum = Batiment::CATALOGUE[$batiment]['maximum'] ?? null;
         return $maximum === null ? $libres : min($libres, $maximum - $this->nombre($batiment) - $this->nombreEnConstruction($batiment));
     }
@@ -600,7 +644,8 @@ class Planete {
         if(($infos['palier'] ?? 0) > $joueur->palier){
             return 'Palier '.$infos['palier'].' requis.';
         }
-        if($nombre > $this->emplacementsLibres()){
+        $terrain = $infos['terrain'] ?? false;
+        if($nombre > $this->emplacementsPour($terrain)){
             return "Il n'y a pas assez d'emplacements libres sur cette planète.";
         }
         if($nombre > $this->placesPour($batiment)){
@@ -612,12 +657,15 @@ class Planete {
         }
         $duree = $this->dureeProduction(Batiment::CATALOGUE[$batiment]['duree']);
         $demo = min($nombre, Tuto::batimentsDeDemo($joueur, $this, $batiment));
-        $total = implode('+', array_keys(Batiment::CATALOGUE));
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "construction (id_joueur,id_planete,batiment,fin,duree) SELECT ?,id,?,?,? FROM " . MyPDO::DB_FLAG . "planete WHERE id=? AND gouverneur=? AND ($total)+(SELECT COUNT(*) FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=?)<slot";
+        $voisins = Batiment::surLeTerrain($terrain);
+        $total = implode('+', $voisins);
+        $marques = implode(',', array_fill(0, count($voisins), '?'));
+        $limite = $terrain ? Batiment::EMPLACEMENTS_TERRAIN : $this->slot;
+        $query = "INSERT INTO " . MyPDO::DB_FLAG . "construction (id_joueur,id_planete,batiment,fin,duree) SELECT ?,id,?,?,? FROM " . MyPDO::DB_FLAG . "planete WHERE id=? AND gouverneur=? AND ($total)+(SELECT COUNT(*) FROM " . MyPDO::DB_FLAG . "construction WHERE id_planete=? AND batiment IN ($marques))<?";
         $lancees = array();
         for($i = 0; $i < $nombre; $i++){
             $dureeLigne = $i < $demo ? Tuto::accelerer($duree) : $duree;
-            $this->bdd->query($query,$joueur->id,$batiment,Tools::formatDate(time() + $dureeLigne),$dureeLigne,$this->id,$joueur->id,$this->id);
+            $this->bdd->query($query,$joueur->id,$batiment,Tools::formatDate(time() + $dureeLigne),$dureeLigne,$this->id,$joueur->id,$this->id,...array_merge($voisins, array($limite)));
             if($this->bdd->lastRowCount !== 1){
                 if(count($lancees) > 0){
                     $this->bdd->query("DELETE FROM " . MyPDO::DB_FLAG . "construction WHERE id IN (" . implode(',', array_fill(0, count($lancees), '?')) . ")",...$lancees);
@@ -789,8 +837,9 @@ class Planete {
         if($this->troupes > 0){
             return true;
         }
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_planete=? AND type=? AND arrivee IS NULL";
-        return (int) $this->bdd->query($query,$this->gouverneur,$this->id,Vaisseau::TROUPE)[0]->nombre > 0;
+        $marques = implode(',', array_fill(0, count(Vaisseau::AU_SOL), '?'));
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL AND type IN ($marques)";
+        return (int) $this->bdd->query($query,$this->gouverneur,$this->id,...Vaisseau::AU_SOL)[0]->nombre > 0;
     }
 
     public function redevenirNeutre(): void {

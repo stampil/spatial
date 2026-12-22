@@ -128,6 +128,19 @@ if($proprietaire){
     <?php } else { ?>
     <p class="md3-secondary">Bouclier, canon, garnison, flotte en orbite, bâtiments et gouverneur : inconnus. Envoyez-y un vaisseau de reconnaissance pour relever la fiche complète.</p>
     <?php } ?>
+    <?php
+    $defenseAuSol = $proprietaire ? Assaut::compter(Combat::bataillonDefenseur($p)['unites']) : ($analyse['sol'] ?? array());
+    $terrain = Assaut::terrain($p);
+    ?>
+    <?php if(count($defenseAuSol) > 0){ $forcesAuSol = array(); foreach($defenseAuSol as $typeAuSol => $nombreAuSol){ $forcesAuSol[] = $nombreAuSol.' × '.Assaut::nomDe($typeAuSol); } ?>
+    <p class="md3-secondary">Au sol : <?= implode(', ', $forcesAuSol) ?></p>
+    <?php } ?>
+    <?php if($terrain !== null){ ?>
+    <p class="md3-secondary"><?= Assaut::TERRAINS[$terrain]['nom'] ?> : <?= Assaut::TERRAINS[$terrain]['effet'] ?></p>
+    <?php } ?>
+    <?php if($p->habitants_camp !== null){ ?>
+    <p class="md3-secondary">Habitants : <?= $p->habitants ?> × combattants pour <?= Camp::libelle($p->habitants_camp) ?></p>
+    <?php } ?>
     <?php if($p->gouverneur !== 0){ ?>
     <?= Vue::jauge('Révolte', $p->perc_revolte, Planete::MAX_REVOLTE, 'revolte', 'revolte') ?>
     <?php } ?>

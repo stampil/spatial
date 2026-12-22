@@ -16,6 +16,7 @@ class Analyse {
             'canons' => $planete->nb_canon_orbital,
             'gouverneur' => $planete->pnj_endurance,
             'station' => $planete->station_niveau,
+            'sol' => Assaut::compter(Combat::bataillonDefenseur($planete)['unites']),
         );
         $query = "REPLACE INTO " . MyPDO::DB_FLAG . "analyse_planete (id_joueur,id_planete,donnees,analyse_le) VALUES (?,?,?,?)";
         MyPDO::getInstance()->query($query,$joueur->id,$planete->id,json_encode($donnees),Tools::now());

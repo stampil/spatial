@@ -11,6 +11,20 @@ class Batiment {
     const CANON_ORBITAL = 'nb_canon_orbital';
     const CANON_IONS = 'nb_canon_ions';
     const CANON_HYPERVITESSE = 'nb_canon_hypervitesse';
+    const CASERNE = 'nb_caserne';
+    const USINE_VEHICULES = 'nb_usine_vehicules';
+    const USINE_CHARS = 'nb_usine_chars';
+    const GENERATEUR_ENERGIE = 'nb_generateur_energie';
+    const GENERATEUR_BOUCLIER = 'nb_generateur_bouclier';
+    const TOUR_LASER = 'nb_tour_laser';
+    const TOURELLE_INFANTERIE = 'nb_tourelle_infanterie';
+    const TOURELLE_CHAR = 'nb_tourelle_char';
+    const TOURELLE_AIR = 'nb_tourelle_air';
+    const STATION_SOIN = 'nb_station_soin';
+    const ATELIER = 'nb_atelier';
+    const CAPTEUR = 'nb_capteur';
+    // Ground defences stand on their own sites, apart from the slots of the planet.
+    const EMPLACEMENTS_TERRAIN = 6;
     const BASE_INCOME = 10;
     const FERME_INCOME = 25;
     const REFUND_PERCENT = 50;
@@ -25,6 +39,29 @@ class Batiment {
         self::CANON_ORBITAL => array('nom' => 'Canon orbital', 'court' => 'Canon', 'icone' => 'canon', 'prix' => 300, 'maintenance' => 6, 'duree' => 180),
         self::CANON_IONS => array('nom' => 'Canon à ions', 'court' => 'Ions', 'icone' => 'canon_ions', 'prix' => 600, 'maintenance' => 10, 'duree' => 300, 'maximum' => 1, 'palier' => 2),
         self::CANON_HYPERVITESSE => array('nom' => 'Canon hypervitesse', 'court' => 'Hypervitesse', 'icone' => 'canon_hypervitesse', 'prix' => 800, 'maintenance' => 12, 'duree' => 360, 'maximum' => 1, 'palier' => 3),
+        self::CASERNE => array('nom' => 'Caserne', 'court' => 'Caserne', 'icone' => 'caserne', 'prix' => 200, 'maintenance' => 4, 'duree' => 100),
+        self::USINE_VEHICULES => array('nom' => 'Usine de véhicules légers', 'court' => 'Véhicules', 'icone' => 'usine_vehicules', 'prix' => 300, 'maintenance' => 6, 'duree' => 150),
+        self::USINE_CHARS => array('nom' => 'Usine de chars', 'court' => 'Chars', 'icone' => 'usine_chars', 'prix' => 500, 'maintenance' => 8, 'duree' => 240, 'palier' => 2),
+        self::GENERATEUR_ENERGIE => array('nom' => 'Générateur d\'énergie', 'court' => 'Énergie', 'icone' => 'generateur_energie', 'prix' => 200, 'maintenance' => 3, 'duree' => 120, 'maximum' => 1),
+        self::GENERATEUR_BOUCLIER => array('nom' => 'Bouclier de base', 'court' => 'Bouclier de base', 'icone' => 'generateur_bouclier', 'prix' => 400, 'maintenance' => 6, 'duree' => 180, 'maximum' => 1),
+        self::TOUR_LASER => array('nom' => 'Tour laser', 'court' => 'Tour', 'icone' => 'tour_laser', 'prix' => 180, 'maintenance' => 3, 'duree' => 100, 'terrain' => true),
+        self::TOURELLE_INFANTERIE => array('nom' => 'Tourelle anti-infanterie', 'court' => 'Anti-infanterie', 'icone' => 'tourelle_infanterie', 'prix' => 100, 'maintenance' => 2, 'duree' => 60, 'terrain' => true),
+        self::TOURELLE_CHAR => array('nom' => 'Tourelle antichar', 'court' => 'Antichar', 'icone' => 'tourelle_char', 'prix' => 120, 'maintenance' => 2, 'duree' => 60, 'terrain' => true),
+        self::TOURELLE_AIR => array('nom' => 'Tourelle antiaérienne', 'court' => 'Antiaérienne', 'icone' => 'tourelle_air', 'prix' => 120, 'maintenance' => 2, 'duree' => 60, 'terrain' => true),
+        self::STATION_SOIN => array('nom' => 'Station de soin', 'court' => 'Soin', 'icone' => 'station_soin', 'prix' => 150, 'maintenance' => 2, 'duree' => 60, 'terrain' => true, 'maximum' => 1),
+        self::ATELIER => array('nom' => 'Atelier', 'court' => 'Atelier', 'icone' => 'atelier', 'prix' => 150, 'maintenance' => 2, 'duree' => 60, 'terrain' => true, 'maximum' => 1),
+        self::CAPTEUR => array('nom' => 'Capteur', 'court' => 'Capteur', 'icone' => 'capteur', 'prix' => 100, 'maintenance' => 1, 'duree' => 60, 'terrain' => true, 'maximum' => 1),
+    );
+    const DESCRIPTIONS = array(
+        self::GENERATEUR_ENERGIE => 'Alimente le bouclier de base et les tours laser.',
+        self::GENERATEUR_BOUCLIER => 'Avec l\'énergie : dégâts des assaillants réduits de '.Assaut::BOUCLIER_POURCENT.ESPACE_INSECABLE.'%, aucun tir orbital.',
+        self::TOUR_LASER => 'Avec l\'énergie : tire sur les assaillants, surtout les véhicules.',
+        self::TOURELLE_INFANTERIE => 'Double ses dégâts sur l\'infanterie.',
+        self::TOURELLE_CHAR => 'Double ses dégâts sur les véhicules.',
+        self::TOURELLE_AIR => 'Arrête '.Assaut::RAIDS_ARRETES_PAR_ANTIAERIEN.' raids de bombardiers par tour.',
+        self::STATION_SOIN => 'Soigne l\'infanterie de '.Assaut::SOIN_POURCENT.ESPACE_INSECABLE.'% par tour.',
+        self::ATELIER => 'Répare les véhicules de '.Assaut::SOIN_POURCENT.ESPACE_INSECABLE.'% par tour.',
+        self::CAPTEUR => 'Première salve de la défense à +'.Assaut::CAPTEUR_POURCENT.ESPACE_INSECABLE.'%.',
     );
 
     public static function description(string $batiment): string {
@@ -37,6 +74,9 @@ class Batiment {
         if($batiment === self::CANON_ORBITAL){
             return 'Ajoute +'.Planete::CANON_PAR_STRUCTURE.' de canon maximum : la planète renvoie plus de dégâts aux attaquants.';
         }
+        if(isset(self::DESCRIPTIONS[$batiment])){
+            return self::DESCRIPTIONS[$batiment];
+        }
         if($batiment === self::CANON_IONS){
             return 'Coupe le bouclier du plus gros vaisseau adverse à chaque tour de combat spatial.';
         }
@@ -48,6 +88,9 @@ class Batiment {
             array_push($noms, Vaisseau::CATALOGUE[$type]['nom']);
         }
         $texte = 'Produit : '.implode(', ', $noms).'.';
+        foreach(Assaut::GARNISONS[$batiment] ?? array() as $type => $nombre){
+            $texte .= ' En défense : '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].'.';
+        }
         if($batiment === self::ACADEMIE){
             $roles = array();
             foreach(Perso::ROLES as $infosRole){
@@ -58,9 +101,19 @@ class Batiment {
         return $texte;
     }
 
+    public static function surLeTerrain(bool $terrain): array {
+        $batiments = array();
+        foreach(self::CATALOGUE as $batiment => $infos){
+            if(($infos['terrain'] ?? false) === $terrain){
+                $batiments[] = $batiment;
+            }
+        }
+        return $batiments;
+    }
+
     // The SQL that leaves a planet bare when it changes hands.
-    public static function sqlRases(): string {
-        return implode('=0, ', array_keys(self::CATALOGUE)).'=0, '.Station::SQL_RASEE;
+    public static function sqlRases(array $epargnes = array()): string {
+        return implode('=0, ', array_diff(array_keys(self::CATALOGUE), $epargnes)).'=0, '.Station::SQL_RASEE;
     }
 
     public static function remboursement(string $batiment): int {

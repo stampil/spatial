@@ -27,18 +27,10 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
 bannière et leur logo. Il leur manque 14 images, prompts prêts à coller dans tools/prompts-pirates.md : 4 héros, corvette,
 torpilleur, station, 6 troupes au sol, corrupteur. À la réception : `detourer-magenta.py`, puis intégration.
 
-### Lot 4 : combat au sol (en cours)
+Empire et Rébellion : 8 héros, 2 officiers, 18 vaisseaux et troupes, 14 bâtiments, prompts dans tools/prompts-images.md. Sans image,
+le jeu montre l'icône ou le portrait commun.
 
-19. Plusieurs troupes au lieu d'une : infanterie, antichar, véhicule léger, char lourd, artillerie, antiaérien, commando.
-20. Les bâtiments qui les produisent : caserne, usine de véhicules légers, usine lourde. En défense, chacun fournit une garnison.
-21. La base : générateur de bouclier, générateur d'énergie qui l'alimente, tours laser. Énergie coupée : bouclier et tours tombent.
-22. Des emplacements à construire : tourelle anti-infanterie, antichar ou antiaérienne, station de soin, atelier, capteur.
-23. Des points de renfort : chaque point pris permet d'engager plus de troupes.
-24. L'appui depuis l'orbite pendant l'assaut : bombardiers, et tir des vaisseaux capitaux.
-25. Les habitants de la planète prennent parti pour un camp et se battent.
-26. Le terrain et la météo de la planète : blizzard qui ralentit, terrain réservé à l'infanterie.
-
-### Lot 5 : économie et carte
+### Lot 5 : économie et carte (en cours)
 
 27. Des routes commerciales : tenir les deux bouts rapporte et accélère les trajets.
 28. Un bonus différent par planète. Il n'y en a que 5 sortes, et certaines planètes n'en ont aucun.

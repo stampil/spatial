@@ -2,7 +2,7 @@
 $infos = Vaisseau::CATALOGUE[$vaisseau->type];
 $embarques = Vaisseau::embarques((int) $vaisseau->id);
 $capacites = Vaisseau::CAPACITES_EMBARQUABLES;
-$peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPACITE_CHASSEURS] > 0;
+$peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] + $infos[Vaisseau::CAPACITE_VEHICULES] + $infos[Vaisseau::CAPACITE_CHASSEURS] > 0;
 ?>
 <div class="vaisseau-nomme" data-bloc>
     <div class="ligne-jeu">
@@ -13,7 +13,7 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
             <?= Vue::visuelVaisseau($vaisseau->type, $Joueur->id_camp, array('vie' => Vaisseau::vie($vaisseau), 'maximum' => Vaisseau::vieMax($vaisseau->type)), 1, isset($herosABord[(int) $vaisseau->id])) ?>
             <span>
                 <strong><?= htmlspecialchars($vaisseau->nom) ?></strong>
-                <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0){ continue; } ?>
+                <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0 || !Vaisseau::aProposerABord($typeEmbarque, $embarques, $libres)){ continue; } ?>
                 <br><span class="md3-secondary"><?= Vaisseau::CATALOGUE[$typeEmbarque]['nom'] ?> <?= $embarques[$typeEmbarque] ?? 0 ?>/<?= $infos[$cle] ?></span>
                 <?php } ?>
             </span>
@@ -30,10 +30,10 @@ $peutEmbarquer = $infos[Vaisseau::CAPACITE_TROUPES] > 0 || $infos[Vaisseau::CAPA
         <input type="hidden" name="vaisseau" value="<?= $vaisseau->id ?>" />
         <?= csrfField() ?>
         <div class="chargement__lignes">
-            <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0){ continue; } $aBord = $embarques[$typeEmbarque] ?? 0; ?>
+            <?php foreach($capacites as $typeEmbarque => $cle){ if($infos[$cle] === 0 || !Vaisseau::aProposerABord($typeEmbarque, $embarques, $libres)){ continue; } $aBord = $embarques[$typeEmbarque] ?? 0; ?>
             <div class="ligne-jeu">
                 <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$typeEmbarque]['icone']) ?><?= Vaisseau::CATALOGUE[$typeEmbarque]['nom'] ?></span>
-                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, min($infos[$cle], $aBord + ($libres[$typeEmbarque] ?? 0)), $aBord, 'À bord de '.$vaisseau->nom.' : '.Vaisseau::CATALOGUE[$typeEmbarque]['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER.$vaisseau->type.'-'.$typeEmbarque.' '.Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'-'.$typeEmbarque.'"') ?>
+                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $aBord + min(Vaisseau::placeLibre($vaisseau->type, $cle, $embarques), $libres[$typeEmbarque] ?? 0), $aBord, 'À bord de '.$vaisseau->nom.' : '.Vaisseau::CATALOGUE[$typeEmbarque]['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER.$vaisseau->type.'-'.$typeEmbarque.' '.Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'-'.$typeEmbarque.'"') ?>
             </div>
             <?php } ?>
         </div>

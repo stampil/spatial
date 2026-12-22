@@ -709,8 +709,8 @@ class Tuto {
         foreach($flotte->vaisseaux() as $vaisseau){
             $cout += Vaisseau::coutReparation($joueur, $vaisseau);
             $embarques = Vaisseau::embarques((int) $vaisseau->id);
-            foreach(Vaisseau::CAPACITES_EMBARQUABLES as $type => $cle){
-                $cout += max(0, Vaisseau::CATALOGUE[$vaisseau->type][$cle] - ($embarques[$type] ?? 0)) * $joueur->prixVaisseau($type);
+            foreach(Vaisseau::RENFLOUABLES as $type){
+                $cout += Vaisseau::placeLibre($vaisseau->type, Vaisseau::CAPACITES_EMBARQUABLES[$type], $embarques) * $joueur->prixVaisseau($type);
             }
         }
         return $cout;
@@ -788,7 +788,7 @@ class Tuto {
 
     private static function vider(Joueur $joueur, array $planetes): void {
         foreach($planetes as $planete){
-            $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, " . Station::SQL_RASEE . ", bouclier=0, canon=0, troupes=0, defense_maj=? WHERE id=?";
+            $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, " . Batiment::sqlRases() . ", bouclier=0, canon=0, troupes=0, defense_maj=? WHERE id=?";
             MyPDO::getInstance()->query($query,Camp::PIRATES,Tools::now(),$planete->id);
         }
     }
@@ -971,7 +971,7 @@ class Tuto {
         if($cible === null){
             return;
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=?, flotte_ia=?, nb_bouclier_planetaire=1, nb_canon_orbital=0, " . Station::SQL_RASEE . ", bouclier=?, canon=?, troupes=?, defense_maj=NULL WHERE id=?";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=?, flotte_ia=?, " . Batiment::sqlRases(array(Batiment::BOUCLIER_PLANETAIRE)) . ", nb_bouclier_planetaire=1, bouclier=?, canon=?, troupes=?, defense_maj=NULL WHERE id=?";
         MyPDO::getInstance()->query($query,Camp::PIRATES,self::GOUVERNEUR_ETOILES,self::ORBITE_CHASSEURS,Planete::bouclierDeBase($cible->slot) + Planete::BOUCLIER_PAR_STRUCTURE,Planete::canonDeBase($cible->slot),Planete::troupesDeBase($cible->slot),$cible->id);
         Decouverte::ajouter($joueur->id, $cible->id_systeme);
     }
@@ -981,7 +981,7 @@ class Tuto {
         if($cible === null){
             return;
         }
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=?, nb_bouclier_planetaire=0, nb_canon_orbital=0, " . Station::SQL_RASEE . ", bouclier=0, canon=0, troupes=0, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",Camp::PIRATES,self::FLOTTE_REDUITE,Tools::now(),$cible->id);
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=?, " . Batiment::sqlRases() . ", bouclier=0, canon=0, troupes=0, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",Camp::PIRATES,self::FLOTTE_REDUITE,Tools::now(),$cible->id);
         Decouverte::ajouter($joueur->id, $cible->id_systeme);
     }
 

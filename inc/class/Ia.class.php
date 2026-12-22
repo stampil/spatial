@@ -9,6 +9,7 @@ class Ia {
     const PART_ENVOYEE_POURCENT = 50;
     const BLOCUS_HEURES = 6;
     const RAID_MENE_PAR_UN_HEROS_POURCENT = 25;
+    const TROUPES_PAR_CHAR = 4;
     const PERCENT = 100;
 
     public static function jouer(): void {
@@ -196,16 +197,19 @@ class Ia {
             return false;
         }
         $bataillons = array(
-            Combat::ATTAQUANT => Combat::bataillon($troupes, $heros, 0, array()),
+            Combat::ATTAQUANT => Assaut::bataillon($camp->nom, $camp->id, array_merge(
+                Assaut::unites(Vaisseau::TROUPE, $troupes, Assaut::SOURCE_GARNISON),
+                Assaut::unites(Vaisseau::CHAR_LOURD, intdiv($troupes, self::TROUPES_PAR_CHAR), Assaut::SOURCE_PASSAGERE)
+            ), $heros, 0, array()),
             Combat::DEFENSEUR => Combat::bataillonDefenseur($cible),
         );
-        $assaut = Combat::assaut($bataillons, false);
+        $assaut = Assaut::livrer($bataillons, Assaut::terrain($cible), Assaut::base($cible), array('raids' => 0, 'capitaux' => 0), false);
+        Combat::affaiblirLaDefense($cible, $bataillons[Combat::DEFENSEUR], $assaut);
         if(!$assaut['conquete']){
-            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET troupes=GREATEST(troupes-?,0) WHERE id=?",$assaut['pertes'][Combat::DEFENSEUR][Vaisseau::TROUPE],$cible->id);
             return false;
         }
         $ancienGouverneur = $cible->gouverneur;
-        $cible->reprendreParIa($camp->id, $assaut['troupes'][Combat::ATTAQUANT], $chasseurs);
+        $cible->reprendreParIa($camp->id, count($assaut['survivants'][Combat::ATTAQUANT]), $chasseurs);
         $texte = $cible->nom.' a été reprise par '.$camp->nom.'.'.Combat::sortDesMeneurs($bataillons, true);
         Tools::addInfoPour($ancienGouverneur, 'Planète reprise', $texte, Planete::ILLUSTRATION_REPRISE, $camp->id);
         Journal::ajouter($ancienGouverneur, $texte);

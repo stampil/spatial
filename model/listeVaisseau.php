@@ -155,7 +155,7 @@ foreach(array_keys($posees) as $planeteId){
     <div class="vaisseaux-nommes">
     <?php foreach($nommesPlanete as $vaisseau){ $avecVoyage = true; $avecCase = $creationPossible; require 'inc/vaisseauNomme.php'; } ?>
     </div>
-    <?php foreach($types as $type => $nombre){ if(Vaisseau::estNomme($type) || $type === Vaisseau::TROUPE){ continue; } ?>
+    <?php foreach($types as $type => $nombre){ if(Vaisseau::estNomme($type) || in_array($type, Vaisseau::AU_SOL, true)){ continue; } ?>
     <?php $visuelPile = Vue::visuelVaisseau($type, $Joueur->id_camp, array('vie' => Vaisseau::vieMax($type) - $degatsMaximaux[$planete->id][$type], 'maximum' => Vaisseau::vieMax($type)), $nombre); ?>
     <div class="hors-creation" data-bloc>
     <?php if($type === Vaisseau::RECONNAISSANCE){ ?>
@@ -190,8 +190,8 @@ foreach(array_keys($posees) as $planeteId){
     <?php } ?>
     </div>
     <?php } ?>
-    <?php if(($types[Vaisseau::TROUPE] ?? 0) > 0){ ?>
-    <p class="md3-secondary hors-creation"><?= Icone::html(Vaisseau::CATALOGUE[Vaisseau::TROUPE]['icone']) ?><?= Vaisseau::CATALOGUE[Vaisseau::TROUPE]['nom'] ?> × <?= $types[Vaisseau::TROUPE] ?></p>
+    <?php foreach(Vaisseau::AU_SOL as $typeAuSol){ if(($types[$typeAuSol] ?? 0) === 0){ continue; } ?>
+    <p class="md3-secondary hors-creation"><?= Icone::html(Vaisseau::CATALOGUE[$typeAuSol]['icone']) ?><?= Vaisseau::CATALOGUE[$typeAuSol]['nom'] ?> × <?= $types[$typeAuSol] ?></p>
     <?php } ?>
 </section>
 <?php } ?>

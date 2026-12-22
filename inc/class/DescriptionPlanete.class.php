@@ -335,6 +335,10 @@ class DescriptionPlanete {
     const MILLION = 1000000;
     const MILLIARD = 1000000000;
 
+    public static function milieu(Planete $planete): string {
+        return self::COMPOSITIONS[Planete::numeroTextureDe($planete->id)]['milieu'];
+    }
+
     public static function texte(Planete $planete): string {
         $composition = self::COMPOSITIONS[Planete::numeroTextureDe($planete->id)];
         $milieu = $composition['milieu'];

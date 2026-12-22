@@ -8,10 +8,10 @@ $blocus = $planete->sousBlocus();
 <section class="panneau" id="batiments">
     <h2 class="panneau__titre"><?= Icone::html('emplacements') ?>Emplacements <?= $planete->batimentsTotal() ?>&nbsp;/&nbsp;<?= $planete->slot ?></h2>
     <div class="emplacements">
-        <?php foreach(Batiment::CATALOGUE as $batiment => $infos){ for($i = 0; $i < $planete->nombre($batiment); $i++){ ?>
+        <?php foreach(Batiment::surLeTerrain(false) as $batiment){ $infos = Batiment::CATALOGUE[$batiment]; for($i = 0; $i < $planete->nombre($batiment); $i++){ ?>
         <a class="emplacement" href="#bat-<?= $batiment ?>"><?= Icone::html($infos['icone']) ?><?= $infos['court'] ?></a>
         <?php } } ?>
-        <?php foreach($constructions as $construction){ for($i = 0; $i < $construction->restants; $i++){ ?>
+        <?php foreach($constructions as $construction){ if(Batiment::CATALOGUE[$construction->batiment]['terrain'] ?? false){ continue; } for($i = 0; $i < $construction->restants; $i++){ ?>
         <a class="emplacement" href="#bat-<?= $construction->batiment ?>"><?= Icone::html(Batiment::CATALOGUE[$construction->batiment]['icone']) ?><?= Batiment::CATALOGUE[$construction->batiment]['court'] ?> (chantier)</a>
         <?php } } ?>
         <?php for($i = 0; $i < $libres; $i++){ ?>
@@ -27,45 +27,18 @@ $blocus = $planete->sousBlocus();
 <section class="panneau" id="construire">
     <h2 class="panneau__titre"><?= Icone::html('construire') ?>Construire<?= Vue::boutonRepli('construire') ?></h2>
     <div class="tuiles">
-    <?php foreach(Batiment::CATALOGUE as $batiment => $infos){ ?>
-    <div class="tuile" id="bat-<?= $batiment ?>">
-        <div class="ligne-jeu__info">
-            <button type="button" class="visuel-bouton" data-popin="popin-<?= $batiment ?>" aria-label="Détails : <?= $infos['nom'] ?>"><?= Icone::html($infos['icone'], Vue::ICONE_STRUCTURE_TAILLE) ?></button>
-            <dialog class="popin" id="popin-<?= $batiment ?>">
-                <div class="popin__image"><?= Vue::visuel('batiment', $infos['icone'], $infos['icone']) ?></div>
-                <h3><?= $infos['nom'] ?></h3>
-                <p><?= htmlspecialchars(Batiment::description($batiment)) ?></p>
-                <p class="md3-secondary"><?= $infos['prix'] ?>&nbsp;cr · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h</p>
-                <form method="dialog"><?= Vue::boutonIcone('fermer', 'Fermer', false, 'md3-button--tonal') ?></form>
-            </dialog>
-            <div>
-                <strong><?= $infos['nom'] ?></strong> × <?= $planete->nombre($batiment) ?><br>
-                <span class="md3-secondary"><?= $planete->prixLocal($Joueur, $infos['prix']) ?>&nbsp;cr · <?= gmdate('i:s', Tuto::batimentsDeDemo($Joueur, $planete, $batiment) > 0 ? Tuto::accelerer($planete->dureeProduction($infos['duree'])) : $planete->dureeProduction($infos['duree'])) ?> · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h<?= ($infos['palier'] ?? 0) > $Joueur->palier ? ' · palier '.$infos['palier'].' requis' : '' ?></span>
-            </div>
-        </div>
-        <div class="md3-actions">
-            <form class="action" method="POST" action="?p=gererBatiment">
-                <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-                <input type="hidden" name="batiment" value="<?= $batiment ?>" />
-                <input type="hidden" name="operation" value="<?= Planete::OPERATION_CONSTRUIRE ?>" />
-                <?= csrfField() ?>
-                <?php $palierBatimentManquant = ($infos['palier'] ?? 0) > $Joueur->palier; $maximum = $palierBatimentManquant ? 0 : min($planete->placesPour($batiment), intdiv($Joueur->credits, $planete->prixLocal($Joueur, $infos['prix']))); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_CONSTRUIRE.$batiment); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
-                <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à construire : '.$infos['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_CONSTRUIRE.$batiment.'"') ?>
-                <?= Vue::boutonIcone('construire', 'Construire', false, '', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_CONSTRUIRE.$batiment.'"') ?>
-            </form>
-            <form class="action" method="POST" action="?p=gererBatiment">
-                <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-                <input type="hidden" name="batiment" value="<?= $batiment ?>" />
-                <input type="hidden" name="operation" value="<?= Planete::OPERATION_DEMOLIR ?>" />
-                <?= csrfField() ?>
-                <?= Vue::boutonIcone('demolir', 'Démolir', false, 'md3-button--tonal', $planete->nombre($batiment) > 0 ? '' : ' disabled') ?>
-                <span class="md3-secondary action__valeur">+<?= Batiment::remboursement($batiment) ?>&nbsp;cr</span>
-            </form>
-        </div>
-    </div>
-    <?php } ?>
+    <?php foreach(Batiment::surLeTerrain(false) as $batiment){ $infos = Batiment::CATALOGUE[$batiment]; require 'inc/tuileBatiment.php'; } ?>
     </div>
 </section>
+
+<?php if(!$Joueur->enTuto()){ ?>
+<section class="panneau" id="terrain">
+    <h2 class="panneau__titre"><?= Icone::html('tour_laser') ?>Défense au sol <?= $planete->batimentsTotal(true) ?>&nbsp;/&nbsp;<?= Batiment::EMPLACEMENTS_TERRAIN ?><?= Vue::boutonRepli('terrain') ?></h2>
+    <div class="tuiles">
+    <?php foreach(Batiment::surLeTerrain(true) as $batiment){ $infos = Batiment::CATALOGUE[$batiment]; require 'inc/tuileBatiment.php'; } ?>
+    </div>
+</section>
+<?php } ?>
 <?php if($planete->nombre(Batiment::ACADEMIE) > 0){ ?>
 <section class="panneau" id="academie">
     <h2 class="panneau__titre"><?= Icone::html('academie') ?>Académie<?= Vue::boutonRepli('academie') ?></h2>
