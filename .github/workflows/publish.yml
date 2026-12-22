@@ -57,3 +57,13 @@ jobs:
           password: ${{ secrets.HOSTING_PASSWORD }}
           local-dir: build/htdocs/
           server-dir: htdocs/
+
+      - name: Send again what arrived incomplete
+        if: steps.hosting.outputs.ready == 'true'
+        env:
+          LFTP_PASSWORD: ${{ secrets.HOSTING_PASSWORD }}
+          SITE_URL: ftp://${{ env.FTP_SERVER }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp > /dev/null
+          bash tools/complete-upload.sh build/htdocs/ htdocs/
