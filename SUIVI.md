@@ -2,18 +2,6 @@
 
 ## À faire
 
-« enrichi le jeu avec toutes les fonctionnalité de star wars empire at war, le fait qu'un hero peut monter a bord d'un vaisseau
-j'aurai pas du te le dire » (22/12) : Empire at War (et son extension Forces of Corruption) devient la référence du jeu.
-
-« Go en recommandé » (22/12), les choix retenus :
-- combats : ordres donnés avant, puis le combat se joue tout seul ;
-- noms : inventés pour l'univers 3046, aucun nom ni image de Star Wars ;
-- corruption : donnée aux Pirates ;
-- arme ultime : jamais sur la dernière planète d'un joueur, ni sur un joueur encore protégé ;
-- victoire : annoncée et gardée au palmarès, l'univers continue ;
-- même camp : alliés, on ne s'attaque plus, sauf chez les Pirates : « tu rend les pirates jouables et eux s'attaque qand meem si meme
-  camps, pas d'alliance de pirate » (22/12).
-
 ### Images à faire générer
 
 « refait les prompt atomic et tu me les donne 1 par 1, gemini gere la transparence fait lui faire direct en fond transparent quand c
