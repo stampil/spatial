@@ -141,6 +141,17 @@ class Vaisseau {
         return $composition;
     }
 
+    // What the player can fight with: the strength, then the ships and the troops behind it.
+    public static function puissanceDe(int $joueurId): array {
+        $puissance = array('force' => 0, 'vaisseaux' => 0, 'troupes' => 0);
+        foreach(self::compositionDuJoueur($joueurId) as $type => $nombre){
+            $puissance['force'] += $nombre * self::CATALOGUE[$type]['force'];
+            $categorie = $type === self::TROUPE ? 'troupes' : 'vaisseaux';
+            $puissance[$categorie] += $nombre;
+        }
+        return $puissance;
+    }
+
     public static function enProduction(int $planeteId): array {
         $query = "SELECT * FROM production WHERE id_planete=? ORDER BY fin";
         return MyPDO::getInstance()->query($query,$planeteId);
@@ -642,8 +653,7 @@ class Vaisseau {
     public static function fuirTous(Joueur $joueur, Planete $depart, Planete $refuge): void {
         $query = "UPDATE vaisseau SET id_flotte=NULL WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL AND FIND_IN_SET(?, points_perdus)>0";
         MyPDO::getInstance()->query($query,$joueur->id,$depart->id,Bataille::MOTEURS);
-        foreach(Flotte::liste($joueur->id) as $ligne){
-            $flotte = new Flotte($ligne->id);
+        foreach(Flotte::flottesDe($joueur->id) as $flotte){
             if($flotte->planeteAuRepos() === $depart->id){
                 $flotte->deplacer($joueur, $refuge);
             }

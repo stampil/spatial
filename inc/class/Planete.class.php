@@ -157,6 +157,14 @@ class Planete {
         return MyPDO::getInstance()->query($query,$joueurId);
     }
 
+    public static function coloniesDe(int $joueurId): array {
+        $colonies = array();
+        foreach(self::listeGouvernees($joueurId) as $ligne){
+            $colonies[] = new Planete($ligne->id);
+        }
+        return $colonies;
+    }
+
     public static function premiereGouvernee(int $joueurId): ?int{
         $query = "SELECT id FROM planete WHERE gouverneur=? ORDER BY id LIMIT 1";
         $ret = MyPDO::getInstance()->query($query,$joueurId);
@@ -331,6 +339,10 @@ class Planete {
         return max(0, $this->bouclierMax() - $this->bouclier) + max(0, $this->canonMax() - $this->canon);
     }
 
+    public function prixReparationDefense(): int {
+        return $this->pointsDefenseManquants() * self::REPARATION_DEFENSE_CREDITS_PAR_POINT;
+    }
+
     public function dureeReparationDefense(): int{
         return dureeDuJeu($this->pointsDefenseManquants() * self::REPARATION_DEFENSE_SECONDES_PAR_POINT);
     }
@@ -346,7 +358,7 @@ class Planete {
         if($manquants === 0){
             return 'La défense est intacte.';
         }
-        $cout = $manquants * self::REPARATION_DEFENSE_CREDITS_PAR_POINT;
+        $cout = $this->prixReparationDefense();
         if(!$joueur->payer($cout)){
             return 'Crédits insuffisants : la réparation coûte '.$cout.ESPACE_INSECABLE.'cr.';
         }
@@ -545,6 +557,31 @@ class Planete {
 
     public function estDeguiseePour(Joueur $observateur): bool {
         return $this->id_camp !== null && $this->campPour($observateur) === null;
+    }
+
+    // A planet whose camp is hidden from the player looks free.
+    public function sembleLibrePour(Joueur $observateur): bool {
+        return $this->gouverneur === 0 || $this->estDeguiseePour($observateur);
+    }
+
+    public function tenantPour(Joueur $observateur): string {
+        if($this->gouverneur === $observateur->id){
+            return Carte::STATUT_MIEN;
+        }
+        if($this->sembleLibrePour($observateur)){
+            return Carte::STATUT_LIBRE;
+        }
+        return $this->getGouverneurNom();
+    }
+
+    // The first factory of the planet, in the order of the catalogue.
+    public function premiereUsine(): ?string {
+        foreach(array_keys(Batiment::CATALOGUE) as $batiment){
+            if($this->nombre($batiment) > 0 && count(Vaisseau::typesDeLUsine($batiment)) > 0){
+                return $batiment;
+            }
+        }
+        return null;
     }
 
     public function getGouverneurNom(): string {

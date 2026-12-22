@@ -527,7 +527,7 @@ class Combat {
 
     private static function nomDefenseur(Planete $planete): string {
         if($planete->gouverneur === 0){
-            return $planete->id_camp === null ? Camp::SANS_CAMP_NOM : (new Camp($planete->id_camp))->nom;
+            return Camp::nomDe($planete->id_camp);
         }
         return (new Joueur($planete->gouverneur))->nom;
     }

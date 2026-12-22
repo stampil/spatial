@@ -3,22 +3,23 @@
 <?php
 foreach(Perso::liste($Joueur) as $ligne){
     $perso = new Perso($ligne->id);
-    $couleur = (new Camp($perso->joueur->id_camp))->couleur;
     $etat = Perso::ETATS[$perso->etat()];
+    $lieu = $perso->sur_planete === null ? '' : ' · sur '.$perso->sur_planete->getNom();
+    $classePortrait = $etat['variante'] === Vue::PASTILLE_ALERTE ? 'portrait portrait--grise' : 'portrait';
 ?>
-    <section class="panneau fiche--lien perso-carte" style="--accent:<?= htmlspecialchars($couleur) ?>">
-        <div class="portrait<?= $etat['variante'] === 'alerte' ? ' portrait--grise' : '' ?>">
+    <section class="panneau fiche--lien perso-carte" style="--accent:<?= htmlspecialchars(Camp::couleurDe($perso->joueur->id_camp)) ?>">
+        <div class="<?= $classePortrait ?>">
             <?= $perso->visuel() ?>
             <span class="portrait__etat"><?= Vue::pastille($etat['libelle'], $etat['variante']) ?></span>
         </div>
         <div class="perso-carte__corps">
-            <h2 class="fiche__nom"><a href="<?= Page::perso($perso->id) ?>" data-tuto="<?= Tuto::CLE_UN_PERSO.' '.Tuto::CLE_PERSO.$perso->role ?>"><?= htmlspecialchars($perso->nom) ?></a></h2>
-            <p class="md3-secondary"><?= htmlspecialchars($perso->getRole()) ?><?php if($perso->sur_planete !== null){ ?> · sur <?= $perso->sur_planete->getNom() ?><?php } ?></p>
-            <?php if($perso->polyvalent()){ ?>
-            <?= Vue::etoiles('Force', $perso->FO, Perso::MAX_STARS, 'force') ?>
-            <?= Vue::etoiles('Endurance', $perso->PV, Perso::MAX_STARS, 'endurance') ?>
-            <?= Vue::etoiles('Diplomatie', $perso->diplomatie, Perso::MAX_STARS, 'diplomatie') ?>
-            <?php } ?>
+            <h2 class="fiche__nom"><a href="<?= Page::perso($perso->id) ?>"<?= Tuto::cible(Tuto::CLE_UN_PERSO, Tuto::CLE_PERSO.$perso->role) ?>><?= htmlspecialchars($perso->nom) ?></a></h2>
+            <p class="md3-secondary"><?= htmlspecialchars($perso->getRole()).$lieu ?></p>
+            <?php
+            if($perso->polyvalent()){
+                echo Vue::caracteristiques($perso);
+            }
+            ?>
         </div>
     </section>
 <?php } ?>

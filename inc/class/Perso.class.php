@@ -856,6 +856,14 @@ class Perso {
         return !Tools::isFinCompteRebours($this->fin_prison);
     }
 
+    // Aboard a ship at rest, or waiting for the next personal transport.
+    public function peutDescendre(): bool {
+        if(!$this->embarque){
+            return false;
+        }
+        return $this->id_vaisseau === null || Vaisseau::ligne($this->id_vaisseau)->arrivee === null;
+    }
+
     public function canAct(): bool {
         return $this->fin_mort === null && !$this->isImprisoned() && $this->action_diplomatie === null && !$this->embarque && $this->arrivee === null;
     }

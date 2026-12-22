@@ -61,6 +61,7 @@ class Page {
     const TUTO_EXPLICATION_LUE = 'tutoExplicationLue';
     const TUTO_SUIVANT = 'tutoSuivant';
     const VOLER = 'voler';
+    const ANCRE_PLANETE = 'planete-';
 
     const NOM_VALIDE = '/^[A-Za-z0-9_]+$/';
     const ACCUEIL_JOUEUR = self::CARTE;
@@ -167,6 +168,14 @@ class Page {
 
     public static function systeme(int $idSysteme): string {
         return self::lien(self::SYSTEME, array('id_systeme' => $idSysteme));
+    }
+
+    public static function systemeSurLaCarte(int $idSysteme): string {
+        return self::lien(self::CARTE, array('systeme' => $idSysteme));
+    }
+
+    public static function flottesSur(int $idPlanete): string {
+        return self::lien(self::FLOTTES).'#'.self::ANCRE_PLANETE.$idPlanete;
     }
 
     public static function joueur(int $idJoueur): string {

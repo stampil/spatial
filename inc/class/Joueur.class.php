@@ -71,8 +71,8 @@ class Joueur {
     }
 
     public function repartirSeul(): string{
-        foreach(Planete::listeGouvernees($this->id) as $ligne){
-            (new Planete($ligne->id))->redevenirNeutre();
+        foreach(Planete::coloniesDe($this->id) as $colonie){
+            $colonie->redevenirNeutre();
         }
         Corruption::leverCellesDe($this);
         Perso::abandonnerLesTraques($this);
@@ -208,8 +208,7 @@ class Joueur {
             'corruption' => Corruption::revenuDe($this),
             'bonus' => 0,
         );
-        foreach(Planete::listeGouvernees($this->id) as $ligne){
-            $planete = new Planete($ligne->id);
+        foreach(Planete::coloniesDe($this->id) as $planete){
             $fermes = $planete->revenuDesFermes();
             $maintenance = $planete->maintenance();
             $detail['base'] += $planete->revenuDeBase();
@@ -286,8 +285,8 @@ class Joueur {
         $this->updateCredits();
         Tuto::garantirCredits($this);
         if(!$this->enTuto()){
-            foreach(Planete::listeGouvernees($this->id) as $ligne){
-                (new Planete($ligne->id))->updateRevolte();
+            foreach(Planete::coloniesDe($this->id) as $colonie){
+                $colonie->updateRevolte();
             }
         }
         Planete::resoudreConstructions($this);

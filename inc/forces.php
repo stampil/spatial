@@ -8,8 +8,7 @@
                 <td><?= $forces['sol'] ?? 'inconnue' ?></td>
             </tr>
             <?php
-            foreach(Flotte::liste($Joueur->id) as $ligneFlotte){
-                $flotteComparee = new Flotte($ligneFlotte->id);
+            foreach(Flotte::flottesDe($Joueur->id) as $flotteComparee){
             ?>
             <tr>
                 <td><?= htmlspecialchars($flotteComparee->nom) ?></td>

@@ -19,6 +19,26 @@ class Flotte {
         return MyPDO::getInstance()->query($query,$joueurId);
     }
 
+    public static function flottesDe(int $joueurId): array {
+        $flottes = array();
+        foreach(self::liste($joueurId) as $ligne){
+            $flottes[] = new Flotte($ligne->id);
+        }
+        return $flottes;
+    }
+
+    // The fleets at rest, grouped by the planet they stay on.
+    public static function auReposParPlanete(int $joueurId): array {
+        $auRepos = array();
+        foreach(self::flottesDe($joueurId) as $flotte){
+            $idPlanete = $flotte->planeteAuRepos();
+            if($idPlanete !== null){
+                $auRepos[$idPlanete][] = $flotte;
+            }
+        }
+        return $auRepos;
+    }
+
     public static function creer(Joueur $joueur, Planete $planete, array $vaisseauxIds): ?string {
         $ids = array_values(array_unique(array_map('intval', $vaisseauxIds)));
         if(count($ids) < self::VAISSEAUX_MINIMUM){

@@ -5,10 +5,9 @@ $degatsMaximaux = Vaisseau::degatsMaximaux($Joueur->id);
 $herosABord = Perso::herosParVaisseau($Joueur);
 $nommes = Vaisseau::nommesAuRepos($Joueur->id);
 $enRoute = Vaisseau::enRoute($Joueur->id);
-$flottes = Flotte::liste($Joueur->id);
+$flottes = Flotte::flottesDe($Joueur->id);
 $productionsEnCours = array();
-foreach(Planete::listeGouvernees($Joueur->id) as $ligne){
-    $colonie = new Planete($ligne->id);
+foreach(Planete::coloniesDe($Joueur->id) as $colonie){
     foreach(Vaisseau::enFile($colonie->id) as $production){
         $productionsEnCours[] = array('ligne' => $production, 'planete' => $colonie->nom);
     }
@@ -27,8 +26,7 @@ if(!$Joueur->enTuto()){
 ?>
 <div class="rangee rangee--flottes">
 <?php
-foreach($flottes as $ligne){
-    $flotte = new Flotte($ligne->id);
+foreach($flottes as $flotte){
     $auRepos = $flotte->planeteAuRepos();
     $trajet = $flotte->enRoute();
 ?>

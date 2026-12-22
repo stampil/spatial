@@ -1,0 +1,28 @@
+<?php
+$defenses = array();
+foreach(array(Batiment::BOUCLIER_PLANETAIRE, Batiment::CANON_ORBITAL) as $structure){
+    if($colonie->nombre($structure) > 0){
+        $defenses[] = Batiment::CATALOGUE[$structure]['court'];
+    }
+}
+$productions = Vaisseau::enProduction($colonie->id);
+$constructions = $colonie->constructionsEnCours();
+$revenuColonie = $colonie->revenuNet();
+?>
+<tr>
+    <td>
+        <a class="tableau__planete" href="<?= Page::planete($colonie->id) ?>"><?= Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vue::AVATAR_PETIT) ?><?= htmlspecialchars($colonie->nom) ?></a>
+    </td>
+    <td class="<?= Vue::classeDuRevenu($revenuColonie) ?>"><?= Vue::signe($revenuColonie) ?></td>
+    <td><?= $colonie->batimentsTotal() ?> / <?= $colonie->slot ?></td>
+    <td><?= count($defenses) === 0 ? '—' : implode(' · ', $defenses) ?></td>
+    <td>
+    <?php if(count($productions) > 0){ ?>
+        <?= Vaisseau::CATALOGUE[$productions[0]->type]['nom'] ?> · <?= Vue::decompte($productions[0]->fin) ?>
+    <?php } elseif(count($constructions) > 0){ ?>
+        <?= Batiment::CATALOGUE[$constructions[0]->batiment]['nom'] ?> · <?= Vue::decompte($constructions[0]->fin) ?>
+    <?php } else { ?>
+        <?= Vue::note('Rien') ?>
+    <?php } ?>
+    </td>
+</tr>

@@ -98,6 +98,14 @@ class Camp {
         $this->couleur = $ligne->couleur;
     }
 
+    public static function couleurDe(?int $idCamp): string {
+        return $idCamp === null ? self::SANS_CAMP_COULEUR : (new Camp($idCamp))->couleur;
+    }
+
+    public static function nomDe(?int $idCamp): string {
+        return $idCamp === null ? self::SANS_CAMP_NOM : (new Camp($idCamp))->nom;
+    }
+
     public static function libelle(?int $id_camp): string {
         $nom = self::SANS_CAMP_NOM;
         $couleur = self::SANS_CAMP_COULEUR;

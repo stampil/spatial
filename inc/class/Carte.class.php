@@ -215,8 +215,7 @@ class Carte {
 
     private static function flottes(Joueur $joueur, array $systemes, array $destinations): array {
         $flottes = array();
-        foreach(Flotte::liste($joueur->id) as $ligne){
-            $flotte = new Flotte($ligne->id);
+        foreach(Flotte::flottesDe($joueur->id) as $flotte){
             $planeteId = $flotte->planeteAuRepos();
             if($planeteId === null){
                 continue;
@@ -258,8 +257,7 @@ class Carte {
             }
             $trajets[$cle] = self::trajet($destinations, $libelle, $ligne, (bool) $ligne->exploration, isset($heros[$cle]));
         }
-        foreach(Flotte::liste($joueur->id) as $ligne){
-            $flotte = new Flotte($ligne->id);
+        foreach(Flotte::flottesDe($joueur->id) as $flotte){
             $ligneFlotte = $flotte->enRoute();
             if($ligneFlotte !== null){
                 $trajets['flotte|'.$flotte->id] = self::trajet($destinations, $flotte->nom, $ligneFlotte, false, isset($heros[self::cleDeTrajet($ligneFlotte)]));

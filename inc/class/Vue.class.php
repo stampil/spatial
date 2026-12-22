@@ -4,6 +4,7 @@ class Vue {
 
     const PERCENT = 100;
     const EMBLEME_TAILLE = 32;
+    const EMBLEME_GRAND = 48;
     const EMBLEME_VUE = 48;
     const EMBLEME_TRAIT = 3;
     const ICONE_VAISSEAU_TAILLE = 24;
@@ -17,6 +18,8 @@ class Vue {
     const AVATAR_PETIT = 'avatar--petit';
     const AVATAR_GRAND = 'avatar--planete-grand';
     const BOUTON_TONAL = 'md3-button--tonal';
+    const BOUTON_PLUS = 'md3-button--plus';
+    const BOUTON_MOINS = 'md3-button--moins';
     const PANNEAU_RENOMMER = 'renommer';
     const PASTILLE_OK = 'ok';
     const PASTILLE_ALERTE = 'alerte';
@@ -32,6 +35,13 @@ class Vue {
         ArmeUltime::ILLUSTRATION_DETRUITE => Combat::ILLUSTRATION_CANON_DETRUIT,
         Corruption::ILLUSTRATION => Perso::ILLUSTRATION_CAPTURE,
         Victoire::ILLUSTRATION => Vaisseau::ILLUSTRATION_ARRIVEE,
+    );
+    const PERTES_DE_REVENU = array('blocus' => 'blocus', 'vol' => 'contrebande et corruption ennemies');
+    const GAINS_DE_REVENU = array(
+        'contrebande' => 'contrebande',
+        'routes' => 'routes commerciales',
+        'corruption' => 'corruption',
+        'bonus' => 'bonus',
     );
     const CURSEUR_ID_CRANS = 'curseur-crans-';
     // Like the combat report, a lone ship shows no count on its picture.
@@ -229,7 +239,17 @@ class Vue {
     public static function production(array $ligne, string $complement = ''): string {
         $infos = Vaisseau::CATALOGUE[$ligne['type']];
         $nom = $infos['nom'].' · '.quantite('restant', 'restants', $ligne['restants']).$complement;
-        return self::progression($nom, strtotime($ligne['fin']) - time(), $ligne['duree'], $infos['icone'], $ligne['en_pause']);
+        return self::avancementDeFile($ligne, $nom, $infos['icone']);
+    }
+
+    // The same line for a ship under repair.
+    public static function reparation(array $ligne): string {
+        $nom = 'Réparation : '.Vaisseau::CATALOGUE[$ligne['type']]['nom'].' · '.quantite('restant', 'restants', $ligne['restants']);
+        return self::avancementDeFile($ligne, $nom, Icone::REPARER);
+    }
+
+    private static function avancementDeFile(array $ligne, string $nom, string $icone): string {
+        return self::progression($nom, strtotime($ligne['fin']) - time(), $ligne['duree'], $icone, $ligne['en_pause']);
     }
 
     public static function decompte(string $fin): string {
@@ -257,6 +277,30 @@ class Vue {
         return $revenu < 0 ? 'chiffres-cles__valeur--negatif' : 'chiffres-cles__valeur--positif';
     }
 
+    // Where the income comes from; a loss or a gain only shows when there is one.
+    public static function detailDuRevenu(array $revenu): string {
+        $details = array(
+            'Fermes '.self::signe($revenu['fermes']),
+            'base '.self::signe($revenu['base']),
+            'maintenance −'.$revenu['maintenance'],
+        );
+        foreach(self::PERTES_DE_REVENU as $cle => $libelle){
+            if($revenu[$cle] > 0){
+                $details[] = $libelle.' −'.$revenu[$cle];
+            }
+        }
+        foreach(self::GAINS_DE_REVENU as $cle => $libelle){
+            if($revenu[$cle] > 0){
+                $details[] = $libelle.' '.self::signe($revenu[$cle]);
+            }
+        }
+        return implode(' · ', $details);
+    }
+
+    public static function jaugeDeRevolte(Planete $planete): string {
+        return self::jauge('Révolte', $planete->perc_revolte, Planete::MAX_REVOLTE, Icone::REVOLTE, 'revolte');
+    }
+
     public static function caracteristiques(Perso $perso): string {
         return self::etoiles('Force', $perso->FO, Perso::MAX_STARS, Icone::FORCE)
             .self::etoiles('Endurance', $perso->PV, Perso::MAX_STARS, Icone::ENDURANCE)
@@ -264,8 +308,11 @@ class Vue {
     }
 
     public static function lienVersLaCarte(int $idSysteme): string {
-        $adresse = Page::lien(Page::CARTE, array('systeme' => $idSysteme));
-        return self::lienIcone($adresse, Icone::CARTE, 'Voir sur la carte', false, self::BOUTON_TONAL);
+        return self::lienIcone(Page::systemeSurLaCarte($idSysteme), Icone::CARTE, 'Voir sur la carte', false, self::BOUTON_TONAL);
+    }
+
+    public static function pourcent(int $valeur): string {
+        return $valeur.'&nbsp;%';
     }
 
     public static function prix(int $credits): string {
