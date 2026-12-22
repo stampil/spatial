@@ -40,7 +40,7 @@ $blocus = $planete->sousBlocus();
             </dialog>
             <div>
                 <strong><?= $infos['nom'] ?></strong> × <?= $planete->nombre($batiment) ?><br>
-                <span class="md3-secondary"><?= $planete->prixLocal($Joueur, $infos['prix']) ?>&nbsp;cr · <?= gmdate('i:s', Tuto::batimentsDeDemo($Joueur, $planete, $batiment) > 0 ? Tuto::accelerer($planete->dureeProduction($infos['duree'])) : $planete->dureeProduction($infos['duree'])) ?> · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h</span>
+                <span class="md3-secondary"><?= $planete->prixLocal($Joueur, $infos['prix']) ?>&nbsp;cr · <?= gmdate('i:s', Tuto::batimentsDeDemo($Joueur, $planete, $batiment) > 0 ? Tuto::accelerer($planete->dureeProduction($infos['duree'])) : $planete->dureeProduction($infos['duree'])) ?> · maintenance <?= $infos['maintenance'] ?>&nbsp;cr/h<?= ($infos['palier'] ?? 0) > $Joueur->palier ? ' · palier '.$infos['palier'].' requis' : '' ?></span>
             </div>
         </div>
         <div class="md3-actions">
@@ -49,7 +49,7 @@ $blocus = $planete->sousBlocus();
                 <input type="hidden" name="batiment" value="<?= $batiment ?>" />
                 <input type="hidden" name="operation" value="<?= Planete::OPERATION_CONSTRUIRE ?>" />
                 <?= csrfField() ?>
-                <?php $maximum = min($libres, intdiv($Joueur->credits, $planete->prixLocal($Joueur, $infos['prix']))); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_CONSTRUIRE.$batiment); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
+                <?php $palierBatimentManquant = ($infos['palier'] ?? 0) > $Joueur->palier; $maximum = $palierBatimentManquant ? 0 : min($planete->placesPour($batiment), intdiv($Joueur->credits, $planete->prixLocal($Joueur, $infos['prix']))); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_CONSTRUIRE.$batiment); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
                 <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à construire : '.$infos['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_CONSTRUIRE.$batiment.'"') ?>
                 <?= Vue::boutonIcone('construire', 'Construire', false, '', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_CONSTRUIRE.$batiment.'"') ?>
             </form>
@@ -152,6 +152,8 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
             <div>
                 <strong><?= $infos['nom'] ?></strong> × <?= $stock[$type] ?? 0 ?> en stock<br>
                 <?php if(Technologie::palierRequis($type) > $Joueur->palier){ ?><span class="md3-secondary">Palier <?= Technologie::palierRequis($type) ?> requis</span><br><?php } ?>
+                <?php if(Station::niveauRequis($Joueur, $type) > $planete->station_niveau){ ?><span class="md3-secondary">Station de niveau <?= Station::niveauRequis($Joueur, $type) ?> requise</span><br><?php } ?>
+                <?php if(isset(Vaisseau::ATOUTS[$type])){ ?><span class="md3-secondary"><?= Vaisseau::ATOUTS[$type] ?></span><br><?php } ?>
                 <span class="md3-secondary"><?= $planete->prixLocal($Joueur, $Joueur->prixVaisseau($type)) ?>&nbsp;cr · <?= gmdate('i:s', Tuto::vaisseauxDeDemo($Joueur, $type) > 0 ? Tuto::accelerer($planete->dureeProduction($infos['duree'])) : $planete->dureeProduction($infos['duree'])) ?></span>
             </div>
         </div>
@@ -159,7 +161,7 @@ foreach(Batiment::CATALOGUE as $usine => $infosUsine){
             <input type="hidden" name="planete" value="<?= $planete->id ?>" />
             <input type="hidden" name="type" value="<?= $type ?>" />
             <?= csrfField() ?>
-            <?php $palierManquant = Technologie::palierRequis($type) > $Joueur->palier; $maximum = $blocus || $palierManquant ? 0 : intdiv($Joueur->credits, $planete->prixLocal($Joueur, $Joueur->prixVaisseau($type))); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_PRODUIRE.$type); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
+            <?php $palierManquant = Technologie::palierRequis($type) > $Joueur->palier || Station::niveauRequis($Joueur, $type) > $planete->station_niveau; $maximum = $blocus || $palierManquant ? 0 : intdiv($Joueur->credits, $planete->prixLocal($Joueur, $Joueur->prixVaisseau($type))); $maximumTuto = Tuto::maximumPour($Joueur, Tuto::CLE_PRODUIRE.$type); if($maximumTuto !== null){ $maximum = min($maximum, $maximumTuto); } ?>
             <?= Vue::curseur('nombre', min(1, $maximum), $maximum, min(1, $maximum), 'Nombre à produire : '.$infos['nom'], ' data-tuto="'.Tuto::CLE_CURSEUR.Tuto::CLE_PRODUIRE.$type.'"') ?>
             <?= Vue::boutonIcone('produire', 'Produire', false, 'md3-button--tonal', ($maximum === 0 ? ' disabled' : '').' data-tuto="'.Tuto::CLE_PRODUIRE.$type.'"') ?>
         </form>

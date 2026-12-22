@@ -34,13 +34,17 @@
     function creerGroupe(visuel) {
         const groupe = creer('span', 'visuel-vaisseau combat__groupe');
         const vie = creer('span', 'vie');
+        const bouclier = creer('span', 'vie vie--bouclier');
+        const remplissageBouclier = creer('span', 'vie__remplissage');
+        bouclier.appendChild(remplissageBouclier);
         const remplissage = creer('span', 'vie__remplissage');
         const compteur = creer('span', 'combat__compteur');
         vie.appendChild(remplissage);
+        groupe.appendChild(bouclier);
         groupe.appendChild(vie);
         groupe.appendChild(depuisHtml(visuel));
         groupe.appendChild(compteur);
-        return {noeud: groupe, vie: vie, remplissage: remplissage, compteur: compteur};
+        return {noeud: groupe, vie: vie, bouclier: bouclier, remplissageBouclier: remplissageBouclier, remplissage: remplissage, compteur: compteur};
     }
 
     function compter(groupe, nombre) {
@@ -51,6 +55,12 @@
     function majGroupe(groupe, etat) {
         const part = (etat.vie / etat.maximum) * POURCENT;
         groupe.remplissage.style.width = part + '%';
+        // Ground troops carry no shield at all.
+        const bouclierMaximum = etat.bouclierMaximum || 0;
+        groupe.bouclier.hidden = bouclierMaximum === 0;
+        if (bouclierMaximum > 0) {
+            groupe.remplissageBouclier.style.width = (etat.bouclier / bouclierMaximum) * POURCENT + '%';
+        }
         compter(groupe, etat.nombre);
     }
 
@@ -79,6 +89,7 @@
         conteneurBarres.before(vue);
         const groupes = {};
         const noms = {};
+        const rangees = {};
         const camps = Object.keys(combat.camps);
         const ordre = [combat.gauche].concat(camps.filter((camp) => camp !== combat.gauche));
         ordre.forEach((camp, position) => {
@@ -97,6 +108,7 @@
                 vaisseaux.appendChild(groupe.noeud);
                 groupes[camp][type] = groupe;
             });
+            rangees[camp] = vaisseaux;
             colonne.appendChild(vaisseaux);
             vue.appendChild(colonne);
         });
@@ -108,7 +120,7 @@
         } else {
             conteneurBarres.remove();
         }
-        return {groupes: groupes, noms: noms};
+        return {groupes: groupes, noms: noms, rangees: rangees};
     }
 
     function jouer(indice) {
@@ -145,7 +157,7 @@
             barres[barre.cle] = {maximum: barre.maximum, remplissage: remplissage, valeur: valeur};
             appliquer(barre.cle, barre.maximum);
         });
-        const vueCombat = rapport.combat ? construireCombat(rapport.combat, conteneurBarres) : {groupes: {}, noms: {}};
+        const vueCombat = rapport.combat ? construireCombat(rapport.combat, conteneurBarres) : {groupes: {}, noms: {}, rangees: {}};
         const groupes = vueCombat.groupes;
         const pertesVues = {};
         Object.keys(groupes).forEach((camp) => {
@@ -155,7 +167,24 @@
             });
         });
 
+        // Ships can join a battle under way, like the fighters a station launches.
+        function accueillir(camp, etat) {
+            Object.keys(etat).forEach((type) => {
+                if (groupes[camp][type]) {
+                    return;
+                }
+                const groupe = creerGroupe(rapport.combat.camps[camp].visuels[type]);
+                vueCombat.rangees[camp].appendChild(groupe.noeud);
+                groupes[camp][type] = groupe;
+                if (pertesVues[camp][type] === undefined) {
+                    pertesVues[camp][type] = 0;
+                }
+                majGroupe(groupe, etat[type]);
+            });
+        }
+
         function majCamp(camp, etat) {
+            accueillir(camp, etat);
             Object.keys(groupes[camp]).forEach((type) => {
                 if (etat[type] === undefined) {
                     groupes[camp][type].noeud.remove();
@@ -285,13 +314,14 @@
         }
 
         function animerEtape(etape) {
-            journal.replaceChildren(creer('li', 'rapport__phase', etape.phase));
+            journal.replaceChildren(...lignesDEtape(etape));
             montrees++;
             Object.keys(etape.valeurs).forEach((cle) => {
                 appliquer(cle, etape.valeurs[cle]);
             });
             const animations = [];
             Object.keys(etape.etat).forEach((camp) => {
+                accueillir(camp, etape.etat[camp]);
                 Object.keys(groupes[camp]).forEach((type) => {
                     const detruits = etape.pertes[camp][type] - pertesVues[camp][type];
                     pertesVues[camp][type] = etape.pertes[camp][type];
@@ -313,6 +343,14 @@
             conclure();
         }
 
+        function lignesDEtape(etape) {
+            const lignes = [creer('li', 'rapport__phase', etape.phase)];
+            (etape.notes || []).forEach((note) => {
+                lignes.push(creer('li', 'rapport__phase', note));
+            });
+            return lignes;
+        }
+
         function appliquer(cle, valeur) {
             const barre = barres[cle];
             const part = barre.maximum === 0 ? 0 : (valeur / barre.maximum) * POURCENT;
@@ -322,7 +360,7 @@
 
         function montrerEtape(etape) {
             if (rapport.combat) {
-                journal.replaceChildren(creer('li', 'rapport__phase', etape.phase));
+                journal.replaceChildren(...lignesDEtape(etape));
             } else {
                 journal.appendChild(creer('li', '', etape.texte));
             }

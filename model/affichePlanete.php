@@ -43,6 +43,7 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
                 <?= Vue::pastille($p->slot.' '.__('emplacement', 'emplacements', $p->slot)) ?>
                 <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
                 <?php if($p->sousBlocus()){ echo Vue::pastille('Sous blocus', 'alerte'); } ?>
+                <?php if($p->zone !== null){ echo Vue::pastille(Bataille::ZONES[$p->zone]['nom']); } ?>
             </div>
             <p>Gouverneur : <?= $p->gouverneur === 0 || $p->estDeguiseePour($Joueur) ? 'voir la fiche de défense' : $p->getGouverneurNom() ?></p>
             <?php if($p->gouverneur === $Joueur->id){ $raisonRenommage = $p->raisonNonRenommable($Joueur); ?>
@@ -70,6 +71,9 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
             <?php } ?>
         </div>
     </div>
+    <?php if($p->zone !== null){ ?>
+    <p class="md3-secondary"><?= Bataille::ZONES[$p->zone]['nom'] ?> : <?= Bataille::ZONES[$p->zone]['effet'] ?></p>
+    <?php } ?>
     <?php if($p->bonus !== null){ ?>
     <div class="ligne-jeu__info">
         <?= Vue::visuel('bonus', $p->bonus) ?>
@@ -91,6 +95,7 @@ if($proprietaire){
 ?>
 <nav class="onglets-fiche" aria-label="Sections de la planète">
     <a href="#defense">Défense</a>
+    <?php if(!$Joueur->enTuto()){ ?><a href="#station">Station</a><?php } ?>
     <a href="#batiments">Bâtiments</a>
     <?php if($p->nombre(Batiment::ACADEMIE) > 0){ ?><a href="#academie">Académie</a><?php } ?>
     <?php if($usineProduction !== null){ ?><a href="#usine-<?= $usineProduction ?>">Production</a><?php } ?>
@@ -111,7 +116,7 @@ if($proprietaire){
     <?= Vue::jauge('Canon', $canon, max($p->canonMax(), $canon), 'canon', 'canon') ?>
     <?= Vue::jauge('Garnison', $troupes, max(Planete::troupesDeBase($p->slot), $troupes), 'persos', 'troupes') ?>
     <?php if(!$proprietaire){ ?>
-    <p class="md3-secondary"><?= $analyse['boucliers'] ?> <?= __('bouclier_planetaire', 'boucliers_planetaires', $analyse['boucliers']) ?> · <?= $analyse['canons'] ?> <?= __('canon_orbital', 'canons_orbitaux', $analyse['canons']) ?></p>
+    <p class="md3-secondary"><?= $analyse['boucliers'] ?> <?= __('bouclier_planetaire', 'boucliers_planetaires', $analyse['boucliers']) ?> · <?= $analyse['canons'] ?> <?= __('canon_orbital', 'canons_orbitaux', $analyse['canons']) ?><?= ($analyse['station'] ?? 0) > 0 ? ' · station de niveau '.$analyse['station'] : '' ?></p>
     <?php } ?>
     <?php if(count($flotteStationnee) > 0){ ?>
     <p class="md3-secondary">Flotte en orbite :</p>
@@ -141,39 +146,22 @@ if($proprietaire){
     <?php } ?>
 </section>
 <?php
-if($p->gouverneur !== $Joueur->id){
-    $troupes = Vaisseau::troupesEnBarge($p->id, $Joueur->id);
-    $debarquement = Combat::debarquementPossible($Joueur, $p);
-    $bombardement = Combat::raisonPasDeBombardement($Joueur, $p) === null;
-    if($debarquement || $bombardement){
+if(Combat::operationPossible($Joueur, $p)){
+    $planete = $p;
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('canon') ?>Opérations</h2>
     <div class="md3-actions">
-    <?php if($bombardement){ ?>
-        <form class="action" method="POST" action="?p=combattre">
-            <input type="hidden" name="planete" value="<?= $p->id ?>" />
-            <input type="hidden" name="action" value="bombarder" />
-            <?= csrfField() ?>
-            <?= Vue::boutonIcone('bombardier', 'Bombarder', false, '', ' data-tuto="bombarder"') ?>
-        </form>
-    <?php } ?>
-    <?php if($debarquement){ ?>
-        <form class="action" method="POST" action="?p=combattre">
-            <input type="hidden" name="planete" value="<?= $p->id ?>" />
-            <input type="hidden" name="action" value="debarquer" />
-            <?= csrfField() ?>
-            <?= Vue::boutonIcone('debarquement', Combat::LIBELLE_DEBARQUER, false, '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
-            <span class="md3-secondary"><?= $troupes ?> <?= __('troupe', 'troupes', $troupes) ?></span>
-        </form>
-    <?php } ?>
+        <?php require 'inc/operations.php'; ?>
     </div>
 </section>
 <?php
-    }
 }
-else{
+if($proprietaire){
     $planete = $p;
+    if(!$Joueur->enTuto()){
+        require 'inc/station.php';
+    }
     require 'inc/planeteGestion.php';
 }
 if(count($mesColonies) > 0){

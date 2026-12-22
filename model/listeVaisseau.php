@@ -13,6 +13,7 @@ if(count($posees) === 0 && count($enRoute) === 0 && count($flottes) === 0){
 <?php
 }
 ?>
+<?php if(!$Joueur->enTuto()){ require 'inc/ordres.php'; } ?>
 <div class="rangee rangee--flottes">
 <?php
 $nommes = Vaisseau::nommesAuRepos($Joueur->id);
@@ -29,22 +30,7 @@ foreach($flottes as $ligne){
     <div data-bloc>
         <div class="actions-icones actions-icones--flotte">
             <?= Vue::lienTexte('?p=carte&ordre='.$planete->id.'&flotte='.$flotte->id, 'voyager', 'Voyager', '', ' data-tuto="voyager-flotte"') ?>
-            <?php if(Combat::raisonPasDeBombardement($Joueur, $planete) === null){ ?>
-            <form method="POST" action="?p=combattre">
-                <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-                <input type="hidden" name="action" value="<?= Combat::ACTION_BOMBARDER ?>" />
-                <?= csrfField() ?>
-                <?= Vue::boutonTexte('bombardier', 'Bombarder', '', ' data-tuto="'.Combat::ACTION_BOMBARDER.'"') ?>
-            </form>
-            <?php } ?>
-            <?php if(Combat::debarquementPossible($Joueur, $planete)){ ?>
-            <form method="POST" action="?p=combattre">
-                <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-                <input type="hidden" name="action" value="<?= Combat::ACTION_DEBARQUER ?>" />
-                <?= csrfField() ?>
-                <?= Vue::boutonTexte('debarquement', Combat::LIBELLE_DEBARQUER, '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
-            </form>
-            <?php } ?>
+            <?php require 'inc/operations.php'; ?>
             <details class="menu-plus">
                 <summary class="md3-button md3-button--tonal"><?= Icone::html('menu') ?><span>Plus</span></summary>
                 <div class="menu-plus__liste" role="menu">
@@ -154,14 +140,7 @@ foreach(array_keys($posees) as $planeteId){
     </div>
     <div class="actions-icones hors-creation">
         <?php $reparationEnMenu = false; require 'inc/reparation.php'; ?>
-        <?php if(Combat::debarquementPossible($Joueur, $planete)){ ?>
-        <form method="POST" action="?p=combattre">
-            <input type="hidden" name="planete" value="<?= $planete->id ?>" />
-            <input type="hidden" name="action" value="<?= Combat::ACTION_DEBARQUER ?>" />
-            <?= csrfField() ?>
-            <?= Vue::boutonTexte('debarquement', Combat::LIBELLE_DEBARQUER, '', ' data-tuto="'.Tuto::CLE_DEBARQUEMENT.'"') ?>
-        </form>
-        <?php } ?>
+        <?php require 'inc/operations.php'; ?>
     </div>
     <?php if(($types[Vaisseau::TRANSPORT_PERSO] ?? 0) > 0){ ?>
     <?php

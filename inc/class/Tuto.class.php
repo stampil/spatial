@@ -78,7 +78,7 @@ class Tuto {
     const CLE_CAPTURER = 'capturer';
     const REFUS = 'Suivez d\'abord la flèche.';
     const PARAMETRES_DE_FICHE = array('affichePlanete' => 'id_planete', 'affichePerso' => 'id');
-    const PAGES_D_ACTION = array('acheterPalier', 'annulerProduction', 'assassiner', 'capturer', 'assassinerGouverneur', 'combattre', 'creerFlotte', 'deplacer', 'embarquer', 'embarquerPerso', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier', 'voler');
+    const PAGES_D_ACTION = array('acheterPalier', 'annulerProduction', 'assassiner', 'capturer', 'assassinerGouverneur', 'combattre', 'creerFlotte', 'deplacer', 'embarquer', 'embarquerPerso', 'faireDiplomatie', 'gererBatiment', 'gererFlotte', 'gererStation', 'produire', 'recomposerFlotte', 'recruter', 'renommerFlotte', 'renommerPlanete', 'renommerVaisseau', 'reparer', 'reparerDefense', 'saboter', 'saboterBouclier', 'voler');
     const ATTENTE = 'Patientez : compte à rebours en cours.';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const SANS_PLANETE = 'Plus de planète : reprenez-en une.';
@@ -788,7 +788,7 @@ class Tuto {
 
     private static function vider(Joueur $joueur, array $planetes): void {
         foreach($planetes as $planete){
-            $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, bouclier=0, canon=0, troupes=0, defense_maj=? WHERE id=?";
+            $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, nb_bouclier_planetaire=0, nb_canon_orbital=0, " . Station::SQL_RASEE . ", bouclier=0, canon=0, troupes=0, defense_maj=? WHERE id=?";
             MyPDO::getInstance()->query($query,Camp::PIRATES,Tools::now(),$planete->id);
         }
     }
@@ -971,7 +971,7 @@ class Tuto {
         if($cible === null){
             return;
         }
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=?, flotte_ia=?, nb_bouclier_planetaire=1, nb_canon_orbital=0, bouclier=?, canon=?, troupes=?, defense_maj=NULL WHERE id=?";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=?, flotte_ia=?, nb_bouclier_planetaire=1, nb_canon_orbital=0, " . Station::SQL_RASEE . ", bouclier=?, canon=?, troupes=?, defense_maj=NULL WHERE id=?";
         MyPDO::getInstance()->query($query,Camp::PIRATES,self::GOUVERNEUR_ETOILES,self::ORBITE_CHASSEURS,Planete::bouclierDeBase($cible->slot) + Planete::BOUCLIER_PAR_STRUCTURE,Planete::canonDeBase($cible->slot),Planete::troupesDeBase($cible->slot),$cible->id);
         Decouverte::ajouter($joueur->id, $cible->id_systeme);
     }
@@ -981,7 +981,7 @@ class Tuto {
         if($cible === null){
             return;
         }
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=?, nb_bouclier_planetaire=0, nb_canon_orbital=0, bouclier=0, canon=0, troupes=0, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",Camp::PIRATES,self::FLOTTE_REDUITE,Tools::now(),$cible->id);
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=?, nb_bouclier_planetaire=0, nb_canon_orbital=0, " . Station::SQL_RASEE . ", bouclier=0, canon=0, troupes=0, defense_maj=COALESCE(defense_maj, ?) WHERE id=?",Camp::PIRATES,self::FLOTTE_REDUITE,Tools::now(),$cible->id);
         Decouverte::ajouter($joueur->id, $cible->id_systeme);
     }
 

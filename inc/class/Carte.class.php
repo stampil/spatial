@@ -5,6 +5,7 @@ class Carte {
     const STATUT_MIEN = 'Votre colonie';
     const STATUT_LIBRE = 'Libre';
     const STATUT_OCCUPE = 'Occupée';
+    const FLOTTE_INCONNUE = 'Flotte inconnue';
 
     public static function donnees(Joueur $joueur): array {
         $camps = array();
@@ -226,15 +227,17 @@ class Carte {
 
     private static function autresTrajets(Joueur $joueur, array $destinations): array {
         $trajets = array();
-        $query = "SELECT v.id_planete, v.id_destination, v.depart, v.arrivee, j.nom, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur
+        $scanner = Station::aUnScanner($joueur);
+        $query = "SELECT v.id_planete, v.id_destination, v.depart, v.arrivee, j.nom, j.id_camp, COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur
             WHERE v.id_joueur<>? AND v.arrivee>? AND v.exploration=0 AND v.id_hote IS NULL
-            GROUP BY v.id_joueur, j.nom, v.id_planete, v.id_destination, v.depart, v.arrivee";
+            GROUP BY v.id_joueur, j.nom, j.id_camp, v.id_planete, v.id_destination, v.depart, v.arrivee";
         foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now()) as $ligne){
-            array_push($trajets, self::trajet($destinations, $ligne->nombre.' '.__('vaisseau','vaisseaux',(int) $ligne->nombre).' de '.$ligne->nom, $ligne));
+            $identifiee = $scanner || Camp::sontAllies((int) $ligne->id_camp, $joueur->id_camp);
+            array_push($trajets, self::trajet($destinations, $identifiee ? $ligne->nombre.' '.__('vaisseau','vaisseaux',(int) $ligne->nombre).' de '.$ligne->nom : self::FLOTTE_INCONNUE, $ligne));
         }
         foreach(Ia::enRoute() as $trajetIa){
             $ligne = (object) array('id_planete' => $trajetIa->id_depart, 'id_destination' => $trajetIa->id_destination, 'depart' => $trajetIa->depart, 'arrivee' => $trajetIa->arrivee);
-            array_push($trajets, self::trajet($destinations, 'Flotte '.(new Camp((int) $trajetIa->id_camp))->nom, $ligne, false, $trajetIa->heros !== null));
+            array_push($trajets, self::trajet($destinations, $scanner ? $trajetIa->chasseurs.' '.__('vaisseau','vaisseaux',(int) $trajetIa->chasseurs).' de '.(new Camp((int) $trajetIa->id_camp))->nom : self::FLOTTE_INCONNUE, $ligne, false, $scanner && $trajetIa->heros !== null));
         }
         return $trajets;
     }

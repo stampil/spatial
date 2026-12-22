@@ -11,6 +11,9 @@ if($action === Combat::ACTION_DEBARQUER){
 elseif($action === Combat::ACTION_BOMBARDER){
     $erreur = Combat::bombarder($Joueur, $planete);
 }
+elseif($action === Combat::ACTION_ENGAGER){
+    $erreur = Combat::engager($Joueur, $planete);
+}
 else{
     $erreur = 'Action inconnue.';
 }

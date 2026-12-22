@@ -15,6 +15,7 @@ class Analyse {
             'boucliers' => $planete->nb_bouclier_planetaire,
             'canons' => $planete->nb_canon_orbital,
             'gouverneur' => $planete->pnj_endurance,
+            'station' => $planete->station_niveau,
         );
         $query = "REPLACE INTO " . MyPDO::DB_FLAG . "analyse_planete (id_joueur,id_planete,donnees,analyse_le) VALUES (?,?,?,?)";
         MyPDO::getInstance()->query($query,$joueur->id,$planete->id,json_encode($donnees),Tools::now());

@@ -39,11 +39,12 @@ class Ia {
 
     public static function briserBlocus(Joueur $joueur, Planete $planete): void {
         $camp = new Camp((int) $planete->camp_adverse);
-        $bataille = Combat::bataille('Blocus '.$camp->nom.' sur '.$planete->nom, array(
+        $bataille = Bataille::livrer('Blocus '.$camp->nom.' sur '.$planete->nom, array(
             Combat::ATTAQUANT => Combat::armeeDuJoueur($joueur, $planete, Combat::bonusDefenseur($planete)),
-            Combat::DEFENSEUR => Combat::armee($camp->nom, $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse)), 0, array(), 0),
-        ), Combat::ATTAQUANT);
-        Vaisseau::enregistrerCombat($joueur->id, $bataille['flottes'][Combat::ATTAQUANT], $bataille['morts'][Combat::ATTAQUANT]);
+            Combat::DEFENSEUR => Combat::armee($camp->nom, $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse)), 0, array()),
+        ), Combat::ATTAQUANT, $planete->zone);
+        Vaisseau::enregistrerCombat($bataille['flottes'][Combat::ATTAQUANT], $bataille['morts'][Combat::ATTAQUANT]);
+        Station::enregistrerCombat($planete, $bataille['flottes'][Combat::ATTAQUANT][Vaisseau::STATION]);
         $restants = $bataille['survivants'][Combat::DEFENSEUR][Vaisseau::CHASSEUR];
         $db = MyPDO::getInstance();
         if($bataille['vainqueur'] === Combat::ATTAQUANT){
@@ -164,11 +165,12 @@ class Ia {
         }
         $defenseur = new Joueur($cible->gouverneur);
         $heros = Heros::fichesIa($trajet->heros);
-        $bataille = Combat::bataille('Attaque '.$camp->nom.' sur '.$cible->nom, array(
-            Combat::ATTAQUANT => Combat::armee(count($heros) === 0 ? $camp->nom : $camp->nom.' (avec '.$heros[0]['nom'].')', $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => (int) $trajet->chasseurs)), 0, $heros, 0),
+        $bataille = Bataille::livrer('Attaque '.$camp->nom.' sur '.$cible->nom, array(
+            Combat::ATTAQUANT => Combat::armee(count($heros) === 0 ? $camp->nom : $camp->nom.' (avec '.$heros[0]['nom'].')', $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => (int) $trajet->chasseurs)), 0, $heros),
             Combat::DEFENSEUR => Combat::armeeDuJoueur($defenseur, $cible, Combat::bonusDefenseur($cible)),
-        ), Combat::DEFENSEUR);
-        Vaisseau::enregistrerCombat($defenseur->id, $bataille['flottes'][Combat::DEFENSEUR], $bataille['morts'][Combat::DEFENSEUR]);
+        ), Combat::DEFENSEUR, $cible->zone);
+        Vaisseau::enregistrerCombat($bataille['flottes'][Combat::DEFENSEUR], $bataille['morts'][Combat::DEFENSEUR]);
+        Station::enregistrerCombat($cible, $bataille['flottes'][Combat::DEFENSEUR][Vaisseau::STATION]);
         Journal::ajouter($defenseur->id, $bataille['bilan']);
         $restants = $bataille['survivants'][Combat::ATTAQUANT][Vaisseau::CHASSEUR];
         if($bataille['vainqueur'] !== Combat::ATTAQUANT || $restants === 0){

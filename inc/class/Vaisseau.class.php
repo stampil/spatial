@@ -17,6 +17,12 @@ class Vaisseau {
     const RESTRICTOR = 'restrictor';
     const CAPITAL = 'capital';
     const BOMBARDIER = 'bombardier';
+    const FREGATE = 'fregate';
+    const CORVETTE = 'corvette';
+    const TORPILLEUR = 'torpilleur';
+    const STATION = 'station';
+    const VISE_LES_LEGERS = 'legers';
+    const VISE_LES_LOURDS = 'lourds';
     const DESTINATION_EXPLORATION = 'explorer';
     const EXPLORATION_SECONDES = 900;
     const EXPLORATION_TUTO_SECONDES = 15;
@@ -40,14 +46,37 @@ class Vaisseau {
 
     const CATALOGUE = array(
         'chasseur' => array('icone' => 'chasseur', 'nom' => 'Chasseur', 'usine' => Batiment::USINE_LEGERE, 'prix' => 40, 'duree' => 30, 'vitesse' => 100, 'force' => 5, 'troupes' => 0, 'chasseurs' => 0),
+        'torpilleur' => array('icone' => 'torpilleur', 'nom' => 'Torpilleur', 'usine' => Batiment::USINE_LEGERE, 'prix' => 70, 'duree' => 45, 'vitesse' => 120, 'force' => 6, 'troupes' => 0, 'chasseurs' => 0),
         'reconnaissance' => array('icone' => 'reconnaissance', 'nom' => 'Vaisseau de reconnaissance', 'usine' => Batiment::USINE_LEGERE, 'prix' => 30, 'duree' => 30, 'vitesse' => 50, 'force' => 0, 'troupes' => 0, 'chasseurs' => 0),
         'transport_perso' => array('icone' => 'transport', 'nom' => 'Transport personnel', 'usine' => Batiment::USINE_LEGERE, 'prix' => 50, 'duree' => 45, 'vitesse' => 60, 'force' => 0, 'troupes' => 0, 'chasseurs' => 0),
+        'corvette' => array('icone' => 'corvette', 'nom' => 'Corvette', 'usine' => Batiment::USINE_MOYENNE, 'prix' => 100, 'duree' => 75, 'vitesse' => 80, 'force' => 10, 'troupes' => 0, 'chasseurs' => 0, 'prefixe' => 'Corvette'),
         'fregate' => array('icone' => 'fregate', 'nom' => 'Frégate', 'usine' => Batiment::USINE_MOYENNE, 'prix' => 120, 'duree' => 90, 'vitesse' => 100, 'force' => 15, 'troupes' => 10, 'chasseurs' => 3, 'prefixe' => 'Frégate'),
         'bombardier' => array('icone' => 'bombardier', 'nom' => 'Bombardier', 'usine' => Batiment::USINE_MOYENNE, 'prix' => 160, 'duree' => 90, 'vitesse' => 50, 'force' => 5, 'troupes' => 0, 'chasseurs' => 0, 'prefixe' => 'Bombardier'),
         'barge' => array('icone' => 'barge', 'nom' => 'Barge de débarquement', 'usine' => Batiment::USINE_MOYENNE, 'prix' => 150, 'duree' => 120, 'vitesse' => 200, 'force' => 0, 'troupes' => 10, 'chasseurs' => 0, 'prefixe' => 'Barge'),
         'capital' => array('icone' => 'fusee', 'nom' => 'Vaisseau capital', 'usine' => Batiment::USINE_LOURDE, 'prix' => 400, 'duree' => 300, 'vitesse' => 150, 'force' => 50, 'troupes' => 20, 'chasseurs' => 6, 'prefixe' => 'Capital'),
         'restrictor' => array('icone' => 'restrictor', 'nom' => 'Restrictor', 'usine' => Batiment::USINE_LOURDE, 'prix' => 500, 'duree' => 300, 'vitesse' => 120, 'force' => 20, 'troupes' => 1, 'chasseurs' => 2, 'prefixe' => 'Restrictor'),
         'troupe_assaut' => array('icone' => 'troupe', 'nom' => 'Troupe d\'assaut', 'usine' => Batiment::ACADEMIE, 'prix' => 60, 'duree' => 20, 'vitesse' => 200, 'force' => 10, 'troupes' => 0, 'chasseurs' => 0),
+        'station' => array('icone' => 'station', 'nom' => 'Station spatiale', 'usine' => null, 'prix' => 300, 'duree' => 0, 'vitesse' => 0, 'force' => 10, 'troupes' => 0, 'chasseurs' => 0),
+    );
+    // Shield points, vital points, room taken in the fight, preferred targets, and the share of its force that bites on light and heavy ones.
+    const COMBAT = array(
+        self::CHASSEUR => array('bouclier' => 0, 'points' => array(), 'places' => 1, 'vise' => self::VISE_LES_LEGERS, 'legers' => 100, 'lourds' => 100),
+        self::TORPILLEUR => array('bouclier' => 0, 'points' => array(), 'places' => 1, 'vise' => self::VISE_LES_LOURDS, 'legers' => 25, 'lourds' => 200),
+        self::CORVETTE => array('bouclier' => 30, 'points' => array(Bataille::ARMES, Bataille::MOTEURS), 'places' => 2, 'vise' => self::VISE_LES_LEGERS, 'legers' => 150, 'lourds' => 75),
+        self::FREGATE => array('bouclier' => 50, 'points' => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS), 'places' => 3, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
+        self::BOMBARDIER => array('bouclier' => 30, 'points' => array(Bataille::ARMES, Bataille::MOTEURS), 'places' => 3, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
+        self::CAPITAL => array('bouclier' => 200, 'points' => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS), 'places' => 6, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
+        self::RESTRICTOR => array('bouclier' => 100, 'points' => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS), 'places' => 4, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
+        self::STATION => array('bouclier' => 0, 'points' => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR), 'places' => 0, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
+    );
+    const ATOUTS = array(
+        self::CHASSEUR => 'Chasse les chasseurs, double ses dégâts sur les capitaux',
+        self::TORPILLEUR => 'Double ses dégâts sur les gros vaisseaux',
+        self::CORVETTE => 'Anti-chasseurs, brouille les torpilleurs adverses',
+        self::FREGATE => 'Détruit les canons des planètes, porte 3 chasseurs',
+        self::BOMBARDIER => 'Détruit les boucliers des planètes',
+        self::CAPITAL => 'Rayon tracteur : bloque un vaisseau moyen par tour',
+        self::RESTRICTOR => 'Empêche la fuite, brouille les torpilleurs adverses',
     );
 
     public static function typesDeLUsine(string $usine): array {
@@ -128,25 +157,71 @@ class Vaisseau {
     public static function flotteDeCombat(int $planeteId, int $joueurId): array {
         $flotte = array_fill_keys(Combat::ESCADRE, array());
         $marques = implode(',', array_fill(0, count(Combat::ESCADRE), '?'));
-        $query = "SELECT id, type, degats FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND type IN ($marques) ORDER BY id";
+        $query = "SELECT * FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND type IN ($marques) ORDER BY id";
         foreach(MyPDO::getInstance()->query($query,$planeteId,$joueurId,...Combat::ESCADRE) as $ligne){
-            $flotte[$ligne->type][] = array('id' => (int) $ligne->id, 'vie' => self::vie($ligne));
+            $flotte[$ligne->type][] = self::unite($ligne);
         }
         return $flotte;
     }
 
-    public static function enregistrerCombat(int $joueurId, array $flotte, array $morts): void {
+    // Everything in orbit that fights for the governor: his ships, those his allies left there, and the station.
+    public static function flotteDefensive(Planete $planete): array {
+        $flotte = self::flotteDeCombat($planete->id, $planete->gouverneur);
+        $query = "SELECT DISTINCT v.id_joueur, j.id_camp FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur WHERE v.id_planete=? AND v.id_joueur<>? AND v.arrivee IS NULL";
+        foreach(MyPDO::getInstance()->query($query,$planete->id,$planete->gouverneur) as $ligne){
+            if(Camp::sontAllies($planete->id_camp, (int) $ligne->id_camp)){
+                $flotte = array_merge_recursive($flotte, self::flotteDeCombat($planete->id, (int) $ligne->id_joueur));
+            }
+        }
+        $flotte[self::STATION] = Station::unites($planete);
+        return $flotte;
+    }
+
+    public static function uniteNeuve(string $type): array {
+        return array(
+            'id' => null,
+            'type' => $type,
+            'nom' => self::CATALOGUE[$type]['nom'],
+            'niveau' => 0,
+            'vie' => self::vieMax($type),
+            'maximum' => self::vieMax($type),
+            'bouclier' => 0,
+            'bouclierMax' => self::COMBAT[$type]['bouclier'],
+            'force' => self::CATALOGUE[$type]['force'],
+            'perdus' => array(),
+            'hote' => null,
+            'lance' => false,
+        );
+    }
+
+    private static function unite(object $ligne): array {
+        $unite = self::uniteNeuve($ligne->type);
+        $unite['id'] = (int) $ligne->id;
+        $unite['nom'] = $ligne->nom ?? $unite['nom'];
+        $unite['vie'] = self::vie($ligne);
+        $unite['perdus'] = $ligne->points_perdus === '' ? array() : explode(',', $ligne->points_perdus);
+        $unite['hote'] = $ligne->id_hote === null ? null : (int) $ligne->id_hote;
+        return $unite;
+    }
+
+    public static function enregistrerCombat(array $flotte, array $morts): void {
         $db = MyPDO::getInstance();
+        $proprietaires = array();
         foreach($morts as $id){
-            $db->query("DELETE FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=? AND id_joueur=?",$id,$joueurId);
+            $proprietaires[self::ligne($id)->id_joueur] = true;
+            $db->query("DELETE FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=?",$id);
         }
         Perso::debarquerDesEpaves($morts);
         foreach($flotte as $type => $vaisseaux){
             foreach($vaisseaux as $vaisseau){
-                $db->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET degats=? WHERE id=? AND id_joueur=?",self::vieMax($type) - $vaisseau['vie'],$vaisseau['id'],$joueurId);
+                if($vaisseau['id'] !== null){
+                    $db->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET degats=?, points_perdus=? WHERE id=?",$vaisseau['maximum'] - $vaisseau['vie'],implode(',', $vaisseau['perdus']),$vaisseau['id']);
+                }
             }
         }
-        Flotte::dissoudreVides($joueurId);
+        foreach(array_keys($proprietaires) as $joueurId){
+            Flotte::dissoudreVides($joueurId);
+        }
         self::libererOrphelins();
     }
 
@@ -392,18 +467,18 @@ class Vaisseau {
         $marques = implode(',', array_fill(0, count(Combat::ESCADRE), '?'));
         $query = "SELECT id, type, nom FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL AND type IN ($marques)";
         $parametres = array_merge(array($joueur->id, $depart->id), Combat::ESCADRE);
-        $chasseurs = 0;
+        $anonymes = array();
         foreach(MyPDO::getInstance()->query($query,...$parametres) as $ligne){
             if(self::estNomme($ligne->type)){
                 $ligne->id = (int) $ligne->id;
                 self::envoyerNomme($joueur, $depart, $refuge, $ligne);
             }
             else{
-                $chasseurs++;
+                $anonymes[$ligne->type] = ($anonymes[$ligne->type] ?? 0) + 1;
             }
         }
-        if($chasseurs > 0){
-            self::envoyerType($joueur, $depart, $refuge, self::CHASSEUR, $chasseurs);
+        foreach($anonymes as $type => $nombre){
+            self::envoyerType($joueur, $depart, $refuge, $type, $nombre);
         }
     }
 
@@ -779,7 +854,7 @@ class Vaisseau {
     }
 
     public static function produire(Joueur $joueur, Planete $planete, string $type, int $nombre): ?string {
-        if(!isset(self::CATALOGUE[$type])){
+        if(!isset(self::CATALOGUE[$type]) || self::CATALOGUE[$type]['usine'] === null){
             return 'Type de vaisseau inconnu.';
         }
         if($planete->gouverneur !== $joueur->id){
@@ -798,6 +873,9 @@ class Vaisseau {
         }
         if(Technologie::palierRequis($type) > $joueur->palier){
             return 'Palier '.Technologie::palierRequis($type).' requis.';
+        }
+        if(Station::niveauRequis($joueur, $type) > $planete->station_niveau){
+            return 'Station de niveau '.Station::niveauRequis($joueur, $type).' requise.';
         }
         $prix = $planete->prixLocal($joueur, $joueur->prixVaisseau($type));
         if($joueur->credits < $nombre * $prix){
@@ -1017,7 +1095,7 @@ class Vaisseau {
             Tools::addMessage('Réparation annulée : le vaisseau ('.$nom.') a quitté '.$planete->nom.', '.$ligne->cout.ESPACE_INSECABLE.'cr remboursés.');
             return;
         }
-        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET degats=0 WHERE id=?",$vaisseau->id);
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET degats=0, points_perdus='' WHERE id=?",$vaisseau->id);
         Tools::addMessage(($vaisseau->nom ?? $nom).' réparé sur '.$planete->nom.'.');
     }
 

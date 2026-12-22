@@ -23,6 +23,9 @@ class Joueur {
     public bool $aide_icones_masquee;
     public int $tuto_explication_lue;
     public int $palier;
+    public string $ordre_posture;
+    public string $ordre_cible;
+    public int $ordre_retraite;
     public ?int $tuto_agent;
 
     public string $IPs;
@@ -146,6 +149,9 @@ class Joueur {
         $this->aide_icones_masquee = (bool) $ret[0]->aide_icones_masquee;
         $this->tuto_explication_lue = (int) $ret[0]->tuto_explication_lue;
         $this->palier = (int) $ret[0]->palier;
+        $this->ordre_posture = $ret[0]->ordre_posture;
+        $this->ordre_cible = $ret[0]->ordre_cible;
+        $this->ordre_retraite = (int) $ret[0]->ordre_retraite;
         $this->tuto_agent = $ret[0]->tuto_agent === null ? null : (int) $ret[0]->tuto_agent;
         $this->creato = $ret[0]->creato;
         $this->lastco = $ret[0]->lastco;
@@ -259,6 +265,7 @@ class Joueur {
             }
         }
         Planete::resoudreConstructions($this);
+        Station::terminerChantiers($this);
         Vaisseau::resolveProduction($this);
         Vaisseau::resolveArrivees($this);
         Vaisseau::resoudreExpeditions($this);

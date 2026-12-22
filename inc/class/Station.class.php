@@ -1,0 +1,179 @@
+<?php
+
+// The space station of a planet: it fights with the defenders, launches fighters and opens the way to bigger ships.
+class Station {
+
+    const NIVEAU_MAX = 5;
+    const VIE_PAR_NIVEAU = 300;
+    const BOUCLIER_PAR_NIVEAU = 100;
+    const FORCE_PAR_NIVEAU = 10;
+    const MAINTENANCE_PAR_NIVEAU = 5;
+    const PRIX_REPARATION_PAR_NIVEAU = 50;
+    const SECONDES_PAR_NIVEAU = 240;
+    const IA_SLOT_NIVEAU_UN = 8;
+    const IA_SLOT_NIVEAU_DEUX = 12;
+    const PRIX = array(1 => 300, 2 => 500, 3 => 800, 4 => 1200, 5 => 2000);
+    const PUITS = 'station_puits';
+    const SCANNER = 'station_scanner';
+    const MODULES = array(
+        self::SCANNER => array('nom' => 'Scanner longue portée', 'icone' => 'chercher', 'prix' => 400, 'niveau' => 2, 'effet' => 'Identifie les flottes en route sur la carte'),
+        self::PUITS => array('nom' => 'Puits de gravité', 'icone' => 'restrictor', 'prix' => 800, 'niveau' => 3, 'effet' => 'Les flottes ennemies ne peuvent plus fuir'),
+    );
+    const NIVEAUX_REQUIS = array(Vaisseau::CORVETTE => 1, Vaisseau::FREGATE => 1, Vaisseau::BOMBARDIER => 2, Vaisseau::CAPITAL => 3, Vaisseau::RESTRICTOR => 4);
+    const SQL_RASEE = "station_niveau=0, station_degats=0, station_points='', station_puits=0, station_scanner=0, station_fin=NULL";
+
+    // The tutorial builds its fleet without a station.
+    public static function niveauRequis(Joueur $joueur, string $type): int {
+        return $joueur->enTuto() ? 0 : (self::NIVEAUX_REQUIS[$type] ?? 0);
+    }
+
+    public static function niveauPourIa(int $slot): int {
+        if($slot >= self::IA_SLOT_NIVEAU_DEUX){
+            return 2;
+        }
+        return $slot >= self::IA_SLOT_NIVEAU_UN ? 1 : 0;
+    }
+
+    public static function aUnScanner(Joueur $joueur): bool {
+        return !empty(MyPDO::getInstance()->query("SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND station_scanner=1 LIMIT 1",$joueur->id));
+    }
+
+    public static function vieMax(int $niveau): int {
+        return $niveau * self::VIE_PAR_NIVEAU;
+    }
+
+    public static function pointsPerdus(Planete $planete): array {
+        return $planete->station_points === '' ? array() : explode(',', $planete->station_points);
+    }
+
+    public static function unites(Planete $planete): array {
+        if($planete->station_niveau === 0){
+            return array();
+        }
+        $maximum = self::vieMax($planete->station_niveau);
+        return array(array(
+            'id' => null,
+            'type' => Vaisseau::STATION,
+            'nom' => Vaisseau::CATALOGUE[Vaisseau::STATION]['nom'],
+            'niveau' => $planete->station_niveau,
+            'vie' => max(1, $maximum - $planete->station_degats),
+            'maximum' => $maximum,
+            'bouclier' => 0,
+            'bouclierMax' => $planete->station_niveau * self::BOUCLIER_PAR_NIVEAU,
+            'force' => $planete->station_niveau * self::FORCE_PAR_NIVEAU,
+            'perdus' => self::pointsPerdus($planete),
+            'hote' => null,
+            'lance' => false,
+        ));
+    }
+
+    public static function enregistrerCombat(Planete $planete, array $unites): void {
+        if($planete->station_niveau === 0){
+            return;
+        }
+        $db = MyPDO::getInstance();
+        if(count($unites) === 0){
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET " . self::SQL_RASEE . " WHERE id=?",$planete->id);
+            if($planete->gouverneur !== 0){
+                Tools::addInfoPour($planete->gouverneur, 'Station détruite', 'La station de '.$planete->nom.' a été détruite.', Combat::ILLUSTRATION_BOUCLIER_DETRUIT, $planete->id_camp);
+            }
+            return;
+        }
+        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_degats=?, station_points=? WHERE id=?",$unites[0]['maximum'] - $unites[0]['vie'],implode(',', $unites[0]['perdus']),$planete->id);
+    }
+
+    private static function refus(Joueur $joueur, Planete $planete): ?string {
+        if($planete->gouverneur !== $joueur->id){
+            return 'Vous ne gouvernez pas cette planète.';
+        }
+        if($planete->sousBlocus()){
+            return 'Planète sous blocus : la station est inaccessible.';
+        }
+        return null;
+    }
+
+    public static function duree(Planete $planete): int {
+        return $planete->dureeProduction(($planete->station_niveau + 1) * self::SECONDES_PAR_NIVEAU);
+    }
+
+    public static function ameliorer(Joueur $joueur, Planete $planete): ?string {
+        $refus = self::refus($joueur, $planete);
+        if($refus !== null){
+            return $refus;
+        }
+        if($planete->station_niveau >= self::NIVEAU_MAX){
+            return 'La station est déjà au niveau maximum.';
+        }
+        if($planete->station_fin !== null){
+            return 'La station est déjà en chantier.';
+        }
+        $prix = $planete->prixLocal($joueur, self::PRIX[$planete->station_niveau + 1]);
+        if(!$joueur->payer($prix)){
+            return 'Crédits insuffisants.';
+        }
+        $db = MyPDO::getInstance();
+        $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_fin=? WHERE id=? AND gouverneur=? AND station_fin IS NULL",Tools::nowPlus(self::duree($planete)),$planete->id,$joueur->id);
+        if($db->lastRowCount !== 1){
+            $joueur->crediter($prix);
+            return 'La station est déjà en chantier.';
+        }
+        return null;
+    }
+
+    public static function terminerChantiers(Joueur $joueur): void {
+        $db = MyPDO::getInstance();
+        foreach($db->query("SELECT id FROM " . MyPDO::DB_FLAG . "planete WHERE gouverneur=? AND station_fin<=?",$joueur->id,Tools::now()) as $ligne){
+            $db->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_niveau=station_niveau+1, station_fin=NULL WHERE id=? AND station_fin IS NOT NULL",$ligne->id);
+            if($db->lastRowCount === 1){
+                $planete = new Planete((int) $ligne->id);
+                Tools::addMessage('Station de '.$planete->nom.' : niveau '.$planete->station_niveau.'.');
+            }
+        }
+    }
+
+    public static function monterModule(Joueur $joueur, Planete $planete, string $module): ?string {
+        $refus = self::refus($joueur, $planete);
+        if($refus !== null){
+            return $refus;
+        }
+        if(!isset(self::MODULES[$module])){
+            return 'Module inconnu.';
+        }
+        if($planete->station_niveau < self::MODULES[$module]['niveau']){
+            return 'Station de niveau '.self::MODULES[$module]['niveau'].' requise.';
+        }
+        if($planete->$module){
+            return 'Ce module est déjà en place.';
+        }
+        if(!$joueur->payer($planete->prixLocal($joueur, self::MODULES[$module]['prix']))){
+            return 'Crédits insuffisants.';
+        }
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET $module=1 WHERE id=?",$planete->id);
+        return null;
+    }
+
+    public static function prixReparation(Planete $planete): int {
+        return $planete->station_niveau * self::PRIX_REPARATION_PAR_NIVEAU;
+    }
+
+    // One vital point at a time, each repair giving back its share of the hull; with no point lost it closes the hull.
+    public static function reparer(Joueur $joueur, Planete $planete, string $point): ?string {
+        $refus = self::refus($joueur, $planete);
+        if($refus !== null){
+            return $refus;
+        }
+        $perdus = self::pointsPerdus($planete);
+        if($planete->station_degats === 0 || (count($perdus) > 0 && !in_array($point, $perdus, true))){
+            return 'Rien à réparer ici.';
+        }
+        if(!$joueur->payer($planete->prixLocal($joueur, self::prixReparation($planete)))){
+            return 'Crédits insuffisants.';
+        }
+        $restants = array_values(array_diff($perdus, array($point)));
+        $parts = count(Vaisseau::COMBAT[Vaisseau::STATION]['points']) + 1;
+        $degats = intdiv(self::vieMax($planete->station_niveau) * count($restants), $parts);
+        MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET station_degats=LEAST(station_degats, ?), station_points=? WHERE id=?",$degats,implode(',', $restants),$planete->id);
+        return null;
+    }
+
+}

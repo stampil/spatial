@@ -27,25 +27,7 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
 bannière et leur logo. Il leur manque 14 images, prompts prêts à coller dans tools/prompts-pirates.md : 4 héros, corvette,
 torpilleur, station, 6 troupes au sol, corrupteur. À la réception : `detourer-magenta.py`, puis intégration.
 
-### Lots 2 et 3 : station spatiale et combat spatial (en cours)
-
-7. Une station en orbite par planète, de niveau 1 à 5. Elle se bat avec la défense et lance des chasseurs.
-8. Son niveau ouvre les vaisseaux : les petits au niveau 1, le Restrictor au niveau 4 (EaW), l'arme ultime au niveau 5 (EaW).
-9. Des points vitaux sur la station : générateur de bouclier, hangar, armes. Ils se détruisent et se réparent un par un.
-10. Deux modules d'orbite : puits de gravité, qui empêche la fuite sans Restrictor, et scanner longue portée, qui voit les flottes
-    en route.
-
-11. Des points vitaux sur les gros vaisseaux : moteurs, boucliers, armes, hangar. Hangar détruit : plus de chasseurs.
-12. Un vrai bouclier par vaisseau, qui encaisse avant la coque et se recharge.
-13. La corvette, anti-chasseurs, absente du jeu. Et des chasseurs bombardiers en escadrille, contre les gros vaisseaux.
-14. Un pouvoir par type de vaisseau : vitesse, boucliers ou armes poussés à fond, rayon tracteur, brouilleur de missiles.
-15. Des zones de combat : champ d'astéroïdes (abîme les gros vaisseaux), nébuleuse (coupe boucliers et pouvoirs).
-16. Un nombre limité de vaisseaux engagés à la fois, le reste arrive en renfort quand une place se libère.
-17. Le canon à ions (coupe les boucliers) et le canon hypervitesse (perce les boucliers) tirent depuis le sol pendant le combat
-    spatial. Un seul par planète (EaW).
-18. La retraite décidée par le joueur. Aujourd'hui la flotte ne fuit que seule, à 55 % de pertes.
-
-### Lot 4 : combat au sol
+### Lot 4 : combat au sol (en cours)
 
 19. Plusieurs troupes au lieu d'une : infanterie, antichar, véhicule léger, char lourd, artillerie, antiaérien, commando.
 20. Les bâtiments qui les produisent : caserne, usine de véhicules légers, usine lourde. En défense, chacun fournit une garnison.

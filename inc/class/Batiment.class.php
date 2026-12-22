@@ -9,6 +9,8 @@ class Batiment {
     const ACADEMIE = 'nb_academie';
     const BOUCLIER_PLANETAIRE = 'nb_bouclier_planetaire';
     const CANON_ORBITAL = 'nb_canon_orbital';
+    const CANON_IONS = 'nb_canon_ions';
+    const CANON_HYPERVITESSE = 'nb_canon_hypervitesse';
     const BASE_INCOME = 10;
     const FERME_INCOME = 25;
     const REFUND_PERCENT = 50;
@@ -21,6 +23,8 @@ class Batiment {
         self::ACADEMIE => array('nom' => 'Académie', 'court' => 'Académie', 'icone' => 'academie', 'prix' => 250, 'maintenance' => 5, 'duree' => 120),
         self::BOUCLIER_PLANETAIRE => array('nom' => 'Bouclier planétaire', 'court' => 'Bouclier', 'icone' => 'bouclier', 'prix' => 300, 'maintenance' => 6, 'duree' => 180),
         self::CANON_ORBITAL => array('nom' => 'Canon orbital', 'court' => 'Canon', 'icone' => 'canon', 'prix' => 300, 'maintenance' => 6, 'duree' => 180),
+        self::CANON_IONS => array('nom' => 'Canon à ions', 'court' => 'Ions', 'icone' => 'canon_ions', 'prix' => 600, 'maintenance' => 10, 'duree' => 300, 'maximum' => 1, 'palier' => 2),
+        self::CANON_HYPERVITESSE => array('nom' => 'Canon hypervitesse', 'court' => 'Hypervitesse', 'icone' => 'canon_hypervitesse', 'prix' => 800, 'maintenance' => 12, 'duree' => 360, 'maximum' => 1, 'palier' => 3),
     );
 
     public static function description(string $batiment): string {
@@ -32,6 +36,12 @@ class Batiment {
         }
         if($batiment === self::CANON_ORBITAL){
             return 'Ajoute +'.Planete::CANON_PAR_STRUCTURE.' de canon maximum : la planète renvoie plus de dégâts aux attaquants.';
+        }
+        if($batiment === self::CANON_IONS){
+            return 'Coupe le bouclier du plus gros vaisseau adverse à chaque tour de combat spatial.';
+        }
+        if($batiment === self::CANON_HYPERVITESSE){
+            return 'Perce les boucliers : '.Bataille::DEGATS_HYPERVITESSE.' de dégâts sur la coque du plus gros vaisseau adverse à chaque tour de combat spatial.';
         }
         $noms = array();
         foreach(Vaisseau::typesDeLUsine($batiment) as $type){
@@ -46,6 +56,11 @@ class Batiment {
             $texte = 'Recrute des persos ('.implode(', ', $roles).'). '.$texte;
         }
         return $texte;
+    }
+
+    // The SQL that leaves a planet bare when it changes hands.
+    public static function sqlRases(): string {
+        return implode('=0, ', array_keys(self::CATALOGUE)).'=0, '.Station::SQL_RASEE;
     }
 
     public static function remboursement(string $batiment): int {
