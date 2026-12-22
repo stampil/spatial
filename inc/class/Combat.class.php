@@ -17,6 +17,12 @@ class Combat {
     const ACTION_DEBARQUER = 'debarquer';
     const LIBELLE_DEBARQUER = 'Débarquer les troupes';
     const ACTION_BOMBARDER = 'bombarder';
+    const ACTION_RAID = 'raid';
+    const LIBELLE_RAID = 'Raid furtif';
+    const RAID_UNITES_MAXIMUM = 3;
+    const INTERCEPTION_PAR_HEROS_POURCENT = 30;
+    const INTERCEPTION_CAPTEUR_POURCENT = 25;
+    const INTERCEPTION_MAXIMUM_POURCENT = 90;
     const PLANETE_ALLIEE = 'Cette planète est tenue par un allié.';
     const ILLUSTRATION_SPATIALE = 'combat';
     const ILLUSTRATION_TERRESTRE = 'combat-terrestre';
@@ -82,10 +88,11 @@ class Combat {
     }
 
     public static function raisonPasDEngager(Joueur $joueur, Planete $planete): ?string {
-        if($planete->estAmieDe($joueur)){
+        $chezLui = $planete->gouverneur === $joueur->id;
+        if(!$chezLui && $planete->estAmieDe($joueur)){
             return self::PLANETE_ALLIEE;
         }
-        if(array_sum(self::defenseurs($planete)) === 0){
+        if($chezLui ? !$planete->sousBlocus() : array_sum(self::defenseurs($planete)) === 0){
             return 'Aucun ennemi en orbite.';
         }
         if(array_sum(Vaisseau::escadre($planete->id, $joueur->id)) === 0){
@@ -99,8 +106,52 @@ class Combat {
         if($raison !== null){
             return $raison;
         }
+        if($planete->gouverneur === $joueur->id){
+            self::briserLesBlocus($joueur, $planete);
+            return null;
+        }
         self::combatAerien($joueur, $planete, self::defenseurs($planete));
         return null;
+    }
+
+    // The governor strikes back at whoever holds the orbit of his planet, machine or players.
+    private static function briserLesBlocus(Joueur $joueur, Planete $planete): bool {
+        $assiegeants = $planete->assiegeants();
+        if($planete->flotte_adverse > 0){
+            Ia::briserBlocus($joueur, $planete);
+        }
+        foreach($assiegeants as $idAssiegeant){
+            self::chasser($joueur, new Planete($planete->id), new Joueur($idAssiegeant));
+        }
+        return $planete->flotte_adverse > 0 || count($assiegeants) > 0;
+    }
+
+    private static function chasser(Joueur $joueur, Planete $planete, Joueur $assiegeant): void {
+        $bataille = Bataille::livrer('Blocus de '.$assiegeant->nom.' sur '.$planete->nom, array(
+            self::ATTAQUANT => self::armeeDuJoueur($joueur, $planete, self::bonusDefenseur($planete)),
+            self::DEFENSEUR => self::armeeEnCampagne($assiegeant, $planete),
+        ), self::ATTAQUANT, $planete->zone);
+        foreach($bataille['flottes'] as $camp => $flotte){
+            Vaisseau::enregistrerCombat($flotte, $bataille['morts'][$camp]);
+        }
+        Station::enregistrerCombat($planete, $bataille['flottes'][self::ATTAQUANT][Vaisseau::STATION]);
+        if($bataille['vainqueur'] !== null){
+            ($bataille['vainqueur'] === self::ATTAQUANT ? $joueur : $assiegeant)->crediter($bataille['epaves']);
+        }
+        if($bataille['fuite'][self::DEFENSEUR]){
+            Vaisseau::fuirTous($assiegeant, $planete, $planete->refugePour($assiegeant));
+        }
+        $bataille['rapport']['illustration'] = self::ILLUSTRATION_SPATIALE;
+        Tools::addRapport($bataille['rapport']);
+        Tools::addMessage($bataille['bilan']);
+        Journal::ajouter($assiegeant->id, $bataille['bilan']);
+    }
+
+    // A fleet away from home: led by the best hero present, and free to flee when a refuge exists.
+    private static function armeeEnCampagne(Joueur $joueur, Planete $planete): array {
+        $armee = self::armeeDuJoueur($joueur, $planete, Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT));
+        $armee['fuite'] = $planete->refugePour($joueur) !== null;
+        return $armee;
     }
 
     private static function combatAerien(Joueur $joueur, Planete $planete, array $defenseurs): void {
@@ -269,8 +320,7 @@ class Combat {
     }
 
     private static function bataillePlanete(Joueur $joueur, Planete $planete, array $defenseurs, bool $scripte): array {
-        $attaque = self::armeeDuJoueur($joueur, $planete, Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT));
-        $attaque['fuite'] = $planete->refugePour($joueur) !== null;
+        $attaque = self::armeeEnCampagne($joueur, $planete);
         if($planete->gouverneur === 0){
             $flotteIa = self::flotteIA(array(Vaisseau::CHASSEUR => $defenseurs[Vaisseau::CHASSEUR]));
             $flotteIa[Vaisseau::STATION] = Station::unites($planete);
@@ -307,11 +357,7 @@ class Combat {
 
     public static function arrivee(Joueur $joueur, Planete $planete): bool {
         if($planete->gouverneur === $joueur->id){
-            if($planete->flotte_adverse > 0){
-                Ia::briserBlocus($joueur, $planete);
-                return true;
-            }
-            return false;
+            return self::briserLesBlocus($joueur, $planete);
         }
         if($planete->estAmieDe($joueur)){
             return false;
@@ -329,10 +375,10 @@ class Combat {
     }
 
     public static function operationPossible(Joueur $joueur, Planete $planete): bool {
-        return self::raisonPasDEngager($joueur, $planete) === null || self::raisonPasDeBombardement($joueur, $planete) === null || self::raisonPasDeDebarquement($joueur, $planete) === null;
+        return self::raisonPasDEngager($joueur, $planete) === null || self::raisonPasDeBombardement($joueur, $planete) === null || self::raisonPasDeDebarquement($joueur, $planete) === null || self::raisonPasDeRaid($joueur, $planete) === null;
     }
 
-    public static function raisonPasDeDebarquement(Joueur $joueur, Planete $planete): ?string {
+    private static function raisonDeLaCible(Joueur $joueur, Planete $planete): ?string {
         if($planete->gouverneur === $joueur->id){
             return 'Vous gouvernez déjà cette planète.';
         }
@@ -342,12 +388,10 @@ class Combat {
         if(!$planete->systeme->estConnuDe($joueur->id)){
             return 'Cette planète est inconnue.';
         }
-        if($planete->bouclier + $planete->canon > 0){
-            return "La défense planétaire tient encore : détruisez-la d'abord.";
-        }
-        if(array_sum(self::defenseurs($planete)) > 0){
-            return 'La flotte défenseuse tient encore : détruisez-la d\'abord.';
-        }
+        return null;
+    }
+
+    private static function raisonAuSol(Joueur $joueur, Planete $planete): ?string {
         if($planete->pnj_endurance !== null){
             return 'Un gouverneur est en place : assassinez-le d\'abord.';
         }
@@ -356,6 +400,64 @@ class Combat {
         }
         if(Vaisseau::troupesEnBarge($planete->id, $joueur->id) === 0){
             return "Aucune troupe d'assaut embarquée dans une barge de débarquement sur cette planète.";
+        }
+        return null;
+    }
+
+    public static function raisonPasDeDebarquement(Joueur $joueur, Planete $planete): ?string {
+        $raison = self::raisonDeLaCible($joueur, $planete);
+        if($raison !== null){
+            return $raison;
+        }
+        if($planete->bouclier + $planete->canon > 0){
+            return "La défense planétaire tient encore : détruisez-la d'abord.";
+        }
+        if(array_sum(self::defenseurs($planete)) > 0){
+            return 'La flotte défenseuse tient encore : détruisez-la d\'abord.';
+        }
+        return self::raisonAuSol($joueur, $planete);
+    }
+
+    // Rebels can slip a few units past the fleet, the shield and the cannons of a planet.
+    public static function raisonPasDeRaid(Joueur $joueur, Planete $planete): ?string {
+        if($joueur->id_camp !== Camp::REBELLION || $joueur->enTuto()){
+            return 'Seuls les Rebelles mènent des raids furtifs.';
+        }
+        if(self::raisonPasDeDebarquement($joueur, $planete) === null){
+            return 'L\'orbite est libre : débarquez vos troupes.';
+        }
+        $raison = self::raisonDeLaCible($joueur, $planete) ?? self::raisonAuSol($joueur, $planete);
+        if($raison !== null){
+            return $raison;
+        }
+        if(Vaisseau::troupesEnBarge($planete->id, $joueur->id) > self::RAID_UNITES_MAXIMUM){
+            return self::RAID_UNITES_MAXIMUM.' unités au plus pour un raid furtif.';
+        }
+        return null;
+    }
+
+    // Heroes in garrison and ground sensors are what can catch a raid.
+    public static function raidIntercepte(Planete $planete): bool {
+        $chance = $planete->nombre(Batiment::CAPTEUR) > 0 ? self::INTERCEPTION_CAPTEUR_POURCENT : 0;
+        if($planete->gouverneur !== 0){
+            $chance += count(Perso::surLaPlanete(new Joueur($planete->gouverneur), $planete, Perso::ROLE_HEROS)) * self::INTERCEPTION_PAR_HEROS_POURCENT;
+        }
+        return random_int(1, self::PERCENT) <= min($chance, self::INTERCEPTION_MAXIMUM_POURCENT);
+    }
+
+    public static function mener(Joueur $joueur, Planete $planete): ?string {
+        $raison = self::raisonPasDeRaid($joueur, $planete);
+        if($raison !== null){
+            return $raison;
+        }
+        if(!self::raidIntercepte($planete)){
+            return self::livrerLAssaut($joueur, $planete, true);
+        }
+        $perdues = Vaisseau::troupesEnBarge($planete->id, $joueur->id);
+        self::retirerLesTombes(self::enBarge($joueur, $planete, null), array());
+        Tools::addMessage('Raid intercepté sur '.$planete->nom.' : '.$perdues.' '.__('troupe','troupes',$perdues).' en moins.');
+        if($planete->gouverneur !== 0){
+            Tools::addInfoPour($planete->gouverneur, 'Raid intercepté', 'Un raid de '.$joueur->nom.' a été arrêté sur '.$planete->nom.'.', self::ILLUSTRATION_ATTAQUE_REPOUSSEE, $planete->id_camp);
         }
         return null;
     }
@@ -409,10 +511,10 @@ class Combat {
     }
 
     public static function debarquer(Joueur $joueur, Planete $planete): ?string {
-        $raison = self::raisonPasDeDebarquement($joueur, $planete);
-        if($raison !== null){
-            return $raison;
-        }
+        return self::raisonPasDeDebarquement($joueur, $planete) ?? self::livrerLAssaut($joueur, $planete, false);
+    }
+
+    private static function livrerLAssaut(Joueur $joueur, Planete $planete, bool $raid): ?string {
         $terrain = Assaut::terrain($planete);
         $bataillons = array(
             self::ATTAQUANT => self::bataillonDAssaut($joueur, $planete, $terrain),
@@ -422,15 +524,16 @@ class Combat {
             return 'Terrain étroit : aucun véhicule ne peut débarquer ici.';
         }
         $flotte = self::compter(Vaisseau::flotteDeCombat($planete->id, $joueur->id));
-        $appui = array('raids' => $flotte[Vaisseau::TORPILLEUR] + $flotte[Vaisseau::BOMBARDIER], 'capitaux' => $flotte[Vaisseau::CAPITAL]);
+        // The enemy still holds the orbit during a raid: no ship can support it.
+        $appui = $raid ? array('raids' => 0, 'capitaux' => 0) : array('raids' => $flotte[Vaisseau::TORPILLEUR] + $flotte[Vaisseau::BOMBARDIER], 'capitaux' => $flotte[Vaisseau::CAPITAL]);
         $assaut = Assaut::livrer($bataillons, $terrain, Assaut::base($planete), $appui, $joueur->enTuto());
-        $message = $assaut['conquete'] ? self::prendre($joueur, $planete, $bataillons, $assaut) : self::echouer($joueur, $planete, $bataillons, $assaut);
+        $message = $assaut['conquete'] ? self::prendre($joueur, $planete, $bataillons, $assaut, $raid) : self::echouer($joueur, $planete, $bataillons, $assaut);
         if($message === null){
             return 'La planète a changé de main : les troupes sont perdues.';
         }
         Tools::addMessage($message);
         $rapport = array(
-            'titre' => 'Débarquement sur '.$planete->nom,
+            'titre' => ($raid ? self::LIBELLE_RAID : 'Débarquement').' sur '.$planete->nom,
             'illustration' => self::ILLUSTRATION_TERRESTRE,
             'barres' => array(),
             'combat' => $assaut['combat'],
@@ -446,7 +549,7 @@ class Combat {
         return null;
     }
 
-    private static function prendre(Joueur $joueur, Planete $planete, array $bataillons, array $assaut): ?string {
+    private static function prendre(Joueur $joueur, Planete $planete, array $bataillons, array $assaut, bool $raid): ?string {
         $garnison = 0;
         $restants = array();
         foreach($assaut['survivants'][self::ATTAQUANT] as $unite){
@@ -461,13 +564,16 @@ class Combat {
         if($garnison + count($restants) === 0){
             $garnison = 1;
         }
-        $pris = $planete->capturer($joueur, $garnison);
+        $pris = $planete->capturer($joueur, $garnison, $raid);
         // The infantry becomes the garrison, everything else that survived stands on the planet.
         self::retirerLesTombes($bataillons[self::ATTAQUANT]['unites'], $pris ? $restants : array());
         if(!$pris){
             return null;
         }
         self::retirerLesTombes($bataillons[self::DEFENSEUR]['unites'], array());
+        if($planete->gouverneur !== 0){
+            Tools::addInfoPour($planete->gouverneur, 'Planète perdue', $joueur->nom.' a pris '.$planete->nom.'.', Planete::ILLUSTRATION_REPRISE, $joueur->id_camp);
+        }
         foreach($restants as $id){
             MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "vaisseau SET id_hote=NULL WHERE id=?",$id);
         }
@@ -484,6 +590,9 @@ class Combat {
         Analyse::enregistrer($joueur, new Planete($planete->id));
         $perdues = array_sum($assaut['pertes'][self::ATTAQUANT]);
         $abattues = array_sum($assaut['pertes'][self::DEFENSEUR]);
+        if($planete->gouverneur !== 0){
+            Tools::addInfoPour($planete->gouverneur, 'Débarquement repoussé', $joueur->nom.' a échoué à prendre '.$planete->nom.'.', self::ILLUSTRATION_ATTAQUE_REPOUSSEE, $planete->id_camp);
+        }
         $pertes = ' : vous perdez '.$perdues.' '.__('troupe','troupes',$perdues).', la défense '.$abattues.'.';
         if($assaut['enlise']){
             return 'Assaut enlisé sur '.$planete->nom.', vos survivants regagnent la barge'.$pertes;
@@ -544,13 +653,19 @@ class Combat {
         return $bataillon;
     }
 
-    private static function bataillonDAssaut(Joueur $joueur, Planete $planete, ?string $terrain): array {
+    // The units waiting in the landing barges that can set foot on this ground.
+    private static function enBarge(Joueur $joueur, Planete $planete, ?string $terrain): array {
         $unites = array();
         foreach(Vaisseau::enBarge($planete->id, $joueur->id) as $ligne){
             if($terrain !== Assaut::TERRAIN_ETROIT || Assaut::UNITES[$ligne->type]['famille'] === Assaut::INFANTERIE){
                 $unites[] = Assaut::unite($ligne->type, (int) $ligne->id, Assaut::SOURCE_ARMEE);
             }
         }
+        return $unites;
+    }
+
+    private static function bataillonDAssaut(Joueur $joueur, Planete $planete, ?string $terrain): array {
+        $unites = self::enBarge($joueur, $planete, $terrain);
         if(count($unites) > 0){
             $esclaves = Corruption::nombre($joueur, Corruption::ESCLAVAGE) * Corruption::ESCLAVES_PAR_PLANETE;
             $unites = array_merge($unites, self::habitantsPour($planete, $joueur->id_camp, $joueur->id), Assaut::unites(Assaut::HABITANTS, $esclaves, Assaut::SOURCE_PASSAGERE));

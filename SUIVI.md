@@ -30,11 +30,7 @@ torpilleur, station, 6 troupes au sol, corrupteur. À la réception : `detourer-
 Empire et Rébellion : 8 héros, 2 officiers, le contrebandier, 18 vaisseaux et troupes, 19 bâtiments, 11 bonus, 1 événement, prompts dans tools/prompts-images.md. Sans image,
 le jeu montre l'icône ou le portrait commun.
 
-### Lot 7 : raid furtif (en cours)
-
-38. Une petite troupe rebelle, 3 unités au plus, débarque sans avoir à gagner l'orbite. Des héros en garnison peuvent l'arrêter.
-
-### Lot 8 : arme ultime
+### Lot 8 : arme ultime (en cours)
 
 39. Une station mobile de l'Empire, chère et lente, qui détruit une planète. Il faut une station de niveau 5.
 40. Son point faible : seule une escadrille menée par un héros rebelle peut la détruire.

@@ -8,6 +8,9 @@ $action = giveInputString($_POST, 'action');
 if($action === Combat::ACTION_DEBARQUER){
     $erreur = Combat::debarquer($Joueur, $planete);
 }
+elseif($action === Combat::ACTION_RAID){
+    $erreur = Combat::mener($Joueur, $planete);
+}
 elseif($action === Combat::ACTION_BOMBARDER){
     $erreur = Combat::bombarder($Joueur, $planete);
 }

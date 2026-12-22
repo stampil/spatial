@@ -574,9 +574,14 @@ class Planete {
         if($this->flotte_adverse > 0){
             return true;
         }
+        return count($this->assiegeants()) > 0;
+    }
+
+    // The players whose warships hold the orbit of a planet that is not theirs nor an ally's.
+    public function assiegeants(): array {
         $marques = implode(',', array_fill(0, count(Combat::ESCADRE), '?'));
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur WHERE v.id_planete=? AND v.arrivee IS NULL AND v.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND v.type IN ($marques)";
-        return (int) $this->bdd->query($query,$this->id,$this->gouverneur,$this->id_camp,Camp::PIRATES,...Combat::ESCADRE)[0]->nombre > 0;
+        $query = "SELECT DISTINCT v.id_joueur FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur WHERE v.id_planete=? AND v.arrivee IS NULL AND v.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND v.type IN ($marques)";
+        return array_map(fn($ligne) => (int) $ligne->id_joueur, $this->bdd->query($query,$this->id,$this->gouverneur,$this->id_camp,Camp::PIRATES,...Combat::ESCADRE));
     }
 
     public function revenuBloque(int $brut): int {
@@ -819,9 +824,12 @@ class Planete {
         }
     }
 
-    public function capturer(Joueur $joueur, int $troupes): bool {
-        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL, " . Batiment::sqlRases() . ", flotte_ia=0, occupee=1 WHERE id=? AND gouverneur=? AND bouclier=0 AND canon=0 AND flotte_ia=0 AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
-        $this->bdd->query($query,$joueur->id,$joueur->id_camp,$troupes,self::CAPTURE_REVOLTE,Tools::now(),Tools::now(),$this->id,$this->gouverneur);
+    // A stealth raid takes the ground while the former owner still holds the orbit: his fleet becomes a blockade.
+    public function capturer(Joueur $joueur, int $troupes, bool $raid): bool {
+        $blocus = $raid && $this->flotte_ia > 0;
+        $orbiteLibre = $raid ? "" : " AND bouclier=0 AND canon=0 AND flotte_ia=0";
+        $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?, defense_maj=?, flotte_adverse=?, camp_adverse=?, blocus_source=NULL, blocus_debut=?, " . Batiment::sqlRases() . ", " . Station::SQL_RASEE . ", flotte_ia=0, occupee=1 WHERE id=? AND gouverneur=?" . $orbiteLibre . " AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
+        $this->bdd->query($query,$joueur->id,$joueur->id_camp,$troupes,self::CAPTURE_REVOLTE,Tools::now(),Tools::now(),$blocus ? $this->flotte_ia : 0,$blocus ? $this->id_camp : null,$blocus ? Tools::now() : null,$this->id,$this->gouverneur);
         if($this->bdd->lastRowCount !== 1){
             return false;
         }

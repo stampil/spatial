@@ -179,6 +179,13 @@ class Ia {
         }
         $defenseur = new Joueur($cible->gouverneur);
         $heros = Heros::fichesIa($trajet->heros);
+        $troupes = (int) $trajet->troupes;
+        if($camp->id === Camp::REBELLION && $troupes > 0 && $troupes <= Combat::RAID_UNITES_MAXIMUM){
+            if(!Combat::raidIntercepte($cible) && self::reprendre($cible, $camp, $troupes, (int) $trajet->chasseurs, $heros)){
+                return;
+            }
+            $troupes = 0;
+        }
         $bataille = Bataille::livrer('Attaque '.$camp->nom.' sur '.$cible->nom, array(
             Combat::ATTAQUANT => Combat::armee(count($heros) === 0 ? $camp->nom : $camp->nom.' (avec '.$heros[0]['nom'].')', $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => (int) $trajet->chasseurs)), 0, $heros),
             Combat::DEFENSEUR => Combat::armeeDuJoueur($defenseur, $cible, Combat::bonusDefenseur($cible)),
@@ -195,7 +202,7 @@ class Ia {
         list($bouclier, $canon) = Combat::infliger(Combat::forceTotale($bataille['survivants'][Combat::ATTAQUANT]), $cible->bouclier, $cible->canon);
         MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=?, canon=? WHERE id=?",$bouclier,$canon,$cible->id);
         Combat::annoncerDefensesDetruites($cible, $bouclier, $canon, '', null, 'une attaque '.$camp->nom);
-        if((int) $trajet->troupes > 0 && $bouclier + $canon === 0 && self::reprendre($cible, $camp, (int) $trajet->troupes, $restants, $heros)){
+        if($troupes > 0 && $bouclier + $canon === 0 && self::reprendre($cible, $camp, $troupes, $restants, $heros)){
             return;
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=flotte_adverse+?, camp_adverse=?, blocus_source=?, blocus_debut=COALESCE(blocus_debut, ?) WHERE id=?";
