@@ -22,7 +22,8 @@ antigravité, armes à énergie, sans roues ni chenilles.
 le nettoyage du code. À chaque « k », le prompt suivant tout de suite ; les images s'intègrent ensuite, en lot, dans l'ordre des téléchargements.
 
 « verifie mais pas assez futuriste a mon gout » puis « reprend que la 24 » (22/12) : le commandant de terrain est à refaire en tenue de 3046,
-combinaison moulée, lumières et hologramme. Le contrebandier (25), pas encore dessiné, est décrit de la même façon.
+combinaison moulée, lumières et hologramme. Les images pas encore dessinées suivent le même goût :
+le contrebandier (25), l'antichar et le commando de l'Empire (30, 31) et de la Rébellion (39, 40).
 
 57 images dans tools/prompts-a-generer.md, tous les vaisseaux et engins pirates et tous les héros sont faits : 2 officiers, 19
 vaisseaux et troupes de l'Empire et de la Rébellion, 19 bâtiments, 11 bonus, 5 événements, la planète détruite. Je récupère les images

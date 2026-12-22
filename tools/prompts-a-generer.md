@@ -79,18 +79,18 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 30. `vaisseau-empire-antichar` : Antichar
 
 ```
-A single male soldier kneeling on one knee, aiming a long shoulder-fired futuristic missile launcher, spare rockets strapped on his back. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A single male anti-armor soldier kneeling on one knee, aiming a long shoulder-mounted plasma lance made of two parallel rails with glowing energy coils between them, a compact energy cell pack fused into the back of his powered exosuit, a small holographic targeting ring floating in front of the weapon. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
 Imperial look: angular faceted armor in dark graphite and matte black, a high stiff collar, thin steel-blue light slits, an angular flat-topped helmet that leaves the bare stern face fully visible. Dark and menacing, never white, never glossy, no visor.
-Far-future infantry, high-tech gear only, nothing from the 20th century. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
+Ultra-futuristic infantry from the year 3046, a thousand years ahead of today: seamless molded powered armor, light-emitting seams, energy weapons. No camouflage cloth, no fabric vest, no pouches, no straps, no optical scope, no rocket, no bullet magazine, nothing that looks like a 20th or 21st century soldier. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
 
 ### 31. `vaisseau-empire-commando` : Commando
 
 ```
-A single male infiltration fighter crouching, dark camouflage cloth over thin armor plates, a long-barreled scoped rifle on his back, a small explosive charge in one hand. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A single male infiltration fighter crouching in a slim powered stealth suit, half of the suit fading into active optical camouflage with a faint hexagonal shimmer, a slender energy rifle held magnetically on his back, a small glowing hexagonal plasma charge in one hand. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
 Imperial look: angular faceted armor in dark graphite and matte black, a high stiff collar, thin steel-blue light slits, an angular flat-topped helmet that leaves the bare stern face fully visible. Dark and menacing, never white, never glossy, no visor.
-Far-future infantry, high-tech gear only, nothing from the 20th century. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
+Ultra-futuristic infantry from the year 3046, a thousand years ahead of today: seamless molded powered armor, light-emitting seams, energy weapons. No camouflage cloth, no fabric vest, no pouches, no straps, no optical scope, no rocket, no bullet magazine, nothing that looks like a 20th or 21st century soldier. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
 
@@ -171,18 +171,18 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 39. `vaisseau-rebellion-antichar` : Antichar
 
 ```
-A single male soldier kneeling on one knee, aiming a long shoulder-fired futuristic missile launcher, spare rockets strapped on his back. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A single male anti-armor soldier kneeling on one knee, aiming a long shoulder-mounted plasma lance made of two parallel rails with glowing energy coils between them, a compact energy cell pack fused into the back of his powered exosuit, a small holographic targeting ring floating in front of the weapon. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
 Rebel look: worn, repainted, faded-green composite armor over a patched bodysuit, a scarf, an old scratched sensor-band helmet, tired but disciplined.
-Far-future infantry, high-tech gear only, nothing from the 20th century. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
+Ultra-futuristic infantry from the year 3046, a thousand years ahead of today: seamless molded powered armor, light-emitting seams, energy weapons. No camouflage cloth, no fabric vest, no pouches, no straps, no optical scope, no rocket, no bullet magazine, nothing that looks like a 20th or 21st century soldier. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
 
 ### 40. `vaisseau-rebellion-commando` : Commando
 
 ```
-A single male infiltration fighter crouching, dark camouflage cloth over thin armor plates, a long-barreled scoped rifle on his back, a small explosive charge in one hand. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
+A single male infiltration fighter crouching in a slim powered stealth suit, half of the suit fading into active optical camouflage with a faint hexagonal shimmer, a slender energy rifle held magnetically on his back, a small glowing hexagonal plasma charge in one hand. Full body from head to boots. Three-quarter front view. The whole subject is in frame with a small empty margin on every side, nothing cropped.
 Rebel look: worn, repainted, faded-green composite armor over a patched bodysuit, a scarf, an old scratched sensor-band helmet, tired but disciplined.
-Far-future infantry, high-tech gear only, nothing from the 20th century. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
+Ultra-futuristic infantry from the year 3046, a thousand years ahead of today: seamless molded powered armor, light-emitting seams, energy weapons. No camouflage cloth, no fabric vest, no pouches, no straps, no optical scope, no rocket, no bullet magazine, nothing that looks like a 20th or 21st century soldier. Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
 
