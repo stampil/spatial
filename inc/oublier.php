@@ -13,7 +13,7 @@ ob_clean();
                 localStorage.removeItem(<?= json_encode(CONNEXION_CLE_STOCKAGE) ?>);
             } catch (erreur) {
             }
-            window.top.location.replace('?p=connection');
+            window.top.location.replace('<?= Page::lien(Page::CONNEXION) ?>');
         </script>
     </body>
 </html>

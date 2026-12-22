@@ -2,6 +2,7 @@
 
 class Tuto {
 
+    const ETAPE_BIENVENUE = 0;
     const ETAPE_DIPLOMATIE = 1;
     const ETAPE_USINE = 2;
     const ETAPE_RECONNAISSANCE = 3;

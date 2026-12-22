@@ -107,14 +107,12 @@ class Camp {
     }
 
     public static function libelle(?int $id_camp): string {
-        $nom = self::SANS_CAMP_NOM;
-        $couleur = self::SANS_CAMP_COULEUR;
-        if($id_camp !== null){
-            $camp = new Camp($id_camp);
-            $nom = $camp->nom;
-            $couleur = $camp->couleur;
-        }
-        return '<span class="md3-camp-dot" style="background-color:'.htmlspecialchars($couleur).'"></span> '.htmlspecialchars($nom);
+        return self::point(self::couleurDe($id_camp)).' '.htmlspecialchars(self::nomDe($id_camp));
+    }
+
+    // The coloured dot that stands before the name of a camp.
+    public static function point(string $couleur): string {
+        return '<span class="md3-camp-dot" style="background-color:'.htmlspecialchars($couleur).'"></span>';
     }
 
     public function avantage(): string {

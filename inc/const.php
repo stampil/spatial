@@ -1,13 +1,8 @@
 <?php
 
-/* 
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
 const SANTE_ADRESSE = 'sante.php';
 const CONNEXION_CLE_STOCKAGE = 'connexion';
+const SESSION_JOUEUR = 'Sid';
 const CSRF_KEY = 'csrf_token';
 const MESSAGES_KEY = 'messages';
 const RAPPORTS_KEY = 'rapports';
@@ -35,6 +30,7 @@ const CARTE_LEGENDE_TRAJET = 'Trajet';
 const CARTE_LEGENDE_ROUTE = 'Route commerciale';
 const CARTE_JOURNAL_TOUT = 'Tout le journal';
 const MENU_ICON_LABEL = 'Menu';
+const HTTP_NON_AUTORISE = 401;
 const RESET_NUMERO = 3;
 const RESET_LABEL = 'Reset all '.RESET_NUMERO;
 const RESET_CONFIRMATION = 'Supprimer tous les comptes, planètes, vaisseaux et persos, et recréer l\'univers ?';

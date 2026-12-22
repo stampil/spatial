@@ -2,6 +2,8 @@
 
 class Systeme {
 
+    const NUMERO_MIN = 1000;
+    const NUMERO_MAX = 9999;
     const CARTE_LARGEUR = 1000;
     const CARTE_HAUTEUR = 1000;
     const ECART_MINIMUM = 80;
@@ -128,23 +130,15 @@ class Systeme {
                 );
     }
     
-     public static function create(bool $visible = false, ?array $position = null): int {
-        $systemes = self::liste();
-        
-        $Noms = array();
-        foreach ($systemes as $systeme){
-            
-            array_push($Noms,$systeme->nom);
-        }
+    public static function create(bool $visible = false, ?array $position = null): int {
+        $nomsPris = array_column(self::liste(), 'nom');
         do{
-            
-            $nom = self::$noms[rand(0,count(self::$noms)-1)].'-'.rand(1000,9999);
-        }while(in_array($nom, $Noms));
-         
-         list($x, $y) = $position ?? self::positionLibre();
-         $query = "INSERT INTO systeme (nom,visible,x,y,creato) VALUES(?,?,?,?,now()) ";
-        MyPDO::getInstance()->query($query,$nom,(int) $visible,$x,$y); //nom vide a la charge du joueur de le renommer la premiere fois
-        
+            $nom = self::$noms[rand(0, count(self::$noms) - 1)].'-'.rand(self::NUMERO_MIN, self::NUMERO_MAX);
+        }while(in_array($nom, $nomsPris));
+
+        list($x, $y) = $position ?? self::positionLibre();
+        $query = "INSERT INTO systeme (nom,visible,x,y,creato) VALUES(?,?,?,?,now()) ";
+        MyPDO::getInstance()->query($query,$nom,(int) $visible,$x,$y);
         $id = (int) MyPDO::getInstance()->lastInsertId();
         Route::relier($id, $x, $y);
         return $id;
@@ -299,7 +293,7 @@ class Systeme {
     }
 
     public function getNom(): string {
-        return '<a href="?p=afficheSysteme&id_systeme='.$this->id.'" class="nomSysteme">'.htmlspecialchars($this->nom).'</a> '.Camp::libelle($this->campAffiche());
-    }     
-        
+        return Vue::nomAvecCamp(Page::systeme($this->id), 'nomSysteme', $this->nom, $this->campAffiche());
+    }
+
 }

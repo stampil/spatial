@@ -14,8 +14,8 @@ class Station {
     const MAINTENANCE_PAR_NIVEAU = 5;
     const PRIX_REPARATION_PAR_NIVEAU = 50;
     const SECONDES_PAR_NIVEAU = 240;
-    const IA_SLOT_NIVEAU_UN = 8;
-    const IA_SLOT_NIVEAU_DEUX = 12;
+    // The station level of an AI planet by its size, the biggest first.
+    const IA_NIVEAU_DES_SLOT = array(12 => 2, 8 => 1);
     const PRIX = array(1 => 300, 2 => 500, 3 => 800, 4 => 1200, 5 => 2000);
     const COQUE = 'coque';
     const PUITS = 'station_puits';
@@ -33,10 +33,12 @@ class Station {
     }
 
     public static function niveauPourIa(int $slot): int {
-        if($slot >= self::IA_SLOT_NIVEAU_DEUX){
-            return 2;
+        foreach(self::IA_NIVEAU_DES_SLOT as $slotMinimum => $niveau){
+            if($slot >= $slotMinimum){
+                return $niveau;
+            }
         }
-        return $slot >= self::IA_SLOT_NIVEAU_UN ? 1 : 0;
+        return 0;
     }
 
     public static function aUnScanner(Joueur $joueur): bool {

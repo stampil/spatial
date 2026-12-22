@@ -1,4 +1,6 @@
 <?php
+const HTTP_INDISPONIBLE = 503;
+
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 ob_start();
@@ -8,7 +10,7 @@ register_shutdown_function(function () use (&$termine) {
         return;
     }
     ob_end_clean();
-    http_response_code(503);
+    http_response_code(HTTP_INDISPONIBLE);
     echo json_encode(array('ok' => false));
 });
 require 'inc/const.php';

@@ -373,7 +373,7 @@ class DescriptionPlanete {
 
     private static function diametre(Planete $planete): int {
         $ecart = self::tirage($planete, 'diametre', 2 * self::DIAMETRE_KM_ECART + 1) - self::DIAMETRE_KM_ECART;
-        $diametre = self::DIAMETRE_KM_MINIMUM + ($planete->slot - Planete::$min_slot) * self::DIAMETRE_KM_PAR_EMPLACEMENT + $ecart;
+        $diametre = self::DIAMETRE_KM_MINIMUM + ($planete->slot - Planete::SLOT_MIN) * self::DIAMETRE_KM_PAR_EMPLACEMENT + $ecart;
         return intdiv($diametre, self::DIAMETRE_KM_ARRONDI) * self::DIAMETRE_KM_ARRONDI;
     }
 

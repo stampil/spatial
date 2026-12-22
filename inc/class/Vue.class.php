@@ -167,6 +167,11 @@ class Vue {
         return '<button type="button" class="repli" data-repli="'.htmlspecialchars($cle).'" aria-expanded="true" aria-label="'.self::REPLI_REDUIRE.'">'.Icone::html(Icone::REPLI).'</button>';
     }
 
+    // The name of a player, a character, a planet or a system: a link to its sheet, then its camp.
+    public static function nomAvecCamp(string $adresse, string $classe, string $nom, ?int $idCamp): string {
+        return '<a href="'.$adresse.'" class="'.$classe.'">'.htmlspecialchars($nom).'</a> '.Camp::libelle($idCamp);
+    }
+
     public static function filAriane(array $etapes): string {
         $html = '<nav class="fil" aria-label="Fil d\'Ariane"><ol>';
         foreach($etapes as list($libelle, $adresse)){
@@ -177,6 +182,27 @@ class Vue {
             $html .= '<li><a href="'.htmlspecialchars($adresse).'">'.htmlspecialchars($libelle).'</a></li>';
         }
         return $html.'</ol></nav>';
+    }
+
+    public static function erreur(string $texte): string {
+        return '<div class="md3-alert md3-alert--error" role="alert"><strong>Attention :</strong> '.htmlspecialchars($texte).'</div>';
+    }
+
+    public static function information(string $texte): string {
+        return '<div class="md3-alert md3-alert--info" role="status">'.htmlspecialchars($texte).'</div>';
+    }
+
+    // The events of a journal, the latest first.
+    public static function journal(array $evenements): string {
+        $lignes = '';
+        foreach($evenements as $evenement){
+            $lignes .= '<li><span class="journal__date">'.htmlspecialchars($evenement->creato).'</span>'.htmlspecialchars($evenement->message).'</li>';
+        }
+        return '<ul class="journal">'.$lignes.'</ul>';
+    }
+
+    public static function nombre(int $nombre): string {
+        return number_format($nombre, 0, ',', ' ');
     }
 
     public static function pastille(string $texte, string $variante = ''): string {

@@ -41,14 +41,14 @@ class Joueur {
     const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente', 'amelioration', 'mission_reussie', 'commande');
     const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
 
-    private static int $credits_depart = 500;
+    const CREDITS_DEPART = 500;
     private static ?Joueur $observateur = null;
     
 
     
     public static function inscrire(array $infos): ?Joueur{
         $query = "INSERT INTO joueur (nom,IPs,mdp,credits,id_camp,creato,lastco) VALUES(?,?,?,?,?,now(),now()) ";
-        $ret = MyPDO::getInstance()->query($query,$infos['nom'],giveIP(), $infos['mdp'],self::$credits_depart,$infos['id_camp']);
+        $ret = MyPDO::getInstance()->query($query,$infos['nom'],giveIP(), $infos['mdp'],self::CREDITS_DEPART,$infos['id_camp']);
         if($ret === MyPDO::QUERY_FAILED){
             return null;
         }
@@ -88,7 +88,7 @@ class Joueur {
             SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0,
             tuto_aneantie=0, palier=?, tuto_agent=NULL
             WHERE id=?";
-        MyPDO::getInstance()->query($query,self::$credits_depart,Technologie::PALIER_DEPART,$id);
+        MyPDO::getInstance()->query($query,self::CREDITS_DEPART,Technologie::PALIER_DEPART,$id);
         self::demarrer(new Joueur($id));
     }
 
@@ -372,7 +372,7 @@ class Joueur {
 
     public function ouvrirSession(): void {
         session_regenerate_id(true);
-        $_SESSION['Sid'] = $this->id;
+        $_SESSION[SESSION_JOUEUR] = $this->id;
         $ips = explode(" ",$this->IPs);
         array_push($ips, giveIP());
         $this->IPs = implode(' ', array_unique($ips));
@@ -385,7 +385,7 @@ class Joueur {
     }
 
     public function getNom(): string {
-        return '<a href="?p=afficheJoueur&id_joueur='.$this->id.'" class="nomJoueur">'.htmlspecialchars($this->nom).'</a> '.Camp::libelle($this->id_camp);
-    }  
-       
+        return Vue::nomAvecCamp(Page::joueur($this->id), 'nomJoueur', $this->nom, $this->id_camp);
+    }
+
 }

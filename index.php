@@ -7,49 +7,55 @@ if(!empty($_GET['d'])){
 }
 
 if(!empty($_GET['p'])){
-    $p = $_GET['p'];
+    $pageAffichee = $_GET['p'];
 }
 else{
-    $p = Page::ACCUEIL_VISITEUR;
+    $pageAffichee = Page::ACCUEIL_VISITEUR;
 }
-if(!is_string($p) || !preg_match(Page::NOM_VALIDE, $p)){
-    $p = Page::INTROUVABLE;
+if(!is_string($pageAffichee) || !preg_match(Page::NOM_VALIDE, $pageAffichee)){
+    $pageAffichee = Page::INTROUVABLE;
 }
 
-if(empty($_SESSION['Sid']) && !in_array($p, Page::PUBLIQUES, true)){
+if(empty($_SESSION[SESSION_JOUEUR]) && !in_array($pageAffichee, Page::PUBLIQUES, true)){
     header('Location: '.Page::lien(Page::CONNEXION));
     exit();
 }
 
 // The shell keeps the music playing while the game pages change inside its frame.
-if(!empty($_SESSION['Sid']) && ($_GET[CADRE_PARAMETRE] ?? null) === CADRE_ACTIF){
+if(!empty($_SESSION[SESSION_JOUEUR]) && ($_GET[CADRE_PARAMETRE] ?? null) === CADRE_ACTIF){
     require 'inc/cadre.php';
     exit();
 }
 
-if(!empty($_SESSION['Sid'])){
-        try{
-            $Joueur= new Joueur($_SESSION['Sid']);
-            Joueur::observer($Joueur);
-        }
-        catch(UnexpectedValueException $exception){
-            session_destroy();
-            header('Location: '.Page::lien(Page::CONNEXION));
-            exit();
-        }
-        $Joueur->resolveEvents();
-        $etape_tuto = $Joueur->etape_tuto;
-        if($etape_tuto==0 && $p === Page::PERSOS){
-            $etape_tuto=1;
-            $Joueur->etape_tuto=$etape_tuto;
+if(!empty($_SESSION[SESSION_JOUEUR])){
+    try{
+        $Joueur = new Joueur($_SESSION[SESSION_JOUEUR]);
+        Joueur::observer($Joueur);
+    }
+    catch(UnexpectedValueException $exception){
+        session_destroy();
+        header('Location: '.Page::lien(Page::CONNEXION));
+        exit();
+    }
+    $Joueur->resolveEvents();
+    if($Joueur->etape_tuto === Tuto::ETAPE_BIENVENUE){
+        if($pageAffichee === Page::PERSOS){
+            $Joueur->etape_tuto = Tuto::ETAPE_DIPLOMATIE;
             $Joueur->save();
         }
         // The reset buttons show from the first step, so they must reach their page there too.
-        elseif($etape_tuto==0 && !in_array($p, Page::RESETS, true)){
-            $p = 'tuto_'.$Joueur->etape_tuto;
-            $Perso = $Joueur->giveMainPerso();
+        elseif(!in_array($pageAffichee, Page::RESETS, true)){
+            $pageAffichee = Page::BIENVENUE;
         }
+    }
 }
+
+$titreDeLaPage = APP_TITLE;
+if(isset(Page::TITRES[$pageAffichee])){
+    $titreDeLaPage .= ' · '.Page::TITRES[$pageAffichee];
+}
+$feuilleDeLaPage = 'css/'.$pageAffichee.'.css';
+$scriptDeLaPage = 'js/'.$pageAffichee.'.js';
 
 ?>
 <!DOCTYPE html>
@@ -63,12 +69,9 @@ if(!empty($_SESSION['Sid'])){
         <link rel="stylesheet" href="<?= Vue::ressource('css/main.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/md3.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/jeu.css') ?>" type="text/css">
-        <?php
-        if(is_file('css/'.$p.'.css')){
-        ?>
-            <link rel="stylesheet" href="<?= Vue::ressource('css/'.$p.'.css') ?>" type="text/css">
+        <?php if(is_file($feuilleDeLaPage)){ ?>
+        <link rel="stylesheet" href="<?= Vue::ressource($feuilleDeLaPage) ?>" type="text/css">
         <?php } ?>
-        
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
         <script src="<?= Vue::ressource('js/jquery.countdown.min.js') ?>"></script>
         <script src="<?= Vue::ressource('js/main.js') ?>"></script>
@@ -81,21 +84,22 @@ if(!empty($_SESSION['Sid'])){
         <script src="<?= Vue::ressource('js/tuto.js') ?>" defer></script>
         <?php } ?>
         <?php } else { ?>
-        <script src="<?= Vue::ressource('js/autoconnexion.js') ?>" data-cle="<?= CONNEXION_CLE_STOCKAGE ?>" data-reconnexion="?p=<?= Page::RECONNECTER ?>" data-accueil="<?= htmlspecialchars(Page::ENTREE_JEU) ?>"></script>
+        <script src="<?= Vue::ressource('js/autoconnexion.js') ?>"
+            data-cle="<?= CONNEXION_CLE_STOCKAGE ?>"
+            data-reconnexion="<?= Page::lien(Page::RECONNECTER) ?>"
+            data-accueil="<?= htmlspecialchars(Page::ENTREE_JEU) ?>"></script>
         <?php } ?>
-                <?php
-        if(is_file('js/'.$p.'.js')){
-        ?>
-            <script src="<?= Vue::ressource('js/'.$p.'.js') ?>" defer></script>
+        <?php if(is_file($scriptDeLaPage)){ ?>
+        <script src="<?= Vue::ressource($scriptDeLaPage) ?>" defer></script>
         <?php } ?>
-        <title><?= htmlspecialchars(APP_TITLE.(isset(Page::TITRES[$p]) ? ' · '.Page::TITRES[$p] : '')) ?></title>
+        <title><?= htmlspecialchars($titreDeLaPage) ?></title>
     </head>
     <body<?= isset($Joueur) ? ' class="md3-avec-rail"' : '' ?>>
     <?php
     require 'inc/menu.php';
     echo '<div class="sante-bandeau" id="sante-bandeau" role="alert" hidden></div>';
     ?>
-    <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= isset($Joueur) ? Tuto::attributsFleche($Joueur, $p) : '' ?>>
+    <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= isset($Joueur) ? Tuto::attributsFleche($Joueur, $pageAffichee) : '' ?>>
     <?php
     if(isset($Joueur) && $Joueur->enTuto()){
         require 'inc/tuto.php';
@@ -104,7 +108,7 @@ if(!empty($_SESSION['Sid'])){
     if(count($messages) > 0){
         echo '<div class="messages" role="status" aria-live="polite">';
         foreach($messages as $message){
-            Tools::show_info_html($message);
+            echo Vue::information($message);
         }
         echo '</div>';
     }
@@ -114,22 +118,22 @@ if(!empty($_SESSION['Sid'])){
     foreach(Tools::takeInfos() as $info){
         require 'inc/info.php';
     }
-    echo Vue::illustrationPage($p);
+    echo Vue::illustrationPage($pageAffichee);
 
     try{
-        $refusTuto = isset($Joueur) ? Tuto::refusAction($Joueur, $p) : null;
+        $refusTuto = isset($Joueur) ? Tuto::refusAction($Joueur, $pageAffichee) : null;
         if($refusTuto !== null){
             Tools::addMessage($refusTuto);
         }
-        elseif(is_file('model/'.$p.'.php')){
-            require 'model/'.$p.'.php';
+        elseif(is_file('model/'.$pageAffichee.'.php')){
+            require 'model/'.$pageAffichee.'.php';
         }
         else{
             require 'model/404.php';
         }
     }
     catch(UnexpectedValueException $exception){
-        Tools::show_error_html($exception->getMessage());
+        echo Vue::erreur($exception->getMessage());
     }
     ?>
     </main>

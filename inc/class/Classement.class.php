@@ -23,6 +23,23 @@ class Classement {
         return $classement;
     }
 
+    // The same ranking, cut by camp.
+    public static function joueursParCamp(): array {
+        $campDuJoueur = array_column(Joueur::liste(), 'id_camp', 'id');
+        $classement = array();
+        foreach(self::joueurs() as $ligne){
+            $classement[$campDuJoueur[$ligne['id']]][] = $ligne;
+        }
+        return $classement;
+    }
+
+    // Where the player stands: the position, the planets and the strength.
+    public static function du(int $idJoueur): array {
+        $classement = self::joueurs();
+        $rang = array_search($idJoueur, array_column($classement, 'id'), true);
+        return array('position' => $rang + 1) + $classement[$rang];
+    }
+
     public static function planetesNeutres(): int {
         $query = "SELECT COUNT(*) AS nombre FROM planete WHERE id_camp IS NULL AND detruite=0";
         return MyPDO::getInstance()->compter($query);

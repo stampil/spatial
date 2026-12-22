@@ -3,6 +3,9 @@
 class MyPDO extends PDO {
 
     const QUERY_FAILED = -1;
+    // Where PDOStatement::errorInfo() keeps the text of the error.
+    const ERREUR_TEXTE = 2;
+    const ERREUR_DOUBLON = 'Duplicate entry';
 
     public static array $cache = array();
     public int $lastRowCount = 0;
@@ -22,7 +25,8 @@ class MyPDO extends PDO {
             parent::__construct($path, $DB_USER, $DB_PASS);
         }
         catch(Exception $e){
-                exit('Erreur de connexion à la BDD '.$DB_NAME.' sur la DB '.$DB_HOST.' avec l\'user '.$DB_USER.': '.$e->getMessage());
+            error_log($e->getMessage());
+            exit('Erreur de connexion à la base de données.');
         }
         $this->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT);
         $this->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
@@ -62,12 +66,11 @@ class MyPDO extends PDO {
         $reponse = parent::prepare($query);
         $reponse->execute($args);
         $this->lastRowCount = $reponse->rowCount();
-        $err = $reponse->errorInfo();
-        if (@$err[2]) {
-            if (preg_match("/Duplicate entry/", $err[2])) {
-                return self::QUERY_FAILED;
+        $erreur = $reponse->errorInfo()[self::ERREUR_TEXTE];
+        if ($erreur !== null) {
+            if (!str_contains($erreur, self::ERREUR_DOUBLON)) {
+                error_log($erreur . ' | ' . $query);
             }
-            error_log($err[2] . ' | ' . $query);
             return self::QUERY_FAILED;
         }
 

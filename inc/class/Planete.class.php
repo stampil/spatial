@@ -137,8 +137,8 @@ class Planete {
     public ?string $blocus_debut;
     public ?string $reparation_defense_fin;
     public Systeme $systeme;
-    public static int $min_slot = 1;
-    public static int $max_slot = 16;
+    const SLOT_MIN = 1;
+    const SLOT_MAX = 16;
     
         
     public static function liste(?int $id_systeme=null): array{
@@ -390,7 +390,7 @@ class Planete {
         $bonus = array_merge(array(Bonus::METROPOLE), Bonus::repartir($nb_planetes - 1, array(Bonus::METROPOLE)));
         
         for ($i=1; $i<=$nb_planetes; $i++){
-            $slot =rand(self::$min_slot,self::$max_slot);
+            $slot = rand(self::SLOT_MIN,self::SLOT_MAX);
             if($i==1){//premiere planete créer : base du joueur, le tuto la fera gouverner
                 $slot = self::SLOT_DEPART; //meme base de depart pour tout les joueurs et permettre une bonne expension
             }
@@ -412,7 +412,7 @@ class Planete {
             if($i==1 && $id_camp_premiere !== null){
                 $id_camp = $id_camp_premiere;
             }
-            self::create($Systeme, $i, rand(self::$min_slot,self::$max_slot), $id_camp, $bonus[$i - 1], true);
+            self::create($Systeme, $i, rand(self::SLOT_MIN,self::SLOT_MAX), $id_camp, $bonus[$i - 1], true);
         }
     }
 
@@ -426,7 +426,7 @@ class Planete {
         $id_camps = array_pad(array_slice($infiltres, 0, $nb_planetes - 1), $nb_planetes, Camp::EMPIRE);
         shuffle($id_camps);
         foreach($id_camps as $i => $id_camp){
-            self::create($Systeme, $i + 1, rand(self::$min_slot,self::$max_slot), $id_camp, $bonus[$i], true);
+            self::create($Systeme, $i + 1, rand(self::SLOT_MIN,self::SLOT_MAX), $id_camp, $bonus[$i], true);
         }
     }
 
@@ -1019,7 +1019,7 @@ class Planete {
     }
 
     public static function diametreAffiche(int $slot): int {
-        return (int) round(self::DIAMETRE_AFFICHE_MINIMUM + ($slot - self::$min_slot) * (self::DIAMETRE_AFFICHE_MAXIMUM - self::DIAMETRE_AFFICHE_MINIMUM) / (self::$max_slot - self::$min_slot));
+        return (int) round(self::DIAMETRE_AFFICHE_MINIMUM + ($slot - self::SLOT_MIN) * (self::DIAMETRE_AFFICHE_MAXIMUM - self::DIAMETRE_AFFICHE_MINIMUM) / (self::SLOT_MAX - self::SLOT_MIN));
     }
 
     public function estOccupee(): bool {
@@ -1147,10 +1147,10 @@ class Planete {
         return $this->systeme->estConnuDe($joueur->id) ? $this->getNom() : 'un secteur inconnu';
     }
 
-public function getNom(): string {
-    $observateur = Joueur::observateur();
-    $camp = $observateur === null ? $this->id_camp : $this->campPour($observateur);
-    return '<a href="?p=affichePlanete&id_planete='.$this->id.'" class="nomPlanete">'.htmlspecialchars($this->nom).'</a> '.Camp::libelle($camp);
-}
-    
+    public function getNom(): string {
+        $observateur = Joueur::observateur();
+        $camp = $observateur === null ? $this->id_camp : $this->campPour($observateur);
+        return Vue::nomAvecCamp(Page::planete($this->id), 'nomPlanete', $this->nom, $camp);
+    }
+
 }

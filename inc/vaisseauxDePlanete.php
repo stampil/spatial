@@ -32,8 +32,10 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
             $perso = new Perso($ligneEmbarque->id);
             $embarques[] = $perso->getNom();
         }
+        $occupation = count($embarques).'/'.$transports * Vaisseau::CAPACITE_TRANSPORT_PERSO;
+        $noms = count($embarques) === 0 ? 'aucun' : implode(', ', $embarques);
     ?>
-    <p class="md3-secondary hors-creation">Persos embarqués (<?= count($embarques) ?>/<?= $transports * Vaisseau::CAPACITE_TRANSPORT_PERSO ?>) : <?= count($embarques) > 0 ? implode(', ', $embarques) : 'aucun' ?>. Ils partent avec le transport.</p>
+    <p class="md3-secondary hors-creation">Persos embarqués (<?= $occupation ?>) : <?= $noms ?>. Ils partent avec le transport.</p>
     <?php } ?>
     <p class="hors-creation"><?= Vue::lienVersLaCarte($planete->id_systeme) ?></p>
     <div class="vaisseaux-nommes">

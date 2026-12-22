@@ -10,8 +10,10 @@ if(Page::texteRecu('destination') === Vaisseau::DESTINATION_EXPLORATION){
     if($demo && $nombre > 1){
         $retour .= ' pour le premier, '.Tools::chrono(Vaisseau::dureeExpedition(false)).' pour les autres';
     }
+    $risque = Vaisseau::EXPLORATION_PERTE_POURCENT.ESPACE_INSECABLE.'%';
+    $annonce = $nombre.' × '.Vaisseau::CATALOGUE[Vaisseau::RECONNAISSANCE]['nom'].' : départ vers l\'inconnu';
     $erreur = Vaisseau::explorer($Joueur, $depart, $nombre);
-    Tools::addMessage($erreur ?? $nombre.' × '.Vaisseau::CATALOGUE[Vaisseau::RECONNAISSANCE]['nom'].' : départ vers l\'inconnu, retour dans '.$retour.' (risque de ne pas revenir : '.Vaisseau::EXPLORATION_PERTE_POURCENT.ESPACE_INSECABLE.'%).');
+    Tools::addMessage($erreur ?? $annonce.', retour dans '.$retour.' (risque de ne pas revenir : '.$risque.').');
 }
 else{
     $choix = array();

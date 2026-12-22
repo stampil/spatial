@@ -16,7 +16,10 @@ $cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VA
     <div class="ligne-jeu">
         <<?= $balise ?> class="ligne-jeu__info">
             <?php if($avecCase){ ?>
-            <span class="case-flotte"><input type="checkbox" form="creation-flotte-<?= $vaisseau->id_planete ?>" name="vaisseau[]" value="<?= $vaisseau->id ?>"<?= Tuto::cible(Tuto::CLE_CASE_FLOTTE) ?> aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte" /></span>
+            <span class="case-flotte">
+                <input type="checkbox" form="creation-flotte-<?= $vaisseau->id_planete ?>" name="vaisseau[]" value="<?= $vaisseau->id ?>"
+                    aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte"<?= Tuto::cible(Tuto::CLE_CASE_FLOTTE) ?> />
+            </span>
             <?php } ?>
             <?= Vue::visuelVaisseau($vaisseau->type, $Joueur->id_camp, Vaisseau::sante($vaisseau), 1, $aUnHeros) ?>
             <span>

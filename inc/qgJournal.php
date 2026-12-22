@@ -4,10 +4,6 @@
     <?php if(count($evenements) === 0){ ?>
     <p class="md3-secondary">Rien à signaler depuis hier.</p>
     <?php } ?>
-    <ul class="journal">
-        <?php foreach($evenements as $evenement){ ?>
-        <li><span class="journal__date"><?= htmlspecialchars($evenement->creato) ?></span><?= htmlspecialchars($evenement->message) ?></li>
-        <?php } ?>
-    </ul>
+    <?= Vue::journal($evenements) ?>
     <a href="<?= Page::lien(Page::JOURNAL) ?>">Tout le journal</a>
 </section>

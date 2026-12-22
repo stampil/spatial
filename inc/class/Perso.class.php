@@ -109,12 +109,12 @@ class Perso {
     const ETAT_MISSION = 'mission';
     const ETAT_LIBRE = 'libre';
     const ETATS = array(
-        self::ETAT_MORT => array('libelle' => 'Tué', 'variante' => 'alerte'),
-        self::ETAT_PRISON => array('libelle' => 'Emprisonné', 'variante' => 'alerte'),
+        self::ETAT_MORT => array('libelle' => 'Tué', 'variante' => Vue::PASTILLE_ALERTE),
+        self::ETAT_PRISON => array('libelle' => 'Emprisonné', 'variante' => Vue::PASTILLE_ALERTE),
         self::ETAT_VOYAGE => array('libelle' => 'En voyage', 'variante' => ''),
         self::ETAT_EMBARQUE => array('libelle' => 'Embarqué', 'variante' => ''),
         self::ETAT_MISSION => array('libelle' => 'En mission', 'variante' => ''),
-        self::ETAT_LIBRE => array('libelle' => 'Libre', 'variante' => 'ok'),
+        self::ETAT_LIBRE => array('libelle' => 'Libre', 'variante' => Vue::PASTILLE_OK),
     );
     const CARACTERISTIQUE_FORCE = 'FO';
     const CARACTERISTIQUE_DIPLOMATIE = 'diplomatie';
@@ -830,9 +830,9 @@ class Perso {
     }
 
     public function getNom(): string {
-        return '<a href="?p=affichePerso&id='.$this->id.'" class="nomPerso">'.htmlspecialchars($this->nom).'</a> '.Camp::libelle($this->joueur->id_camp);
-    }  
-    
+        return Vue::nomAvecCamp(Page::perso($this->id), 'nomPerso', $this->nom, $this->joueur->id_camp);
+    }
+
     public function etat(): string {
         if($this->fin_mort !== null){
             return self::ETAT_MORT;

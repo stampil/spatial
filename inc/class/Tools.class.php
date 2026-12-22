@@ -62,14 +62,14 @@ class Tools {
     public static function addMessage(string $message): void{
         $message = elider($message);
         $_SESSION[MESSAGES_KEY][] = $message;
-        if(!empty($_SESSION['Sid'])){
-            Journal::ajouter((int) $_SESSION['Sid'], $message);
+        if(!empty($_SESSION[SESSION_JOUEUR])){
+            Journal::ajouter((int) $_SESSION[SESSION_JOUEUR], $message);
         }
     }
     
     // The orders of a player who is not the one browsing go to his journal.
     public static function addMessagePour(int $idJoueur, string $message): void{
-        if((int) ($_SESSION['Sid'] ?? 0) === $idJoueur){
+        if((int) ($_SESSION[SESSION_JOUEUR] ?? 0) === $idJoueur){
             self::addMessage($message);
             return;
         }
@@ -100,15 +100,25 @@ class Tools {
     public static function addInfo(string $titre, string $texte, ?string $illustration = null, ?int $idCamp = null, ?int $systemeANommer = null): void{
         $titre = elider($titre);
         $texte = elider($texte);
-        $_SESSION[INFOS_KEY][] = array('titre' => $titre, 'texte' => $texte, 'illustration' => $illustration, 'id_camp' => $idCamp, 'nommage' => $systemeANommer);
-        if(!empty($_SESSION['Sid'])){
-            Journal::ajouter((int) $_SESSION['Sid'], $titre.' : '.$texte);
+        self::deposerInfo($titre, $texte, $illustration, $idCamp, $systemeANommer);
+        if(!empty($_SESSION[SESSION_JOUEUR])){
+            Journal::ajouter((int) $_SESSION[SESSION_JOUEUR], $titre.' : '.$texte);
         }
+    }
+
+    private static function deposerInfo(string $titre, string $texte, ?string $illustration, ?int $idCamp, ?int $systemeANommer): void{
+        $_SESSION[INFOS_KEY][] = array(
+            'titre' => $titre,
+            'texte' => $texte,
+            'illustration' => $illustration,
+            'id_camp' => $idCamp,
+            'nommage' => $systemeANommer,
+        );
     }
 
     // A player who is not the one browsing gets the notice at their next visit.
     public static function addInfoPour(int $idJoueur, string $titre, string $texte, ?string $illustration, ?int $idCamp): void{
-        if((int) ($_SESSION['Sid'] ?? 0) === $idJoueur){
+        if((int) ($_SESSION[SESSION_JOUEUR] ?? 0) === $idJoueur){
             self::addInfo($titre, $texte, $illustration, $idCamp);
             return;
         }
@@ -122,7 +132,7 @@ class Tools {
         foreach($db->query("SELECT id, titre, texte, illustration, id_camp FROM info_attente WHERE id_joueur=? ORDER BY id",$idJoueur) as $ligne){
             $db->query("DELETE FROM info_attente WHERE id=?",$ligne->id);
             if($db->lastRowCount === 1){
-                $_SESSION[INFOS_KEY][] = array('titre' => $ligne->titre, 'texte' => $ligne->texte, 'illustration' => $ligne->illustration, 'id_camp' => $ligne->id_camp === null ? null : (int) $ligne->id_camp);
+                self::deposerInfo($ligne->titre, $ligne->texte, $ligne->illustration, $ligne->id_camp, null);
             }
         }
     }
@@ -136,33 +146,14 @@ class Tools {
     public static function isValidCsrfToken(mixed $token): bool{
         return is_string($token) && hash_equals($_SESSION[CSRF_KEY], $token);
     }
-    
-    public static function show_error_html(string $err): void{
-        
-    ?>
-        <div class="md3-alert md3-alert--error" role="alert"><strong>Attention :</strong> <?=htmlspecialchars($err)?></div>
-<?php
+
+    // Data for the scripts of a page, safe inside a <script> tag.
+    public static function jsonDePage(array $donnees): string{
+        return json_encode($donnees, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
     }
-    
-    public static function show_info_html(string $message): void{
-    ?>
-        <div class="md3-alert md3-alert--info" role="status"><?=htmlspecialchars($message)?></div>
-<?php
-    }
-    
+
     public static function isFinCompteRebours(?string $quand): bool{
-        if($quand === null){
-            return true;
-        }
-        $now = new DateTime('NOW');
-        $fin = new DateTime($quand);
-        
-        $timout = $fin->getTimestamp() - $now->getTimestamp();
-        
-        return $timout<=0;
-        
-        
+        return $quand === null || strtotime($quand) <= time();
     }
-    
-    
+
 }

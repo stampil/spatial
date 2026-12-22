@@ -1,10 +1,9 @@
 <?php
-$info = Joueur::connecterParJeton(Page::texteRecu('jeton'));
+$infos = Joueur::connecterParJeton(Page::texteRecu('jeton'));
 ob_clean();
-if($info === null){
-    http_response_code(401);
+if($infos === null){
+    http_response_code(HTTP_NON_AUTORISE);
     exit();
 }
-(new Joueur($info->id))->ouvrirSession();
+(new Joueur($infos->id))->ouvrirSession();
 exit();
-?>
