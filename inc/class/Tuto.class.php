@@ -725,7 +725,7 @@ class Tuto {
         }
         $heros = self::herosAEmbarquer($joueur);
         if($heros !== null){
-            $bonus = Perso::bonusDeHeros((int) $heros->FO, Combat::HEROS_BONUS_PAR_ETOILE_POURCENT);
+            $bonus = Perso::bonusDeHeros((int) $heros->FO, Combat::HEROS_BONUS_PAR_ETOILE_POURCENT) + Heros::bonusDeFlotte(array(Heros::fiche($heros->heros, (int) $heros->FO)));
             return array(self::niveau('listePerso', self::CLE_PERSO.Perso::ROLE_HEROS), self::niveau('affichePerso', self::CLE_MONTER.Vaisseau::RESTRICTOR, 'Embarquer '.$heros->nom.' dans le Restrictor : +'.$bonus.ESPACE_INSECABLE.'% de puissance au combat', null, (int) $heros->id));
         }
         $deux = self::planeteDeux($joueur);
@@ -751,7 +751,7 @@ class Tuto {
         if((int) $aBord > 0){
             return null;
         }
-        $query = "SELECT p.id, p.nom, p.FO FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "vaisseau v ON v.id_planete=p.sur_planete AND v.id_joueur=p.id_joueur WHERE p.id_joueur=? AND p.role=? AND p.embarque=0 AND p.arrivee IS NULL AND p.action_diplomatie IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND v.type=? AND v.arrivee IS NULL ORDER BY p.id LIMIT 1";
+        $query = "SELECT p.id, p.nom, p.FO, p.heros FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "vaisseau v ON v.id_planete=p.sur_planete AND v.id_joueur=p.id_joueur WHERE p.id_joueur=? AND p.role=? AND p.embarque=0 AND p.arrivee IS NULL AND p.action_diplomatie IS NULL AND p.fin_mort IS NULL AND (p.fin_prison IS NULL OR p.fin_prison<=?) AND v.type=? AND v.arrivee IS NULL ORDER BY p.id LIMIT 1";
         return $db->query($query,$joueur->id,Perso::ROLE_HEROS,Tools::now(),Vaisseau::RESTRICTOR)[0] ?? null;
     }
 

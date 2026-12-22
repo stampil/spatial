@@ -8,6 +8,7 @@ class Ia {
     const CHASSEURS_MINIMUM_ENVOI = 2;
     const PART_ENVOYEE_POURCENT = 50;
     const BLOCUS_HEURES = 6;
+    const RAID_MENE_PAR_UN_HEROS_POURCENT = 25;
     const PERCENT = 100;
 
     public static function jouer(): void {
@@ -38,8 +39,8 @@ class Ia {
     public static function briserBlocus(Joueur $joueur, Planete $planete): void {
         $camp = new Camp((int) $planete->camp_adverse);
         $bataille = Combat::bataille('Blocus '.$camp->nom.' sur '.$planete->nom, array(
-            Combat::ATTAQUANT => array('nom' => $joueur->nom, 'id_camp' => $joueur->id_camp, 'flotte' => Vaisseau::flotteDeCombat($planete->id, $joueur->id), 'bonus' => Combat::bonusDefenseur($planete)),
-            Combat::DEFENSEUR => array('nom' => $camp->nom, 'id_camp' => $camp->id, 'flotte' => Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse)), 'bonus' => 0),
+            Combat::ATTAQUANT => Combat::armeeDuJoueur($joueur, $planete, Combat::bonusDefenseur($planete)),
+            Combat::DEFENSEUR => Combat::armee($camp->nom, $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse)), 0, array(), 0),
         ), Combat::ATTAQUANT);
         Vaisseau::enregistrerCombat($joueur->id, $bataille['flottes'][Combat::ATTAQUANT], $bataille['morts'][Combat::ATTAQUANT]);
         $restants = $bataille['survivants'][Combat::DEFENSEUR][Vaisseau::CHASSEUR];
@@ -136,8 +137,8 @@ class Ia {
         if($troupes > 0){
             $duree = max($duree, Vaisseau::dureeEntre(Vaisseau::TROUPE, $base, 0, false));
         }
-        $query = "INSERT INTO " . MyPDO::DB_FLAG . "trajet_ia (id_camp,id_depart,id_destination,chasseurs,troupes,depart,arrivee) VALUES (?,?,?,?,?,?,?)";
-        MyPDO::getInstance()->query($query,$camp,$depart->id,$destination->id,$chasseurs,$troupes,Tools::now(),Tools::nowPlus($duree));
+        $query = "INSERT INTO " . MyPDO::DB_FLAG . "trajet_ia (id_camp,id_depart,id_destination,chasseurs,troupes,heros,depart,arrivee) VALUES (?,?,?,?,?,?,?,?)";
+        MyPDO::getInstance()->query($query,$camp,$depart->id,$destination->id,$chasseurs,$troupes,Heros::tirerPourIa($camp),Tools::now(),Tools::nowPlus($duree));
     }
 
     private static function resoudreArrivees(): void {
@@ -161,9 +162,10 @@ class Ia {
             return;
         }
         $defenseur = new Joueur($cible->gouverneur);
+        $heros = Heros::fichesIa($trajet->heros);
         $bataille = Combat::bataille('Attaque '.$camp->nom.' sur '.$cible->nom, array(
-            Combat::ATTAQUANT => array('nom' => $camp->nom, 'id_camp' => $camp->id, 'flotte' => Combat::flotteIA(array(Vaisseau::CHASSEUR => (int) $trajet->chasseurs)), 'bonus' => 0),
-            Combat::DEFENSEUR => array('nom' => $defenseur->nom, 'id_camp' => $defenseur->id_camp, 'flotte' => Vaisseau::flotteDeCombat($cible->id, $defenseur->id), 'bonus' => Combat::bonusDefenseur($cible)),
+            Combat::ATTAQUANT => Combat::armee(count($heros) === 0 ? $camp->nom : $camp->nom.' (avec '.$heros[0]['nom'].')', $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => (int) $trajet->chasseurs)), 0, $heros, 0),
+            Combat::DEFENSEUR => Combat::armeeDuJoueur($defenseur, $cible, Combat::bonusDefenseur($cible)),
         ), Combat::DEFENSEUR);
         Vaisseau::enregistrerCombat($defenseur->id, $bataille['flottes'][Combat::DEFENSEUR], $bataille['morts'][Combat::DEFENSEUR]);
         Journal::ajouter($defenseur->id, $bataille['bilan']);
@@ -176,7 +178,7 @@ class Ia {
         list($bouclier, $canon) = Combat::infliger(Combat::forceTotale($bataille['survivants'][Combat::ATTAQUANT]), $cible->bouclier, $cible->canon);
         MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET bouclier=?, canon=? WHERE id=?",$bouclier,$canon,$cible->id);
         Combat::annoncerDefensesDetruites($cible, $bouclier, $canon, '', null, 'une attaque '.$camp->nom);
-        if((int) $trajet->troupes > 0 && $bouclier + $canon === 0 && self::reprendre($cible, $camp, (int) $trajet->troupes, $restants)){
+        if((int) $trajet->troupes > 0 && $bouclier + $canon === 0 && self::reprendre($cible, $camp, (int) $trajet->troupes, $restants, $heros)){
             return;
         }
         $query = "UPDATE " . MyPDO::DB_FLAG . "planete SET flotte_adverse=flotte_adverse+?, camp_adverse=?, blocus_source=?, blocus_debut=COALESCE(blocus_debut, ?) WHERE id=?";
@@ -186,20 +188,22 @@ class Ia {
         }
     }
 
-    private static function reprendre(Planete $cible, Camp $camp, int $troupes, int $chasseurs): bool {
+    private static function reprendre(Planete $cible, Camp $camp, int $troupes, int $chasseurs, array $heros): bool {
         if($cible->nb_bouclier_planetaire > 0 || $cible->camp_origine !== $camp->id){
             return false;
         }
-        $force = Vaisseau::CATALOGUE[Vaisseau::TROUPE]['force'];
-        $attaque = Combat::alea($troupes * $force);
-        if($attaque <= $cible->troupes * $force){
-            $abattues = min($cible->troupes, intdiv($attaque, $force));
-            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET troupes=troupes-? WHERE id=?",$abattues,$cible->id);
+        $bataillons = array(
+            Combat::ATTAQUANT => Combat::bataillon($troupes, $heros, 0, array()),
+            Combat::DEFENSEUR => Combat::bataillonDefenseur($cible),
+        );
+        $assaut = Combat::assaut($bataillons, false);
+        if(!$assaut['conquete']){
+            MyPDO::getInstance()->query("UPDATE " . MyPDO::DB_FLAG . "planete SET troupes=GREATEST(troupes-?,0) WHERE id=?",$assaut['pertes'][Combat::DEFENSEUR][Vaisseau::TROUPE],$cible->id);
             return false;
         }
         $ancienGouverneur = $cible->gouverneur;
-        $cible->reprendreParIa($camp->id, max(1, $troupes - $cible->troupes), $chasseurs);
-        $texte = $cible->nom.' a été reprise par '.$camp->nom.'.';
+        $cible->reprendreParIa($camp->id, $assaut['troupes'][Combat::ATTAQUANT], $chasseurs);
+        $texte = $cible->nom.' a été reprise par '.$camp->nom.'.'.Combat::sortDesMeneurs($bataillons, true);
         Tools::addInfoPour($ancienGouverneur, 'Planète reprise', $texte, Planete::ILLUSTRATION_REPRISE, $camp->id);
         Journal::ajouter($ancienGouverneur, $texte);
         return true;

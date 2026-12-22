@@ -462,6 +462,29 @@
     text-align: right;
 }
 
+.combat__heros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.combat__camp--droite .combat__heros {
+    justify-content: flex-end;
+}
+
+.combat__heros .visuel {
+    width: 48px;
+    height: 48px;
+}
+
+.combat__meneur {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .combat__vaisseaux {
     display: flex;
     flex-wrap: wrap;

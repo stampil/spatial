@@ -27,6 +27,12 @@ $etat = Perso::ETATS[$o->etat()];
     <?= Vue::etoiles('Endurance', $o->PV, Perso::MAX_STARS, 'endurance') ?>
     <?= Vue::etoiles('Diplomatie', $o->diplomatie, Perso::MAX_STARS, 'diplomatie') ?>
     <?php } ?>
+    <?php if($o->heros !== null){ $infosHeros = Heros::infos($o->heros); ?>
+    <p><?= $infosHeros['effet'] ?></p>
+    <p><strong><?= $infosHeros['pouvoir'] ?></strong> : <?= $infosHeros['action'] ?></p>
+    <?php } elseif(isset(Perso::ROLES[$o->role]['effet'])){ ?>
+    <p><?= Perso::ROLES[$o->role]['effet'] ?></p>
+    <?php } ?>
 </section>
 
 <section class="panneau">
@@ -218,8 +224,8 @@ Aucune action possible sur <?= $planete->getNom() ?>.
 </form>
 <?php
     }
-    if($o->role === Perso::ROLE_HEROS){
-        foreach(Vaisseau::porteursDeHeros($planete->id, $Joueur->id) as $porteur){
+    if(in_array($o->role, Perso::ROLES_A_BORD, true)){
+        foreach(Vaisseau::porteursDePersos($planete->id, $Joueur->id) as $porteur){
 ?>
 <form class="action" method="POST" action="?p=embarquerPerso">
     <input type="hidden" name="perso" value="<?= $o->id ?>" />

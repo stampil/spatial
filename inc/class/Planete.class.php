@@ -89,6 +89,7 @@ class Planete {
     public int $flotte_adverse;
     public ?int $camp_adverse;
     public ?int $blocus_source;
+    private ?bool $dirigeantPresent = null;
     public ?string $blocus_debut;
     public ?string $reparation_defense_fin;
     public Systeme $systeme;
@@ -478,8 +479,8 @@ class Planete {
     }
 
     public function revenuNet(): int {
-        $brut = Batiment::BASE_INCOME + $this->revenuDesFermes() - $this->maintenance();
-        return $brut - $this->revenuBloque($brut);
+        $brut = $this->revenuBrut();
+        return $brut - $this->revenuBloque($brut) - $this->revenuDetourne();
     }
 
     public function sousBlocus(): bool {
@@ -503,6 +504,33 @@ class Planete {
 
     public function revenuDesFermes(): int {
         return $this->nombre(Batiment::FERME) * Batiment::FERME_INCOME;
+    }
+
+    // What the governor would earn here if no blockade or smuggler took a share.
+    public function revenuBrut(): int {
+        return Batiment::BASE_INCOME + $this->revenuDesFermes() - $this->maintenance();
+    }
+
+    public function partContrebandier(): int {
+        return intdiv(max(0, $this->revenuBrut()) * Heros::CONTREBANDE_POURCENT, self::PERCENT);
+    }
+
+    public function revenuDetourne(): int {
+        if($this->gouverneur === 0){
+            return 0;
+        }
+        return min(max(0, $this->revenuBrut()), Perso::contrebandiersEnnemis($this) * $this->partContrebandier());
+    }
+
+    // A faction leader gets everything cheaper on the planet where he stands.
+    public function prixLocal(Joueur $joueur, int $prix): int {
+        if($this->dirigeantPresent === null){
+            $this->dirigeantPresent = Heros::archetypeSurPlanete($joueur, $this, Heros::DIRIGEANT);
+        }
+        if(!$this->dirigeantPresent){
+            return $prix;
+        }
+        return intdiv($prix * (self::PERCENT - Heros::REMISE_DIRIGEANT_POURCENT), self::PERCENT);
     }
 
     public function maintenance(): int {
@@ -551,7 +579,7 @@ class Planete {
         if($nombre > $this->emplacementsLibres()){
             return "Il n'y a pas assez d'emplacements libres sur cette planète.";
         }
-        $cout = $nombre * Batiment::CATALOGUE[$batiment]['prix'];
+        $cout = $nombre * $this->prixLocal($joueur, Batiment::CATALOGUE[$batiment]['prix']);
         if(!$joueur->payer($cout)){
             return 'Crédits insuffisants.';
         }
@@ -614,7 +642,7 @@ class Planete {
         return null;
     }
 
-    public function recruter(Joueur $joueur, string $role): ?string {
+    public function recruter(Joueur $joueur, string $role, string $heros): ?string {
         if(!isset(Perso::ROLES[$role])){
             return 'Rôle inconnu.';
         }
@@ -627,8 +655,15 @@ class Planete {
         if($this->nombre(Batiment::ACADEMIE) < 1){
             return "Cette planète n'a pas d'académie.";
         }
-        if(!$joueur->payer($joueur->prixUnite(Perso::ROLES[$role]['prix']))){
+        if($role === Perso::ROLE_HEROS && !in_array($heros, Heros::aRecruter($joueur), true)){
+            return 'Ce héros n\'est pas disponible.';
+        }
+        if(!$joueur->payer($this->prixLocal($joueur, $joueur->prixUnite(Perso::ROLES[$role]['prix'])))){
             return 'Crédits insuffisants.';
+        }
+        if($role === Perso::ROLE_HEROS){
+            Perso::recruterHeros($joueur, $this, $heros);
+            return null;
         }
         Perso::recruter($joueur, $this, $role);
         return null;

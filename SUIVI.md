@@ -6,23 +6,21 @@
 j'aurai pas du te le dire » (22/12) : Empire at War (et son extension Forces of Corruption) devient la référence du jeu. Tout ce
 qu'il sait faire et que nous n'avons pas est listé ici, sans attendre que ce soit demandé point par point.
 
-Dans chaque lot : l'IA se sert aussi de la nouveauté, le tuto la montre, et les images manquantes ont leur prompt dans
-tools/prompts-images.md. Les nombres repris d'Empire at War sont notés (EaW) ; les autres se règlent au moment du lot.
+« ne t'arrete pas » (22/12) : les lots s'enchaînent sans attendre un go entre deux.
 
-### Lot 1 : héros
+Dans chaque lot : l'IA se sert aussi de la nouveauté, une mission d'après tuto la montre (lot 9), et les images manquantes ont leur
+prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont notés (EaW) ; les autres se règlent au moment du lot.
 
-1. Le héros débarque avec les troupes et mène l'assaut. Aujourd'hui il ne compte pas du tout au sol : le calcul du débarquement
-   ne lit que les troupes, et `Perso::forceDesHeros` n'est plus appelée nulle part.
-2. Des héros uniques par camp, avec nom, portrait et pouvoir propres, à la place du héros interchangeable d'aujourd'hui.
-3. Un effet permanent par héros, là où il se trouve : le dirigeant du camp fait tout construire à -25 % sur sa planète (EaW),
-   l'amiral renforce sa flotte, le général renforce ses troupes, le contrebandier prend des crédits à une planète ennemie.
-4. Un pouvoir de combat par héros, une fois par combat : tir qui détruit un point vital, brouillage des pouvoirs ennemis,
-   carte entière révélée, tir de barrage.
-5. Deux officiers recrutés à l'académie : commandant de flotte (+25 % de vie aux vaisseaux, EaW) et commandant de terrain (+25 % de
-   vie aux troupes, EaW). Le commandant de flotte meurt avec son vaisseau (EaW).
-6. Les héros visibles dans les combats : portrait dans le rapport, tête sur les flottes de la carte.
+« Go en recommandé » (22/12), les choix retenus :
+- combats : ordres donnés avant, puis le combat se joue tout seul ;
+- noms : inventés pour l'univers 3046, aucun nom ni image de Star Wars ;
+- corruption : donnée aux Pirates ;
+- arme ultime : jamais sur la dernière planète d'un joueur, ni sur un joueur encore protégé ;
+- victoire : annoncée et gardée au palmarès, l'univers continue ;
+- même camp : alliés, on ne s'attaque plus ;
+- ordre : lots 1 à 10, un à la fois, chacun jouable avant le suivant.
 
-### Lot 2 : station spatiale
+### Lot 2 : station spatiale (en cours)
 
 7. Une station en orbite par planète, de niveau 1 à 5. Elle se bat avec la défense et lance des chasseurs.
 8. Son niveau ouvre les vaisseaux : les petits au niveau 1, le Restrictor au niveau 4 (EaW), l'arme ultime au niveau 5 (EaW).
@@ -97,16 +95,7 @@ tools/prompts-images.md. Les nombres repris d'Empire at War sont notés (EaW) ; 
 
 ## Questions en suspens
 
-1. Combats : ordres donnés avant le combat, qui se joue ensuite tout seul comme aujourd'hui (recommandé, marche même quand le
-   défenseur est absent), ou combat dirigé en direct à la souris ?
-2. Noms : héros, vaisseaux et lieux inventés pour l'univers 3046 (recommandé : le jeu est public et les noms et images de Star Wars
-   sont protégés, pas les mécaniques), ou les noms de Star Wars ?
-3. Corruption : donnée aux Pirates (recommandé), ou à un 4e camp ?
-4. Arme ultime : elle ne peut pas viser la dernière planète d'un joueur ni un joueur encore protégé (recommandé, sinon elle élimine
-   un joueur d'un coup), ou aucune limite ?
-5. Victoire : annoncée et gardée au palmarès, l'univers continue (recommandé), ou l'univers repart à zéro ?
-6. Même camp : alliés, on ne s'attaque plus (recommandé), ou chacun pour soi comme aujourd'hui ?
-7. Ordre : lots 1 à 10 dans l'ordre ci-dessus (recommandé), un lot à la fois, chacun jouable avant le suivant ?
+Aucune.
 
 ## Mis en pause
 

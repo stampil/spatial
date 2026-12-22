@@ -62,6 +62,18 @@
         groupe.remplissage.classList.remove(CLASSE_SANS_TRANSITION);
     }
 
+    function construireHeros(heros) {
+        const liste = creer('div', 'combat__heros');
+        heros.forEach((meneur) => {
+            const noeud = creer('span', 'combat__meneur');
+            noeud.appendChild(depuisHtml(meneur.visuel));
+            noeud.appendChild(creer('span', '', meneur.nom));
+            liste.appendChild(noeud);
+        });
+        liste.hidden = heros.length === 0;
+        return liste;
+    }
+
     function construireCombat(combat, conteneurBarres) {
         const vue = creer('div', 'combat');
         conteneurBarres.before(vue);
@@ -76,6 +88,7 @@
             const colonne = creer('div', position === 0 ? 'combat__camp' : 'combat__camp combat__camp--droite');
             noms[camp] = creer('p', 'combat__nom', combat.camps[camp].nom);
             colonne.appendChild(noms[camp]);
+            colonne.appendChild(construireHeros(combat.camps[camp].heros));
             const vaisseaux = creer('div', 'combat__vaisseaux');
             groupes[camp] = {};
             Object.keys(combat.initial[camp]).forEach((type) => {

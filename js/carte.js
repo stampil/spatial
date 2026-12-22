@@ -55,6 +55,13 @@
     const RAPPORT_TEXTURE = 2;
     const PREFIXE_DECOUPE = 'carte-decoupe-';
     const DEGRADE_OMBRE = 'carte-ombre';
+    const TAILLE_TETE_HEROS = 16;
+    const ECART_TETE_HEROS = 4;
+    // Where the head sits in the 512 px hero portrait, as in .tete-heros.
+    const PORTRAIT_COTE = 512;
+    const TETE_X = 236;
+    const TETE_Y = 102;
+    const TETE_RAYON = 80;
     const DEGRADE_ETOILE = 'carte-etoile';
     const OMBRE_CENTRE_X = 0.68;
     const OMBRE_RAYON = 0.72;
@@ -298,6 +305,29 @@
         }
     }
 
+    function creerTeteHeros() {
+        const tete = creerSvg('svg', {
+            'class': 'carte__heros',
+            viewBox: [TETE_X - TETE_RAYON, TETE_Y - TETE_RAYON, 2 * TETE_RAYON, 2 * TETE_RAYON].join(' ')
+        });
+        tete.appendChild(creerSvg('circle', {'class': 'carte__heros-fond', cx: TETE_X, cy: TETE_Y, r: TETE_RAYON}));
+        tete.appendChild(creerSvg('image', {
+            href: DONNEES.portraitHeros,
+            width: PORTRAIT_COTE,
+            height: PORTRAIT_COTE,
+            style: 'clip-path: circle(' + TETE_RAYON + 'px at ' + TETE_X + 'px ' + TETE_Y + 'px)'
+        }));
+        return tete;
+    }
+
+    function placerTeteHeros(tete, droite, bas, echelle) {
+        const cote = TAILLE_TETE_HEROS / echelle;
+        tete.setAttribute('width', cote);
+        tete.setAttribute('height', cote);
+        tete.setAttribute('x', droite - cote);
+        tete.setAttribute('y', bas - cote);
+    }
+
     function dessinerSysteme(systeme) {
         const rayon = RAYON_NOEUD + systeme.planetes.length * RAYON_PAR_PLANETE;
         const groupe = creerSvg('g', {
@@ -319,6 +349,11 @@
         groupe.appendChild(zone);
         if (systeme.moi) {
             groupe.classList.add('carte__systeme--moi');
+        }
+        if (systeme.planetes.some((planete) => planete.heros)) {
+            const tete = creerTeteHeros();
+            groupe.appendChild(tete);
+            adapter((echelle) => placerTeteHeros(tete, systeme.x - rayon / echelle, systeme.y + rayon / echelle, echelle));
         }
         groupe.addEventListener('keydown', (evenement) => {
             if (evenement.key === TOUCHE_ENTREE || evenement.key === TOUCHE_ESPACE) {
@@ -353,7 +388,11 @@
         const compte = creerSvg('text', {'class': 'carte__nom', 'text-anchor': 'middle'});
         calqueVaisseaux.appendChild(fleche);
         calqueVaisseaux.appendChild(compte);
-        liste.push({trajet: trajet, fleche: fleche, compte: compte, depart: depart, arrivee: arrivee});
+        const tete = trajet.heros ? creerTeteHeros() : null;
+        if (tete !== null) {
+            calqueVaisseaux.appendChild(tete);
+        }
+        liste.push({trajet: trajet, fleche: fleche, compte: compte, tete: tete, depart: depart, arrivee: arrivee});
     }
 
     function dessinerTrajet(trajet) {
@@ -392,6 +431,9 @@
             marqueur.compte.setAttribute('y', y + DECALAGE_NOM / vue.echelle);
             marqueur.compte.setAttribute('font-size', TAILLE_POLICE_NOM / vue.echelle);
             marqueur.compte.setAttribute('stroke-width', CONTOUR_NOM / vue.echelle);
+            if (marqueur.tete !== null) {
+                placerTeteHeros(marqueur.tete, x - ECART_TETE_HEROS / vue.echelle, y, vue.echelle);
+            }
         });
     }
 
@@ -626,6 +668,11 @@
         groupe.appendChild(zone);
         if (planete.moi) {
             groupe.classList.add('carte__planete--moi');
+        }
+        if (planete.heros) {
+            const tete = creerTeteHeros();
+            groupe.appendChild(tete);
+            adapter((echelle) => placerTeteHeros(tete, planete.x - rayon * Math.SQRT1_2, planete.y + rayon, echelle), adaptablesPlanetes);
         }
         if (!planete.exploree) {
             groupe.classList.add('carte__planete--inexploree');

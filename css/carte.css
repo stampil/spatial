@@ -181,6 +181,14 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
     opacity: 0.25;
 }
 
+.carte__heros {
+    pointer-events: none;
+}
+
+.carte__heros-fond {
+    fill: var(--md-sys-color-surface-container-high);
+}
+
 .carte__anneau {
     fill: none;
     stroke-width: 2;

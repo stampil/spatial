@@ -46,6 +46,8 @@ return array(
     'votre' => 'votre',
     'vos' => 'vos',
     'perdue' => 'est perdue',
+    'tombe' => 'tombe',
+    'tombent' => 'tombent',
     'perdues' => 'sont perdues',
     'voyage' => 'voyage',
     'voyagent' => 'voyagent',

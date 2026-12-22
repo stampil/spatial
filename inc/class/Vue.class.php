@@ -57,9 +57,13 @@ class Vue {
         return '<span class="avatar avatar--planete'.($taille === '' ? '' : ' '.$taille).'" style="background-image:url('.$planete->cheminTexture().')">'.($heros ? self::teteHeros() : '').'</span>';
     }
 
+    public static function cheminPortraitHeros(): string {
+        return self::DOSSIER_IMAGES.'/'.Heros::DOSSIER_PORTRAITS.'/'.Perso::ROLE_HEROS.'.'.self::EXTENSION_OBJET;
+    }
+
     // One head however many heroes: it only tells that a hero is there.
     private static function teteHeros(): string {
-        return '<span class="tete-heros" style="background-image:url('.self::DOSSIER_IMAGES.'/role/'.Perso::ROLE_HEROS.'.'.self::EXTENSION_OBJET.')" role="img" aria-label="'.Perso::ROLES[Perso::ROLE_HEROS]['nom'].'"></span>';
+        return '<span class="tete-heros" style="background-image:url('.self::cheminPortraitHeros().')" role="img" aria-label="'.Perso::ROLES[Perso::ROLE_HEROS]['nom'].'"></span>';
     }
 
     private static function imageVaisseau(string $type, ?int $idCamp): string {

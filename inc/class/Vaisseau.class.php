@@ -425,11 +425,12 @@ class Vaisseau {
         return MyPDO::getInstance()->query("SELECT * FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id=?",$vaisseauId)[0];
     }
 
-    public static function porteursDeHeros(int $planeteId, int $joueurId): array {
+    // Persos board a warship to fight in space, or a barge to land with the troops.
+    public static function porteursDePersos(int $planeteId, int $joueurId): array {
         $porteurs = array();
         $query = "SELECT id, type, nom FROM " . MyPDO::DB_FLAG . "vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL ORDER BY id";
         foreach(MyPDO::getInstance()->query($query,$planeteId,$joueurId) as $ligne){
-            if(in_array($ligne->type, Combat::ESCADRE, true) && self::estNomme($ligne->type)){
+            if(self::estNomme($ligne->type)){
                 $porteurs[(int) $ligne->id] = $ligne;
             }
         }
@@ -798,7 +799,7 @@ class Vaisseau {
         if(Technologie::palierRequis($type) > $joueur->palier){
             return 'Palier '.Technologie::palierRequis($type).' requis.';
         }
-        $prix = $joueur->prixVaisseau($type);
+        $prix = $planete->prixLocal($joueur, $joueur->prixVaisseau($type));
         if($joueur->credits < $nombre * $prix){
             return 'Crédits insuffisants.';
         }

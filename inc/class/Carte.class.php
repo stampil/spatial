@@ -28,9 +28,11 @@ class Carte {
             'autresTrajets' => self::autresTrajets($joueur, $systemes),
             'enRouteLibelle' => count($enRoute).' '.__('deplacement','deplacements',count($enRoute)),
             'suivreLesVoyages' => $joueur->enTuto(),
+            'portraitHeros' => Vue::cheminPortraitHeros(),
         );
+        $heros = Perso::herosSurLaCarte($joueur);
         foreach($systemes as $systeme){
-            array_push($donnees['systemes'], self::systeme($joueur, $systeme, $camps, $analysees));
+            array_push($donnees['systemes'], self::systeme($joueur, $systeme, $camps, $analysees, $heros));
         }
         return $donnees;
     }
@@ -77,7 +79,7 @@ class Carte {
         return $planete === null ? null : $planete->id_systeme;
     }
 
-    private static function systeme(Joueur $joueur, Systeme $systeme, array $camps, array $analysees): array {
+    private static function systeme(Joueur $joueur, Systeme $systeme, array $camps, array $analysees, array $heros): array {
         $idCamp = $systeme->getIdCampPour($joueur);
         $planetes = array();
         $moi = false;
@@ -98,6 +100,7 @@ class Carte {
                 'diametre' => Planete::diametreAffiche($planete->slot),
                 'texture' => Planete::cheminTextureDe($planete->id),
                 'exploree' => $planete->gouverneur === $joueur->id || isset($analysees[$planete->id]),
+                'heros' => isset($heros[$planete->id]),
             ));
         }
         return array(
@@ -195,22 +198,27 @@ class Carte {
         return $flottes;
     }
 
+    public static function cleDeTrajet(object $ligne): string {
+        return $ligne->id_planete.'|'.$ligne->id_destination.'|'.$ligne->arrivee;
+    }
+
     private static function enRoute(Joueur $joueur, array $destinations): array {
         $trajets = array();
+        $heros = Perso::herosEnRoute($joueur);
         foreach(Vaisseau::enRoute($joueur->id) as $ligne){
-            $cle = $ligne->id_planete.'|'.$ligne->id_destination.'|'.$ligne->arrivee;
+            $cle = self::cleDeTrajet($ligne);
             $libelle = $ligne->nombre.' × '.Vaisseau::CATALOGUE[$ligne->type]['nom'];
             if(isset($trajets[$cle])){
                 $trajets[$cle]['libelle'] .= ', '.$libelle;
                 continue;
             }
-            $trajets[$cle] = self::trajet($destinations, $libelle, $ligne, (bool) $ligne->exploration);
+            $trajets[$cle] = self::trajet($destinations, $libelle, $ligne, (bool) $ligne->exploration, isset($heros[$cle]));
         }
         foreach(Flotte::liste($joueur->id) as $ligne){
             $flotte = new Flotte($ligne->id);
             $ligneFlotte = $flotte->enRoute();
             if($ligneFlotte !== null){
-                $trajets['flotte|'.$flotte->id] = self::trajet($destinations, $flotte->nom, $ligneFlotte);
+                $trajets['flotte|'.$flotte->id] = self::trajet($destinations, $flotte->nom, $ligneFlotte, false, isset($heros[self::cleDeTrajet($ligneFlotte)]));
             }
         }
         return array_values($trajets);
@@ -226,18 +234,19 @@ class Carte {
         }
         foreach(Ia::enRoute() as $trajetIa){
             $ligne = (object) array('id_planete' => $trajetIa->id_depart, 'id_destination' => $trajetIa->id_destination, 'depart' => $trajetIa->depart, 'arrivee' => $trajetIa->arrivee);
-            array_push($trajets, self::trajet($destinations, 'Flotte '.(new Camp((int) $trajetIa->id_camp))->nom, $ligne));
+            array_push($trajets, self::trajet($destinations, 'Flotte '.(new Camp((int) $trajetIa->id_camp))->nom, $ligne, false, $trajetIa->heros !== null));
         }
         return $trajets;
     }
 
-    private static function trajet(array $destinations, string $libelle, object $ligne, bool $expedition = false): array {
+    private static function trajet(array $destinations, string $libelle, object $ligne, bool $expedition = false, bool $heros = false): array {
         $depart = new Planete((int) $ligne->id_planete);
         $destination = new Planete((int) $ligne->id_destination);
         $vers = $destination->id_systeme;
         return array(
             'libelle' => elider($libelle),
             'expedition' => $expedition,
+            'heros' => $heros,
             'de' => $depart->id_systeme,
             'vers' => isset($destinations[$vers]) ? $vers : null,
             'deX' => $depart->systeme->x,
