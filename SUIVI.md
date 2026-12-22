@@ -16,12 +16,13 @@ j'aurai pas du te le dire » (22/12) : Empire at War (et son extension Forces of
 
 ### Images à faire générer
 
-« si il manque des asset au pirates, fait les moi généré maintenant, top prio » (22/12) : les Pirates ont leurs 9 vaisseaux, leur
-bannière et leur logo. Il leur manque 14 images, prompts prêts à coller dans tools/prompts-pirates.md : 4 héros, corvette,
-torpilleur, station, 6 troupes au sol, corrupteur. À la réception : `detourer-magenta.py`, puis intégration.
+« refait les prompt atomic et tu me les donne 1 par 1, gemini gere la transparence fait lui faire direct en fond transparent quand c
+pertinent » (22/12) : un bloc court et complet par image, donné dans la conversation, le suivant dès que tu dis « k ». Fond transparent
+pour les objets et les portraits, plein cadre pour les scènes. Que des hommes (« arrete avec tes gonzesse », 08/12).
 
-Empire et Rébellion : 8 héros, 2 officiers, le contrebandier, 19 vaisseaux et troupes, 19 bâtiments, 11 bonus, 5 événements, la
-planète détruite, prompts dans tools/prompts-images.md. Sans image, le jeu montre l'icône ou le portrait commun.
+80 images dans tools/prompts-a-generer.md, les Pirates d'abord (« top prio », 22/12) : 14 pour les Pirates, 11 héros et officiers, 19
+vaisseaux et troupes de l'Empire et de la Rébellion, 19 bâtiments, 11 bonus, 5 événements, la planète détruite. À la fin, je récupère
+les images dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou le portrait commun.
 
 ## Questions en suspens
 

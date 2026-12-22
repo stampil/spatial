@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Usage: detourer-magenta.py <folder of generated images> [game img folder].
-Names and prompts: tools/prompts-images.md. An icone- image is turned into a white mask whose grey tone becomes partial transparency. A name like vaisseau-pirates-chasseur goes to img/vaisseau/pirates/chasseur.webp."""
+Names and prompts: tools/prompts-a-generer.md. Objects come on a transparent background, or on plain magenta. An icone- image is turned into a white mask whose grey tone becomes partial transparency. A name like vaisseau-pirates-chasseur goes to img/vaisseau/pirates/chasseur.webp."""
 import importlib.util
 import os
 import sys
@@ -34,6 +34,7 @@ FOND_ROUGE_MIN = 200
 FOND_BLEU_MIN = 120
 FOND_VERT_MAX = 110
 SEUIL_OPACITE_CADRAGE = 0.1
+MODE_TRANSPARENT = 'RGBA'
 
 
 def couleur_du_fond(pixels):
@@ -49,7 +50,16 @@ def couleur_du_fond(pixels):
     return fond
 
 
+def a_un_fond_transparent(image):
+    opacites = numpy.asarray(image.convert(MODE_TRANSPARENT))[:, :, 3] / MAXIMUM_COULEUR
+    # A bust fills the bottom corners, only the top ones tell.
+    coins_hauts = numpy.concatenate([opacites[:TAILLE_COIN, :TAILLE_COIN], opacites[:TAILLE_COIN, -TAILLE_COIN:]])
+    return coins_hauts.max() <= SEUIL_OPACITE_CADRAGE
+
+
 def detourer(image):
+    if a_un_fond_transparent(image):
+        return image.convert(MODE_TRANSPARENT)
     pixels = numpy.asarray(image.convert('RGB')).astype(numpy.float64)
     fond = couleur_du_fond(pixels)
     if fond is None:
@@ -110,7 +120,7 @@ def traiter(chemin, nom, destination):
     if dossier in OBJETS and cle != '':
         image = detourer(Image.open(chemin))
         if image is None:
-            print('  ignoré %s : le fond n\'est pas un magenta uni dans les 4 coins' % nom)
+            print('  ignoré %s : le fond n\'est ni transparent ni magenta uni' % nom)
             return False
         sortie = os.path.join(destination, dossier, *cle.split('-', 1)) + '.webp'
         os.makedirs(os.path.dirname(sortie), exist_ok=True)
