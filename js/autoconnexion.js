@@ -4,13 +4,8 @@
     const CLE = document.currentScript.dataset.cle;
     const ADRESSE_RECONNEXION = document.currentScript.dataset.reconnexion;
     const ADRESSE_ACCUEIL = document.currentScript.dataset.accueil;
-    let jeton = null;
+    const jeton = window.Memoire.durable.lire(CLE);
 
-    try {
-        jeton = localStorage.getItem(CLE);
-    } catch (erreur) {
-        return;
-    }
     if (jeton === null) {
         return;
     }

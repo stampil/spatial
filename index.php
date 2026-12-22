@@ -74,6 +74,7 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         <?php } ?>
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
         <script src="<?= Vue::ressource('js/jquery.countdown.min.js') ?>"></script>
+        <script src="<?= Vue::ressource('js/outils.js') ?>"></script>
         <script src="<?= Vue::ressource('js/main.js') ?>"></script>
         <script src="<?= Vue::ressource('js/sante.js') ?>" data-adresse="<?= SANTE_ADRESSE ?>" defer></script>
         <script src="<?= Vue::ressource('js/rapport.js') ?>" defer></script>

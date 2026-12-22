@@ -10,14 +10,23 @@
     const DELAI_DEFILEMENT_FLUIDE = 1000;
     const SELECTEUR_RAIL = '.rail';
     const SELECTEUR_PAGE = 'main.md3-page';
+    const SELECTEUR_BULLE_DE_LA_PAGE = 'main.md3-page .tuto-bulle';
+    const SELECTEUR_NOMBRE = '.curseur__valeur';
     const GESTES_DU_JOUEUR = ['wheel', 'touchmove', 'keydown', 'mousedown'];
     const DIRECTION_COLONNE = 'column';
     // The arrow is rotated around its centre: this offset puts its tip on the right edge of the rail entry.
     const DECALAGE_LATERAL = 8;
-    const ATTRIBUTS_SANS_RECHARGEMENT = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, [data-tuto-decocher], #carte-retour, .rapport__resoudre, .rapport__fermer';
+    // These elements act inside the page: the arrow moves on at once instead of waiting for a reload.
+    const SELECTEUR_SANS_RECHARGEMENT = [
+        '[data-bascule]', '[data-flotte-creer]', '[data-flotte-annuler]', SELECTEUR_NOMBRE, '.case-flotte input',
+        '[data-tuto-decocher]', '#carte-retour', '.rapport__resoudre', '.rapport__fermer'
+    ].join(', ');
     const SELECTEUR_RAPPORT = '.md3-dialog';
     // While a report or a notice is open, the next step waits behind it.
     const SELECTEUR_BOUTONS_RAPPORT = '.rapport__resoudre, .rapport__fermer';
+    const CLASSE_FLECHE = 'tuto-fleche';
+    const CLASSE_FLECHE_VERS_LA_GAUCHE = 'tuto-fleche--vers-la-gauche';
+    const CLASSE_FLECHE_VERS_LE_HAUT = 'tuto-fleche--vers-le-haut';
     const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
     const SELECTEUR_FENETRE_OUVERTE = 'dialog.popin[open]';
     const ATTRIBUT_A_DECOCHER = 'data-tuto-decocher';
@@ -39,7 +48,7 @@
     let cible = null;
     let bulle = null;
     let bulleIcone = null;
-    let indiceIcone = lireIndiceIcone();
+    let indiceIcone = Number(window.Memoire.deLOnglet.lire(CLE_INDICE_ICONE));
     let derniereCible = null;
     let defilementEnCours = false;
     let defilementLibre = false;
@@ -47,9 +56,22 @@
     let miseAJourPrevue = false;
     let observateur = null;
 
+    function chercherTout(selecteur, racine = document) {
+        return Array.from(racine.querySelectorAll(selecteur));
+    }
+
     function visible(noeud) {
         const rectangle = noeud.getBoundingClientRect();
         return rectangle.width > 0 && rectangle.height > 0;
+    }
+
+    // What the current step waits for: the elements that carry one of these keys.
+    function clesDeLEtape() {
+        const page = document.querySelector(SELECTEUR_PAGE);
+        if (!page || !page.dataset.tutoCible) {
+            return [];
+        }
+        return page.dataset.tutoCible.split(' ');
     }
 
     function nombreAtteint(noeud) {
@@ -64,28 +86,30 @@
         return noeud.type === 'checkbox' && noeud.checked !== noeud.hasAttribute(ATTRIBUT_A_DECOCHER);
     }
 
+    // A disabled button waits for a number: the arrow shows the first one still at zero.
     function champAvantLeBouton(bouton) {
         if (!bouton.form) {
             return null;
         }
-        const champs = [].slice.call(bouton.form.querySelectorAll('.curseur__valeur')).filter((champ) => visible(champ) && !champ.disabled && !champ.readOnly);
-        return champs.find((champ) => Number(champ.value) === 0) || champs[0] || null;
+        const champs = chercherTout(SELECTEUR_NOMBRE, bouton.form);
+        const libres = champs.filter((champ) => visible(champ) && !champ.disabled && !champ.readOnly);
+        return libres.find((champ) => Number(champ.value) === 0) || libres[0] || null;
+    }
+
+    function resteAFaire(noeud) {
+        return visible(noeud) && !noeud.readOnly && !nombreAtteint(noeud) && !caseReglee(noeud);
     }
 
     function premierVisible(selecteurs) {
         for (const selecteur of selecteurs) {
-            const trouve = [].slice.call(document.querySelectorAll(selecteur)).find((noeud) => visible(noeud) && !noeud.readOnly && !nombreAtteint(noeud) && !caseReglee(noeud));
-            if (!trouve) {
-                continue;
+            const trouve = chercherTout(selecteur).find(resteAFaire);
+            if (trouve && !trouve.disabled) {
+                return trouve;
             }
-            if (trouve.disabled) {
-                const champ = champAvantLeBouton(trouve);
-                if (champ) {
-                    return champ;
-                }
-                continue;
+            const champ = trouve ? champAvantLeBouton(trouve) : null;
+            if (champ !== null) {
+                return champ;
             }
-            return trouve;
         }
         return null;
     }
@@ -110,17 +134,12 @@
     }
 
     function chercherCible() {
+        const cles = clesDeLEtape();
+        ouvrirLesMenus(cles);
+        const trouve = premierVisible(cles.map((cle) => '[data-tuto~="' + cle + '"]'));
         const page = document.querySelector(SELECTEUR_PAGE);
-        if (!page) {
-            return null;
-        }
-        let trouve = null;
-        if (page.dataset.tutoCible) {
-            ouvrirLesMenus(page.dataset.tutoCible.split(' '));
-            trouve = premierVisible(page.dataset.tutoCible.split(' ').map((cle) => '[data-tuto~="' + cle + '"]'));
-        }
-        if (!trouve && page.dataset.tutoMenu) {
-            trouve = lienDeMenu(page.dataset.tutoMenu);
+        if (trouve === null && page && page.dataset.tutoMenu) {
+            return lienDeMenu(page.dataset.tutoMenu);
         }
         return trouve;
     }
@@ -180,9 +199,9 @@
         } else if (versLeHaut) {
             y = haut + fleche.offsetHeight + ECART_BULLE;
         }
-        const visible = document.documentElement;
-        bulle.style.left = borner(x, MARGE_BULLE, visible.clientWidth - largeur - MARGE_BULLE) + 'px';
-        bulle.style.top = borner(y, MARGE_BULLE, visible.clientHeight - hauteur - MARGE_BULLE) + 'px';
+        const ecran = document.documentElement;
+        bulle.style.left = borner(x, MARGE_BULLE, ecran.clientWidth - largeur - MARGE_BULLE) + 'px';
+        bulle.style.top = borner(y, MARGE_BULLE, ecran.clientHeight - hauteur - MARGE_BULLE) + 'px';
     }
 
     function placer() {
@@ -194,9 +213,9 @@
         }
         const rectangle = cible.getBoundingClientRect();
         const versLaGauche = dansLeRailVertical(cible);
-        fleche.classList.toggle('tuto-fleche--vers-la-gauche', versLaGauche);
+        fleche.classList.toggle(CLASSE_FLECHE_VERS_LA_GAUCHE, versLaGauche);
         if (versLaGauche) {
-            fleche.classList.remove('tuto-fleche--vers-le-haut');
+            fleche.classList.remove(CLASSE_FLECHE_VERS_LE_HAUT);
             fleche.style.left = (rectangle.right + DECALAGE_LATERAL) + 'px';
             fleche.style.top = (rectangle.top + rectangle.height / 2 - fleche.offsetHeight / 2) + 'px';
             placerBulle(true, false);
@@ -205,26 +224,16 @@
         const hauteurFleche = fleche.offsetHeight;
         const hauteurBulle = bulleFlottante() ? bulle.offsetHeight + ECART_BULLE : 0;
         const sousLaCible = cibleDansLaBulle() || rectangle.top - hauteurBulle < HAUT_ENTETE;
-        fleche.classList.toggle('tuto-fleche--vers-le-haut', sousLaCible);
+        fleche.classList.toggle(CLASSE_FLECHE_VERS_LE_HAUT, sousLaCible);
         fleche.style.left = (rectangle.left + rectangle.width / 2 - fleche.offsetWidth / 2) + 'px';
         fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche) + 'px';
         placerBulle(false, sousLaCible);
     }
 
-    function lireIndiceIcone() {
-        try {
-            return Number(sessionStorage.getItem(CLE_INDICE_ICONE)) || 0;
-        } catch (erreur) {
-            return 0;
-        }
-    }
 
-    function memoriserIndiceIcone() {
-        try {
-            sessionStorage.setItem(CLE_INDICE_ICONE, String(indiceIcone));
-        } catch (erreur) {
-            return;
-        }
+    function allerALIcone(indice) {
+        indiceIcone = indice;
+        window.Memoire.deLOnglet.ecrire(CLE_INDICE_ICONE, indice);
     }
 
     function iconesAMontrer() {
@@ -232,7 +241,7 @@
         if (!page || !page.hasAttribute('data-tuto-icones')) {
             return [];
         }
-        return [].slice.call(document.querySelectorAll('.hud [data-tuto-aide]')).filter(visible);
+        return chercherTout('.hud [data-tuto-aide]').filter(visible);
     }
 
     function creerBulleIcone(icone, derniere) {
@@ -250,13 +259,11 @@
         bouton.textContent = derniere ? LIBELLE_COMPRIS : LIBELLE_SUIVANT;
         bouton.addEventListener('click', () => {
             if (derniere) {
-                indiceIcone = 0;
-                memoriserIndiceIcone();
+                allerALIcone(0);
                 document.querySelector('.tuto-icones').requestSubmit();
                 return;
             }
-            indiceIcone++;
-            memoriserIndiceIcone();
+            allerALIcone(indiceIcone + 1);
             afficher();
         });
         actions.appendChild(bouton);
@@ -284,26 +291,53 @@
         return (noeud.getAttribute('data-tuto') || '').split(' ').some((cle) => cles.includes(cle));
     }
 
+    // During a step, the other actions of the page and the other destinations are locked.
     function griserHorsEtape() {
-        const page = document.querySelector(SELECTEUR_PAGE);
-        const cles = page && page.dataset.tutoCible ? page.dataset.tutoCible.split(' ') : [];
-        document.querySelectorAll(SELECTEUR_FORMULAIRES_ACTION).forEach((formulaire) => {
-            const elements = [].slice.call(formulaire.elements);
+        const cles = clesDeLEtape();
+        chercherTout(SELECTEUR_FORMULAIRES_ACTION).forEach((formulaire) => {
+            const elements = Array.from(formulaire.elements);
             if (formulaire.closest(SELECTEUR_HORS_VERROU) || elements.some((element) => porteUneCle(element, cles))) {
                 return;
             }
-            elements.forEach((element) => {
-                if (element.type === 'submit' && !element.disabled) {
-                    element.disabled = true;
-                }
+            elements.filter((element) => element.type === 'submit' && !element.disabled).forEach((bouton) => {
+                bouton.disabled = true;
             });
         });
-        document.querySelectorAll(SELECTEUR_LIENS_ORDRE).forEach((lien) => {
+        chercherTout(SELECTEUR_LIENS_ORDRE).forEach((lien) => {
             if (!porteUneCle(lien, cles) && !lien.classList.contains(CLASSE_GRISE)) {
                 lien.classList.add(CLASSE_GRISE);
                 lien.setAttribute('aria-disabled', 'true');
             }
         });
+    }
+
+    // What the arrow points at, and the bubble beside it: a report first, then the icons, then the step itself.
+    function choisirCible(rapport, bulleDeLaPage) {
+        if (document.querySelector(SELECTEUR_FENETRE_OUVERTE)) {
+            return;
+        }
+        if (rapport) {
+            cible = chercherTout(SELECTEUR_BOUTONS_RAPPORT, rapport).find(visible) || null;
+            return;
+        }
+        const icones = iconesAMontrer();
+        if (indiceIcone < icones.length) {
+            cible = icones[indiceIcone];
+            bulleIcone = creerBulleIcone(cible, indiceIcone === icones.length - 1);
+            bulle = bulleIcone;
+            return;
+        }
+        cible = chercherCible();
+        bulle = bulleDeLaPage;
+    }
+
+    function creerFleche(surUnRapport) {
+        const noeud = document.createElement('div');
+        noeud.className = CLASSE_FLECHE;
+        noeud.classList.toggle(CLASSE_FLECHE_SUR_RAPPORT, surUnRapport);
+        noeud.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(noeud);
+        return noeud;
     }
 
     function afficher() {
@@ -312,23 +346,9 @@
         if (attenteRafraichissement) {
             return;
         }
-        const icones = iconesAMontrer();
-        const bulleDeLaPage = document.querySelector('main.md3-page .' + CLASSE_BULLE);
-        const rapport = [].slice.call(document.querySelectorAll(SELECTEUR_RAPPORT)).find((noeud) => !noeud.hidden);
-        if (document.querySelector(SELECTEUR_FENETRE_OUVERTE)) {
-            cible = null;
-            bulle = null;
-        } else if (rapport) {
-            cible = [].slice.call(rapport.querySelectorAll(SELECTEUR_BOUTONS_RAPPORT)).find(visible) || null;
-            bulle = null;
-        } else if (indiceIcone < icones.length) {
-            cible = icones[indiceIcone];
-            bulleIcone = creerBulleIcone(cible, indiceIcone === icones.length - 1);
-            bulle = bulleIcone;
-        } else {
-            cible = chercherCible();
-            bulle = bulleDeLaPage;
-        }
+        const bulleDeLaPage = document.querySelector(SELECTEUR_BULLE_DE_LA_PAGE);
+        const rapport = chercherTout(SELECTEUR_RAPPORT).find((noeud) => !noeud.hidden);
+        choisirCible(rapport, bulleDeLaPage);
         if (bulleDeLaPage) {
             bulleDeLaPage.hidden = bulle !== bulleDeLaPage;
         }
@@ -336,13 +356,7 @@
             poserBulleDansLaPage();
             return;
         }
-        fleche = document.createElement('div');
-        fleche.className = 'tuto-fleche';
-        if (rapport) {
-            fleche.classList.add(CLASSE_FLECHE_SUR_RAPPORT);
-        }
-        fleche.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(fleche);
+        fleche = creerFleche(rapport !== undefined);
         if (cible !== derniereCible) {
             defilementLibre = false;
         }
@@ -363,7 +377,10 @@
 
     // Panels open and close above the target: it is brought back until the player scrolls or clicks.
     function garderEnVue() {
-        if (defilementLibre || defilementEnCours || !cible.closest(SELECTEUR_PAGE) || !horsDeVue(cible.getBoundingClientRect())) {
+        if (defilementLibre || defilementEnCours) {
+            return;
+        }
+        if (!cible.closest(SELECTEUR_PAGE) || !horsDeVue(cible.getBoundingClientRect())) {
             return;
         }
         const aMontrer = cible;
@@ -421,7 +438,7 @@
         if (!cible || bulleIcone || !cible.contains(evenement.target)) {
             return;
         }
-        if (cible.matches(ATTRIBUTS_SANS_RECHARGEMENT)) {
+        if (cible.matches(SELECTEUR_SANS_RECHARGEMENT)) {
             reevaluer();
             return;
         }

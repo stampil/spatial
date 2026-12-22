@@ -30,15 +30,14 @@
     const INCREMENT_ALEATOIRE = 12345;
     const MODULE_ALEATOIRE = 2147483648;
     const DELAI_RECHARGE_MIN = 5000;
-    const MILLISECONDES = 1000;
-    const SECONDES_MINUTE = 60;
-    const SECONDES_HEURE = 3600;
+    const MILLISECONDES = window.Duree.MILLISECONDES;
     const ADRESSE_FLOTTES = '?p=listeVaisseau';
     const ADRESSE_CARTE = '?p=carte';
-    const MESSAGE_ECHEC_ENVOI_AVANT = 'Ordre non confirmé (';
-    const MESSAGE_ECHEC_ENVOI_APRES = ') : vérifiez la page Flottes avant de recommencer.';
+    const ADRESSE_DEPART = '?p=deplacer';
     const ADRESSE_PLANETE = '?p=affichePlanete&id_planete=';
     const CLE_ETOILE = 'etoile';
+    const CLE_RECHARGE = 'carteRecharge';
+    const SYSTEME_INCONNU = 'un secteur inconnu';
     const CLASSE_CACHEE = 'carte__monde--cache';
     const CLASSE_VOYAGE = 'carte--voyage';
     const CLASSE_SYSTEME_INTERDIT = 'carte__systeme--interdit';
@@ -53,6 +52,7 @@
     const RAYON_TOUCHER_PLANETE = 14;
     const ECART_ANNEAU = 4;
     const RAPPORT_TEXTURE = 2;
+    const FORME_VAISSEAU = '0,-7 6,6 -6,6';
     const PREFIXE_DECOUPE = 'carte-decoupe-';
     const DEGRADE_OMBRE = 'carte-ombre';
     const TAILLE_TETE_HEROS = 16;
@@ -63,12 +63,14 @@
     const TETE_Y = 102;
     const TETE_RAYON = 80;
     const DEGRADE_ETOILE = 'carte-etoile';
+    const COULEUR_OMBRE = '#000000';
+    const COULEUR_COEUR_ETOILE = '#FFFFFF';
     const OMBRE_CENTRE_X = 0.68;
+    const OMBRE_CENTRE_Y = 0.5;
     const OMBRE_RAYON = 0.72;
     const OMBRE_DEBUT = 0.45;
     const OMBRE_OPACITE = 0.92;
-    const TOUCHE_ENTREE = 'Enter';
-    const TOUCHE_ESPACE = ' ';
+    const TOUCHES_DE_VALIDATION = ['Enter', ' '];
     const TOUCHE_ECHAP = 'Escape';
     const DEGRES_DEMI_TOUR = 180;
     const DECALAGE_ANGLE_FLECHE = 90;
@@ -106,6 +108,8 @@
     let systemeOuvert = null;
     let ordre = null;
     let envoiEnCours = false;
+    const doigts = {};
+    let geste = null;
 
     DONNEES.systemes.forEach((systeme) => {
         systemes[systeme.id] = systeme;
@@ -116,49 +120,46 @@
         return (Date.now() + decalage) / MILLISECONDES;
     }
 
-    function formaterDuree(secondes) {
-        const total = Math.max(0, Math.round(secondes));
-        const heures = Math.floor(total / SECONDES_HEURE);
-        const minutes = Math.floor((total % SECONDES_HEURE) / SECONDES_MINUTE);
-        const reste = total % SECONDES_MINUTE;
-        const deuxChiffres = (valeur) => String(valeur).padStart(2, '0');
-        if (heures > 0) {
-            return heures + ':' + deuxChiffres(minutes) + ':' + deuxChiffres(reste);
-        }
-        return deuxChiffres(minutes) + ':' + deuxChiffres(reste);
-    }
-
-    function creer(nom, attributs, enfants) {
+    function creer(nom, classe, texte) {
         const noeud = document.createElement(nom);
-        Object.keys(attributs || {}).forEach((cle) => {
-            if (cle === 'texte') {
-                noeud.textContent = attributs[cle];
-            } else if (cle === 'classe') {
-                noeud.className = attributs[cle];
-            } else {
-                noeud.setAttribute(cle, attributs[cle]);
-            }
-        });
-        (enfants || []).forEach((enfant) => {
-            noeud.appendChild(typeof enfant === 'string' ? document.createTextNode(enfant) : enfant);
-        });
+        noeud.className = classe;
+        noeud.textContent = texte;
         return noeud;
     }
 
-    function creerSvg(nom, attributs) {
+    function creerSvg(nom, attributs = {}) {
         const noeud = document.createElementNS(SVG_NS, nom);
-        Object.keys(attributs || {}).forEach((cle) => {
+        Object.keys(attributs).forEach((cle) => {
             noeud.setAttribute(cle, attributs[cle]);
         });
         return noeud;
     }
 
-    function envoyer(adresse, champs, declencheur) {
-        if (envoiEnCours) {
-            return;
-        }
+    function creerLigne(classe, depart, arrivee) {
+        return creerSvg('line', {'class': classe, x1: depart.x, y1: depart.y, x2: arrivee.x, y2: arrivee.y});
+    }
+
+    function creerCercle(classe, centre, attributs = {}) {
+        return creerSvg('circle', Object.assign({'class': classe, cx: centre.x, cy: centre.y}, attributs));
+    }
+
+    // Names keep the same size on screen whatever the zoom.
+    function dimensionnerNom(nom, echelle) {
+        nom.setAttribute('font-size', TAILLE_POLICE_NOM / echelle);
+        nom.setAttribute('stroke-width', CONTOUR_NOM / echelle);
+    }
+
+    function surValidation(noeud, action) {
+        noeud.addEventListener('keydown', (evenement) => {
+            if (TOUCHES_DE_VALIDATION.includes(evenement.key)) {
+                evenement.preventDefault();
+                action();
+            }
+        });
+    }
+
+    async function envoyer(adresse, champs) {
         envoiEnCours = true;
-        window.Occupation.demarrer(declencheur);
         const corps = new URLSearchParams();
         corps.append('csrf_token', JETON);
         Object.keys(champs).forEach((cle) => {
@@ -166,35 +167,27 @@
                 corps.append(cle, valeur);
             });
         });
-        window.Requete.demander(adresse, {method: 'POST', body: corps, credentials: 'same-origin'}).then(() => {
+        try {
+            await window.Requete.envoyer(adresse, corps);
             location.replace(DONNEES.suivreLesVoyages ? ADRESSE_CARTE : ADRESSE_FLOTTES);
-        }).catch((erreur) => {
+        } catch (erreur) {
             envoiEnCours = false;
-            window.Occupation.liberer(declencheur);
-            document.dispatchEvent(new Event('sante-verifier'));
-            bandeauTexte.textContent = MESSAGE_ECHEC_ENVOI_AVANT + erreur.message + MESSAGE_ECHEC_ENVOI_APRES;
+            window.Requete.signalerUnePanne();
+            bandeauTexte.textContent = 'Ordre non confirmé (' + erreur.message + ') : vérifiez la page Flottes avant de recommencer.';
             bandeau.classList.add(CLASSE_BANDEAU_ERREUR);
             bandeauSuite.hidden = true;
-        });
+        }
     }
 
+    // Two reloads never follow each other closely, and none starts if it cannot be remembered.
     function recharger() {
-        const cle = 'carteRecharge';
-        let dernier = 0;
-        try {
-            dernier = Number(sessionStorage.getItem(cle)) || 0;
-        } catch (erreur) {
-            dernier = 0;
-        }
+        const dernier = Number(window.Memoire.deLOnglet.lire(CLE_RECHARGE));
         if (Date.now() - dernier < DELAI_RECHARGE_MIN) {
             return;
         }
-        try {
-            sessionStorage.setItem(cle, String(Date.now()));
-        } catch (erreur) {
-            return;
+        if (window.Memoire.deLOnglet.ecrire(CLE_RECHARGE, Date.now())) {
+            location.reload();
         }
-        location.reload();
     }
 
     function adapter(fonction, liste = adaptables) {
@@ -217,30 +210,38 @@
         return {largeur: rectangle.width, hauteur: rectangle.height};
     }
 
-    function ajuster(identifiants, echelleMax, table = positions) {
+    // The smallest rectangle that holds every point.
+    function cadreDe(points) {
+        const abscisses = points.map((point) => point.x);
+        const ordonnees = points.map((point) => point.y);
+        return {
+            gauche: Math.min(...abscisses),
+            droite: Math.max(...abscisses),
+            haut: Math.min(...ordonnees),
+            bas: Math.max(...ordonnees)
+        };
+    }
+
+    function centrerSur(point, echelle) {
         const dimensions = taille();
-        let xMin = Infinity;
-        let xMax = -Infinity;
-        let yMin = Infinity;
-        let yMax = -Infinity;
-        identifiants.forEach((identifiant) => {
-            const position = table[identifiant];
-            xMin = Math.min(xMin, position.x);
-            xMax = Math.max(xMax, position.x);
-            yMin = Math.min(yMin, position.y);
-            yMax = Math.max(yMax, position.y);
-        });
-        const largeur = Math.max(xMax - xMin, ETENDUE_MIN);
-        const hauteur = Math.max(yMax - yMin, ETENDUE_MIN);
+        vue.echelle = echelle;
+        vue.x = dimensions.largeur / 2 - point.x * echelle;
+        vue.y = dimensions.hauteur / 2 - point.y * echelle;
+        appliquerVue();
+    }
+
+    function ajuster(points, echelleMax) {
+        const dimensions = taille();
+        const cadre = cadreDe(points);
+        const largeur = Math.max(cadre.droite - cadre.gauche, ETENDUE_MIN);
+        const hauteur = Math.max(cadre.bas - cadre.haut, ETENDUE_MIN);
         const echelle = Math.min(
             (dimensions.largeur - 2 * MARGE_AJUSTEMENT) / largeur,
             (dimensions.hauteur - 2 * MARGE_AJUSTEMENT) / hauteur,
             echelleMax
         );
-        vue.echelle = Math.max(ECHELLE_MIN, echelle);
-        vue.x = dimensions.largeur / 2 - ((xMin + xMax) / 2) * vue.echelle;
-        vue.y = dimensions.hauteur / 2 - ((yMin + yMax) / 2) * vue.echelle;
-        appliquerVue();
+        const centre = {x: (cadre.gauche + cadre.droite) / 2, y: (cadre.haut + cadre.bas) / 2};
+        centrerSur(centre, Math.max(ECHELLE_MIN, echelle));
     }
 
     function zoomer(facteur, centreX, centreY) {
@@ -265,40 +266,29 @@
         };
     }
 
+    // The galaxy and the open system share the drawing: one of the two is always hidden.
     const monde = creerSvg('g');
     const calqueEtoiles = creerSvg('g');
     const calqueLignes = creerSvg('g');
     const calqueSystemes = creerSvg('g');
     const calqueMarqueurs = creerSvg('g');
-    monde.appendChild(calqueEtoiles);
-    monde.appendChild(calqueLignes);
-    monde.appendChild(calqueSystemes);
-    monde.appendChild(calqueMarqueurs);
-    svgRacine.appendChild(monde);
+    monde.append(calqueEtoiles, calqueLignes, calqueSystemes, calqueMarqueurs);
     const calquePlanetes = creerSvg('g', {'class': CLASSE_CACHEE});
-    svgRacine.appendChild(calquePlanetes);
+    svgRacine.append(monde, calquePlanetes);
 
     function dessinerEtoiles() {
-        const identifiants = Object.keys(positions);
-        let xMin = Infinity;
-        let xMax = -Infinity;
-        let yMin = Infinity;
-        let yMax = -Infinity;
-        identifiants.forEach((identifiant) => {
-            xMin = Math.min(xMin, positions[identifiant].x);
-            xMax = Math.max(xMax, positions[identifiant].x);
-            yMin = Math.min(yMin, positions[identifiant].y);
-            yMax = Math.max(yMax, positions[identifiant].y);
-        });
+        const cadre = cadreDe(Object.values(positions));
+        const largeur = cadre.droite - cadre.gauche + 2 * MARGE_ETOILES;
+        const hauteur = cadre.bas - cadre.haut + 2 * MARGE_ETOILES;
         const hasard = aleatoire(GRAINE_ETOILES);
         for (let i = 0; i < NB_ETOILES; i++) {
             const etoile = creerSvg('circle', {
                 'class': 'carte__etoile',
-                cx: xMin - MARGE_ETOILES + hasard() * (xMax - xMin + 2 * MARGE_ETOILES),
-                cy: yMin - MARGE_ETOILES + hasard() * (yMax - yMin + 2 * MARGE_ETOILES)
+                cx: cadre.gauche - MARGE_ETOILES + hasard() * largeur,
+                cy: cadre.haut - MARGE_ETOILES + hasard() * hauteur
             });
             const rayon = RAYON_ETOILE_MIN + hasard() * RAYON_ETOILE_VARIATION;
-            calqueEtoiles.appendChild(etoile);
+            calqueEtoiles.append(etoile);
             adapter((echelle) => {
                 etoile.setAttribute('r', rayon / echelle);
             });
@@ -310,8 +300,8 @@
             'class': 'carte__heros',
             viewBox: [TETE_X - TETE_RAYON, TETE_Y - TETE_RAYON, 2 * TETE_RAYON, 2 * TETE_RAYON].join(' ')
         });
-        tete.appendChild(creerSvg('circle', {'class': 'carte__heros-fond', cx: TETE_X, cy: TETE_Y, r: TETE_RAYON}));
-        tete.appendChild(creerSvg('image', {
+        tete.append(creerSvg('circle', {'class': 'carte__heros-fond', cx: TETE_X, cy: TETE_Y, r: TETE_RAYON}));
+        tete.append(creerSvg('image', {
             href: DONNEES.portraitHeros,
             width: PORTRAIT_COTE,
             height: PORTRAIT_COTE,
@@ -338,68 +328,54 @@
             tabindex: '0',
             'aria-label': systeme.nom + ', ' + systeme.camp
         });
-        const halo = creerSvg('circle', {'class': 'carte__halo', cx: systeme.x, cy: systeme.y});
-        const disque = creerSvg('circle', {'class': 'carte__disque', cx: systeme.x, cy: systeme.y, fill: systeme.couleur});
-        const zone = creerSvg('circle', {'class': 'carte__zone', cx: systeme.x, cy: systeme.y});
+        const halo = creerCercle('carte__halo', systeme);
+        const disque = creerCercle('carte__disque', systeme, {fill: systeme.couleur});
+        const zone = creerCercle('carte__zone', systeme);
         const nom = creerSvg('text', {'class': 'carte__nom', x: systeme.x, 'text-anchor': 'middle'});
         nom.textContent = systeme.nom;
-        groupe.appendChild(halo);
-        groupe.appendChild(disque);
-        groupe.appendChild(nom);
-        groupe.appendChild(zone);
-        if (systeme.moi) {
-            groupe.classList.add('carte__systeme--moi');
-        }
+        groupe.append(halo, disque, nom, zone);
+        groupe.classList.toggle('carte__systeme--moi', Boolean(systeme.moi));
         if (systeme.planetes.some((planete) => planete.heros)) {
             const tete = creerTeteHeros();
-            groupe.appendChild(tete);
-            adapter((echelle) => placerTeteHeros(tete, systeme.x - rayon / echelle, systeme.y + rayon / echelle, echelle));
+            groupe.append(tete);
+            adapter((echelle) => {
+                placerTeteHeros(tete, systeme.x - rayon / echelle, systeme.y + rayon / echelle, echelle);
+            });
         }
-        groupe.addEventListener('keydown', (evenement) => {
-            if (evenement.key === TOUCHE_ENTREE || evenement.key === TOUCHE_ESPACE) {
-                evenement.preventDefault();
-                if (!groupe.classList.contains(CLASSE_SYSTEME_INTERDIT)) {
-                    ouvrirSysteme(systeme.id);
-                }
+        surValidation(groupe, () => {
+            if (!groupe.classList.contains(CLASSE_SYSTEME_INTERDIT)) {
+                ouvrirSysteme(systeme.id);
             }
         });
-        calqueSystemes.appendChild(groupe);
+        calqueSystemes.append(groupe);
         noeuds[systeme.id] = groupe;
         adapter((echelle) => {
             halo.setAttribute('r', (rayon + ECART_HALO) / echelle);
             disque.setAttribute('r', rayon / echelle);
             zone.setAttribute('r', RAYON_TOUCHER / echelle);
             nom.setAttribute('y', systeme.y + (rayon + DECALAGE_NOM) / echelle);
-            nom.setAttribute('font-size', TAILLE_POLICE_NOM / echelle);
-            nom.setAttribute('stroke-width', CONTOUR_NOM / echelle);
             nom.style.display = systeme.moi || echelle >= ECHELLE_NOMS ? '' : 'none';
+            dimensionnerNom(nom, echelle);
         });
     }
 
     function dessinerRouteCommerciale(route) {
-        const depart = positions[route.de];
-        const arrivee = positions[route.vers];
-        calqueLignes.appendChild(creerSvg('line', {
-            'class': route.tenue ? 'carte__commerce carte__commerce--tenu' : 'carte__commerce',
-            x1: depart.x, y1: depart.y, x2: arrivee.x, y2: arrivee.y
-        }));
+        const classe = route.tenue ? 'carte__commerce carte__commerce--tenu' : 'carte__commerce';
+        calqueLignes.append(creerLigne(classe, positions[route.de], positions[route.vers]));
     }
 
     function tracerTrajet(trajet, depart, arrivee, calqueRoutes, calqueVaisseaux, liste) {
-        calqueRoutes.appendChild(creerSvg('line', {
-            'class': 'carte__route',
-            x1: depart.x, y1: depart.y, x2: arrivee.x, y2: arrivee.y
-        }));
+        calqueRoutes.append(creerLigne('carte__route', depart, arrivee));
         if (trajet.depart === null) {
             return;
         }
-        const fleche = creerSvg('polygon', {'class': 'carte__vaisseau', points: '0,-7 6,6 -6,6', 'data-infobulle': trajet.libelle});
+        const fleche = creerSvg('polygon', {'class': 'carte__vaisseau', points: FORME_VAISSEAU, 'data-infobulle': trajet.libelle});
         const compte = creerSvg('text', {'class': 'carte__nom', 'text-anchor': 'middle'});
-        calqueVaisseaux.appendChild(fleche);
-        calqueVaisseaux.appendChild(compte);
-        const tete = trajet.heros ? creerTeteHeros() : null;
-        if (tete !== null) {
-            calqueVaisseaux.appendChild(tete);
+        calqueVaisseaux.append(fleche, compte);
+        let tete = null;
+        if (trajet.heros) {
+            tete = creerTeteHeros();
+            calqueVaisseaux.append(tete);
         }
         liste.push({trajet: trajet, fleche: fleche, compte: compte, tete: tete, depart: depart, arrivee: arrivee});
     }
@@ -408,7 +384,9 @@
         if (trajet.expedition || trajet.vers === trajet.de) {
             return;
         }
-        tracerTrajet(trajet, {x: trajet.deX, y: trajet.deY}, {x: trajet.versX, y: trajet.versY}, calqueLignes, calqueMarqueurs, marqueurs);
+        const depart = {x: trajet.deX, y: trajet.deY};
+        const arrivee = {x: trajet.versX, y: trajet.versY};
+        tracerTrajet(trajet, depart, arrivee, calqueLignes, calqueMarqueurs, marqueurs);
     }
 
     function dessinerTrajetsDuSysteme(systemeId, calqueRoutes, calqueVaisseaux) {
@@ -426,24 +404,29 @@
         });
     }
 
-    function placerMarqueurs() {
+    // Puts a ship where its trip has brought it, nose towards its destination, with the time left below.
+    function placerMarqueur(marqueur) {
+        const trajet = marqueur.trajet;
+        const largeur = marqueur.arrivee.x - marqueur.depart.x;
+        const hauteur = marqueur.arrivee.y - marqueur.depart.y;
         const present = maintenant();
-        marqueurs.concat(marqueursSysteme).forEach((marqueur) => {
-            const trajet = marqueur.trajet;
-            const avancement = Math.min(1, Math.max(0, (present - trajet.depart) / (trajet.arrivee - trajet.depart)));
-            const x = marqueur.depart.x + (marqueur.arrivee.x - marqueur.depart.x) * avancement;
-            const y = marqueur.depart.y + (marqueur.arrivee.y - marqueur.depart.y) * avancement;
-            const angle = Math.atan2(marqueur.arrivee.y - marqueur.depart.y, marqueur.arrivee.x - marqueur.depart.x) * DEGRES_DEMI_TOUR / Math.PI + DECALAGE_ANGLE_FLECHE;
-            marqueur.fleche.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + (1 / vue.echelle) + ')');
-            marqueur.compte.textContent = formaterDuree(trajet.arrivee - present);
-            marqueur.compte.setAttribute('x', x);
-            marqueur.compte.setAttribute('y', y + DECALAGE_NOM / vue.echelle);
-            marqueur.compte.setAttribute('font-size', TAILLE_POLICE_NOM / vue.echelle);
-            marqueur.compte.setAttribute('stroke-width', CONTOUR_NOM / vue.echelle);
-            if (marqueur.tete !== null) {
-                placerTeteHeros(marqueur.tete, x - ECART_TETE_HEROS / vue.echelle, y, vue.echelle);
-            }
-        });
+        const avancement = Math.min(1, Math.max(0, (present - trajet.depart) / (trajet.arrivee - trajet.depart)));
+        const x = marqueur.depart.x + largeur * avancement;
+        const y = marqueur.depart.y + hauteur * avancement;
+        const angle = Math.atan2(hauteur, largeur) * DEGRES_DEMI_TOUR / Math.PI + DECALAGE_ANGLE_FLECHE;
+        const taille = 1 / vue.echelle;
+        marqueur.fleche.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + taille + ')');
+        marqueur.compte.textContent = window.Duree.formater(trajet.arrivee - present);
+        marqueur.compte.setAttribute('x', x);
+        marqueur.compte.setAttribute('y', y + DECALAGE_NOM / vue.echelle);
+        dimensionnerNom(marqueur.compte, vue.echelle);
+        if (marqueur.tete !== null) {
+            placerTeteHeros(marqueur.tete, x - ECART_TETE_HEROS / vue.echelle, y, vue.echelle);
+        }
+    }
+
+    function placerMarqueurs() {
+        marqueurs.concat(marqueursSysteme).forEach(placerMarqueur);
     }
 
     function stockDePlanete(planeteId) {
@@ -501,24 +484,36 @@
                 }
             });
         }
-        envoyer('?p=deplacer', champs, null);
+        envoyer(ADRESSE_DEPART, champs);
     }
 
     function estDestination(planete) {
         return ordre !== null && planete.id !== ordre.planete;
     }
 
+    // While an order is being sent, or after its failure, the banner keeps its message.
+    function bandeauOccupe() {
+        return envoiEnCours || bandeau.classList.contains(CLASSE_BANDEAU_ERREUR);
+    }
+
+    function secondesVers(planete, systeme) {
+        if (systeme.id === ordre.systeme) {
+            return secondesDeOrdre('secondesLocales', planete.id);
+        }
+        return secondesDeOrdre('secondes', systeme.id);
+    }
+
     function montrerTrajet(planete, systeme) {
-        if (!estDestination(planete) || envoiEnCours || bandeau.classList.contains(CLASSE_BANDEAU_ERREUR)) {
+        if (!estDestination(planete) || bandeauOccupe()) {
             return;
         }
-        const duree = systeme.id === ordre.systeme ? secondesDeOrdre('secondesLocales', planete.id) : secondesDeOrdre('secondes', systeme.id);
-        bandeauTexte.textContent = ordre.libelle + ' → ' + planete.nom + ' · trajet : ' + formaterDuree(duree);
+        const duree = window.Duree.formater(secondesVers(planete, systeme));
+        bandeauTexte.textContent = ordre.libelle + ' → ' + planete.nom + ' · trajet : ' + duree;
         bandeauSuite.hidden = true;
     }
 
     function cacherTrajet() {
-        if (ordre === null || envoiEnCours || bandeau.classList.contains(CLASSE_BANDEAU_ERREUR)) {
+        if (ordre === null || bandeauOccupe()) {
             return;
         }
         bandeauTexte.textContent = ordre.libelle;
@@ -598,15 +593,16 @@
     function cadrerAvecLeTuto(systemeId) {
         const systemeTuto = systemeDuTuto();
         if (systemeTuto !== null && systemeTuto !== systemeId) {
-            ajuster([systemeId, systemeTuto], ECHELLE_BASE);
+            ajuster([positions[systemeId], positions[systemeTuto]], ECHELLE_BASE);
         } else {
-            centrerSur(systemeId, ECHELLE_BASE);
+            centrerSur(positions[systemeId], ECHELLE_BASE);
         }
     }
 
     function reprendreOrdre(demande) {
         const stock = stockDePlanete(demande.planete);
-        const flottes = DONNEES.flottes.filter((flotte) => flotte.planete === demande.planete && demande.flottes.includes(flotte.id));
+        const flottesSurPlace = DONNEES.flottes.filter((flotte) => flotte.planete === demande.planete);
+        const flottes = flottesSurPlace.filter((flotte) => demande.flottes.includes(flotte.id));
         const nombres = {};
         let total = flottes.length;
         if (stock) {
@@ -620,13 +616,25 @@
         }
         const systemeId = stock ? stock.systeme : flottes[0].systeme;
         cadrerAvecLeTuto(systemeId);
-        commencerOrdre({planete: demande.planete, systeme: systemeId, stock: stock, nombres: nombres, flottes: flottes, vaisseau: demande.vaisseau, libelle: demande.libelle});
+        commencerOrdre({
+            planete: demande.planete,
+            systeme: systemeId,
+            stock: stock,
+            nombres: nombres,
+            flottes: flottes,
+            vaisseau: demande.vaisseau,
+            libelle: demande.libelle
+        });
     }
 
     function creerDegrade(identifiant, arrets, attributs) {
         const degrade = creerSvg('radialGradient', Object.assign({id: identifiant}, attributs));
         arrets.forEach((arret) => {
-            degrade.appendChild(creerSvg('stop', {offset: arret.decalage, 'stop-color': arret.couleur, 'stop-opacity': arret.opacite}));
+            degrade.append(creerSvg('stop', {
+                offset: arret.decalage,
+                'stop-color': arret.couleur,
+                'stop-opacity': arret.opacite
+            }));
         });
         return degrade;
     }
@@ -634,12 +642,12 @@
     function creerSphere(planete, definitions) {
         const rayon = planete.diametre / 2;
         const decoupe = creerSvg('clipPath', {id: PREFIXE_DECOUPE + planete.id});
-        decoupe.appendChild(creerSvg('circle', {cx: planete.x, cy: planete.y, r: rayon}));
-        definitions.appendChild(decoupe);
+        decoupe.append(creerSvg('circle', {cx: planete.x, cy: planete.y, r: rayon}));
+        definitions.append(decoupe);
         const largeurTexture = planete.diametre * RAPPORT_TEXTURE;
         const rotation = creerSvg('g', {'class': 'carte__rotation', style: '--decalage:' + (-largeurTexture) + 'px'});
         [0, largeurTexture].forEach((decalageTexture) => {
-            rotation.appendChild(creerSvg('image', {
+            rotation.append(creerSvg('image', {
                 href: planete.texture,
                 x: planete.x - rayon + decalageTexture,
                 y: planete.y - rayon,
@@ -648,8 +656,8 @@
             }));
         });
         const sphere = creerSvg('g', {'clip-path': 'url(#' + PREFIXE_DECOUPE + planete.id + ')'});
-        sphere.appendChild(rotation);
-        sphere.appendChild(creerSvg('circle', {cx: planete.x, cy: planete.y, r: rayon, fill: 'url(#' + DEGRADE_OMBRE + ')'}));
+        sphere.append(rotation);
+        sphere.append(creerSvg('circle', {cx: planete.x, cy: planete.y, r: rayon, fill: 'url(#' + DEGRADE_OMBRE + ')'}));
         return sphere;
     }
 
@@ -663,86 +671,90 @@
             tabindex: '0',
             'aria-label': planete.nom + ', ' + planete.statut
         });
-        const halo = creerSvg('circle', {'class': 'carte__halo', cx: planete.x, cy: planete.y});
-        const anneau = creerSvg('circle', {'class': 'carte__anneau', cx: planete.x, cy: planete.y, stroke: planete.couleur});
-        const voile = creerSvg('circle', {'class': 'carte__voile', cx: planete.x, cy: planete.y, r: rayon});
-        const zone = creerSvg('circle', {'class': 'carte__zone', 'data-tuto': 'planete-' + planete.id, cx: planete.x, cy: planete.y});
+        const halo = creerCercle('carte__halo', planete);
+        const anneau = creerCercle('carte__anneau', planete, {stroke: planete.couleur});
+        const voile = creerCercle('carte__voile', planete, {r: rayon});
+        const zone = creerCercle('carte__zone', planete, {'data-tuto': 'planete-' + planete.id});
         const nom = creerSvg('text', {'class': 'carte__nom', x: planete.x, 'text-anchor': 'middle'});
         nom.textContent = planete.nom;
-        groupe.appendChild(halo);
-        groupe.appendChild(anneau);
-        groupe.appendChild(creerSphere(planete, definitions));
-        groupe.appendChild(voile);
-        groupe.appendChild(nom);
-        groupe.appendChild(zone);
-        if (planete.moi) {
-            groupe.classList.add('carte__planete--moi');
-        }
+        groupe.append(halo, anneau, creerSphere(planete, definitions), voile, nom, zone);
+        groupe.classList.toggle('carte__planete--moi', Boolean(planete.moi));
+        groupe.classList.toggle('carte__planete--inexploree', !planete.exploree);
+        groupe.classList.toggle('carte__planete--detruite', Boolean(planete.detruite));
         if (planete.heros) {
             const tete = creerTeteHeros();
-            groupe.appendChild(tete);
-            adapter((echelle) => placerTeteHeros(tete, planete.x - rayon * Math.SQRT1_2, planete.y + rayon, echelle), adaptablesPlanetes);
+            groupe.append(tete);
+            adapter((echelle) => {
+                placerTeteHeros(tete, planete.x - rayon * Math.SQRT1_2, planete.y + rayon, echelle);
+            }, adaptablesPlanetes);
         }
-        if (!planete.exploree) {
-            groupe.classList.add('carte__planete--inexploree');
-        }
-        if (planete.detruite) {
-            groupe.classList.add('carte__planete--detruite');
-        }
-        groupe.addEventListener('keydown', (evenement) => {
-            if (evenement.key === TOUCHE_ENTREE || evenement.key === TOUCHE_ESPACE) {
-                evenement.preventDefault();
-                choisirPlanete(planete);
-            }
-        });
+        surValidation(groupe, () => choisirPlanete(planete));
         groupe.addEventListener('pointerenter', () => montrerTrajet(planete, systeme));
         groupe.addEventListener('focus', () => montrerTrajet(planete, systeme));
         groupe.addEventListener('pointerleave', cacherTrajet);
         groupe.addEventListener('blur', cacherTrajet);
-        calquePlanetes.appendChild(groupe);
+        calquePlanetes.append(groupe);
         noeudsPlanetes[planete.id] = groupe;
         adapter((echelle) => {
             halo.setAttribute('r', rayon + ECART_HALO / echelle);
             anneau.setAttribute('r', rayon + ECART_ANNEAU / echelle);
             zone.setAttribute('r', Math.max(rayon, RAYON_TOUCHER_PLANETE / echelle));
             nom.setAttribute('y', planete.y + rayon + DECALAGE_NOM / echelle);
-            nom.setAttribute('font-size', TAILLE_POLICE_NOM / echelle);
-            nom.setAttribute('stroke-width', CONTOUR_NOM / echelle);
+            dimensionnerNom(nom, echelle);
         }, adaptablesPlanetes);
     }
 
+    function vider(table) {
+        Object.keys(table).forEach((cle) => {
+            delete table[cle];
+        });
+    }
+
+    function creerDefinitions(couleurEtoile) {
+        const definitions = creerSvg('defs');
+        const ombre = [
+            {decalage: OMBRE_DEBUT, couleur: COULEUR_OMBRE, opacite: 0},
+            {decalage: 1, couleur: COULEUR_OMBRE, opacite: OMBRE_OPACITE}
+        ];
+        const etoile = [
+            {decalage: 0, couleur: COULEUR_COEUR_ETOILE, opacite: 1},
+            {decalage: ETOILE_COEUR, couleur: couleurEtoile, opacite: 1},
+            {decalage: ETOILE_DISQUE, couleur: couleurEtoile, opacite: 1},
+            {decalage: 1, couleur: couleurEtoile, opacite: 0}
+        ];
+        definitions.append(
+            creerDegrade(DEGRADE_OMBRE, ombre, {cx: OMBRE_CENTRE_X, cy: OMBRE_CENTRE_Y, r: OMBRE_RAYON}),
+            creerDegrade(DEGRADE_ETOILE, etoile, {})
+        );
+        return definitions;
+    }
+
+    // From back to front: the orbits, the star, the routes, the planets, then the ships.
     function dessinerSystemeOuvert(systeme) {
+        const centre = {x: 0, y: 0};
         calquePlanetes.textContent = '';
         adaptablesPlanetes.length = 0;
-        [positionsPlanetes, noeudsPlanetes].forEach((table) => {
-            Object.keys(table).forEach((cle) => {
-                delete table[cle];
-            });
-        });
-        positionsPlanetes[CLE_ETOILE] = {x: 0, y: 0};
-        const definitions = creerSvg('defs');
-        definitions.appendChild(creerDegrade(DEGRADE_OMBRE, [
-            {decalage: OMBRE_DEBUT, couleur: '#000000', opacite: 0},
-            {decalage: 1, couleur: '#000000', opacite: OMBRE_OPACITE}
-        ], {cx: OMBRE_CENTRE_X, cy: 0.5, r: OMBRE_RAYON}));
-        definitions.appendChild(creerDegrade(DEGRADE_ETOILE, [
-            {decalage: 0, couleur: '#FFFFFF', opacite: 1},
-            {decalage: ETOILE_COEUR, couleur: systeme.etoile, opacite: 1},
-            {decalage: ETOILE_DISQUE, couleur: systeme.etoile, opacite: 1},
-            {decalage: 1, couleur: systeme.etoile, opacite: 0}
-        ], {}));
-        calquePlanetes.appendChild(definitions);
-        systeme.planetes.forEach((planete) => {
-            calquePlanetes.appendChild(creerSvg('circle', {'class': 'carte__orbite', cx: 0, cy: 0, r: Math.hypot(planete.x, planete.y)}));
-        });
-        calquePlanetes.appendChild(creerSvg('circle', {cx: 0, cy: 0, r: RAYON_LUEUR_ETOILE, fill: 'url(#' + DEGRADE_ETOILE + ')'}));
+        vider(positionsPlanetes);
+        vider(noeudsPlanetes);
+        positionsPlanetes[CLE_ETOILE] = centre;
+        const definitions = creerDefinitions(systeme.etoile);
         const routes = creerSvg('g');
-        calquePlanetes.appendChild(routes);
+        const vaisseaux = creerSvg('g');
+        calquePlanetes.append(definitions);
+        systeme.planetes.forEach((planete) => {
+            calquePlanetes.append(creerCercle('carte__orbite', centre, {r: Math.hypot(planete.x, planete.y)}));
+        });
+        calquePlanetes.append(creerSvg('circle', {
+            cx: centre.x,
+            cy: centre.y,
+            r: RAYON_LUEUR_ETOILE,
+            fill: 'url(#' + DEGRADE_ETOILE + ')'
+        }));
+        calquePlanetes.append(routes);
         systeme.planetes.forEach((planete) => {
             dessinerPlanete(planete, systeme, definitions);
         });
-        const vaisseaux = creerSvg('g');
-        calquePlanetes.appendChild(vaisseaux);
+        calquePlanetes.append(vaisseaux);
         dessinerTrajetsDuSysteme(systeme.id, routes, vaisseaux);
     }
 
@@ -755,7 +767,7 @@
         calquePlanetes.classList.remove(CLASSE_CACHEE);
         boutonRetour.hidden = false;
         boutonRetour.dataset.infobulle = systemes[systemeId].nom;
-        ajuster(Object.keys(positionsPlanetes), ECHELLE_SYSTEME_MAX, positionsPlanetes);
+        ajuster(Object.values(positionsPlanetes), ECHELLE_SYSTEME_MAX);
     }
 
     function fermerSysteme() {
@@ -774,7 +786,14 @@
     }
 
     function nomDuSysteme(systemeId) {
-        return systemes[systemeId] ? systemes[systemeId].nom : 'un secteur inconnu';
+        return systemes[systemeId] ? systemes[systemeId].nom : SYSTEME_INCONNU;
+    }
+
+    function itineraire(trajet) {
+        if (trajet.expedition) {
+            return 'en expédition dans l’inconnu depuis ' + nomDuSysteme(trajet.de);
+        }
+        return 'de ' + nomDuSysteme(trajet.de) + ' vers ' + nomDuSysteme(trajet.vers);
     }
 
     function ouvrirTrajets() {
@@ -782,161 +801,167 @@
         marquerSelection(null);
         ouvrirFeuille('Flottes en route', DONNEES.enRouteLibelle);
         DONNEES.enRoute.forEach((trajet) => {
-            const duree = creer('span', {classe: 'carte__valeur'});
+            const description = document.createElement('div');
+            description.append(
+                creer('strong', '', trajet.libelle),
+                document.createElement('br'),
+                creer('span', 'md3-secondary', itineraire(trajet))
+            );
+            const duree = creer('span', 'carte__valeur', '');
+            const ligne = creer('div', 'md3-row carte__ligne', '');
+            ligne.append(description, duree);
+            feuilleCorps.append(ligne);
             compteurs.push({trajet: trajet, noeud: duree});
-            feuilleCorps.appendChild(creer('div', {classe: 'md3-row carte__ligne'}, [
-                creer('div', {}, [
-                    creer('strong', {texte: trajet.libelle}),
-                    creer('br'),
-                    creer('span', {classe: 'md3-secondary', texte: trajet.expedition ? 'en expédition dans l’inconnu depuis ' + nomDuSysteme(trajet.de) : 'de ' + nomDuSysteme(trajet.de) + ' vers ' + nomDuSysteme(trajet.vers)})
-                ]),
-                duree
-            ]));
         });
         majCompteurs();
     }
 
     function majCompteurs() {
         compteurs.forEach((compteur) => {
-            compteur.noeud.textContent = formaterDuree(compteur.trajet.arrivee - maintenant());
+            compteur.noeud.textContent = window.Duree.formater(compteur.trajet.arrivee - maintenant());
         });
     }
 
     function tic() {
         placerMarqueurs();
         majCompteurs();
-        const arrive = DONNEES.enRoute.some((trajet) => trajet.arrivee + 1 <= maintenant());
-        if (arrive) {
+        // One second of margin: the server must have counted the arrival before the page asks for it.
+        if (DONNEES.enRoute.some((trajet) => trajet.arrivee + 1 <= maintenant())) {
             recharger();
         }
     }
 
-    function nombrePointeurs(pointeurs) {
-        return Object.keys(pointeurs).length;
+    // ---- The gestures: one finger drags the map, two fingers zoom, a tap opens what is under it
+
+    function doigtsPoses() {
+        return Object.values(doigts);
+    }
+
+    function positionDansLaCarte(point) {
+        const rectangle = svgRacine.getBoundingClientRect();
+        return {x: point.x - rectangle.left, y: point.y - rectangle.top};
+    }
+
+    function ecartEntreLesDoigts() {
+        const [premier, second] = doigtsPoses();
+        return Math.hypot(premier.x - second.x, premier.y - second.y);
+    }
+
+    function milieuDesDoigts() {
+        const [premier, second] = doigtsPoses();
+        return positionDansLaCarte({x: (premier.x + second.x) / 2, y: (premier.y + second.y) / 2});
+    }
+
+    function poserDoigt(evenement) {
+        svgRacine.setPointerCapture(evenement.pointerId);
+        doigts[evenement.pointerId] = {x: evenement.clientX, y: evenement.clientY};
+        const nombre = doigtsPoses().length;
+        if (nombre === 1) {
+            geste = {x: evenement.clientX, y: evenement.clientY, vueX: vue.x, vueY: vue.y, deplace: false};
+        } else if (nombre === 2) {
+            geste = {pincement: true, ecart: ecartEntreLesDoigts(), deplace: true};
+        }
+    }
+
+    function bougerDoigt(evenement) {
+        if (!doigts[evenement.pointerId] || geste === null) {
+            return;
+        }
+        doigts[evenement.pointerId] = {x: evenement.clientX, y: evenement.clientY};
+        if (geste.pincement) {
+            pincer();
+        } else {
+            glisser(evenement.clientX - geste.x, evenement.clientY - geste.y);
+        }
+    }
+
+    function pincer() {
+        if (doigtsPoses().length !== 2) {
+            return;
+        }
+        const ecart = ecartEntreLesDoigts();
+        const milieu = milieuDesDoigts();
+        zoomer(ecart / geste.ecart, milieu.x, milieu.y);
+        geste.ecart = ecart;
+    }
+
+    function glisser(deltaX, deltaY) {
+        if (Math.hypot(deltaX, deltaY) > SEUIL_GLISSER) {
+            geste.deplace = true;
+        }
+        if (geste.deplace) {
+            vue.x = geste.vueX + deltaX;
+            vue.y = geste.vueY + deltaY;
+            appliquerVue();
+        }
+    }
+
+    function leverDoigt(evenement) {
+        if (!doigts[evenement.pointerId]) {
+            return;
+        }
+        const dernierDoigt = doigtsPoses().length === 1;
+        const toucher = dernierDoigt && evenement.type === 'pointerup' && geste !== null && !geste.deplace;
+        delete doigts[evenement.pointerId];
+        if (dernierDoigt) {
+            geste = null;
+        }
+        if (toucher) {
+            toucherLaCarte(document.elementFromPoint(evenement.clientX, evenement.clientY));
+        }
+    }
+
+    function toucherLaCarte(cible) {
+        const noeudSysteme = cible ? cible.closest('[data-systeme]') : null;
+        const noeudPlanete = cible ? cible.closest('[data-planete]') : null;
+        if (noeudSysteme !== null) {
+            if (!noeudSysteme.classList.contains(CLASSE_SYSTEME_INTERDIT)) {
+                ouvrirSysteme(Number(noeudSysteme.dataset.systeme));
+            }
+        } else if (noeudPlanete !== null) {
+            toucherPlanete(Number(noeudPlanete.dataset.planete));
+        } else {
+            fermerFeuille();
+        }
+    }
+
+    function tournerLaMolette(evenement) {
+        evenement.preventDefault();
+        const position = positionDansLaCarte({x: evenement.clientX, y: evenement.clientY});
+        zoomer(evenement.deltaY < 0 ? PAS_ZOOM : 1 / PAS_ZOOM, position.x, position.y);
     }
 
     function installerGestes() {
-        const pointeurs = {};
-        let geste = null;
-        const distance = () => {
-            const points = Object.keys(pointeurs).map((identifiant) => pointeurs[identifiant]);
-            return Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
-        };
-        const milieu = () => {
-            const points = Object.keys(pointeurs).map((identifiant) => pointeurs[identifiant]);
-            const rectangle = svgRacine.getBoundingClientRect();
-            return {x: (points[0].x + points[1].x) / 2 - rectangle.left, y: (points[0].y + points[1].y) / 2 - rectangle.top};
-        };
-
-        svgRacine.addEventListener('pointerdown', (evenement) => {
-            svgRacine.setPointerCapture(evenement.pointerId);
-            pointeurs[evenement.pointerId] = {x: evenement.clientX, y: evenement.clientY};
-            if (nombrePointeurs(pointeurs) === 1) {
-                geste = {x: evenement.clientX, y: evenement.clientY, vueX: vue.x, vueY: vue.y, deplace: false};
-            } else if (nombrePointeurs(pointeurs) === 2) {
-                geste = {pincement: true, distance: distance(), deplace: true};
-            }
-        });
-
-        svgRacine.addEventListener('pointermove', (evenement) => {
-            if (!pointeurs[evenement.pointerId] || !geste) {
-                return;
-            }
-            pointeurs[evenement.pointerId] = {x: evenement.clientX, y: evenement.clientY};
-            if (geste.pincement) {
-                if (nombrePointeurs(pointeurs) === 2) {
-                    const nouvelle = distance();
-                    const centre = milieu();
-                    zoomer(nouvelle / geste.distance, centre.x, centre.y);
-                    geste.distance = nouvelle;
-                }
-                return;
-            }
-            const deltaX = evenement.clientX - geste.x;
-            const deltaY = evenement.clientY - geste.y;
-            if (Math.hypot(deltaX, deltaY) > SEUIL_GLISSER) {
-                geste.deplace = true;
-            }
-            if (geste.deplace) {
-                vue.x = geste.vueX + deltaX;
-                vue.y = geste.vueY + deltaY;
-                appliquerVue();
-            }
-        });
-
-        const terminer = (evenement) => {
-            if (!pointeurs[evenement.pointerId]) {
-                return;
-            }
-            const toucher = geste && !geste.deplace && nombrePointeurs(pointeurs) === 1 && evenement.type === 'pointerup';
-            delete pointeurs[evenement.pointerId];
-            if (nombrePointeurs(pointeurs) === 0) {
-                geste = null;
-            }
-            if (toucher) {
-                const cible = document.elementFromPoint(evenement.clientX, evenement.clientY);
-                const noeudSysteme = cible ? cible.closest('[data-systeme]') : null;
-                const noeudPlanete = cible ? cible.closest('[data-planete]') : null;
-                if (noeudSysteme && noeudSysteme.classList.contains(CLASSE_SYSTEME_INTERDIT)) {
-                    return;
-                }
-                if (noeudSysteme) {
-                    ouvrirSysteme(Number(noeudSysteme.getAttribute('data-systeme')));
-                } else if (noeudPlanete) {
-                    toucherPlanete(Number(noeudPlanete.getAttribute('data-planete')));
-                } else {
-                    fermerFeuille();
-                }
-            }
-        };
-        svgRacine.addEventListener('pointerup', terminer);
-        svgRacine.addEventListener('pointercancel', terminer);
-
-        svgRacine.addEventListener('wheel', (evenement) => {
-            evenement.preventDefault();
-            const rectangle = svgRacine.getBoundingClientRect();
-            zoomer(evenement.deltaY < 0 ? PAS_ZOOM : 1 / PAS_ZOOM, evenement.clientX - rectangle.left, evenement.clientY - rectangle.top);
-        }, {passive: false});
+        svgRacine.addEventListener('pointerdown', poserDoigt);
+        svgRacine.addEventListener('pointermove', bougerDoigt);
+        svgRacine.addEventListener('pointerup', leverDoigt);
+        svgRacine.addEventListener('pointercancel', leverDoigt);
+        svgRacine.addEventListener('wheel', tournerLaMolette, {passive: false});
     }
 
     function baseConnue() {
         return DONNEES.base !== null && positions[DONNEES.base] !== undefined;
     }
 
-    function centrerSur(identifiant, echelle) {
-        const dimensions = taille();
-        vue.echelle = echelle;
-        vue.x = dimensions.largeur / 2 - positions[identifiant].x * echelle;
-        vue.y = dimensions.hauteur / 2 - positions[identifiant].y * echelle;
-        appliquerVue();
-    }
+    // ---- The buttons and the keyboard
 
-    function toutesLesPositions() {
-        return Object.keys(positions).map(Number);
-    }
-
-    dessinerEtoiles();
-    DONNEES.routes.forEach(dessinerRouteCommerciale);
-    DONNEES.enRoute.concat(DONNEES.autresTrajets).forEach(dessinerTrajet);
-    DONNEES.systemes.forEach(dessinerSysteme);
-    installerGestes();
-
-    document.getElementById('carte-zoom-avant').addEventListener('click', () => zoomerAuCentre(PAS_ZOOM));
-    document.getElementById('carte-zoom-arriere').addEventListener('click', () => zoomerAuCentre(1 / PAS_ZOOM));
-    document.getElementById('carte-base').addEventListener('click', () => {
+    function revenirALaBase() {
         if (systemeOuvert !== null) {
             fermerSysteme();
         }
         if (baseConnue()) {
-            centrerSur(DONNEES.base, ECHELLE_BASE);
+            centrerSur(positions[DONNEES.base], ECHELLE_BASE);
         } else {
-            ajuster(toutesLesPositions(), ECHELLE_AJUSTEMENT_MAX);
+            montrerToutesLesEtoiles();
         }
-    });
-    boutonRetour.addEventListener('click', fermerSysteme);
-    document.getElementById('carte-fermer').addEventListener('click', fermerFeuille);
-    document.getElementById('carte-annuler').addEventListener('click', annulerOrdre);
-    document.addEventListener('keydown', (evenement) => {
+    }
+
+    function montrerToutesLesEtoiles() {
+        ajuster(Object.values(positions), ECHELLE_AJUSTEMENT_MAX);
+    }
+
+    // Escape closes one thing at a time, the topmost first.
+    function reculer(evenement) {
         if (evenement.key !== TOUCHE_ECHAP) {
             return;
         }
@@ -947,42 +972,75 @@
         } else if (ordre) {
             annulerOrdre();
         }
-    });
-
-    if (DONNEES.enRoute.length > 0) {
-        boutonTrajets.hidden = false;
-        boutonTrajets.textContent = 'Flottes en route (' + DONNEES.enRoute.length + ')';
-        boutonTrajets.addEventListener('click', ouvrirTrajets);
     }
 
-    let dimensionsPrecedentes = taille();
-    window.addEventListener('resize', () => {
-        const dimensions = taille();
-        vue.x += (dimensions.largeur - dimensionsPrecedentes.largeur) / 2;
-        vue.y += (dimensions.hauteur - dimensionsPrecedentes.hauteur) / 2;
-        dimensionsPrecedentes = dimensions;
-        appliquerVue();
-    });
+    function garderLeCentreAuRedimensionnement() {
+        let precedentes = taille();
+        window.addEventListener('resize', () => {
+            const dimensions = taille();
+            vue.x += (dimensions.largeur - precedentes.largeur) / 2;
+            vue.y += (dimensions.hauteur - precedentes.hauteur) / 2;
+            precedentes = dimensions;
+            appliquerVue();
+        });
+    }
 
-    ajuster(toutesLesPositions(), ECHELLE_AJUSTEMENT_MAX);
-    if (vue.echelle < ECHELLE_LISIBLE && baseConnue()) {
-        centrerSur(DONNEES.base, ECHELLE_DEPART);
+    function brancherLesCommandes() {
+        installerGestes();
+        document.getElementById('carte-zoom-avant').addEventListener('click', () => zoomerAuCentre(PAS_ZOOM));
+        document.getElementById('carte-zoom-arriere').addEventListener('click', () => zoomerAuCentre(1 / PAS_ZOOM));
+        document.getElementById('carte-base').addEventListener('click', revenirALaBase);
+        document.getElementById('carte-fermer').addEventListener('click', fermerFeuille);
+        document.getElementById('carte-annuler').addEventListener('click', annulerOrdre);
+        boutonRetour.addEventListener('click', fermerSysteme);
+        document.addEventListener('keydown', reculer);
+        garderLeCentreAuRedimensionnement();
+        if (DONNEES.enRoute.length > 0) {
+            boutonTrajets.hidden = false;
+            boutonTrajets.textContent = 'Flottes en route (' + DONNEES.enRoute.length + ')';
+            boutonTrajets.addEventListener('click', ouvrirTrajets);
+        }
     }
-    if (DONNEES.ordre === null && baseConnue() && systemeDuTuto() !== null) {
-        cadrerAvecLeTuto(DONNEES.base);
+
+    // ---- The map when it appears
+
+    function dessinerLaGalaxie() {
+        dessinerEtoiles();
+        DONNEES.routes.forEach(dessinerRouteCommerciale);
+        DONNEES.enRoute.concat(DONNEES.autresTrajets).forEach(dessinerTrajet);
+        DONNEES.systemes.forEach(dessinerSysteme);
     }
-    if (DONNEES.focus !== null && systemes[DONNEES.focus]) {
-        centrerSur(DONNEES.focus, ECHELLE_BASE);
-        marquerSelection(DONNEES.focus);
-    }
-    if (DONNEES.ordre !== null) {
-        reprendreOrdre(DONNEES.ordre);
-    }
+
     // The tutorial watches every trip: a trip inside one system is only drawn in that system's view.
-    const voyageLocal = DONNEES.enRoute.find((trajet) => !trajet.expedition && trajet.de === trajet.vers);
-    if (DONNEES.suivreLesVoyages && DONNEES.ordre === null && voyageLocal) {
-        ouvrirSysteme(voyageLocal.de);
+    function suivreLeVoyageLocal() {
+        const voyageLocal = DONNEES.enRoute.find((trajet) => !trajet.expedition && trajet.de === trajet.vers);
+        if (voyageLocal) {
+            ouvrirSysteme(voyageLocal.de);
+        }
     }
+
+    function cadrerAuDepart() {
+        montrerToutesLesEtoiles();
+        if (vue.echelle < ECHELLE_LISIBLE && baseConnue()) {
+            centrerSur(positions[DONNEES.base], ECHELLE_DEPART);
+        }
+        if (DONNEES.ordre === null && baseConnue() && systemeDuTuto() !== null) {
+            cadrerAvecLeTuto(DONNEES.base);
+        }
+        if (DONNEES.focus !== null && systemes[DONNEES.focus]) {
+            centrerSur(positions[DONNEES.focus], ECHELLE_BASE);
+            marquerSelection(DONNEES.focus);
+        }
+        if (DONNEES.ordre !== null) {
+            reprendreOrdre(DONNEES.ordre);
+        } else if (DONNEES.suivreLesVoyages) {
+            suivreLeVoyageLocal();
+        }
+    }
+
+    dessinerLaGalaxie();
+    brancherLesCommandes();
+    cadrerAuDepart();
     tic();
     setInterval(tic, MILLISECONDES);
 })();

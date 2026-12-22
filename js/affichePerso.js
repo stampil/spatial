@@ -4,6 +4,8 @@
     // The outcome is drawn at launch: a success tells few setbacks, a failure mostly setbacks.
     const PARTS_REUSSITE = {peuple: 0.2, revers: 0.1};
     const PARTS_ECHEC = {peuple: 0.1, revers: 0.6};
+    const PART_REVERS_MISSION_REUSSIE = 0.1;
+    const PART_REVERS_MISSION_RATEE = 0.6;
     const ATTRIBUT_REUSSITE = 'data-recit-reussi';
     const PART_REVERS_PEUPLE = 0.3;
     const SINGULIER = 0;
@@ -129,7 +131,6 @@
         return {texte: demarche(nom), revers: false};
     }
 
-    const PARTS_MISSION = {reussie: {revers: 0.1}, ratee: {revers: 0.6}};
     const DEMARCHES_MISSION = {
         assassinat: [
             'repère les habitudes de sa cible', 'soudoie un garde du palais', 'se fait passer pour un livreur',
@@ -200,24 +201,25 @@
         ],
     };
 
+    function reussie(recit) {
+        return recit.hasAttribute(ATTRIBUT_REUSSITE);
+    }
+
     function phraseMission(recit) {
         const nature = recit.dataset.recitMission;
         const nom = recit.dataset.recitNom;
-        const parts = recit.hasAttribute(ATTRIBUT_REUSSITE) ? PARTS_MISSION.reussie : PARTS_MISSION.ratee;
-        if (Math.random() < parts.revers) {
+        const partRevers = reussie(recit) ? PART_REVERS_MISSION_REUSSIE : PART_REVERS_MISSION_RATEE;
+        if (Math.random() < partRevers) {
             return {texte: remplir(auHasard(REVERS_MISSION[nature]), nom), revers: true};
         }
-        return {texte: nom + ' ' + auHasard(DEMARCHES_MISSION[nature]) + ' ' + auHasard(LIEUX_MISSION) + '.', revers: false};
+        const etape = auHasard(DEMARCHES_MISSION[nature]) + ' ' + auHasard(LIEUX_MISSION);
+        return {texte: nom + ' ' + etape + '.', revers: false};
     }
 
-    window.Recit.demarrer(
-        '[data-recit-mission]',
-        phraseMission,
-        (recit) => recit.hasAttribute(ATTRIBUT_REUSSITE)
-    );
-    window.Recit.demarrer(
-        '[data-recit-diplomatie]',
-        (recit) => phrase(recit.dataset.recitDiplomatie, recit.hasAttribute(ATTRIBUT_REUSSITE)),
-        (recit) => recit.hasAttribute(ATTRIBUT_REUSSITE)
-    );
+    function phraseDiplomatie(recit) {
+        return phrase(recit.dataset.recitDiplomatie, reussie(recit));
+    }
+
+    window.Recit.demarrer('[data-recit-mission]', phraseMission, reussie);
+    window.Recit.demarrer('[data-recit-diplomatie]', phraseDiplomatie, reussie);
 })();

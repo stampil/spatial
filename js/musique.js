@@ -11,26 +11,11 @@
     // In the shell, the track plays in the top document so that changing page does not stop it.
     const documentDeLaPiste = window.frameElement === null ? document : window.parent.document;
     const piste = documentDeLaPiste.querySelector('.musique__piste');
-    let voulue = lire(CLE_MUET) !== MUET;
-
-    function lire(cle) {
-        try {
-            return localStorage.getItem(cle);
-        } catch (erreur) {
-            return null;
-        }
-    }
-
-    function ecrire(cle, valeur) {
-        try {
-            localStorage.setItem(cle, valeur);
-        } catch (erreur) {
-            return;
-        }
-    }
+    const memoire = window.Memoire.durable;
+    let voulue = memoire.lire(CLE_MUET) !== MUET;
 
     function afficher() {
-        bouton.setAttribute('aria-pressed', voulue ? 'true' : 'false');
+        bouton.setAttribute('aria-pressed', String(voulue));
     }
 
     function attendreInteraction() {
@@ -54,7 +39,7 @@
     }
 
     piste.volume = VOLUME;
-    const position = parseFloat(lire(CLE_POSITION));
+    const position = parseFloat(memoire.lire(CLE_POSITION));
     if (piste.played.length === 0 && Number.isFinite(position)) {
         if (piste.readyState >= HAVE_METADATA) {
             piste.currentTime = position;
@@ -71,7 +56,7 @@
             return;
         }
         voulue = !voulue;
-        ecrire(CLE_MUET, voulue ? ACTIF : MUET);
+        memoire.ecrire(CLE_MUET, voulue ? ACTIF : MUET);
         afficher();
         if (voulue) {
             demarrer();
@@ -81,7 +66,7 @@
     });
 
     window.addEventListener('pagehide', function () {
-        ecrire(CLE_POSITION, String(piste.currentTime));
+        memoire.ecrire(CLE_POSITION, piste.currentTime);
     });
 
     afficher();
