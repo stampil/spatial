@@ -26,8 +26,8 @@ le nettoyage du code. À chaque « k », le prompt suivant tout de suite ; les i
 « limite atteinte, integre les images et pour les manquante met des placeholder, le jeu doitetre jouable entierement, juste on mettra les
 images des qu'on les a » (22/12) : reçues et intégrées jusqu'à la 30. Reprise au commando de l'Empire (31) quand la limite Gemini est levée.
 
-« tu es un nouveau model essaye de generer toi meme la 31 » (22/12) : essai d'un commando de l'Empire sculpté en 3D par le code, rendu
-détouré, à comparer aux images de Gemini avant de le garder.
+« je te confirme c pourri on refera avec gemini quand j'ai recup des tokens » (22/12) : mon commando sculpté en 3D est retiré, le 31 reste
+à faire avec Gemini.
 
 52 images dans tools/prompts-a-generer.md : 14 vaisseaux et troupes de l'Empire et de la Rébellion, 21 bâtiments, 11 bonus, 5 événements,
 la planète détruite. En attendant : le même engin en gris pour les vaisseaux et les troupes, l'icône pour les bâtiments et les bonus, une
