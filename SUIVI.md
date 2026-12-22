@@ -21,15 +21,19 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
   camps, pas d'alliance de pirate » (22/12) ;
 - ordre : lots 1 à 10, un à la fois, chacun jouable avant le suivant.
 
-### Lot 2 : station spatiale (en cours)
+### Images à faire générer
+
+« si il manque des asset au pirates, fait les moi généré maintenant, top prio » (22/12) : les Pirates ont leurs 9 vaisseaux, leur
+bannière et leur logo. Il leur manque 14 images, prompts prêts à coller dans tools/prompts-pirates.md : 4 héros, corvette,
+torpilleur, station, 6 troupes au sol, corrupteur. À la réception : `detourer-magenta.py`, puis intégration.
+
+### Lots 2 et 3 : station spatiale et combat spatial (en cours)
 
 7. Une station en orbite par planète, de niveau 1 à 5. Elle se bat avec la défense et lance des chasseurs.
 8. Son niveau ouvre les vaisseaux : les petits au niveau 1, le Restrictor au niveau 4 (EaW), l'arme ultime au niveau 5 (EaW).
 9. Des points vitaux sur la station : générateur de bouclier, hangar, armes. Ils se détruisent et se réparent un par un.
 10. Deux modules d'orbite : puits de gravité, qui empêche la fuite sans Restrictor, et scanner longue portée, qui voit les flottes
     en route.
-
-### Lot 3 : combat spatial
 
 11. Des points vitaux sur les gros vaisseaux : moteurs, boucliers, armes, hangar. Hangar détruit : plus de chasseurs.
 12. Un vrai bouclier par vaisseau, qui encaisse avant la coque et se recharge.
