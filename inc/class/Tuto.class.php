@@ -467,7 +467,7 @@ class Tuto {
     }
 
     private static function route(Joueur $joueur, string $page): array {
-        if($joueur->etape_tuto === 0){
+        if($joueur->etape_tuto === self::ETAPE_BIENVENUE){
             return array(self::niveau(Page::PERSOS, null, 'Ouvrir vos persos'));
         }
         if($joueur->etape_tuto === self::ETAPE_DIPLOMATIE){
@@ -730,13 +730,21 @@ class Tuto {
     private static function actionDEnvoi(Joueur $joueur): array {
         $troupes = self::TROUPES_REQUISES - self::nombreDeVaisseaux($joueur, Vaisseau::TROUPE, true);
         if($troupes > 0){
-            return array('cle' => self::cleChargement(Vaisseau::BARGE, Vaisseau::TROUPE), 'consigne' => self::consigneEmbarquer(Vaisseau::TROUPE, $troupes), 'requis' => self::embarquesSur($joueur, Vaisseau::TROUPE, Vaisseau::BARGE) + $troupes);
+            return self::actionDeChargement($joueur, Vaisseau::BARGE, Vaisseau::TROUPE, $troupes);
         }
         $chasseurs = self::CHASSEURS_REQUIS - self::nombreDeVaisseaux($joueur, Vaisseau::CHASSEUR, true);
         if($chasseurs > 0){
-            return array('cle' => self::cleChargement(Vaisseau::FREGATE, Vaisseau::CHASSEUR), 'consigne' => self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs), 'requis' => self::embarquesSur($joueur, Vaisseau::CHASSEUR, Vaisseau::FREGATE) + $chasseurs);
+            return self::actionDeChargement($joueur, Vaisseau::FREGATE, Vaisseau::CHASSEUR, $chasseurs);
         }
         return array('cle' => self::CLE_VOYAGER_FLOTTE, 'consigne' => 'Envoyer la flotte sur '.self::planeteCible($joueur)->nom, 'requis' => null);
+    }
+
+    private static function actionDeChargement(Joueur $joueur, string $porteur, string $type, int $manquants): array {
+        return array(
+            'cle' => self::cleChargement($porteur, $type),
+            'consigne' => self::consigneEmbarquer($type, $manquants),
+            'requis' => self::embarquesSur($joueur, $type, $porteur) + $manquants,
+        );
     }
 
     private static function routeDeBombardement(Joueur $joueur, Planete $mere): array {
@@ -1108,7 +1116,10 @@ class Tuto {
             SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=?, flotte_ia=?,
             " . Batiment::sqlRases(array(Batiment::BOUCLIER_PLANETAIRE)) . ", nb_bouclier_planetaire=1, bouclier=?, canon=?, troupes=?, defense_maj=NULL
             WHERE id=?";
-        MyPDO::getInstance()->query($query,Camp::PIRATES,self::GOUVERNEUR_ETOILES,self::ORBITE_CHASSEURS,Planete::bouclierDeBase($cible->slot) + Planete::BOUCLIER_PAR_STRUCTURE,Planete::canonDeBase($cible->slot),Planete::troupesDeBase($cible->slot),$cible->id);
+        $bouclier = Planete::bouclierDeBase($cible->slot) + Planete::BOUCLIER_PAR_STRUCTURE;
+        $canon = Planete::canonDeBase($cible->slot);
+        $troupes = Planete::troupesDeBase($cible->slot);
+        MyPDO::getInstance()->query($query,Camp::PIRATES,self::GOUVERNEUR_ETOILES,self::ORBITE_CHASSEURS,$bouclier,$canon,$troupes,$cible->id);
         Decouverte::ajouter($joueur->id, $cible->id_systeme);
     }
 

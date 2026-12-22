@@ -949,7 +949,9 @@ class Vaisseau {
         $db = MyPDO::getInstance();
         $duree = self::dureeTrajet($joueur, $type, $depart, $destination);
         $arrivee = Tools::nowPlus($duree);
-        $query = "UPDATE vaisseau SET id_destination=?, depart=?, arrivee=? WHERE id_joueur=? AND id_planete=? AND type=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL ORDER BY id LIMIT " . $nombre;
+        $query = "UPDATE vaisseau SET id_destination=?, depart=?, arrivee=?
+            WHERE id_joueur=? AND id_planete=? AND type=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL
+            ORDER BY id LIMIT " . $nombre;
         $db->query($query,$destination->id,Tools::now(),$arrivee,$joueur->id,$depart->id,$type);
         if($db->lastRowCount !== $nombre){
             return self::pasAssezDe($type, $db->lastRowCount);

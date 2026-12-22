@@ -175,34 +175,68 @@ class Planete {
     }
 
     public static function create(Systeme $Systeme, int $numero, int $slot, ?int $id_camp, string $bonus, bool $avecGouverneur = false): int{
-        $nom_planete = preg_replace("/-[0-9]+/",' '.$numero,$Systeme->nom);
-        $query = "INSERT INTO planete(nom,perc_revolte,slot,gouverneur,id_systeme,id_camp,camp_origine,bouclier,canon,troupes,flotte_ia,nb_usine_vaiss_leger,nb_usine_vaiss_moyen,nb_usine_vaiss_lourd,nb_usine_ressource,nb_academie,nb_bouclier_planetaire,nb_canon_orbital,nb_canon_ions,pnj_endurance,bonus,station_niveau,zone,site,creato)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,now());";
-        $gouverneur=0;
-        $bouclier = 0;
-        $canon = 0;
-        $troupes = 0;
-        $flotteIa = 0;
-        $structures = 0;
-        if($id_camp !== null){
-            $structures = $slot >= self::STRUCTURES_IA_SLOT_MINIMUM ? 1 : 0;
-            $bouclier = self::bouclierDeBase($slot) + $structures * self::BOUCLIER_PAR_STRUCTURE;
-            $canon = self::canonDeBase($slot) + $structures * self::CANON_PAR_STRUCTURE;
-            $troupes = self::troupesDeBase($slot);
-            $flotteIa = self::flotteIADeBase($slot, $id_camp);
-        }
-        $pnj = null;
+        $gouverneurIa = null;
         if($avecGouverneur && random_int(1, self::PERCENT) <= self::GOUVERNEUR_POURCENT){
-            $pnj = random_int(1, self::GOUVERNEUR_ETOILES_MAX);
+            $gouverneurIa = random_int(1, self::GOUVERNEUR_ETOILES_MAX);
         }
-        MyPDO::getInstance()->query($query, $nom_planete,rand(0,self::INITIAL_REVOLTE_MAX),$slot,$gouverneur,$Systeme->id,$id_camp,$id_camp,$bouclier,$canon,$troupes,$flotteIa,0,0,0,0,0,$structures,$structures,$id_camp !== null && $slot >= self::CANON_IONS_IA_SLOT_MINIMUM ? 1 : 0,$pnj,$bonus,$id_camp === null ? 0 : Station::niveauPourIa($slot),self::tirerZone(),self::tirerSite());
-        $idPlanete = MyPDO::getInstance()->lastInsertId();
-        self::fortifier((int) $idPlanete, $id_camp === null ? 0 : $slot);
-        $rang = MyPDO::getInstance()->compter("SELECT COUNT(*) AS nombre FROM planete WHERE id_systeme=? AND id<?",$Systeme->id,$idPlanete);
-        $rayon = self::ORBITE_RAYON_MINIMUM + $rang * self::ORBITE_PAS;
-        $angle = $rang * self::ORBITE_ANGLE_RADIANS + $Systeme->id;
-        MyPDO::getInstance()->query("UPDATE planete SET x=?, y=? WHERE id=?",(int) round($rayon * cos($angle)),(int) round($rayon * sin($angle)),$idPlanete);
+        $valeurs = array(
+            'nom' => preg_replace("/-[0-9]+/", ' '.$numero, $Systeme->nom),
+            'perc_revolte' => rand(0, self::INITIAL_REVOLTE_MAX),
+            'slot' => $slot,
+            'gouverneur' => 0,
+            'id_systeme' => $Systeme->id,
+            'id_camp' => $id_camp,
+            'camp_origine' => $id_camp,
+            'pnj_endurance' => $gouverneurIa,
+            'bonus' => $bonus,
+            'zone' => self::tirerZone(),
+            'site' => self::tirerSite(),
+        );
+        $valeurs += self::defensesDeDepart($slot, $id_camp);
+        $colonnes = implode(',', array_keys($valeurs));
+        $marques = MyPDO::marques($valeurs);
+        $db = MyPDO::getInstance();
+        $db->query("INSERT INTO planete ($colonnes,creato) VALUES ($marques,now())",...array_values($valeurs));
+        $idPlanete = (int) $db->lastInsertId();
+        self::fortifier($idPlanete, $id_camp === null ? 0 : $slot);
+        self::placerSurSonOrbite($idPlanete, $Systeme->id);
         return $idPlanete;
+    }
+
+    // What a new planet is built with: nothing when it is free, a garrison and defences when a camp holds it.
+    private static function defensesDeDepart(int $slot, ?int $idCamp): array {
+        $defenses = array(
+            Batiment::USINE_LEGERE => 0,
+            Batiment::USINE_MOYENNE => 0,
+            Batiment::USINE_LOURDE => 0,
+            Batiment::FERME => 0,
+            Batiment::ACADEMIE => 0,
+        );
+        if($idCamp === null){
+            return $defenses;
+        }
+        $structures = $slot >= self::STRUCTURES_IA_SLOT_MINIMUM ? 1 : 0;
+        return $defenses + array(
+            'bouclier' => self::bouclierDeBase($slot) + $structures * self::BOUCLIER_PAR_STRUCTURE,
+            'canon' => self::canonDeBase($slot) + $structures * self::CANON_PAR_STRUCTURE,
+            'troupes' => self::troupesDeBase($slot),
+            'flotte_ia' => self::flotteIADeBase($slot, $idCamp),
+            Batiment::BOUCLIER_PLANETAIRE => $structures,
+            Batiment::CANON_ORBITAL => $structures,
+            Batiment::CANON_IONS => $slot >= self::CANON_IONS_IA_SLOT_MINIMUM ? 1 : 0,
+            'station_niveau' => Station::niveauPourIa($slot),
+        );
+    }
+
+    // The planets of a system stand one behind the other, further and further from their star.
+    private static function placerSurSonOrbite(int $idPlanete, int $idSysteme): void {
+        $db = MyPDO::getInstance();
+        $rang = $db->compter("SELECT COUNT(*) AS nombre FROM planete WHERE id_systeme=? AND id<?",$idSysteme,$idPlanete);
+        $rayon = self::ORBITE_RAYON_MINIMUM + $rang * self::ORBITE_PAS;
+        $angle = $rang * self::ORBITE_ANGLE_RADIANS + $idSysteme;
+        $x = (int) round($rayon * cos($angle));
+        $y = (int) round($rayon * sin($angle));
+        $db->query("UPDATE planete SET x=?, y=? WHERE id=?",$x,$y,$idPlanete);
     }
 
     // The ground works of an AI planet grow with its size; its people may side with any faction.
@@ -308,26 +342,40 @@ class Planete {
         return "(slot*" . self::CANON_PAR_SLOT . " + nb_canon_orbital*" . self::CANON_PAR_STRUCTURE . ")";
     }
 
+    // The same rule as flotteIADeBase(), for the queries that update every planet at once.
     private static function expressionFlotteDeBase(): string{
-        return "IF(id_camp=" . Camp::EMPIRE . ", slot * " . self::FLOTTE_EMPIRE_PAR_SLOT . ", IF(id_camp=" . Camp::PIRATES . ", GREATEST(" . self::FLOTTE_PIRATES_MINIMUM . ", slot DIV " . self::FLOTTE_PIRATES_DIVISEUR_SLOT . "), 0))";
+        $empire = "slot * " . self::FLOTTE_EMPIRE_PAR_SLOT;
+        $pirates = "GREATEST(" . self::FLOTTE_PIRATES_MINIMUM . ", slot DIV " . self::FLOTTE_PIRATES_DIVISEUR_SLOT . ")";
+        return "IF(id_camp=" . Camp::EMPIRE . ", " . $empire . ", IF(id_camp=" . Camp::PIRATES . ", " . $pirates . ", 0))";
+    }
+
+    private static function expressionTroupesDeBase(): string{
+        return "slot DIV " . self::TROUPES_DIVISEUR_SLOT . " + " . self::TROUPES_DE_BASE_MINIMUM;
     }
 
     public static function regenererDefenses(): void{
+        $db = MyPDO::getInstance();
         $maintenant = Tools::now();
+        $ilYAUneHeure = Tools::formatDate(time() - self::SECONDS_PER_HOUR);
+        $tenueParLIa = "gouverneur=0 AND " . Corruption::sqlSans(Corruption::POT_DE_VIN);
+        $flotte = self::valeurRegeneree('flotte_ia', self::expressionFlotteDeBase());
+        $renforts = "troupes + TIMESTAMPDIFF(HOUR, defense_maj, ?) * " . self::TROUPES_PAR_HEURE;
+        $troupes = "GREATEST(troupes, LEAST(" . self::expressionTroupesDeBase() . ", " . $renforts . "))";
         $query = "UPDATE planete SET "
             . self::expressionRegeneration('bouclier', self::expressionBouclierMax()) . ", "
             . self::expressionRegeneration('canon', self::expressionCanonMax()) . ", "
-            . "flotte_ia = IF(gouverneur=0 AND " . Corruption::sqlSans(Corruption::POT_DE_VIN) . ", " . self::valeurRegeneree('flotte_ia', self::expressionFlotteDeBase()) . ", flotte_ia), "
-            . "troupes = IF(gouverneur=0 AND " . Corruption::sqlSans(Corruption::POT_DE_VIN) . ", GREATEST(troupes, LEAST(slot DIV " . self::TROUPES_DIVISEUR_SLOT . " + " . self::TROUPES_DE_BASE_MINIMUM . ", troupes + TIMESTAMPDIFF(HOUR, defense_maj, ?) * " . self::TROUPES_PAR_HEURE . ")), troupes), "
+            . "flotte_ia = IF(" . $tenueParLIa . ", " . $flotte . ", flotte_ia), "
+            . "troupes = IF(" . $tenueParLIa . ", " . $troupes . ", troupes), "
             . "defense_maj = DATE_ADD(defense_maj, INTERVAL TIMESTAMPDIFF(HOUR, defense_maj, ?) HOUR) "
             . "WHERE defense_maj IS NOT NULL AND defense_maj <= ? "
             . "AND id NOT IN (SELECT id_cible FROM tir_ultime WHERE issue IS NULL) "
             . "AND id_systeme NOT IN (SELECT id_systeme_voisin FROM joueur WHERE etape_tuto < ? AND id_systeme_voisin IS NOT NULL)";
-        $db = MyPDO::getInstance();
-        $db->query($query,$maintenant,$maintenant,$maintenant,$maintenant,$maintenant,Tools::formatDate(time() - self::SECONDS_PER_HOUR),Joueur::TUTO_END_STEP);
+        $db->query($query,$maintenant,$maintenant,$maintenant,$maintenant,$maintenant,$ilYAUneHeure,Joueur::TUTO_END_STEP);
         $query = "UPDATE planete SET defense_maj=NULL
             WHERE defense_maj IS NOT NULL
-            AND (bouclier>=" . self::expressionBouclierMax() . " AND canon>=" . self::expressionCanonMax() . " AND (gouverneur<>0 OR flotte_ia>=" . self::expressionFlotteDeBase() . ") AND (gouverneur<>0 OR troupes>=slot DIV " . self::TROUPES_DIVISEUR_SLOT . " + " . self::TROUPES_DE_BASE_MINIMUM . "))";
+            AND bouclier>=" . self::expressionBouclierMax() . " AND canon>=" . self::expressionCanonMax() . "
+            AND (gouverneur<>0 OR flotte_ia>=" . self::expressionFlotteDeBase() . ")
+            AND (gouverneur<>0 OR troupes>=" . self::expressionTroupesDeBase() . ")";
         $db->query($query);
     }
 
@@ -441,60 +489,66 @@ class Planete {
     }
 
     private function load(int $id): static {
-
-        $query = "SELECT *
-                FROM planete
-                WHERE id=? ";
-        $ret = $this->bdd->query($query, $id);
-        if(empty($ret)){
+        $lignes = $this->bdd->query("SELECT * FROM planete WHERE id=?",$id);
+        if(empty($lignes)){
             throw new UnexpectedValueException("Cette planète n'existe pas");
         }
-        
-        $ligne = $ret[0];
-        $this->nom = $ligne->nom;
+        $ligne = $lignes[0];
         $this->id = $ligne->id;
-        $this->perc_revolte = $ligne->perc_revolte;
+        $this->nom = $ligne->nom;
+        $this->nom_origine = $ligne->nom_origine;
         $this->slot = $ligne->slot;
-        $this->gouverneur = $ligne->gouverneur;
-        $this->id_systeme = $ligne->id_systeme;
         $this->x = (int) $ligne->x;
         $this->y = (int) $ligne->y;
-        $this->nom_origine = $ligne->nom_origine;
-        foreach(array_keys(Batiment::CATALOGUE) as $batiment){
-            $this->$batiment = (int) $ligne->$batiment;
-        }
-        $this->habitants = (int) $ligne->habitants;
-        $this->habitants_camp = $ligne->habitants_camp === null ? null : (int) $ligne->habitants_camp;
+        $this->bonus = $ligne->bonus;
         $this->zone = $ligne->zone;
         $this->site = $ligne->site;
         $this->detruite = (bool) $ligne->detruite;
+        foreach(array_keys(Batiment::CATALOGUE) as $batiment){
+            $this->$batiment = (int) $ligne->$batiment;
+        }
+        $this->chargerLeGouvernement($ligne);
+        $this->chargerLaDefense($ligne);
+        $this->chargerLaStation($ligne);
+        $this->id_systeme = $ligne->id_systeme;
+        $this->systeme = new Systeme($this->id_systeme);
+        return $this;
+    }
+
+    private function chargerLeGouvernement(object $ligne): void {
+        $this->gouverneur = $ligne->gouverneur;
+        $this->id_camp = $ligne->id_camp;
+        $this->camp_origine = $ligne->camp_origine;
+        $this->pnj_endurance = $ligne->pnj_endurance;
+        $this->perc_revolte = $ligne->perc_revolte;
+        $this->revolte_maj = $ligne->revolte_maj;
+        $this->occupee = (bool) $ligne->occupee;
         $this->corruption = $ligne->corruption;
-        $this->corrupteur = $ligne->corrupteur === null ? null : (int) $ligne->corrupteur;
+        $this->corrupteur = $ligne->corrupteur;
+    }
+
+    private function chargerLaDefense(object $ligne): void {
+        $this->bouclier = $ligne->bouclier;
+        $this->canon = $ligne->canon;
+        $this->troupes = $ligne->troupes;
+        $this->flotte_ia = $ligne->flotte_ia;
+        $this->defense_maj = $ligne->defense_maj;
+        $this->reparation_defense_fin = $ligne->reparation_defense_fin;
+        $this->habitants = (int) $ligne->habitants;
+        $this->habitants_camp = $ligne->habitants_camp;
+        $this->flotte_adverse = (int) $ligne->flotte_adverse;
+        $this->camp_adverse = $ligne->camp_adverse;
+        $this->blocus_source = $ligne->blocus_source;
+        $this->blocus_debut = $ligne->blocus_debut;
+    }
+
+    private function chargerLaStation(object $ligne): void {
         $this->station_niveau = (int) $ligne->station_niveau;
         $this->station_degats = (int) $ligne->station_degats;
         $this->station_points = $ligne->station_points;
         $this->station_puits = (bool) $ligne->station_puits;
         $this->station_scanner = (bool) $ligne->station_scanner;
         $this->station_fin = $ligne->station_fin;
-        $this->revolte_maj = $ligne->revolte_maj;
-        $this->id_camp = $ligne->id_camp;
-        $this->bouclier = $ligne->bouclier;
-        $this->canon = $ligne->canon;
-        $this->troupes = $ligne->troupes;
-        $this->bonus = $ligne->bonus;
-        $this->defense_maj = $ligne->defense_maj;
-        $this->flotte_ia = $ligne->flotte_ia;
-        $this->pnj_endurance = $ligne->pnj_endurance === null ? null : (int) $ligne->pnj_endurance;
-        $this->occupee = (bool) $ligne->occupee;
-        $this->camp_origine = $ligne->camp_origine === null ? null : (int) $ligne->camp_origine;
-        $this->flotte_adverse = (int) $ligne->flotte_adverse;
-        $this->camp_adverse = $ligne->camp_adverse === null ? null : (int) $ligne->camp_adverse;
-        $this->blocus_source = $ligne->blocus_source === null ? null : (int) $ligne->blocus_source;
-        $this->blocus_debut = $ligne->blocus_debut;
-        $this->reparation_defense_fin = $ligne->reparation_defense_fin;
-        $this->systeme = new Systeme($this->id_systeme);
-        return $this;
-
     }
     
     public function save(): void {     
@@ -931,13 +985,17 @@ class Planete {
 
     // A stealth raid takes the ground while the former owner still holds the orbit: his fleet becomes a blockade.
     public function capturer(Joueur $joueur, int $troupes, bool $raid): bool {
-        $blocus = $raid && $this->flotte_ia > 0;
+        $blocus = array(0, null, null);
+        if($raid && $this->flotte_ia > 0){
+            $blocus = array($this->flotte_ia, $this->id_camp, Tools::now());
+        }
         $orbiteLibre = $raid ? "" : " AND bouclier=0 AND canon=0 AND flotte_ia=0";
         $query = "UPDATE planete
             SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?,
             defense_maj=?, flotte_adverse=?, camp_adverse=?, blocus_source=NULL, blocus_debut=?, " . Batiment::sqlRases() . ", flotte_ia=0, occupee=1
             WHERE id=? AND gouverneur=?" . $orbiteLibre . " AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
-        $this->bdd->query($query,$joueur->id,$joueur->id_camp,$troupes,self::CAPTURE_REVOLTE,Tools::now(),Tools::now(),$blocus ? $this->flotte_ia : 0,$blocus ? $this->id_camp : null,$blocus ? Tools::now() : null,$this->id,$this->gouverneur);
+        $occupation = array($joueur->id, $joueur->id_camp, $troupes, self::CAPTURE_REVOLTE, Tools::now(), Tools::now());
+        $this->bdd->query($query,...$occupation,...$blocus,...array($this->id, $this->gouverneur));
         if($this->bdd->lastRowCount !== 1){
             return false;
         }
@@ -1134,7 +1192,8 @@ class Planete {
         }
         $camp = $this->id_camp;
         $this->redevenirNeutre();
-        Tools::addInfo('Une planète se révolte', $this->nom.', sans troupes pour la tenir, a atteint '.$revolte.ESPACE_INSECABLE.'% de révolte : elle devient indépendante.', self::ILLUSTRATION_REVOLTE, $camp);
+        $texte = $this->nom.', sans troupes pour la tenir, a atteint '.$revolte.ESPACE_INSECABLE.'% de révolte : elle devient indépendante.';
+        Tools::addInfo('Une planète se révolte', $texte, self::ILLUSTRATION_REVOLTE, $camp);
     }
 
     // Same as nomPour(), without the link nor the camp.

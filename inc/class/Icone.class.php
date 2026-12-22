@@ -220,10 +220,17 @@ class Icone {
         }
         $chemin = Vue::DOSSIER_IMAGES.'/'.self::DOSSIER_IMAGES.'/'.$nom.'.'.Vue::EXTENSION_OBJET;
         if(is_file($chemin)){
-            return '<span class="icone icone--image" style="width:'.($taille ?? self::VUE).'px;height:'.($taille ?? self::VUE).'px;-webkit-mask-image:url('.$chemin.');mask-image:url('.$chemin.')" aria-hidden="true"></span>';
+            $style = self::dimensions($taille ?? self::VUE).';-webkit-mask-image:url('.$chemin.');mask-image:url('.$chemin.')';
+            return '<span class="icone icone--image" style="'.$style.'" aria-hidden="true"></span>';
         }
-        $style = $taille === null ? '' : ' style="width:'.$taille.'px;height:'.$taille.'px"';
-        return '<svg class="icone"'.$style.' width="'.self::VUE.'" height="'.self::VUE.'" viewBox="0 0 '.self::VUE.' '.self::VUE.'" fill="none" stroke="currentColor" stroke-width="'.self::TRAIT.'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.self::DESSINS[$nom].'</svg>';
+        $style = $taille === null ? '' : ' style="'.self::dimensions($taille).'"';
+        $cadre = ' width="'.self::VUE.'" height="'.self::VUE.'" viewBox="0 0 '.self::VUE.' '.self::VUE.'"';
+        $trait = ' fill="none" stroke="currentColor" stroke-width="'.self::TRAIT.'" stroke-linecap="round" stroke-linejoin="round"';
+        return '<svg class="icone"'.$style.$cadre.$trait.' aria-hidden="true">'.self::DESSINS[$nom].'</svg>';
+    }
+
+    private static function dimensions(int $taille): string {
+        return 'width:'.$taille.'px;height:'.$taille.'px';
     }
 
 }

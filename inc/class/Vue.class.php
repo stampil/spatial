@@ -56,6 +56,25 @@ class Vue {
         return $chemin.'?v='.filemtime($chemin);
     }
 
+    // The class attribute of an element; the empty classes are left out.
+    private static function classes(string ...$classes): string {
+        $presentes = array();
+        foreach($classes as $classe){
+            if($classe !== ''){
+                $presentes[] = $classe;
+            }
+        }
+        return ' class="'.implode(' ', $presentes).'"';
+    }
+
+    private static function imageDeFond(string $chemin): string {
+        return ' style="background-image:url('.$chemin.')"';
+    }
+
+    private static function fraction(string $valeur, int $maximum): string {
+        return $valeur.ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum;
+    }
+
     public static function visuel(string $dossier, string $cle, ?string $iconeSecours = null): string {
         $chemin = self::DOSSIER_IMAGES.'/'.$dossier.'/'.$cle.'.'.self::EXTENSION_OBJET;
         if(is_file($chemin)){
@@ -68,15 +87,19 @@ class Vue {
     }
 
     public static function visuelVaisseau(string $type, ?int $idCamp, ?array $vie = null, int $nombre = 1, bool $heros = false): string {
+        $image = self::imageVaisseau($type, $idCamp);
         if($vie === null){
-            return self::imageVaisseau($type, $idCamp);
+            return $image;
         }
         $compteur = $nombre >= self::PILE_MINIMUM ? '<span class="combat__compteur">'.$nombre.'</span>' : '';
-        return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).self::imageVaisseau($type, $idCamp).$compteur.($heros ? self::teteHeros() : '').'</span>';
+        $tete = $heros ? self::teteHeros() : '';
+        return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).$image.$compteur.$tete.'</span>';
     }
 
     public static function avatarPlanete(Planete $planete, bool $heros, string $taille = ''): string {
-        return '<span class="avatar avatar--planete'.($planete->detruite ? ' avatar--detruite' : '').($taille === '' ? '' : ' '.$taille).'" style="background-image:url('.$planete->cheminTexture().')">'.($heros ? self::teteHeros() : '').'</span>';
+        $classes = self::classes('avatar avatar--planete', $planete->detruite ? 'avatar--detruite' : '', $taille);
+        $tete = $heros ? self::teteHeros() : '';
+        return '<span'.$classes.self::imageDeFond($planete->cheminTexture()).'>'.$tete.'</span>';
     }
 
     public static function cheminPortraitHeros(): string {
@@ -85,7 +108,8 @@ class Vue {
 
     // One head however many heroes: it only tells that a hero is there.
     private static function teteHeros(): string {
-        return '<span class="tete-heros" style="background-image:url('.self::cheminPortraitHeros().')" role="img" aria-label="'.Perso::ROLES[Perso::ROLE_HEROS]['nom'].'"></span>';
+        $nom = Perso::ROLES[Perso::ROLE_HEROS]['nom'];
+        return '<span class="tete-heros"'.self::imageDeFond(self::cheminPortraitHeros()).' role="img" aria-label="'.$nom.'"></span>';
     }
 
     private static function imageVaisseau(string $type, ?int $idCamp): string {
@@ -100,9 +124,9 @@ class Vue {
 
     public static function barreVie(int $vie, int $maximum): string {
         $part = intdiv($vie * self::PERCENT, $maximum);
-        return '<span class="vie" role="meter" aria-label="Vie" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$vie.'" data-infobulle-titre="Vie" data-infobulle="'.$vie.ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum.'">'
-            .'<span class="vie__remplissage" style="width:'.$part.'%"></span>'
-            .'</span>';
+        $mesures = ' role="meter" aria-label="Vie" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$vie.'"';
+        $infobulle = ' data-infobulle-titre="Vie" data-infobulle="'.self::fraction($vie, $maximum).'"';
+        return '<span class="vie"'.$mesures.$infobulle.'><span class="vie__remplissage" style="width:'.$part.'%"></span></span>';
     }
 
     public static function banniereCamp(?int $idCamp): string {
@@ -113,7 +137,7 @@ class Vue {
         if(!is_file($chemin)){
             return '';
         }
-        return '<div class="banniere" style="background-image:url('.$chemin.')" aria-hidden="true"></div>';
+        return '<div class="banniere"'.self::imageDeFond($chemin).' aria-hidden="true"></div>';
     }
 
     public static function fichierFond(string $nom): ?string {
@@ -121,7 +145,10 @@ class Vue {
         if(is_file($chemin)){
             return $chemin;
         }
-        return isset(self::ILLUSTRATIONS_D_ATTENTE[$nom]) ? self::fichierFond(self::ILLUSTRATIONS_D_ATTENTE[$nom]) : null;
+        if(isset(self::ILLUSTRATIONS_D_ATTENTE[$nom])){
+            return self::fichierFond(self::ILLUSTRATIONS_D_ATTENTE[$nom]);
+        }
+        return null;
     }
 
     public static function bandeau(string $nom): string {
@@ -131,9 +158,12 @@ class Vue {
         }
         $cadre = self::DOSSIER_IMAGES.'/'.self::CADRE_BANDEAU.'.'.self::EXTENSION_OBJET;
         if(!is_file($cadre)){
-            return '<div class="bandeau" style="background-image:url('.$chemin.')" aria-hidden="true"></div>';
+            return '<div class="bandeau"'.self::imageDeFond($chemin).' aria-hidden="true"></div>';
         }
-        return '<div class="datapad" aria-hidden="true"><div class="datapad__ecran" style="background-image:url('.$chemin.')"></div><img class="datapad__cadre" src="'.$cadre.'" alt=""></div>';
+        return '<div class="datapad" aria-hidden="true">'
+            .'<div class="datapad__ecran"'.self::imageDeFond($chemin).'></div>'
+            .'<img class="datapad__cadre" src="'.$cadre.'" alt="">'
+            .'</div>';
     }
 
     public static function illustrationPage(string $page): string {
@@ -141,7 +171,7 @@ class Vue {
         if($chemin === null){
             return '';
         }
-        return '<div class="illustration-page" style="background-image:url('.$chemin.')" aria-hidden="true"></div>';
+        return '<div class="illustration-page"'.self::imageDeFond($chemin).' aria-hidden="true"></div>';
     }
 
     public static function fond(string $nom): string {
@@ -149,7 +179,7 @@ class Vue {
         if(!is_file($chemin)){
             return '';
         }
-        return '<div class="fond" style="background-image:url('.$chemin.')" aria-hidden="true"></div>';
+        return '<div class="fond"'.self::imageDeFond($chemin).' aria-hidden="true"></div>';
     }
 
     public static function boutonsReset(): string {
@@ -158,13 +188,15 @@ class Vue {
     }
 
     private static function boutonReset(string $page, string $libelle, string $confirmation): string {
-        return '<form class="reset" method="POST" action="?p='.$page.'" data-navigation onsubmit="return confirm('.htmlspecialchars(json_encode($confirmation, JSON_UNESCAPED_UNICODE), ENT_QUOTES).')">'
+        $question = htmlspecialchars(json_encode($confirmation, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
+        return '<form class="reset" method="POST" action="'.Page::lien($page).'" data-navigation onsubmit="return confirm('.$question.')">'
             .csrfField()
             .'<button type="submit" class="md3-nav-link md3-nav-link--bouton">'.$libelle.'</button></form>';
     }
 
     public static function boutonRepli(string $cle): string {
-        return '<button type="button" class="repli" data-repli="'.htmlspecialchars($cle).'" aria-expanded="true" aria-label="'.self::REPLI_REDUIRE.'">'.Icone::html(Icone::REPLI).'</button>';
+        return '<button type="button" class="repli" data-repli="'.htmlspecialchars($cle).'"'
+            .' aria-expanded="true" aria-label="'.self::REPLI_REDUIRE.'">'.Icone::html(Icone::REPLI).'</button>';
     }
 
     // The name of a player, a character, a planet or a system: a link to its sheet, then its camp.
@@ -206,43 +238,58 @@ class Vue {
     }
 
     public static function pastille(string $texte, string $variante = ''): string {
-        return '<span class="pastille'.($variante === '' ? '' : ' pastille--'.$variante).'">'.htmlspecialchars($texte).'</span>';
+        $classeVariante = $variante === '' ? '' : 'pastille--'.$variante;
+        return '<span'.self::classes('pastille', $classeVariante).'>'.htmlspecialchars($texte).'</span>';
     }
 
     public static function composition(array $nombres, ?int $idCamp = null, array $vies = array()): string {
         $html = '<div class="composition">';
         foreach($nombres as $type => $nombre){
-            $html .= '<span class="composition__element">'.self::visuelVaisseau($type, $idCamp, $vies[$type] ?? null).$nombre.' × '.htmlspecialchars(Vaisseau::CATALOGUE[$type]['nom']).'</span>';
+            $visuel = self::visuelVaisseau($type, $idCamp, $vies[$type] ?? null);
+            $nom = htmlspecialchars(Vaisseau::CATALOGUE[$type]['nom']);
+            $html .= '<span class="composition__element">'.$visuel.$nombre.' × '.$nom.'</span>';
         }
         return $html.'</div>';
     }
 
     public static function jauge(string $nom, int $valeur, int $maximum, string $icone, string $variante = ''): string {
         $part = $maximum <= 0 ? 0 : min(self::PERCENT, intdiv($valeur * self::PERCENT, $maximum));
-        return '<div class="jauge'.($variante === '' ? '' : ' jauge--'.$variante).'" role="meter" aria-label="'.htmlspecialchars($nom).'" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$valeur.'">'
+        $classeVariante = $variante === '' ? '' : 'jauge--'.$variante;
+        $mesures = ' role="meter" aria-label="'.htmlspecialchars($nom).'" aria-valuemin="0" aria-valuemax="'.$maximum.'" aria-valuenow="'.$valeur.'"';
+        return '<div'.self::classes('jauge', $classeVariante).$mesures.'>'
             .'<span class="jauge__nom">'.Icone::html($icone).' '.htmlspecialchars($nom).'</span>'
             .'<span class="jauge__piste"><span class="jauge__remplissage" style="width:'.$part.'%"></span></span>'
-            .'<span class="jauge__valeur">'.$valeur.ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum.'</span>'
+            .'<span class="jauge__valeur">'.self::fraction($valeur, $maximum).'</span>'
             .'</div>';
     }
 
     public static function etoiles(string $nom, int $demiEtoiles, int $maximum, string $icone): string {
         $rangee = '';
         for($rang = 1; $rang <= $maximum; $rang++){
-            $demisDuRang = $rang * Perso::DEMIS_PAR_ETOILE;
-            $classe = $demiEtoiles >= $demisDuRang ? ' etoile--pleine' : '';
-            $moitie = $demiEtoiles === $demisDuRang - 1 ? '<path class="etoile__moitie" d="'.self::ETOILE_MOITIE_DESSIN.'"/>' : '';
-            $rangee .= '<svg class="etoile'.$classe.'" width="'.self::ETOILE_VUE.'" height="'.self::ETOILE_VUE.'" viewBox="0 0 '.self::ETOILE_VUE.' '.self::ETOILE_VUE.'" aria-hidden="true"><path d="'.self::ETOILE_DESSIN.'"/>'.$moitie.'</svg>';
+            $rangee .= self::etoile($demiEtoiles, $rang * Perso::DEMIS_PAR_ETOILE);
         }
-        return '<div class="etoiles" role="img" aria-label="'.htmlspecialchars($nom).' : '.Perso::etoilesTexte($demiEtoiles).ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum.'">'
+        $note = htmlspecialchars($nom).' : '.self::fraction(Perso::etoilesTexte($demiEtoiles), $maximum);
+        return '<div class="etoiles" role="img" aria-label="'.$note.'">'
             .'<span class="jauge__nom">'.Icone::html($icone).' '.htmlspecialchars($nom).'</span>'
             .'<span class="etoiles__rangee">'.$rangee.'</span>'
             .'</div>';
     }
 
+    // One star of the row: full, half full or empty.
+    private static function etoile(int $demiEtoiles, int $demisDuRang): string {
+        $classes = self::classes('etoile', $demiEtoiles >= $demisDuRang ? 'etoile--pleine' : '');
+        $moitie = $demiEtoiles === $demisDuRang - 1 ? '<path class="etoile__moitie" d="'.self::ETOILE_MOITIE_DESSIN.'"/>' : '';
+        $cote = self::ETOILE_VUE;
+        return '<svg'.$classes.' width="'.$cote.'" height="'.$cote.'" viewBox="0 0 '.$cote.' '.$cote.'" aria-hidden="true">'
+            .'<path d="'.self::ETOILE_DESSIN.'"/>'.$moitie.'</svg>';
+    }
+
     public static function progression(string $nom, int $restant, int $duree, string $icone, bool $enPause = false): string {
         $restant = max(0, $restant);
-        $part = $duree <= 0 ? self::PERCENT : max(0, min(self::PERCENT, intdiv(($duree - $restant) * self::PERCENT, $duree)));
+        $part = self::PERCENT;
+        if($duree > 0){
+            $part = max(0, min(self::PERCENT, intdiv(($duree - $restant) * self::PERCENT, $duree)));
+        }
         $suivi = ' data-restant="'.$restant.'" data-duree="'.$duree.'"';
         $valeur = $restant >= Tools::SECONDES_PAR_HEURE ? gmdate('G:i:s', $restant) : Tools::chrono($restant);
         if($enPause){
@@ -356,35 +403,50 @@ class Vue {
     }
 
     public static function curseur(string $nom, int $minimum, int $maximum, int $valeur, string $libelle, string $attributs = ''): string {
-        static $numero = 0;
-        $bornes = ' min="'.$minimum.'" max="'.$maximum.'" step="1" value="'.$valeur.'"'.($maximum === 0 ? ' disabled' : '');
         $crans = $maximum - $minimum;
-        $marques = '';
-        $liste = '';
-        if($crans > 0){
-            $numero++;
-            $liste = ' list="'.self::CURSEUR_ID_CRANS.$numero.'"';
-            $marques = '<datalist id="'.self::CURSEUR_ID_CRANS.$numero.'">';
-            for($cran = $minimum; $cran <= $maximum; $cran++){
-                $marques .= '<option value="'.$cran.'"></option>';
-            }
-            $marques .= '</datalist>';
-        }
-        $piste = '<input type="range" class="curseur__piste" name="'.htmlspecialchars($nom).'"'.$bornes.$liste.' aria-label="'.htmlspecialchars($libelle).'" />'.$marques;
+        $nomDuChamp = ' name="'.htmlspecialchars($nom).'"';
+        $nomLu = ' aria-label="'.htmlspecialchars($libelle).'"';
+        $bornes = ' min="'.$minimum.'" max="'.$maximum.'" step="1" value="'.$valeur.'"'.($maximum === 0 ? ' disabled' : '');
         $verrou = '';
         // A single possible value gets no track: browsers draw it with the thumb on the left, as if at zero.
         if($crans === 0 && $maximum > 0){
-            $piste = '<input type="hidden" class="curseur__piste" name="'.htmlspecialchars($nom).'" value="'.$valeur.'" />';
+            $piste = '<input type="hidden" class="curseur__piste"'.$nomDuChamp.' value="'.$valeur.'" />';
             $verrou = ' readonly';
+        }
+        else{
+            $piste = self::pisteDuCurseur($nomDuChamp.$bornes, $nomLu, $minimum, $maximum);
         }
         return '<span class="curseur" style="--crans:'.$crans.'">'
             .$piste
-            .'<input type="number" class="md3-number curseur__valeur"'.$bornes.$verrou.' inputmode="numeric" aria-label="'.htmlspecialchars($libelle).'"'.$attributs.' /><span class="curseur__maximum">/'.ESPACE_INSECABLE.$maximum.'</span>'
+            .'<input type="number" class="md3-number curseur__valeur"'.$bornes.$verrou.' inputmode="numeric"'.$nomLu.$attributs.' />'
+            .'<span class="curseur__maximum">/'.ESPACE_INSECABLE.$maximum.'</span>'
             .'</span>';
     }
 
+    // The track and its marks, one per possible value; a locked track has none.
+    private static function pisteDuCurseur(string $champ, string $nomLu, int $minimum, int $maximum): string {
+        static $numero = 0;
+        if($minimum === $maximum){
+            return '<input type="range" class="curseur__piste"'.$champ.$nomLu.' />';
+        }
+        $numero++;
+        $idDesCrans = self::CURSEUR_ID_CRANS.$numero;
+        $marques = '';
+        for($cran = $minimum; $cran <= $maximum; $cran++){
+            $marques .= '<option value="'.$cran.'"></option>';
+        }
+        return '<input type="range" class="curseur__piste"'.$champ.' list="'.$idDesCrans.'"'.$nomLu.' />'
+            .'<datalist id="'.$idDesCrans.'">'.$marques.'</datalist>';
+    }
+
     private static function classesIcone(bool $flotte, string $classes): string {
-        return 'md3-button md3-button--icone'.($flotte ? ' md3-button--icone-flotte' : '').($classes === '' ? '' : ' '.$classes);
+        return self::classes('md3-button md3-button--icone', $flotte ? 'md3-button--icone-flotte' : '', $classes);
+    }
+
+    // An icon has no visible name: it is read aloud and shown in a bubble.
+    private static function nomDeLIcone(string $libelle): string {
+        $libelleSur = htmlspecialchars($libelle);
+        return ' data-infobulle="'.$libelleSur.'" aria-label="'.$libelleSur.'"';
     }
 
     private static function glyphe(string $icone, bool $flotte): string {
@@ -392,13 +454,16 @@ class Vue {
     }
 
     private static function bouton(string $type, string $icone, string $libelle, bool $flotte, string $classes, string $attributs): string {
-        $libelleSur = htmlspecialchars($libelle);
-        return '<button type="'.$type.'" class="'.self::classesIcone($flotte, $classes).'" data-infobulle="'.$libelleSur.'" aria-label="'.$libelleSur.'"'.$attributs.'>'.self::glyphe($icone, $flotte).'</button>';
+        return '<button type="'.$type.'"'.self::classesIcone($flotte, $classes).self::nomDeLIcone($libelle).$attributs.'>'
+            .self::glyphe($icone, $flotte)
+            .'</button>';
     }
 
     // Opens a form that posts to an action page; the caller closes it.
     public static function formulaire(string $page, array $champs = array(), string $classe = 'action', string $attributs = ''): string {
-        $html = '<form'.($classe === '' ? '' : ' class="'.$classe.'"').' method="POST" action="'.Page::lien($page).'"'.($attributs === '' ? '' : ' '.$attributs).'>';
+        $classes = $classe === '' ? '' : self::classes($classe);
+        $complement = $attributs === '' ? '' : ' '.$attributs;
+        $html = '<form'.$classes.' method="POST" action="'.Page::lien($page).'"'.$complement.'>';
         foreach($champs as $nom => $valeur){
             $html .= '<input type="hidden" name="'.$nom.'" value="'.htmlspecialchars((string) $valeur).'" />';
         }
@@ -436,24 +501,32 @@ class Vue {
     }
 
     public static function lienIcone(string $adresse, string $icone, string $libelle, bool $flotte = false, string $classes = '', string $attributs = ''): string {
-        $libelleSur = htmlspecialchars($libelle);
-        return '<a class="'.self::classesIcone($flotte, $classes).'" href="'.htmlspecialchars($adresse).'" data-infobulle="'.$libelleSur.'" aria-label="'.$libelleSur.'"'.$attributs.'>'.self::glyphe($icone, $flotte).'</a>';
+        return '<a'.self::classesIcone($flotte, $classes).' href="'.htmlspecialchars($adresse).'"'.self::nomDeLIcone($libelle).$attributs.'>'
+            .self::glyphe($icone, $flotte)
+            .'</a>';
+    }
+
+    // An icon followed by its name.
+    private static function iconeEtTexte(string $icone, string $libelle): string {
+        return Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span>';
     }
 
     public static function lienTexte(string $adresse, string $icone, string $libelle, string $classes = '', string $attributs = ''): string {
-        return '<a class="md3-button'.($classes === '' ? '' : ' '.$classes).'" href="'.htmlspecialchars($adresse).'"'.$attributs.'>'.Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span></a>';
+        return '<a'.self::classes('md3-button', $classes).' href="'.htmlspecialchars($adresse).'"'.$attributs.'>'
+            .self::iconeEtTexte($icone, $libelle)
+            .'</a>';
     }
 
     public static function boutonTexte(string $icone, string $libelle, string $classes = '', string $attributs = ''): string {
-        return '<button type="submit" class="md3-button'.($classes === '' ? '' : ' '.$classes).'"'.$attributs.'>'.Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span></button>';
+        return '<button type="submit"'.self::classes('md3-button', $classes).$attributs.'>'.self::iconeEtTexte($icone, $libelle).'</button>';
     }
 
     public static function entreeMenu(string $type, string $icone, string $libelle, string $attributs = ''): string {
-        return '<button type="'.$type.'" class="menu-plus__entree" role="menuitem"'.$attributs.'>'.Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span></button>';
+        return '<button type="'.$type.'" class="menu-plus__entree" role="menuitem"'.$attributs.'>'.self::iconeEtTexte($icone, $libelle).'</button>';
     }
 
     public static function lienMenu(string $adresse, string $icone, string $libelle): string {
-        return '<a class="menu-plus__entree" role="menuitem" href="'.htmlspecialchars($adresse).'">'.Icone::html($icone).'<span>'.htmlspecialchars($libelle).'</span></a>';
+        return '<a class="menu-plus__entree" role="menuitem" href="'.htmlspecialchars($adresse).'">'.self::iconeEtTexte($icone, $libelle).'</a>';
     }
 
     public static function basculeIcone(string $panneau, string $icone, string $libelle, bool $flotte = false, string $classes = '', string $attributs = ''): string {
@@ -464,11 +537,13 @@ class Vue {
         if($idCamp === null || !isset(self::EMBLEMES[$idCamp])){
             return '';
         }
+        $dimensions = ' width="'.$taille.'" height="'.$taille.'"';
         $logo = self::DOSSIER_IMAGES.'/logo/'.Camp::VISUELS[$idCamp].'.'.self::EXTENSION_OBJET;
         if(is_file($logo)){
-            return '<img class="embleme embleme--image" src="'.$logo.'" width="'.$taille.'" height="'.$taille.'" alt="">';
+            return '<img class="embleme embleme--image" src="'.$logo.'"'.$dimensions.' alt="">';
         }
-        return '<svg class="embleme" width="'.$taille.'" height="'.$taille.'" viewBox="0 0 '.self::EMBLEME_VUE.' '.self::EMBLEME_VUE.'" aria-hidden="true">'.self::EMBLEMES[$idCamp].'</svg>';
+        $vue = '0 0 '.self::EMBLEME_VUE.' '.self::EMBLEME_VUE;
+        return '<svg class="embleme"'.$dimensions.' viewBox="'.$vue.'" aria-hidden="true">'.self::EMBLEMES[$idCamp].'</svg>';
     }
 
 }

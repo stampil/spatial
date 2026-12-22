@@ -38,7 +38,12 @@ class Combat {
     const ADVERSAIRE = array(self::ATTAQUANT => self::DEFENSEUR, self::DEFENSEUR => self::ATTAQUANT);
     const BOUCLIER = 'bouclier';
     const CANON = 'canon';
-    const BOMBARDEMENT = array('fregate' => self::CANON, 'capital' => self::CANON, Vaisseau::RESTRICTOR => self::CANON, Vaisseau::BOMBARDIER => self::BOUCLIER);
+    const BOMBARDEMENT = array(
+        Vaisseau::FREGATE => self::CANON,
+        Vaisseau::CAPITAL => self::CANON,
+        Vaisseau::RESTRICTOR => self::CANON,
+        Vaisseau::BOMBARDIER => self::BOUCLIER,
+    );
     const BOMBARDIER_DEGATS_BOUCLIER = 20;
     const RIPOSTE_CANON_MULTIPLICATEUR = 3;
     const VIE_MINIMUM = 1;
@@ -230,45 +235,17 @@ class Combat {
             return $raison;
         }
         $heros = Heros::enOrbite($joueur, $planete);
-        $bonusHeros = Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT) + Heros::bonusDeFlotte($heros);
-        $bonusDeLaFlotte = $bonusHeros + self::puissanceDuJoueur($joueur);
-        $vieDeFlotte = Perso::vieDeFlotte($joueur, $planete) + Amelioration::pourcent($joueur, Amelioration::BLINDAGE);
-        $resistance = $planete->profiteDe(Bonus::CITADELLE) ? Bonus::valeur(Bonus::CITADELLE) : 0;
-        $scripte = $joueur->enTuto() && $planete->id_systeme === $joueur->id_systeme_voisin;
+        $forces = self::forcesDuBombardement($joueur, $planete, $heros);
         $flotte = Vaisseau::flotteDeCombat($planete->id, $joueur->id);
-        $nombres = self::compter($flotte);
         $vue = self::vueDuBombardement($joueur, $heros, self::seulementLourds($flotte));
-        $defense = array(self::BOUCLIER => $planete->bouclier, self::CANON => $planete->canon);
-        $pertes = array_fill_keys(self::ESCADRE, 0);
-        $morts = array();
-        $etapes = array();
-        $bonusDePhase = 0;
-        foreach(self::BOMBARDEMENT as $type => $cible){
-            if($nombres[$type] === 0 || $defense[$cible] === 0){
-                continue;
-            }
-            $riposte = self::amortir($defense[self::CANON] * self::RIPOSTE_CANON_MULTIPLICATEUR, $vieDeFlotte);
-            $frappe = self::puissanceDeFrappe($nombres[$type], $type, $bonusDePhase + $bonusDeLaFlotte, $resistance);
-            $degats = self::garantirDegats($frappe, $nombres[$type], $scripte, $planete);
-            $defense[$cible] = max(0, $defense[$cible] - $degats);
-
-            $protection = $scripte ? 0 : self::boucliersLeves($flotte[$type]);
-            $degatsRecus = max(0, $riposte * Vaisseau::VIE_PAR_FORCE - $protection);
-            $coup = self::encaisserType($flotte[$type], $degatsRecus, !$scripte);
-            $detruits = count($coup['morts']);
-            $morts = array_merge($morts, $coup['morts']);
-            $pertes[$type] += $detruits;
-            $etat = self::etat(self::seulementLourds($flotte));
-            $etapes[] = self::etapeDeFrappe($nombres[$type], $type, $degats, $defense, $riposte, $detruits, $scripte, $etat, $pertes);
-            $bonusDePhase = $defense[$cible] === 0 ? self::BONUS_PHASE_POURCENT : 0;
-        }
-
+        $passe = self::passeDeBombardement($planete, $flotte, $forces);
+        $defense = $passe['defense'];
         if(!self::enregistrerDefense($planete, $defense)){
             return 'La situation a changé sur cette planète : recommencez.';
         }
         Analyse::enregistrer($joueur, new Planete($planete->id));
-        Vaisseau::enregistrerCombat($flotte, $morts);
-        $message = self::bilanDuBombardement($planete, $defense, $pertes, $resistance, $bonusHeros);
+        Vaisseau::enregistrerCombat($passe['flotte'], $passe['morts']);
+        $message = self::bilanDuBombardement($planete, $defense, $passe['pertes'], $forces['resistance'], $forces['heros']);
         if(array_sum($defense) === 0){
             $epaves = ($planete->bouclier + $planete->canon) * self::EPAVE_CREDITS_PAR_POINT;
             $joueur->crediter($epaves);
@@ -283,12 +260,56 @@ class Combat {
                 array('cle' => self::CANON, 'nom' => 'Canon', 'maximum' => $planete->canon),
             ),
             'combat' => $vue,
-            'etapes' => $etapes,
-            'pertes' => array(self::ATTAQUANT => $pertes),
+            'etapes' => $passe['etapes'],
+            'pertes' => array(self::ATTAQUANT => $passe['pertes']),
             'bilan' => $message,
         ));
         self::annoncerDefensesDetruites($planete, $defense[self::BOUCLIER], $defense[self::CANON], 'votre bombardement', $joueur, 'le bombardement de '.$joueur->nom);
         return null;
+    }
+
+    // What weighs on the strikes: the bonuses of the fleet, what the planet resists, and the tutorial's safe script.
+    private static function forcesDuBombardement(Joueur $joueur, Planete $planete, array $heros): array {
+        $bonusHeros = Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT)
+            + Heros::bonusDeFlotte($heros);
+        return array(
+            'heros' => $bonusHeros,
+            'puissance' => $bonusHeros + self::puissanceDuJoueur($joueur),
+            'vie' => Perso::vieDeFlotte($joueur, $planete) + Amelioration::pourcent($joueur, Amelioration::BLINDAGE),
+            'resistance' => $planete->profiteDe(Bonus::CITADELLE) ? Bonus::valeur(Bonus::CITADELLE) : 0,
+            'scripte' => $joueur->enTuto() && $planete->id_systeme === $joueur->id_systeme_voisin,
+        );
+    }
+
+    // Each type of ship strikes once and takes the answer of the cannon; a target brought down helps the next type.
+    private static function passeDeBombardement(Planete $planete, array $flotte, array $forces): array {
+        $scripte = $forces['scripte'];
+        $nombres = self::compter($flotte);
+        $defense = array(self::BOUCLIER => $planete->bouclier, self::CANON => $planete->canon);
+        $pertes = array_fill_keys(self::ESCADRE, 0);
+        $morts = array();
+        $etapes = array();
+        $bonusDePhase = 0;
+        foreach(self::BOMBARDEMENT as $type => $cible){
+            if($nombres[$type] === 0 || $defense[$cible] === 0){
+                continue;
+            }
+            $riposte = self::amortir($defense[self::CANON] * self::RIPOSTE_CANON_MULTIPLICATEUR, $forces['vie']);
+            $frappe = self::puissanceDeFrappe($nombres[$type], $type, $bonusDePhase + $forces['puissance'], $forces['resistance']);
+            $degats = self::garantirDegats($frappe, $nombres[$type], $scripte, $planete);
+            $defense[$cible] = max(0, $defense[$cible] - $degats);
+
+            $protection = $scripte ? 0 : self::boucliersLeves($flotte[$type]);
+            $degatsRecus = max(0, $riposte * Vaisseau::VIE_PAR_FORCE - $protection);
+            $coup = self::encaisserType($flotte[$type], $degatsRecus, !$scripte);
+            $detruits = count($coup['morts']);
+            $morts = array_merge($morts, $coup['morts']);
+            $pertes[$type] += $detruits;
+            $etat = self::etat(self::seulementLourds($flotte));
+            $etapes[] = self::etapeDeFrappe($nombres[$type], $type, $degats, $defense, $riposte, $detruits, $scripte, $etat, $pertes);
+            $bonusDePhase = $defense[$cible] === 0 ? self::BONUS_PHASE_POURCENT : 0;
+        }
+        return array('flotte' => $flotte, 'defense' => $defense, 'pertes' => $pertes, 'morts' => $morts, 'etapes' => $etapes);
     }
 
     private static function vueDuBombardement(Joueur $joueur, array $heros, array $lourds): array {
@@ -576,13 +597,7 @@ class Combat {
         if(count($bataillons[self::ATTAQUANT]['unites']) === 0){
             return 'Terrain étroit : aucun véhicule ne peut débarquer ici.';
         }
-        $flotte = self::compter(Vaisseau::flotteDeCombat($planete->id, $joueur->id));
-        // The enemy still holds the orbit during a raid: no ship can support it.
-        $appui = array('raids' => 0, 'capitaux' => 0);
-        if(!$raid){
-            $appui['raids'] = $flotte[Vaisseau::TORPILLEUR] + $flotte[Vaisseau::BOMBARDIER];
-            $appui['capitaux'] = $flotte[Vaisseau::CAPITAL];
-        }
+        $appui = self::appuiDeLaFlotte($joueur, $planete, $raid);
         $assaut = Assaut::livrer($bataillons, $terrain, Assaut::base($planete), $appui, $joueur->enTuto());
         if($assaut['conquete']){
             $message = self::prendre($joueur, $planete, $bataillons, $assaut, $raid);
@@ -594,24 +609,41 @@ class Combat {
             return 'La planète a changé de main : les troupes sont perdues.';
         }
         Tools::addMessage($message);
+        if($assaut['conquete'] && $raid){
+            Mission::reussir($joueur, Mission::RAID);
+        }
+        Tools::addRapport(self::rapportDAssaut($joueur, $planete, $assaut, $raid, $message));
+        return null;
+    }
+
+    // The enemy still holds the orbit during a raid: no ship can support it.
+    private static function appuiDeLaFlotte(Joueur $joueur, Planete $planete, bool $raid): array {
+        if($raid){
+            return array('raids' => 0, 'capitaux' => 0);
+        }
+        $flotte = self::compter(Vaisseau::flotteDeCombat($planete->id, $joueur->id));
+        return array(
+            'raids' => $flotte[Vaisseau::TORPILLEUR] + $flotte[Vaisseau::BOMBARDIER],
+            'capitaux' => $flotte[Vaisseau::CAPITAL],
+        );
+    }
+
+    private static function rapportDAssaut(Joueur $joueur, Planete $planete, array $assaut, bool $raid, string $bilan): array {
+        $operation = $raid ? self::LIBELLE_RAID : 'Débarquement';
         $rapport = array(
-            'titre' => ($raid ? self::LIBELLE_RAID : 'Débarquement').' sur '.$planete->nom,
+            'titre' => $operation.' sur '.$planete->nom,
             'illustration' => self::ILLUSTRATION_TERRESTRE,
             'barres' => array(),
             'combat' => $assaut['combat'],
             'etapes' => $assaut['etapes'],
             'pertes' => $assaut['pertes'],
-            'bilan' => $message,
+            'bilan' => $bilan,
         );
-        if($assaut['conquete'] && $raid){
-            Mission::reussir($joueur, Mission::RAID);
-        }
         if($assaut['conquete']){
             $rapport['id_camp'] = $joueur->id_camp;
             $rapport['illustration_finale'] = Vue::fichierFond(Planete::ILLUSTRATION_CONQUISE);
         }
-        Tools::addRapport($rapport);
-        return null;
+        return $rapport;
     }
 
     private static function prendre(Joueur $joueur, Planete $planete, array $bataillons, array $assaut, bool $raid): ?string {
