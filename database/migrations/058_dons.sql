@@ -1,0 +1,1 @@
+CREATE TABLE `don` (`id` int(11) NOT NULL AUTO_INCREMENT, `id_joueur` int(11) NOT NULL, `id_receveur` int(11) NOT NULL, `montant` int(11) NOT NULL, `creato` datetime NOT NULL, PRIMARY KEY (`id`), KEY `receveur` (`id_receveur`, `creato`)) ENGINE=InnoDB DEFAULT CHARSET=utf8;

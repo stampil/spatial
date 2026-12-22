@@ -14,14 +14,6 @@ j'aurai pas du te le dire » (22/12) : Empire at War (et son extension Forces of
 - même camp : alliés, on ne s'attaque plus, sauf chez les Pirates : « tu rend les pirates jouables et eux s'attaque qand meem si meme
   camps, pas d'alliance de pirate » (22/12).
 
-« limite atteinte integre ce que tu as et poursuis le code avec des placeholder, ne t'arrete pas » (22/12) : comparé au jeu de
-référence, il manque encore quatre choses, codées à la suite :
-- lot 12 : des camps qui se jouent différemment au combat (hangars de l'Empire, chasseurs à bouclier de la Rébellion, canons de masse
-  des Pirates qui percent les boucliers) ;
-- lot 13 : des ordres au sol, avec un repli des troupes vers leurs barges ;
-- lot 14 : les forces des deux côtés affichées avant l'attaque ;
-- lot 15 : envoyer des crédits à un allié.
-
 ### Images à faire générer
 
 « refait les prompt atomic et tu me les donne 1 par 1, gemini gere la transparence fait lui faire direct en fond transparent quand c
