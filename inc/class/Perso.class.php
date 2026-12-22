@@ -326,7 +326,7 @@ class Perso {
     }
 
     public static function contrebandiersEnnemis(Planete $planete): int {
-        return count(self::contrebandiers("p.sur_planete=? AND j.id_camp<>?", array($planete->id, $planete->id_camp)));
+        return count(self::contrebandiers("p.sur_planete=? AND p.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?)", array($planete->id, $planete->gouverneur, $planete->id_camp, Camp::PIRATES)));
     }
 
     // Only planets held by another faction can be robbed, its own governors keep their income.
@@ -334,7 +334,7 @@ class Perso {
         $gain = 0;
         foreach(self::contrebandiers("p.id_joueur=?", array($joueur->id)) as $ligne){
             $planete = new Planete((int) $ligne->sur_planete);
-            if($planete->id_camp !== null && $planete->id_camp !== $joueur->id_camp){
+            if($planete->id_camp !== null && $planete->gouverneur !== $joueur->id && !Camp::sontAllies($planete->id_camp, $joueur->id_camp)){
                 $gain += $planete->partContrebandier();
             }
         }
@@ -373,8 +373,8 @@ class Perso {
     }
 
     public static function ennemis(Joueur $joueur, Planete $planete): array {
-        $query = "SELECT id FROM " . MyPDO::DB_FLAG . "perso WHERE sur_planete=? AND id_joueur<>? AND fin_mort IS NULL AND arrivee IS NULL ORDER BY id";
-        return MyPDO::getInstance()->query($query,$planete->id,$joueur->id);
+        $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "perso p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.id_joueur WHERE p.sur_planete=? AND p.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND p.fin_mort IS NULL AND p.arrivee IS NULL ORDER BY p.id";
+        return MyPDO::getInstance()->query($query,$planete->id,$joueur->id,$joueur->id_camp,Camp::PIRATES);
     }
 
     public function chanceAssassinat(Perso $cible): int {
@@ -387,7 +387,7 @@ class Perso {
         if($erreur !== null){
             return $erreur;
         }
-        if($cible->joueur->id === $this->joueur->id){
+        if($cible->joueur->id === $this->joueur->id || Camp::sontAllies($cible->joueur->id_camp, $this->joueur->id_camp)){
             return 'Impossible de viser un perso de votre camp.';
         }
         if($cible->sur_planete->id !== $this->sur_planete->id || $cible->arrivee !== null){
@@ -495,7 +495,7 @@ class Perso {
             return false;
         }
         $gouverneur = new Joueur($planete->gouverneur);
-        return $gouverneur->id_camp !== $this->joueur->id_camp && $gouverneur->palier > $this->joueur->palier;
+        return !$planete->estAmieDe($this->joueur) && $gouverneur->palier > $this->joueur->palier;
     }
 
     public function voler(): ?string {
@@ -531,7 +531,7 @@ class Perso {
         if($erreur !== null){
             return $erreur;
         }
-        if($cible->joueur->id === $this->joueur->id){
+        if($cible->joueur->id === $this->joueur->id || Camp::sontAllies($cible->joueur->id_camp, $this->joueur->id_camp)){
             return 'Impossible de viser un perso de votre camp.';
         }
         if($cible->sur_planete->id !== $this->sur_planete->id || $cible->arrivee !== null){
@@ -620,6 +620,9 @@ class Perso {
         if($planete->gouverneur === $this->joueur->id){
             return 'Impossible de saboter votre propre bouclier.';
         }
+        if($planete->estAmieDe($this->joueur)){
+            return Combat::PLANETE_ALLIEE;
+        }
         if($planete->bouclier === 0){
             return "Cette planète n'a plus de bouclier.";
         }
@@ -655,6 +658,9 @@ class Perso {
         $planete = new Planete($this->sur_planete->id);
         if($planete->gouverneur === $this->joueur->id){
             return 'Impossible de saboter vos propres bâtiments.';
+        }
+        if($planete->estAmieDe($this->joueur)){
+            return Combat::PLANETE_ALLIEE;
         }
         if($planete->nombre($batiment) < 1){
             return "Ce bâtiment n'existe pas sur cette planète.";

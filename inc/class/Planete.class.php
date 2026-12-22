@@ -483,6 +483,11 @@ class Planete {
         return $brut - $this->revenuBloque($brut) - $this->revenuDetourne();
     }
 
+    // Held by the player or by an ally: nothing hostile can be done there.
+    public function estAmieDe(Joueur $joueur): bool {
+        return $this->gouverneur !== 0 && ($this->gouverneur === $joueur->id || Camp::sontAllies($this->id_camp, $joueur->id_camp));
+    }
+
     public function sousBlocus(): bool {
         if($this->gouverneur === 0){
             return false;
@@ -491,8 +496,8 @@ class Planete {
             return true;
         }
         $marques = implode(',', array_fill(0, count(Combat::ESCADRE), '?'));
-        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur WHERE v.id_planete=? AND v.arrivee IS NULL AND j.id_camp<>? AND v.type IN ($marques)";
-        return (int) $this->bdd->query($query,$this->id,$this->id_camp,...Combat::ESCADRE)[0]->nombre > 0;
+        $query = "SELECT COUNT(*) AS nombre FROM " . MyPDO::DB_FLAG . "vaisseau v JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=v.id_joueur WHERE v.id_planete=? AND v.arrivee IS NULL AND v.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND v.type IN ($marques)";
+        return (int) $this->bdd->query($query,$this->id,$this->gouverneur,$this->id_camp,Camp::PIRATES,...Combat::ESCADRE)[0]->nombre > 0;
     }
 
     public function revenuBloque(int $brut): int {

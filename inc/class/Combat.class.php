@@ -13,6 +13,7 @@ class Combat {
     const ACTION_DEBARQUER = 'debarquer';
     const LIBELLE_DEBARQUER = 'Débarquer les troupes';
     const ACTION_BOMBARDER = 'bombarder';
+    const PLANETE_ALLIEE = 'Cette planète est tenue par un allié.';
     const ILLUSTRATION_SPATIALE = 'combat';
     const ILLUSTRATION_TERRESTRE = 'combat-terrestre';
     const ILLUSTRATION_BOUCLIER_DETRUIT = 'evenement-bouclier-detruit';
@@ -79,6 +80,9 @@ class Combat {
     public static function raisonPasDeBombardement(Joueur $joueur, Planete $planete): ?string {
         if($planete->gouverneur === $joueur->id){
             return 'Vous gouvernez cette planète.';
+        }
+        if($planete->estAmieDe($joueur)){
+            return self::PLANETE_ALLIEE;
         }
         if($planete->bouclier + $planete->canon === 0){
             return "Cette planète n'a plus de défense.";
@@ -246,13 +250,16 @@ class Combat {
             }
             return false;
         }
+        if($planete->estAmieDe($joueur)){
+            return false;
+        }
         $combat = false;
         $defenseurs = self::defenseurs($planete);
         if(array_sum($defenseurs) > 0 && array_sum(Vaisseau::escadre($planete->id, $joueur->id)) > 0){
             self::combatAerien($joueur, $planete, $defenseurs);
             $combat = true;
         }
-        if($planete->gouverneur !== 0 && $planete->id_camp !== $joueur->id_camp && array_sum(Vaisseau::escadre($planete->id, $joueur->id)) > 0){
+        if($planete->gouverneur !== 0 && array_sum(Vaisseau::escadre($planete->id, $joueur->id)) > 0){
             $planete->annoncerBlocus($joueur->nom, $joueur->id_camp);
         }
         return $combat;
@@ -273,6 +280,9 @@ class Combat {
     public static function raisonPasDeDebarquement(Joueur $joueur, Planete $planete): ?string {
         if($planete->gouverneur === $joueur->id){
             return 'Vous gouvernez déjà cette planète.';
+        }
+        if($planete->estAmieDe($joueur)){
+            return self::PLANETE_ALLIEE;
         }
         if(!$planete->systeme->estConnuDe($joueur->id)){
             return 'Cette planète est inconnue.';

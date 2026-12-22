@@ -22,13 +22,14 @@ class Ia {
     }
 
     public static function sourceLaPlusProche(Joueur $joueur, Planete $cible, array $camps = self::CAMPS): ?object {
+        $camps = array_values(array_filter($camps, fn($camp) => !Camp::sontAllies($camp, $joueur->id_camp)));
         $marques = implode(',', array_fill(0, count($camps), '?'));
         $query = "SELECT p.id, p.nom, p.slot, p.id_camp FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "systeme s ON s.id=p.id_systeme
-            WHERE p.gouverneur=0 AND p.id_camp IN ($marques) AND p.id_camp<>? AND p.bouclier+p.canon>0
+            WHERE p.gouverneur=0 AND p.id_camp IN ($marques) AND p.bouclier+p.canon>0
             ORDER BY (s.x-?)*(s.x-?)+(s.y-?)*(s.y-?), p.id LIMIT 1";
         $x = $cible->systeme->x;
         $y = $cible->systeme->y;
-        $ret = MyPDO::getInstance()->query($query,...array_merge($camps, array($joueur->id_camp, $x, $x, $y, $y)));
+        $ret = MyPDO::getInstance()->query($query,...array_merge($camps, array($x, $x, $y, $y)));
         return $ret[0] ?? null;
     }
 
@@ -110,7 +111,7 @@ class Ia {
 
     private static function cible(Planete $source, string $condition, array $valeurs): ?Planete {
         $query = "SELECT p.id FROM " . MyPDO::DB_FLAG . "planete p JOIN " . MyPDO::DB_FLAG . "joueur j ON j.id=p.gouverneur
-            WHERE p.id_systeme=? AND j.fin_tuto<=? AND j.id_camp<>? AND p.flotte_adverse=0 " . $condition . "
+            WHERE p.id_systeme=? AND j.fin_tuto<=? AND (j.id_camp<>? OR j.id_camp=" . Camp::PIRATES . ") AND p.flotte_adverse=0 " . $condition . "
             AND p.id NOT IN (SELECT id_destination FROM " . MyPDO::DB_FLAG . "trajet_ia WHERE id_camp=?)
             ORDER BY p.id LIMIT 1";
         $finDeProtection = Tools::formatDate(time() - Joueur::PROTECTION_APRES_TUTO_SECONDES);

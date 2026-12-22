@@ -25,6 +25,11 @@ class Camp {
     public bool $jouable;
     public string $couleur;
 
+    // Players of a same faction are allies, except the pirates who prey on each other too.
+    public static function sontAllies(?int $idCamp, int $idAutreCamp): bool {
+        return $idCamp === $idAutreCamp && $idCamp !== self::PIRATES;
+    }
+
     public static function liste(): array {
         $query = "SELECT *
                 FROM " . MyPDO::DB_FLAG . "camp ";

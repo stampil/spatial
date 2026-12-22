@@ -115,7 +115,7 @@ if($o->canAct()){
 <?php
         }
     }
-    if($o->peut(Perso::ROLE_SABOTEUR) && $lieu->gouverneur !== $Joueur->id){
+    if($o->peut(Perso::ROLE_SABOTEUR) && !$lieu->estAmieDe($Joueur)){
         if($lieu->bouclier > 0){
             $actions++;
 ?>

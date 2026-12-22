@@ -17,7 +17,8 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
 - corruption : donnée aux Pirates ;
 - arme ultime : jamais sur la dernière planète d'un joueur, ni sur un joueur encore protégé ;
 - victoire : annoncée et gardée au palmarès, l'univers continue ;
-- même camp : alliés, on ne s'attaque plus ;
+- même camp : alliés, on ne s'attaque plus, sauf chez les Pirates : « tu rend les pirates jouables et eux s'attaque qand meem si meme
+  camps, pas d'alliance de pirate » (22/12) ;
 - ordre : lots 1 à 10, un à la fois, chacun jouable avant le suivant.
 
 ### Lot 2 : station spatiale (en cours)
@@ -86,8 +87,7 @@ prompt dans tools/prompts-images.md. Les nombres repris d'Empire at War sont not
 
 42. Des objectifs de camp : éliminer le dirigeant ennemi, détruire ou protéger l'arme ultime, chasser l'autre camp de la carte.
 43. Des missions à la suite, avec récompense, après le tuto.
-44. L'entraide dans un camp : renforcer la planète d'un allié. Aujourd'hui, une flotte qui arrive chez un joueur du même camp
-    l'attaque.
+44. L'entraide dans un camp : les vaisseaux posés chez un allié défendent sa planète.
 
 ### Lot 10 : escarmouche
 
