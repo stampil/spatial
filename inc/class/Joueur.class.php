@@ -279,12 +279,14 @@ class Joueur {
         Vaisseau::resolveArrivees($this);
         Vaisseau::resoudreExpeditions($this);
         Analyse::ecouter($this);
-        Tuto::avancer($this);
         Ia::jouer();
         ArmeUltime::resoudre();
         foreach(Perso::liste($this) as $ligne){
             (new Perso($ligne->id))->resolve($this);
         }
+        // The missions just resolved can end a step: the arrow must not point at them once more.
+        $this->load($this->id);
+        Tuto::avancer($this);
         Mission::avancer($this);
     }
 

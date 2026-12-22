@@ -6,6 +6,7 @@ class Ia {
     const DECISION_SECONDES = Planete::SECONDS_PER_HOUR;
     const PLANETES_PAR_PASSAGE = 5;
     const CHASSEURS_MINIMUM_ENVOI = 2;
+    const CHASSEURS_AVEC_DIRIGEANT = 6;
     const PART_ENVOYEE_POURCENT = 50;
     const BLOCUS_HEURES = 6;
     const RAID_MENE_PAR_UN_HEROS_POURCENT = 25;
@@ -171,7 +172,7 @@ class Ia {
             $duree = max($duree, Vaisseau::dureeEntre(Vaisseau::TROUPE, $base, 0, false));
         }
         $query = "INSERT INTO " . MyPDO::DB_FLAG . "trajet_ia (id_camp,id_depart,id_destination,chasseurs,troupes,heros,depart,arrivee) VALUES (?,?,?,?,?,?,?,?)";
-        MyPDO::getInstance()->query($query,$camp,$depart->id,$destination->id,$chasseurs,$troupes,Heros::tirerPourIa($camp),Tools::now(),Tools::nowPlus($duree));
+        MyPDO::getInstance()->query($query,$camp,$depart->id,$destination->id,$chasseurs,$troupes,Heros::tirerPourIa($camp, $chasseurs),Tools::now(),Tools::nowPlus($duree));
     }
 
     private static function resoudreArrivees(): void {

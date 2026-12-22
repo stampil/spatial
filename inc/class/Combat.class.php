@@ -434,6 +434,26 @@ class Combat {
         return self::raisonAuSol($joueur, $planete);
     }
 
+    // Shown when troops wait in orbit, so that a missing landing button never stays unexplained.
+    public static function obstacleAuDebarquement(Joueur $joueur, Planete $planete): ?string {
+        if(Vaisseau::troupesEnBarge($planete->id, $joueur->id) === 0 || self::raisonDeLaCible($joueur, $planete) !== null){
+            return null;
+        }
+        if(array_sum(self::defenseurs($planete)) > 0){
+            return 'Flotte ennemie en orbite';
+        }
+        if($planete->bouclier + $planete->canon > 0){
+            return 'Défense planétaire active';
+        }
+        if($planete->pnj_endurance !== null){
+            return 'Gouverneur en place';
+        }
+        if($planete->nb_bouclier_planetaire > 0){
+            return 'Bouclier planétaire actif';
+        }
+        return null;
+    }
+
     // Rebels can slip a few units past the fleet, the shield and the cannons of a planet.
     public static function raisonPasDeRaid(Joueur $joueur, Planete $planete): ?string {
         if($joueur->id_camp !== Camp::REBELLION || $joueur->enTuto()){

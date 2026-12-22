@@ -177,7 +177,7 @@ if(!$p->detruite){
 }
 $planete = $p;
 require 'inc/armeUltime.php';
-if(count(Operation::possibles($Joueur, $p)) > 0){
+if(count(Operation::possibles($Joueur, $p)) > 0 || Combat::obstacleAuDebarquement($Joueur, $p) !== null){
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html('canon') ?>Opérations</h2>

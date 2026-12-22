@@ -21,7 +21,9 @@ dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou
 
 ## Questions en suspens
 
-Aucune.
+« sa doit etre nerveux mais avec un systeme de micro attente qd meme » (22/12) : recruter un perso ou un héros, acheter une amélioration,
+un palier, un module de station ou un équipement du marché noir est immédiat. Tout le reste a son attente courte. Je leur mets aussi un
+petit compte à rebours ?
 
 ## Mis en pause
 

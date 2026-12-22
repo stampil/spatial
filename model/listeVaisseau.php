@@ -224,7 +224,7 @@ foreach(array_keys($posees) as $planeteId){
 $productionsEnCours = array();
 foreach($gouvernees as $ligne){
     foreach(Vaisseau::enFile($ligne->id) as $production){
-        $production['planete'] = $ligne->nom;
+        $production['planete'] = (new Planete($ligne->id))->getNom();
         array_push($productionsEnCours, $production);
     }
 }

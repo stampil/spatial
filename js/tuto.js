@@ -9,6 +9,8 @@
     // Some embedded browsers drop long smooth scrolls: past this delay the page jumps to the target.
     const DELAI_DEFILEMENT_FLUIDE = 1000;
     const SELECTEUR_RAIL = '.rail';
+    const SELECTEUR_PAGE = 'main.md3-page';
+    const GESTES_DU_JOUEUR = ['wheel', 'touchmove', 'keydown', 'mousedown'];
     const DIRECTION_COLONNE = 'column';
     // The arrow is rotated around its centre: this offset puts its tip on the right edge of the rail entry.
     const DECALAGE_LATERAL = 8;
@@ -39,6 +41,8 @@
     let bulleIcone = null;
     let indiceIcone = lireIndiceIcone();
     let derniereCible = null;
+    let defilementEnCours = false;
+    let defilementLibre = false;
     let attenteRafraichissement = false;
     let miseAJourPrevue = false;
     let observateur = null;
@@ -49,7 +53,7 @@
     }
 
     function nombreAtteint(noeud) {
-        const page = document.querySelector('main.md3-page');
+        const page = document.querySelector(SELECTEUR_PAGE);
         if (noeud.type !== 'number' || !page || !page.dataset.tutoRequis) {
             return false;
         }
@@ -106,7 +110,7 @@
     }
 
     function chercherCible() {
-        const page = document.querySelector('main.md3-page');
+        const page = document.querySelector(SELECTEUR_PAGE);
         if (!page) {
             return null;
         }
@@ -224,7 +228,7 @@
     }
 
     function iconesAMontrer() {
-        const page = document.querySelector('main.md3-page');
+        const page = document.querySelector(SELECTEUR_PAGE);
         if (!page || !page.hasAttribute('data-tuto-icones')) {
             return [];
         }
@@ -281,7 +285,7 @@
     }
 
     function griserHorsEtape() {
-        const page = document.querySelector('main.md3-page');
+        const page = document.querySelector(SELECTEUR_PAGE);
         const cles = page && page.dataset.tutoCible ? page.dataset.tutoCible.split(' ') : [];
         document.querySelectorAll(SELECTEUR_FORMULAIRES_ACTION).forEach((formulaire) => {
             const elements = [].slice.call(formulaire.elements);
@@ -339,15 +343,8 @@
         }
         fleche.setAttribute('aria-hidden', 'true');
         document.body.appendChild(fleche);
-        const rectangle = cible.getBoundingClientRect();
-        if (cible !== derniereCible && horsDeVue(rectangle)) {
-            const aMontrer = cible;
-            aMontrer.scrollIntoView({behavior: DEFILEMENT_FLUIDE, block: 'center'});
-            window.setTimeout(() => {
-                if (horsDeVue(aMontrer.getBoundingClientRect())) {
-                    aMontrer.scrollIntoView({behavior: DEFILEMENT_IMMEDIAT, block: 'center'});
-                }
-            }, DELAI_DEFILEMENT_FLUIDE);
+        if (cible !== derniereCible) {
+            defilementLibre = false;
         }
         derniereCible = cible;
         placer();
@@ -364,10 +361,34 @@
         });
     }
 
+    // Panels open and close above the target: it is brought back until the player scrolls or clicks.
+    function garderEnVue() {
+        if (defilementLibre || defilementEnCours || !cible.closest(SELECTEUR_PAGE) || !horsDeVue(cible.getBoundingClientRect())) {
+            return;
+        }
+        const aMontrer = cible;
+        defilementEnCours = true;
+        aMontrer.scrollIntoView({behavior: DEFILEMENT_FLUIDE, block: 'center'});
+        window.setTimeout(() => {
+            defilementEnCours = false;
+            if (defilementLibre || aMontrer !== cible || !horsDeVue(aMontrer.getBoundingClientRect())) {
+                return;
+            }
+            aMontrer.scrollIntoView({behavior: DEFILEMENT_IMMEDIAT, block: 'center'});
+            // Still out of sight: the page cannot scroll any further, no use trying again.
+            defilementLibre = horsDeVue(aMontrer.getBoundingClientRect());
+        }, DELAI_DEFILEMENT_FLUIDE);
+    }
+
+    function laisserDefiler() {
+        defilementLibre = true;
+    }
+
     function suivre() {
         if (fleche && cible) {
             if (document.body.contains(cible) && visible(cible)) {
                 placer();
+                garderEnVue();
             } else {
                 reevaluer();
             }
@@ -376,7 +397,7 @@
     }
 
     function surveiller() {
-        const page = document.querySelector('main.md3-page');
+        const page = document.querySelector(SELECTEUR_PAGE);
         if (observateur) {
             observateur.disconnect();
         }
@@ -414,6 +435,7 @@
         relancer();
         window.requestAnimationFrame(suivre);
     });
+    GESTES_DU_JOUEUR.forEach((geste) => document.addEventListener(geste, laisserDefiler, {passive: true}));
     document.addEventListener('input', reevaluer);
     // A form the browser refuses to send (empty required field) never reloads the page.
     document.addEventListener('invalid', relancer, true);

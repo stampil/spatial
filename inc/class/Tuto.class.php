@@ -164,6 +164,10 @@ class Tuto {
     }
 
     private static function surLaBonneFiche(array $niveau): bool {
+        // Without an order in hand, a click on the map opens a planet instead of sending ships there.
+        if($niveau['page'] === 'carte' && $niveau['cle'] !== null){
+            return isset($_GET['ordre']);
+        }
         if($niveau['fiche'] === null){
             return true;
         }

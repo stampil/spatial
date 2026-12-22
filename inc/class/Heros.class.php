@@ -138,11 +138,15 @@ class Heros {
         return isset(self::pouvoirs(self::fiches(Perso::surLaPlanete($joueur, $planete, Perso::ROLE_HEROS)))[$archetype]);
     }
 
-    public static function tirerPourIa(int $idCamp): ?string {
+    // The leader's death gives the enemy a victory: he only leaves home with a real fleet around him.
+    public static function tirerPourIa(int $idCamp, int $chasseurs): ?string {
         if(random_int(1, self::PERCENT) > Ia::RAID_MENE_PAR_UN_HEROS_POURCENT){
             return null;
         }
         $cles = self::duCamp($idCamp);
+        if($chasseurs < Ia::CHASSEURS_AVEC_DIRIGEANT){
+            $cles = array_values(array_filter($cles, fn($cle) => self::CATALOGUE[$cle]['archetype'] !== self::DIRIGEANT));
+        }
         return $cles[random_int(0, count($cles) - 1)];
     }
 

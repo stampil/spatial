@@ -8,6 +8,9 @@ $cible = giveInputString($_POST, 'cible');
 
 if($action === 'ameliorer'){
     $erreur = Station::ameliorer($Joueur, $planete);
+    if($erreur === null){
+        Tools::addMessage('Construction lancée : '.Vaisseau::CATALOGUE[Vaisseau::STATION]['nom'].' sur '.$planete->nom.'.');
+    }
 }
 elseif($action === 'module'){
     $erreur = Station::monterModule($Joueur, $planete, $cible);

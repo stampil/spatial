@@ -9,3 +9,6 @@
     <?php } ?>
 </form>
 <?php } ?>
+<?php $obstacle = Combat::obstacleAuDebarquement($Joueur, $planete); if($obstacle !== null){ ?>
+<?= Vue::pastille($obstacle, 'alerte') ?>
+<?php } ?>
