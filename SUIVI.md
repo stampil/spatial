@@ -21,7 +21,10 @@ antigravité, armes à énergie, sans roues ni chenilles.
 « k ( reprend prio prompt generation img ) » puis « enchaine les prompt 1 par 1 et tu integre apres » (22/12) : les images passent avant
 le nettoyage du code. À chaque « k », le prompt suivant tout de suite ; les images s'intègrent ensuite, en lot, dans l'ordre des téléchargements.
 
-61 images dans tools/prompts-a-generer.md, tous les vaisseaux et engins pirates sont faits : 6 héros et officiers, 19
+« verifie mais pas assez futuriste a mon gout » puis « reprend que la 24 » (22/12) : le commandant de terrain est à refaire en tenue de 3046,
+combinaison moulée, lumières et hologramme. Le contrebandier (25), pas encore dessiné, est décrit de la même façon.
+
+57 images dans tools/prompts-a-generer.md, tous les vaisseaux et engins pirates et tous les héros sont faits : 2 officiers, 19
 vaisseaux et troupes de l'Empire et de la Rébellion, 19 bâtiments, 11 bonus, 5 événements, la planète détruite. Je récupère les images
 dans Téléchargements et je les intègre. Sans image, le jeu montre l'icône ou le portrait commun.
 

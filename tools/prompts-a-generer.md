@@ -1,4 +1,4 @@
-# 61 images à générer
+# 57 images à générer
 
 Un bloc = une image : colle-le seul dans Gemini. Objets et portraits sortent en PNG transparent, scènes et texture en plein cadre.
 
@@ -10,51 +10,14 @@ Images rangées dans un même dossier, sous le nom donné :
 python3 /home/sgd/PERSONNEL/spatial/tools/detourer-magenta.py <dossier des images>
 ```
 
-## Rébellion : personnages
-
-### 20. `role-tobias` : Tobias Helgard, amiral
-
-```
-Waist-up portrait of a calm rebel fleet admiral, a man in his sixties: short white beard, patched blue-green naval jacket without insignia, small earpiece, wise steady look. No hat.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 21. `role-lyska` : Lyska Varro, as
-
-```
-Waist-up portrait of a rebel ace pilot, a man in his late twenties: short red hair, freckles, worn orange and grey flight suit with an open collar, a flight helmet held under his arm, confident smile.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 22. `role-dario` : Dario Quintel, contrebandier
-
-```
-Waist-up portrait of a charming rebel smuggler, a man in his thirties: messy dark hair, light stubble, brown leather jacket with many pockets over a grey shirt, a data chip held between two fingers, sly smile. No vest.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
 ## Officiers et contrebandier
-
-### 23. `role-commandant_flotte` : Commandant de flotte
-
-```
-Waist-up portrait of a fleet commander, a man in his forties: short brown hair, fitted dark blue officer jacket with one plain rank bar, headset microphone, thin command tablet in his hands, focused expression. No hat.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
-Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
 
 ### 24. `role-commandant_terrain` : Commandant de terrain
 
 ```
-Waist-up portrait of a field commander, a man in his forties: short black hair, dusty sand-colored combat vest with radio pouches, folded map case under his arm, resolute expression. No helmet.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
+Waist-up portrait of a ground forces commander, a man in his forties: short black hair, a thin neural implant line along his temple, resolute expression. He wears a sleek powered command exosuit of segmented sand-colored composite plates with thin amber light seams, a rigid sensor collar around the neck, a small antigravity relay drone hovering above his shoulder. His left forearm projects a small floating holographic terrain map with glowing contour lines. No helmet.
+Ultra-futuristic look from the year 3046, the outfit could not exist today: seamless molded composite, light-emitting seams, built-in electronics, projected holograms. No fabric vest, no pouches, no straps, no buckles, no zippers, no buttons, no leather, no paper, no tablet.
+Photorealistic studio portrait, realistic slightly worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
 Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
@@ -62,8 +25,9 @@ Background: fully transparent. Deliver a PNG with a real alpha channel: nothing 
 ### 25. `role-contrebandier` : Contrebandier
 
 ```
-Waist-up portrait of a sly smuggler, a man in his thirties: messy dark blond hair, worn brown pilot jacket with many hidden pockets, a small sealed cargo capsule in one hand and a transit chip in the other, crooked confident smile.
-Photorealistic studio portrait, far-future science fiction, realistic worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
+Waist-up portrait of a sly smuggler, a man in his thirties: messy dark blond hair, a thin optical implant beside one eye, crooked confident smile. He wears a scuffed bronze and charcoal flight suit of flexible molded panels with thin copper light seams, one shoulder plate flickering with active camouflage. A small sealed cargo capsule floats just above his open palm, held by an antigravity field, and a glowing transit chip is held between two fingers of the other hand.
+Ultra-futuristic look from the year 3046, the outfit could not exist today: seamless molded composite, light-emitting seams, built-in electronics, projected holograms. No fabric vest, no pouches, no straps, no buckles, no zippers, no buttons, no leather, no paper, no tablet.
+Photorealistic studio portrait, realistic slightly worn materials, soft neutral light, sharp focus. Three-quarter view, body cut straight at the waist, nothing else cropped.
 Fully original character, not a real person, not taken from any film, series, game or comic. No weapon, no text, no logo.
 Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
 ```
