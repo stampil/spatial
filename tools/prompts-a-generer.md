@@ -1,4 +1,4 @@
-# 70 images à générer
+# 67 images à générer
 
 Un bloc = une image : colle-le seul dans Gemini. Objets et portraits sortent en PNG transparent, scènes et texture en plein cadre.
 
@@ -11,36 +11,6 @@ python3 /home/sgd/PERSONNEL/spatial/tools/detourer-magenta.py <dossier des image
 ```
 
 ## Pirates : sol
-
-### 11. `vaisseau-pirates-vehicule_leger` : Véhicule léger
-
-```
-A fast light hover attack craft for ground combat: a low sleek fully closed armored pod held between two long side nacelles, a smooth nose covered with sensor strips, one small energy cannon in a ball mount on top, glowing blue coils under the nacelles. One nacelle is bigger than the other. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
-Pirate look: kitbashed from wrecked starship parts, mismatched high-tech hull plates of different colors fused together, exposed glowing power conduits, scorch marks and soot, crude hand-painted stripes, asymmetrical but plausible.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 12. `vaisseau-pirates-char_lourd` : Char lourd
-
-```
-A massive heavy hover assault machine: a thick low hull in layered hexagonal armor, one enormous split-rail plasma cannon built into its spine with glowing energy coils along the barrel, shield emitters on the flanks, four large glowing anti-gravity plates at the corners. A second, smaller energy cannon is fused onto one side. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
-Pirate look: kitbashed from wrecked starship parts, mismatched high-tech hull plates of different colors fused together, exposed glowing power conduits, scorch marks and soot, crude hand-painted stripes, asymmetrical but plausible.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
-
-### 13. `vaisseau-pirates-artillerie` : Artillerie
-
-```
-A long-range hover artillery platform: a floating slab-like armored base carrying one extremely long electromagnetic launcher made of two parallel rails raised toward the sky, blue plasma glowing between the rails, a ring of energy capacitors at its foot. The two rails come from different wrecks. Three-quarter front view, slightly from above. The whole subject is in frame with a small empty margin on every side, nothing cropped.
-Ultra-futuristic war machine from the year 3046, a thousand years ahead of today: it floats one meter above the ground on glowing anti-gravity plates and fires energy weapons. No wheels, no tires, no tracks, no walking legs, no windshield, no headlights, no exhaust pipe, no gun shield, nothing that looks like a 20th or 21st century car, truck or tank. No crew visible.
-Pirate look: kitbashed from wrecked starship parts, mismatched high-tech hull plates of different colors fused together, exposed glowing power conduits, scorch marks and soot, crude hand-painted stripes, asymmetrical but plausible.
-Photorealistic, highly detailed, realistic worn materials, soft neutral light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo.
-Background: fully transparent. Deliver a PNG with a real alpha channel: nothing behind the subject, no backdrop, no floor, no cast shadow, no halo, clean sharp edges. Do not draw a checkerboard. Square 1:1.
-```
 
 ### 14. `vaisseau-pirates-antiaerien` : Antiaérien
 

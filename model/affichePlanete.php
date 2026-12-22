@@ -82,7 +82,7 @@ $herosSurPlanete = Perso::herosParPlanete($Joueur);
     <?php } ?>
     <?php if($p->bonus !== null){ ?>
     <div class="ligne-jeu__info">
-        <?= Vue::visuel('bonus', $p->bonus) ?>
+        <?= Vue::visuel('bonus', $p->bonus, Bonus::CATALOGUE[$p->bonus]['icone']) ?>
         <p><strong>Bonus : <?= Bonus::libelle($p->bonus) ?>.</strong> <span class="md3-secondary"><?= htmlspecialchars(Bonus::description($p->bonus)) ?></span></p>
     </div>
     <?php } ?>

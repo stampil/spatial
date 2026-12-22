@@ -21,6 +21,14 @@ class Vue {
     const REPLI_REDUIRE = 'Réduire';
     const EN_PAUSE = 'En pause';
     const CADRE_BANDEAU = 'cadre-datapad';
+    // Shown until the picture of the event itself is drawn.
+    const ILLUSTRATIONS_D_ATTENTE = array(
+        ArmeUltime::ILLUSTRATION_ALERTE => Planete::ILLUSTRATION_BLOCUS,
+        ArmeUltime::ILLUSTRATION_TIR => Combat::ILLUSTRATION_BOUCLIER_DETRUIT,
+        ArmeUltime::ILLUSTRATION_DETRUITE => Combat::ILLUSTRATION_CANON_DETRUIT,
+        Corruption::ILLUSTRATION => Perso::ILLUSTRATION_CAPTURE,
+        Victoire::ILLUSTRATION => Vaisseau::ILLUSTRATION_ARRIVEE,
+    );
     const CURSEUR_ID_CRANS = 'curseur-crans-';
     // Like the combat report, a lone ship shows no count on its picture.
     const PILE_MINIMUM = 2;
@@ -42,7 +50,7 @@ class Vue {
         if($iconeSecours === null){
             return '';
         }
-        return Icone::html($iconeSecours);
+        return '<span class="visuel visuel--attente">'.Icone::html($iconeSecours).'</span>';
     }
 
     public static function visuelVaisseau(string $type, ?int $idCamp, ?array $vie = null, int $nombre = 1, bool $heros = false): string {
@@ -96,12 +104,15 @@ class Vue {
 
     public static function fichierFond(string $nom): ?string {
         $chemin = self::DOSSIER_IMAGES.'/'.$nom.'.'.self::EXTENSION_FOND;
-        return is_file($chemin) ? $chemin : null;
+        if(is_file($chemin)){
+            return $chemin;
+        }
+        return isset(self::ILLUSTRATIONS_D_ATTENTE[$nom]) ? self::fichierFond(self::ILLUSTRATIONS_D_ATTENTE[$nom]) : null;
     }
 
     public static function bandeau(string $nom): string {
-        $chemin = self::DOSSIER_IMAGES.'/'.$nom.'.'.self::EXTENSION_FOND;
-        if(!is_file($chemin)){
+        $chemin = self::fichierFond($nom);
+        if($chemin === null){
             return '';
         }
         $cadre = self::DOSSIER_IMAGES.'/'.self::CADRE_BANDEAU.'.'.self::EXTENSION_OBJET;

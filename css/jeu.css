@@ -313,6 +313,17 @@
     background-size: contain;
 }
 
+.visuel--attente {
+    display: grid;
+    place-items: center;
+}
+
+/* An icon drawn from a picture carries its own size inline. */
+.visuel--attente .icone {
+    width: 50% !important;
+    height: 50% !important;
+}
+
 .banniere {
     aspect-ratio: 16 / 9;
     margin: -16px -16px 12px;
