@@ -2,6 +2,16 @@
 
 ## À faire
 
+### En cours, en arrière-plan
+
+« lance des agent en arriere plan pour poursuivre le reste » (23/12)
+
+- agent 1 : la maquette complète (gestion de flotte et toutes les fonctions manquantes) ;
+- agent 2 : nos propres chiffres et les places ;
+- agent 3 : le moteur des combats au tour par tour, côté serveur, sans l'écran.
+
+Ensuite, quand la maquette est finie : les pages hors jeu, le nouveau rendu, l'écran des combats et les rapports en hologramme. L'IA par camp en dernier.
+
 ### Nos propres chiffres, et l'entretien simplifié
 
 « par contre oui pour les stats tu adapte d'ailleur leur systeme de ressource maintenance etait pas forcement clair, c'est loccasion de
