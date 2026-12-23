@@ -10,33 +10,26 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-Ordre : l'écran des combats, les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les
-trois camps. Tant que l'écran des combats n'existe pas, chaque combat se joue d'un coup par l'IA des deux côtés, sur le nouveau moteur.
+Ordre : les vrais bâtiments sur le champ de bataille, les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les trois camps.
 
-### Combats JRPG, dans l'espace et au sol
+### Champ de bataille au sol : les vrais bâtiments, que les tirs ratés abîment
 
-« les combats spacal et terrestre doivent etre des JRPG classique (à la Final Fantasy) » ; « dans ce genre de combat les tir laser doit etre
-animé et au "tout par tour" donc pas tous en meme temps, en temps reel, il faudra donc des effet de bouclier si le tir consume le bouclier, des
-petits effet d'etinciel decrochage de metal si sa touche la coque » ; « les combat peuvent qd meme etre passé et donc auto resolu » ; « il
-faudra generer des texture de sol pour les combat et surrement des sprites d'animation simple pour la prise de degat » (23/12)
+« pour les terrain de combat planetaire, le fond doit etre dynamique et afficher les batiments présent, des raté de tir peut toucher et abimer
+voir detruire des batiments, il faudra dans les prompt de sprite donner les image de reference en meme temps que le prompt » ; « pour l'instant
+c toi qui fait pour pas etre bloqué » (23/12)
 
-Compris : chacun joue à son tour selon sa vitesse, un menu donne l'ordre (attaque, arme spéciale, défense, réparation), puis on désigne la
-cible. « Passer » règle tout d'un coup avec les mêmes règles. Le combat est calculé par le serveur, jamais par la page.
+Compris :
 
-« adeveraise pas connecté > géré par l'ia, et advesaire connecté une popin qui a un cooldown de 30 sec pour qu'il prenne la main, sinon géré par
-ia, et lui ara le rapport de combat apres que l'autre joueur et joué. si un des 2 choisi resolution auto, sa passe en IA si les 2 choisisse reso
-auto, sa resoud direct auto » (23/12)
+- le décor au sol est composé pour chaque combat : le sol de la planète, et derrière le défenseur les bâtiments qu'elle possède vraiment ;
+- un tir peut rater sa cible et finir sur un bâtiment : il est abîmé (il fume), puis détruit s'il est touché encore ;
+- les images (décor sans bâtiments peints, bâtiment abîmé, ruine) sont faites par moi pour l'instant, je n'attends aucune génération ;
+- plus tard, chaque prompt de sprite est donné avec la ou les images de référence à joindre, fichiers prêts à glisser dans le générateur.
 
-Compris, pareil pour l'attaquant et pour le défenseur :
+Choisi en attendant ton avis, réglable :
 
-- pas connecté : l'IA joue son camp, il lit le rapport une fois le combat fini ;
-- connecté : une fenêtre « Prendre les commandes » avec 30 s au compteur ; sans réponse, l'IA joue son camp et il lit le rapport à la fin ;
-- un seul choisit la résolution auto : l'IA joue son camp, l'autre continue à la main ;
-- les deux en auto, ou deux camps sans joueur : le combat se règle d'un coup ;
-- 30 s par ordre, puis l'IA joue ce tour ; après deux tours manqués, elle garde la main jusqu'à ce que le joueur la reprenne (validé le 23/12).
-
-« Connecté » : sa page du jeu est ouverte. Aujourd'hui elle ne parle au serveur que toutes les 30 s : il faudra la faire demander plus souvent,
-sinon la fenêtre arriverait trop tard.
+- au sol, un tir sur dix rate, des deux côtés ; seuls ceux de l'attaquant tombent sur les bâtiments, puisqu'ils sont derrière le défenseur ;
+- un bâtiment abîmé se remet tout seul après le combat ; un bâtiment détruit est vraiment perdu, à reconstruire ;
+- à l'entraînement, rien n'est abîmé.
 
 ### Rapports illustrés en hologramme
 
@@ -90,7 +83,8 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 - passerelle, boîtier mobile (plaques, molette), touches, fenêtres, boutons : un jeu par camp ;
 - volets blindés et holoprojecteur, un par camp ;
 - ciel étoilé, vitre, traînées du saut, 9 planètes réalistes ;
-- 4 champs de bataille (désert, glace, volcan, prairie) et leurs 4 textures de sol ;
+- 4 champs de bataille (désert, glace, volcan, prairie), sans bâtiments peints, et leurs 4 textures de sol ;
+- bâtiments abîmés et ruines ;
 - 5 planches d'animation : coque touchée, destruction, bouclier, soin, fumée ;
 - escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut coupée aux tibias ;
 - pages hors jeu : pupitre, tasse, vapeur.

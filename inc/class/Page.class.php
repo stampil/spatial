@@ -14,6 +14,7 @@ class Page {
     const PLANETE = 'affichePlanete';
     const PERSO = 'affichePerso';
     const JOUEUR = 'afficheJoueur';
+    const COMBAT = 'combat';
     const ACCUEIL = 'welcome';
     const CONNEXION = 'connection';
     const INSCRIPTION = 'inscription';
@@ -83,7 +84,6 @@ class Page {
         self::CAMPS => 'Camps',
         self::JOURNAL => 'Journal',
     );
-    // The five tabs a phone keeps at the bottom of the screen; the others go to the drop-down menu.
     const MENU_ICONES = array(
         self::CARTE => Icone::CARTE,
         self::QUARTIER_GENERAL => Icone::QUARTIER,
@@ -110,6 +110,7 @@ class Page {
         self::PLANETE => 'Planète',
         self::PERSO => 'Perso',
         self::JOUEUR => 'Joueur',
+        self::COMBAT => 'Combat',
         self::BIENVENUE => 'Bienvenue',
     );
     // The pages that change something in the game: the tutorial checks each of them against its arrow.

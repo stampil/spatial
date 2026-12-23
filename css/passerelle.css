@@ -551,3 +551,57 @@
         line-height: 48px;
     }
 }
+
+/* The call to a battle: it covers the page until the player answers, or until his time is up. */
+.appel {
+    position: fixed;
+    inset: 0;
+    z-index: var(--plan-rapport);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 4, 8, 0.7);
+}
+
+.appel[hidden] {
+    display: none;
+}
+
+.appel__fenetre {
+    width: min(460px, 94vw);
+}
+
+.appel .fenetre__ecran {
+    display: grid;
+    gap: 12px;
+}
+
+.appel__lieu,
+.appel__minuteur {
+    margin: 0;
+    color: #fff;
+    font: 700 24px/1.2 var(--cabine-titre);
+    text-align: center;
+}
+
+.appel__minuteur {
+    color: var(--cabine-signal);
+    font-size: 44px;
+}
+
+.combat-en-cours {
+    position: fixed;
+    top: calc(var(--fenetre-haut) + 60px);
+    left: 50%;
+    z-index: var(--plan-menu);
+    padding: 0 22px;
+    background: var(--cabine-signal);
+    box-shadow: 0 0 18px var(--cabine-signal);
+    color: #0b0d12;
+    font: 700 19px/40px var(--cabine-titre);
+    transform: translateX(-50%);
+}
+
+.combat-en-cours[hidden] {
+    display: none;
+}

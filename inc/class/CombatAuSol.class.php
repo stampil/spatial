@@ -495,6 +495,24 @@ class CombatAuSol extends CombatParTours {
         return $etat;
     }
 
+    private function estConquise(): bool {
+        return count($this->survivants(Combat::DEFENSEUR)) === 0 && count($this->survivants(Combat::ATTAQUANT)) > 0;
+    }
+
+    public function issue(string $cote): string {
+        if($cote === Combat::DEFENSEUR){
+            return $this->estConquise() ? Combat::ISSUE_DEFAITE : Combat::ISSUE_VICTOIRE;
+        }
+        if($this->estConquise()){
+            return Combat::ISSUE_VICTOIRE;
+        }
+        return $this->camp($cote)['repli'] ? Combat::ISSUE_RETRAITE : Combat::ISSUE_DEFAITE;
+    }
+
+    public function nomDeLaReparation(): string {
+        return 'Soigner';
+    }
+
     // What the end of the landing changes in the game, and its report.
     public function resultat(): array {
         $survivants = array();
@@ -507,7 +525,7 @@ class CombatAuSol extends CombatParTours {
             }
             $pertes[$cote] = $this->camp($cote)['pertes'];
         }
-        $conquete = count($survivants[Combat::DEFENSEUR]) === 0 && count($survivants[Combat::ATTAQUANT]) > 0;
+        $conquete = $this->estConquise();
         return array(
             'conquete' => $conquete,
             'vainqueur' => $conquete ? Combat::ATTAQUANT : Combat::DEFENSEUR,
@@ -516,15 +534,14 @@ class CombatAuSol extends CombatParTours {
             'survivants' => $survivants,
             'pertes' => $pertes,
             'etapes' => $this->etapesDuRapport(),
-            'combat' => $this->vueDuRapport($conquete),
+            'combat' => $this->vueDuRapport(),
         );
     }
 
-    private function vueDuRapport(bool $conquete): array {
-        $echec = $this->camp(Combat::ATTAQUANT)['repli'] ? Combat::ISSUE_RETRAITE : Combat::ISSUE_DEFAITE;
+    private function vueDuRapport(): array {
         $vue = array('gauche' => $this->etat['gauche'], 'camps' => array(), 'initial' => $this->etat['initial'], 'issue' => array(
-            Combat::ATTAQUANT => $conquete ? Combat::ISSUE_VICTOIRE : $echec,
-            Combat::DEFENSEUR => $conquete ? Combat::ISSUE_DEFAITE : Combat::ISSUE_VICTOIRE,
+            Combat::ATTAQUANT => $this->issue(Combat::ATTAQUANT),
+            Combat::DEFENSEUR => $this->issue(Combat::DEFENSEUR),
         ));
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
             $camp = $this->camp($cote);
@@ -537,7 +554,7 @@ class CombatAuSol extends CombatParTours {
         return $vue;
     }
 
-    private static function visuel(string $type, ?int $idCamp): string {
+    public static function visuel(string $type, ?int $idCamp): string {
         if(isset(Assaut::LOCAUX[$type])){
             $icone = Assaut::LOCAUX[$type]['icone'];
             return Vue::visuel('batiment', $icone, $icone);

@@ -624,7 +624,7 @@ class CombatSpatial extends CombatParTours {
             'rapport' => array(
                 'titre' => $this->etat['titre'],
                 'barres' => array(),
-                'combat' => $this->vueDuRapport($vainqueur, $epaves),
+                'combat' => $this->vueDuRapport($epaves),
                 'etapes' => $this->etapesDuRapport(),
                 'pertes' => array_map(fn($camp) => $camp['pertes'], $this->etat['camps']),
                 'bilan' => $bilan,
@@ -644,6 +644,21 @@ class CombatSpatial extends CombatParTours {
         return $gardees;
     }
 
+    public function issue(string $cote): string {
+        if($this->camp($cote)['repli']){
+            return Combat::ISSUE_RETRAITE;
+        }
+        return $this->vainqueur() === $cote ? Combat::ISSUE_VICTOIRE : Combat::ISSUE_DEFAITE;
+    }
+
+    public function nomDeLaReparation(): string {
+        return 'Réparer';
+    }
+
+    public static function visuel(string $type, ?int $idCamp): string {
+        return Vue::visuelVaisseau($type, $idCamp);
+    }
+
     // Nobody wins while both sides still hold the orbit.
     private function vainqueur(): ?string {
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
@@ -654,7 +669,7 @@ class CombatSpatial extends CombatParTours {
         return null;
     }
 
-    private function vueDuRapport(?string $vainqueur, int $epaves): array {
+    private function vueDuRapport(int $epaves): array {
         $vue = array('gauche' => $this->etat['gauche'], 'camps' => array(), 'initial' => $this->etat['initial'], 'noms' => array(), 'epaves' => $epaves);
         foreach(Combat::ESCADRE as $type){
             $vue['noms'][$type] = Vaisseau::CATALOGUE[$type]['nom'];
@@ -664,14 +679,11 @@ class CombatSpatial extends CombatParTours {
             $visuels = array();
             foreach($this->combattants() as $combattant){
                 if($combattant['cote'] === $cote){
-                    $visuels[$combattant['type']] = Vue::visuelVaisseau($combattant['type'], $camp['id_camp']);
+                    $visuels[$combattant['type']] = self::visuel($combattant['type'], $camp['id_camp']);
                 }
             }
             $vue['camps'][$cote] = array('nom' => $camp['nom'], 'visuels' => $visuels, 'heros' => $camp['heros']);
-            $vue['issue'][$cote] = $vainqueur === $cote ? Combat::ISSUE_VICTOIRE : Combat::ISSUE_DEFAITE;
-            if($camp['repli']){
-                $vue['issue'][$cote] = Combat::ISSUE_RETRAITE;
-            }
+            $vue['issue'][$cote] = $this->issue($cote);
         }
         return $vue;
     }

@@ -1,0 +1,28 @@
+<?php
+$idAffrontement = (int) ($_GET['id'] ?? 0);
+$decor = Affrontement::decor($idAffrontement);
+$planete = $decor['planete'];
+$sortie = $planete === null ? Page::lien(Page::FLOTTES) : Page::planete($planete->id);
+$sol = $planete === null ? Planete::SOL_DESERT : $planete->sol();
+?>
+<div class="combat combat--<?= $decor['lieu'] ?> combat--<?= $sol ?>" id="combat" data-adresse="combat.php" data-id="<?= $idAffrontement ?>" data-sortie="<?= $sortie ?>"
+    data-cle-jeton="<?= CSRF_KEY ?>" data-jeton="<?= htmlspecialchars($_SESSION[CSRF_KEY]) ?>">
+    <?php if($planete !== null && $decor['lieu'] === Affrontement::ESPACE){ ?>
+    <div class="combat__monde"<?= Vue::imageDeFond($planete->cheminTexture()) ?>></div>
+    <?php } ?>
+    <div class="combat__scene"></div>
+    <div class="combat__effets" aria-hidden="true"></div>
+    <div class="combat__file" role="img" aria-label="Ordre des tours"></div>
+    <p class="combat__annonce" role="status" aria-live="polite" hidden></p>
+    <div class="combat__viseur" hidden>
+        <strong>Choisir la cible</strong>
+        <button type="button" class="plaque combat__annuler">Annuler</button>
+    </div>
+    <section class="combat__fin fenetre" aria-label="Fin du combat" hidden>
+        <h2 class="fenetre__titre"></h2>
+        <div class="fenetre__ecran">
+            <dl class="combat__bilan"></dl>
+            <a class="plaque plaque--forte" href="<?= $sortie ?>">Rapport</a>
+        </div>
+    </section>
+</div>

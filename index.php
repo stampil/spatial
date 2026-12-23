@@ -89,6 +89,8 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         <script src="<?= Vue::ressource('js/rubriques.js') ?>" defer></script>
         <?php if($Joueur->enTuto()){ ?>
         <script src="<?= Vue::ressource('js/tuto.js') ?>" defer></script>
+        <?php } elseif($pageAffichee !== Page::COMBAT){ ?>
+        <script src="<?= Vue::ressource('js/appel.js') ?>" defer></script>
         <?php } ?>
         <?php } else { ?>
         <script src="<?= Vue::ressource('js/autoconnexion.js') ?>"
@@ -105,6 +107,11 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
     <?php
     require 'inc/menu.php';
     echo '<div class="sante-bandeau" id="sante-bandeau" role="alert" hidden></div>';
+    ?>
+    <?php
+    if(isset($Joueur) && !$Joueur->enTuto() && $pageAffichee !== Page::COMBAT){
+        require 'inc/appelAuCombat.php';
+    }
     ?>
     <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= isset($Joueur) ? Tuto::attributsFleche($Joueur, $pageAffichee) : '' ?>>
     <?php

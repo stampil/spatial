@@ -1,13 +1,9 @@
-<?php
-$officier = Officier::message($Joueur);
-$recents = array_slice(Journal::page($Joueur->id, 1)['evenements'], 0, PASSERELLE_JOURNAL_LIGNES);
-?>
 <div class="vue" aria-hidden="true"></div>
 <div class="passerelle" aria-hidden="true"></div>
 <header class="barre">
     <span class="barre__joueur"><?= htmlspecialchars($Joueur->nom) ?><?php require 'inc/indicateurSante.php'; ?></span>
     <?php
-    if($Joueur->etape_tuto >= Tuto::ETAPE_USINE){
+    if($Joueur->etape_tuto >= Tuto::ETAPE_USINE && $pageAffichee !== Page::COMBAT){
         require 'inc/hud.php';
     }
     ?>
@@ -28,22 +24,4 @@ $recents = array_slice(Journal::page($Joueur->id, 1)['evenements'], 0, PASSERELL
 <?php if(isset(Page::PARENTS[$pageAffichee])){ ?>
 <a class="retour" href="<?= Page::lien($activePage) ?>" aria-label="Retour">&larr;</a>
 <?php } ?>
-<nav class="rail" aria-label="Navigation principale">
-    <?php
-    foreach(array_replace(Page::MENU_JOUEUR, Page::MENU_LIBELLES_COURTS) as $page => $libelle){
-        require 'inc/onglet.php';
-    }
-    ?>
-</nav>
-<aside class="officier">
-    <strong class="officier__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
-    <span><?= htmlspecialchars($officier['texte']) ?></span>
-    <?php if($officier['action'] !== null){ ?>
-    <a class="officier__action" href="<?= $officier['adresse'] ?>"><?= htmlspecialchars($officier['action']) ?></a>
-    <?php } ?>
-</aside>
-<aside class="depeches" aria-label="<?= Page::MENU_JOUEUR[Page::JOURNAL] ?>">
-    <?php foreach($recents as $evenement){ ?>
-    <span class="depeches__ligne"><time class="depeches__heure"><?= date('H:i', strtotime($evenement->creato)) ?></time><?= htmlspecialchars($evenement->message) ?></span>
-    <?php } ?>
-</aside>
+<?php require $pageAffichee === Page::COMBAT ? 'inc/pupitreCombat.php' : 'inc/console.php';

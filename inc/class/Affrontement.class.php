@@ -55,7 +55,9 @@ class Affrontement {
             $commandes[] = $commande;
             $db->query("INSERT INTO affrontement_camp (id_affrontement, cote, id_joueur, commande) VALUES (?,?,?,?)",$id,$cote,$idJoueur,$commande);
         }
-        self::enregistrerLesEvenements($id, $commandes, $combat);
+        if(in_array(self::ATTENTE, $commandes, true)){
+            self::enregistrerLesEvenements($id, $combat);
+        }
         self::avancer($id);
     }
 
@@ -77,6 +79,67 @@ class Affrontement {
 
     public static function passerEnAuto(Joueur $joueur, int $id): ?string {
         return self::commander($joueur, $id, self::IA);
+    }
+
+    // The battle a player has to answer first, or the one he is in; null when he has none.
+    public static function appel(Joueur $joueur): ?array {
+        $query = "SELECT a.id, a.id_planete, a.suite, a.echeance, c.commande FROM affrontement a JOIN affrontement_camp c ON c.id_affrontement=a.id
+            WHERE c.id_joueur=? AND a.fin IS NULL ORDER BY c.commande=? DESC, a.id LIMIT 1";
+        $lignes = MyPDO::getInstance()->query($query,$joueur->id,self::ATTENTE);
+        if(count($lignes) === 0){
+            return null;
+        }
+        $ligne = $lignes[0];
+        return array(
+            'id' => (int) $ligne->id,
+            'lieu' => $ligne->id_planete === null ? 'Entraînement' : (new Planete((int) $ligne->id_planete))->nom,
+            'attend' => $ligne->commande === self::ATTENTE,
+            'secondes' => max(0, strtotime($ligne->echeance) - time()),
+        );
+    }
+
+    // All the battle screen shows, with the events that came after the last one it has played.
+    public static function ecran(Joueur $joueur, int $id, int $dernierEvenement): ?array {
+        $affrontement = self::lire($id, true);
+        $cote = $affrontement === null ? null : $affrontement->coteDe($joueur);
+        if($cote === null){
+            return null;
+        }
+        $combat = $affrontement->combat;
+        $fini = $combat->estFini();
+        $aMoi = !$fini && !$affrontement->attendUneReponse() && $combat->coteQuiJoue() === $cote && $affrontement->camps[$cote]['commande'] === self::JOUEUR;
+        $noms = array();
+        foreach(Combat::ADVERSAIRE as $unCote => $adversaire){
+            $noms[$unCote] = $combat->camp($unCote)['nom'];
+        }
+        $query = "SELECT contenu FROM affrontement_evenement WHERE id_affrontement=? AND numero>? ORDER BY numero";
+        $evenements = MyPDO::getInstance()->query($query,$id,$dernierEvenement);
+        return array(
+            'cote' => $cote,
+            'commande' => $affrontement->camps[$cote]['commande'],
+            'attente' => !$fini && $affrontement->attendUneReponse(),
+            'secondes' => max(0, $affrontement->echeance - time()),
+            'fini' => $fini,
+            'issue' => $fini ? $combat->issue($cote) : null,
+            'tour' => $combat->tour(),
+            'coup' => $combat->coups(),
+            'noms' => $noms,
+            'file' => $combat->file(),
+            'combattants' => $combat->vueDesCombattants(),
+            'ordres' => $aMoi ? $combat->ordresPossibles() : array(),
+            'dernierEvenement' => $combat->nombreDEvenements(),
+            'evenements' => array_map(fn(object $ligne): array => json_decode($ligne->contenu, true), $evenements),
+        );
+    }
+
+    // Where a battle is fought, for its scenery: no planet for a training battle.
+    public static function decor(int $id): array {
+        $lignes = MyPDO::getInstance()->query("SELECT lieu, id_planete FROM affrontement WHERE id=?",$id);
+        if(count($lignes) === 0){
+            return array('lieu' => self::ESPACE, 'planete' => null);
+        }
+        $idPlanete = $lignes[0]->id_planete;
+        return array('lieu' => $lignes[0]->lieu, 'planete' => $idPlanete === null ? null : new Planete((int) $idPlanete));
     }
 
     private static function commander(Joueur $joueur, int $id, string $commande): ?string {
@@ -121,10 +184,11 @@ class Affrontement {
             $db->liberer(self::VERROU.$id);
             return self::MESSAGE_INCONNU;
         }
+        $regarde = $affrontement->estRegarde();
         $affrontement->laisserJouerLIa();
         $erreur = $affrontement->combat->estFini() ? self::MESSAGE_INCONNU : $action($affrontement);
         $affrontement->laisserJouerLIa();
-        $affrontement->enregistrer();
+        $affrontement->enregistrer($regarde);
         $db->liberer(self::VERROU.$id);
         if($affrontement->combat->estFini()){
             $affrontement->conclure();
@@ -132,10 +196,10 @@ class Affrontement {
         return $erreur;
     }
 
-    private static function lire(int $id): ?Affrontement {
+    private static function lire(int $id, bool $memeFini = false): ?Affrontement {
         $db = MyPDO::getInstance();
-        $lignes = $db->query("SELECT * FROM affrontement WHERE id=? AND fin IS NULL",$id);
-        if(count($lignes) === 0){
+        $lignes = $db->query("SELECT * FROM affrontement WHERE id=?",$id);
+        if(count($lignes) === 0 || ($lignes[0]->fin !== null && !$memeFini)){
             return null;
         }
         $etat = json_decode($lignes[0]->etat, true);
@@ -185,7 +249,7 @@ class Affrontement {
     }
 
     private function commencer(int $instant): void {
-        $this->echeance = $instant + self::SECONDES_PAR_ORDRE + $this->combat->exporter()['evenements'] * self::SECONDES_PAR_EVENEMENT;
+        $this->echeance = $instant + self::SECONDES_PAR_ORDRE + $this->combat->nombreDEvenements() * self::SECONDES_PAR_EVENEMENT;
     }
 
     private function manquerUnTour(string $cote): void {
@@ -223,7 +287,12 @@ class Affrontement {
         return null;
     }
 
-    private function enregistrer(): void {
+    // Nobody watches a battle played by the AI alone: its report is enough.
+    private function estRegarde(): bool {
+        return array_unique(array_column($this->camps, 'commande')) !== array(self::IA);
+    }
+
+    private function enregistrer(bool $regarde): void {
         $db = MyPDO::getInstance();
         $fin = $this->combat->estFini() ? Tools::now() : null;
         $query = "UPDATE affrontement SET etat=?, echeance=?, fin=? WHERE id=?";
@@ -232,14 +301,12 @@ class Affrontement {
             $query = "UPDATE affrontement_camp SET commande=?, tours_manques=? WHERE id_affrontement=? AND cote=?";
             $db->query($query,$camp['commande'],$camp['tours_manques'],$this->id,$cote);
         }
-        self::enregistrerLesEvenements($this->id, array_column($this->camps, 'commande'), $this->combat);
+        if($regarde){
+            self::enregistrerLesEvenements($this->id, $this->combat);
+        }
     }
 
-    // Nobody watches a battle played by the AI alone: its report is enough.
-    private static function enregistrerLesEvenements(int $id, array $commandes, CombatParTours $combat): void {
-        if(array_unique($commandes) === array(self::IA)){
-            return;
-        }
+    private static function enregistrerLesEvenements(int $id, CombatParTours $combat): void {
         foreach($combat->evenements() as $evenement){
             $query = "INSERT INTO affrontement_evenement (id_affrontement, numero, contenu) VALUES (?,?,?)";
             MyPDO::getInstance()->query($query,$id,$evenement['numero'],json_encode($evenement));

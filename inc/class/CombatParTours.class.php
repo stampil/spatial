@@ -13,11 +13,12 @@ abstract class CombatParTours {
     const ATTENTE = 'attente';
     const ORDRES = array(
         self::ATTAQUE => array('nom' => 'Attaque', 'cout' => 0),
-        self::SPECIAL => array('nom' => 'Arme spéciale', 'cout' => 8),
+        self::SPECIAL => array('cout' => 8),
         self::DEFENSE => array('nom' => 'Défense', 'cout' => 0),
-        self::REPARATION => array('nom' => 'Réparer', 'cout' => 6),
+        self::REPARATION => array('cout' => 6),
         self::RETRAITE => array('nom' => 'Retraite', 'cout' => 0),
     );
+    const ORDRES_AVEC_CIBLE = array(self::ATTAQUE, self::SPECIAL, self::REPARATION);
     const ENERGIE_PAR_TOUR = 2;
     const SPECIAL_POURCENT = 190;
     // Shared between all the targets it hits.
@@ -69,6 +70,9 @@ abstract class CombatParTours {
     abstract public function ciblesVoulues(string $cote, array $cibles): array;
     abstract public function tirGroupe(string $cote): bool;
     abstract public function resultat(): array;
+    abstract public function issue(string $cote): string;
+    abstract public function nomDeLaReparation(): string;
+    abstract public static function visuel(string $type, ?int $idCamp): string;
 
     protected static function etatInitial(string $titre, string $gauche, array $camps): array {
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
@@ -133,6 +137,10 @@ abstract class CombatParTours {
     // How many turns were played: an order names the one it answers.
     public function coups(): int {
         return $this->etat['coups'];
+    }
+
+    public function nombreDEvenements(): int {
+        return $this->etat['evenements'];
     }
 
     public function duree(): float {
@@ -238,7 +246,7 @@ abstract class CombatParTours {
             if(!$legale){
                 return 'Cible impossible.';
             }
-            return $this->reparationPossible($id, $cible) > 0 ? null : 'Rien à réparer.';
+            return $this->reparationPossible($id, $cible) > 0 ? null : 'Rien à '.mb_strtolower($this->nomDeLaReparation()).'.';
         }
         if($ordre === self::DEFENSE){
             return null;
@@ -253,15 +261,69 @@ abstract class CombatParTours {
         return $legale ? null : 'Cible impossible.';
     }
 
+    // The orders of the one whose turn it is, with the targets each of them accepts.
+    public function ordresPossibles(): array {
+        $id = $this->acteur();
+        $arme = $this->arme($this->combattant($id)['type']);
+        $ordres = array();
+        foreach(self::ORDRES as $ordre => $infos){
+            $deZone = $ordre === self::SPECIAL && $arme['zone'];
+            $viseUneCible = !$deZone && in_array($ordre, self::ORDRES_AVEC_CIBLE, true);
+            $cibles = array();
+            if($viseUneCible){
+                $cibles = array_values(array_filter(array_keys($this->combattants()), fn(string $cible): bool => $this->refus($ordre, $cible) === null));
+            }
+            $ordres[] = array(
+                'cle' => $ordre,
+                'nom' => $this->nomDeLOrdre($ordre, $arme),
+                'cout' => $infos['cout'],
+                'cibles' => $viseUneCible ? $cibles : null,
+                'possible' => $viseUneCible ? count($cibles) > 0 : $this->refus($ordre, null) === null,
+            );
+        }
+        return $ordres;
+    }
+
+    private function nomDeLOrdre(string $ordre, array $arme): string {
+        return match($ordre){
+            self::SPECIAL => $arme['nom'],
+            self::REPARATION => $this->nomDeLaReparation(),
+            default => self::ORDRES[$ordre]['nom'],
+        };
+    }
+
+    // What the page draws of each combatant.
+    public function vueDesCombattants(): array {
+        $vue = array();
+        foreach($this->combattants() as $id => $combattant){
+            $vue[] = array(
+                'id' => $id,
+                'cote' => $combattant['cote'],
+                'nom' => $combattant['nom'],
+                'taille' => $combattant['vieMax'] / $combattant['nombre'],
+                'nombre' => count($combattant['unites']),
+                'vie' => $this->vie($id),
+                'vieMax' => $combattant['vieMax'],
+                'bouclier' => $this->bouclier($id),
+                'bouclierMax' => $combattant['bouclierMax'],
+                'energie' => $combattant['energie'],
+                'energieMax' => $combattant['energieMax'],
+                'garde' => $combattant['garde'],
+                'present' => $this->estPresent($id),
+                'visuel' => static::visuel($combattant['type'], $this->camp($combattant['cote'])['id_camp']),
+            );
+        }
+        return $vue;
+    }
+
     public function jouer(string $ordre, ?string $cible): void {
         $id = $this->acteur();
-        $arme = null;
+        $arme = $this->arme($this->combattant($id)['type']);
         $coups = array();
         if($ordre === self::ATTAQUE){
             $coups = $this->tirer($id, $cible, self::PERCENT);
         }
         elseif($ordre === self::SPECIAL){
-            $arme = $this->arme($this->combattant($id)['type']);
             $coups = $arme['zone'] ? $this->tirerSurTous($id) : $this->tirer($id, $cible, self::SPECIAL_POURCENT);
         }
         elseif($ordre === self::DEFENSE){
@@ -279,7 +341,7 @@ abstract class CombatParTours {
         $this->noterEvenement(self::EVENEMENT_ORDRE, array(
             'acteur' => $id,
             'ordre' => $ordre,
-            'arme' => $arme === null ? null : $arme['nom'],
+            'nom' => $this->nomDeLOrdre($ordre, $arme),
             'energie' => $this->combattant($id)['energie'],
             'coups' => $coups,
         ));
@@ -594,6 +656,7 @@ abstract class CombatParTours {
             'cote' => $cote,
             'type' => $type,
             'nom' => $this->nomDuCombattant($type, $unites),
+            'nombre' => count($unites),
             'unites' => $unites,
             'vieMax' => array_sum(array_column($unites, 'maximum')),
             'bouclierMax' => array_sum(array_column($unites, 'bouclierMax')),

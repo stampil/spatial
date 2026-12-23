@@ -73,6 +73,16 @@ class Planete {
     const PERCENT = 100;
     const MESSAGE_DETRUITE = 'Cette planète a été détruite.';
     const TEXTURE_DETRUITE = self::DOSSIER_TEXTURES.'/detruite.jpg';
+    const SOL_GLACE = 'glace';
+    const SOL_DESERT = 'desert';
+    const SOL_VOLCAN = 'volcan';
+    const SOL_PRAIRIE = 'prairie';
+    // The textures left out are the icy ones.
+    const TEXTURES_PAR_SOL = array(
+        self::SOL_VOLCAN => array(6, 28, 50, 56, 61, 93, 127, 128),
+        self::SOL_PRAIRIE => array(15, 21, 23, 69, 75, 79, 91, 97, 107, 140, 154, 160),
+        self::SOL_DESERT => array(3, 5, 9, 11, 12, 17, 19, 20, 24, 31, 37, 44, 45, 47, 49, 51, 52, 54, 57, 60, 62, 63, 64, 70, 74, 76, 78, 80, 84, 87, 94, 98, 100, 102, 103, 105, 106, 108, 111, 117, 119, 120, 121, 122, 125, 131, 133, 135, 136, 137, 139, 142, 143, 144, 150, 152, 153, 155, 158, 159),
+    );
 
     private MyPDO $bdd;
     public int $id;
@@ -1105,6 +1115,17 @@ class Planete {
             return self::TEXTURE_DETRUITE;
         }
         return self::DOSSIER_TEXTURES.'/'.self::numeroTextureDe($id).'.jpg';
+    }
+
+    // What the ground of the planet looks like, from the colours of its picture.
+    public function sol(): string {
+        $texture = self::numeroTextureDe($this->id);
+        foreach(self::TEXTURES_PAR_SOL as $sol => $textures){
+            if(in_array($texture, $textures, true)){
+                return $sol;
+            }
+        }
+        return self::SOL_GLACE;
     }
 
     public function cheminTexture(): string {
