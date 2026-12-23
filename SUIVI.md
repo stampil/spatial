@@ -10,6 +10,19 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
+### Panneau « Ordres de bataille » de la page Flottes
+
+« /design rework les ordre de batailles » (23/12, capture du panneau)
+
+Compris : sur PC, les sept listes montrent des textes coupés (« Équilibrée · Aucun char… ») et flottent loin les unes des autres. Refaire le panneau
+en maquette d'abord : tous les choix visibles avec leur effet, l'espace et le sol côte à côte, PC et téléphone, sans perdre un seul ordre.
+Rien n'est codé avant ton accord.
+
+Maquette PC et téléphone : https://claude.ai/artifact/Rsz5wwepUjMn2GrrVMLMGz. L'énergie, la posture et la formation sont des touches avec leur effet
+en clair ; la cible se désigne sur le vaisseau ennemi ou sur le terrain ; la retraite et le repli sont quatre crans. Reste, à ton accord : le coder.
+
+« les tuiles tjrs de la taille de celle qui prnd le plus, homognense » (23/12) : règle pour toutes les tuiles d'un même groupe, à suivre ici aussi.
+
 ### Images encore à générer : 3 prompts
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » ; « avant recupere le .tar téléchargé c toutes

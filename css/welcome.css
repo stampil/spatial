@@ -26,7 +26,6 @@
 
 .frise__defile {
     display: flex;
-    align-items: flex-start;
     gap: 12px;
     overflow-x: auto;
     padding: 0;
