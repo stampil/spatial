@@ -37,6 +37,9 @@ class CombatAuSol extends CombatParTours {
         Assaut::TOURELLE_CHAR => 3,
         Vaisseau::ARTILLERIE => 2,
     );
+    const CHANCE_DE_RATER_POURCENT = 10;
+    // A building is damaged by the first shot, and falls at the last one.
+    const TOUCHES_POUR_DETRUIRE = 2;
     const EFFET_SABOTAGE = 'sabotage';
     const EFFET_RAID = 'raid';
     const EFFET_TIR_ORBITAL = 'tir_orbital';
@@ -316,6 +319,46 @@ class CombatAuSol extends CombatParTours {
         return $soin;
     }
 
+    protected function manque(string $id): bool {
+        return random_int(1, self::PERCENT) <= self::CHANCE_DE_RATER_POURCENT;
+    }
+
+    public function batiments(): array {
+        return $this->etat['base']['batiments'];
+    }
+
+    // The base stands behind the defender: only the attacker's shots can reach it.
+    protected function perdreLeTir(): ?array {
+        $debout = array_keys(array_filter($this->batiments(), fn($batiment) => $batiment['touches'] < self::TOUCHES_POUR_DETRUIRE));
+        if($this->coteQuiJoue() !== Combat::ATTAQUANT || count($debout) === 0){
+            return null;
+        }
+        $rang = $debout[array_rand($debout)];
+        $this->etat['base']['batiments'][$rang]['touches']++;
+        $batiment = $this->batiments()[$rang];
+        $detruit = $batiment['touches'] === self::TOUCHES_POUR_DETRUIRE;
+        if($detruit){
+            $this->perdreLAide($batiment['type']);
+        }
+        return array('rang' => $rang, 'nom' => Batiment::CATALOGUE[$batiment['type']]['nom'], 'detruit' => $detruit);
+    }
+
+    // A building in ruins no longer helps the defence.
+    private function perdreLAide(string $type): void {
+        if($type === Batiment::TOURELLE_AIR){
+            $this->etat['base']['antiaeriens']--;
+        }
+        $aide = array_search($type, Assaut::AIDES, true);
+        if($aide !== false){
+            $this->etat['base'][$aide] = false;
+        }
+    }
+
+    private function batimentsDetruits(): array {
+        $detruits = array_filter($this->batiments(), fn($batiment) => $batiment['touches'] === self::TOUCHES_POUR_DETRUIRE);
+        return array_column($detruits, 'type');
+    }
+
     protected function encaisser(string $id, int $degats): array {
         $combattant = $this->combattant($id);
         $unites = $combattant['unites'];
@@ -533,6 +576,7 @@ class CombatAuSol extends CombatParTours {
             'repli' => $this->camp(Combat::ATTAQUANT)['repli'],
             'survivants' => $survivants,
             'pertes' => $pertes,
+            'batimentsDetruits' => $this->batimentsDetruits(),
             'etapes' => $this->etapesDuRapport(),
             'combat' => $this->vueDuRapport(),
         );

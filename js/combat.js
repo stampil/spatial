@@ -8,6 +8,7 @@
     const file = racine.querySelector('.combat__file');
     const annonce = racine.querySelector('.combat__annonce');
     const viseur = racine.querySelector('.combat__viseur');
+    const batiments = [...racine.querySelectorAll('.batiment')];
     const fin = racine.querySelector('.combat__fin');
     const avis = document.querySelector('.combat-recit__avis');
     const recit = document.querySelector('.combat-recit__lignes');
@@ -18,6 +19,8 @@
     const boutonPasser = document.querySelector('.combat-commandes__passer');
 
     const CLASSE_SOL = 'combat--sol';
+    const CLASSE_CHEZ_MOI = 'combat--chez-moi';
+    const DEFENSEUR = 'defenseur';
     const GENRE_ORDRE = 'ordre';
     const GENRE_RENFORT = 'renfort';
     const ORDRE_ATTAQUE = 'attaque';
@@ -61,6 +64,7 @@
     const LIGNES_EN_LARGEUR = 4;
     const LIGNES_EN_HAUTEUR = 5;
     const ECART_DES_NOMBRES = 30;
+    const DEPASSEMENT_DU_RATE = 1.7;
     const TAILLE_MINIMUM = 0.45;
     const PART_CRITIQUE = 0.35;
     const PERCENT = 100;
@@ -156,7 +160,7 @@
             style.setProperty('--ligne', ligne);
             style.setProperty('--decalage', ligne % 2);
             style.setProperty('--taille', taille);
-            style.zIndex = ligne + 1;
+            style.setProperty('--profondeur', ligne + 1);
         });
     }
 
@@ -167,13 +171,32 @@
 
     // ---- What an event shows
 
-    function centre(id) {
+    function milieu(element) {
         const zone = calque.getBoundingClientRect();
-        const cadre = unites.get(id).corps.getBoundingClientRect();
+        const cadre = element.getBoundingClientRect();
         return {
             x: cadre.left - zone.left + cadre.width / 2,
             y: cadre.top - zone.top + cadre.height / 2,
             largeur: cadre.width
+        };
+    }
+
+    function centre(id) {
+        return milieu(unites.get(id).corps);
+    }
+
+    // A missed shot goes on to the building it ends on, or flies past its target.
+    function arriveeDuTir(depart, coup, batiment) {
+        const cible = centre(coup.cible);
+        if (!coup.manque) {
+            return cible;
+        }
+        if (batiment !== null) {
+            return milieu(batiments[batiment.rang]);
+        }
+        return {
+            x: depart.x + (cible.x - depart.x) * DEPASSEMENT_DU_RATE,
+            y: depart.y + (cible.y - depart.y) * DEPASSEMENT_DU_RATE
         };
     }
 
@@ -196,9 +219,9 @@
         calque.append(nombre);
     }
 
-    function tirer(acteur, cible, special) {
+    function tirer(acteur, coup, batiment, special) {
         const depart = centre(acteur);
-        const arrivee = centre(cible);
+        const arrivee = arriveeDuTir(depart, coup, batiment);
         const angle = Math.atan2(arrivee.y - depart.y, arrivee.x - depart.x);
         const distance = Math.hypot(arrivee.x - depart.x, arrivee.y - depart.y);
         const adverse = unites.get(acteur).donnees.cote !== monCote;
@@ -272,6 +295,17 @@
         afficherUnite(unite);
     }
 
+    function toucherLeBatiment(touche) {
+        const batiment = batiments[touche.rang];
+        batiment.dataset.touches++;
+        noter(touche.nom + ' : ' + (touche.detruit ? 'en ruine' : 'dégâts'));
+        if (passe) {
+            return;
+        }
+        const lieu = milieu(batiment);
+        poserEffet(touche.detruit ? EFFET_DESTRUCTION : EFFET_COQUE, lieu.x, lieu.y, lieu.largeur * 1.4);
+    }
+
     function raconter(coup) {
         const nom = unites.get(coup.cible).donnees.nom;
         if (coup.manque) {
@@ -305,7 +339,7 @@
         const tire = evenement.ordre === ORDRE_ATTAQUE || evenement.ordre === ORDRE_SPECIAL;
         for (const coup of evenement.coups) {
             if (tire && !passe) {
-                tirer(acteur, coup.cible, evenement.ordre === ORDRE_SPECIAL && evenement.coups.length === 1);
+                tirer(acteur, coup, evenement.batiment, evenement.ordre === ORDRE_SPECIAL && evenement.coups.length === 1);
                 await pause(DUREE_VOL);
             }
             if (!passe) {
@@ -324,6 +358,9 @@
             annoncer(evenement.nom);
             await pause(DUREE_AVANCE);
             await jouerLesCoups(evenement, evenement.acteur);
+            if (evenement.batiment !== null) {
+                toucherLeBatiment(evenement.batiment);
+            }
             await pause(DUREE_CHOC);
             acteur.donnees.energie = evenement.energie;
             acteur.element.classList.remove('unite--avance');
@@ -354,7 +391,12 @@
     function ouvrirLaScene(recu) {
         const premiers = new Map();
         const attendus = new Set();
+        const touches = [...recu.touches];
+        racine.classList.toggle(CLASSE_CHEZ_MOI, recu.cote === DEFENSEUR);
         recu.evenements.forEach((evenement) => {
+            if (evenement.genre === GENRE_ORDRE && evenement.batiment !== null) {
+                touches[evenement.batiment.rang]--;
+            }
             (evenement.coups || []).forEach((coup) => {
                 if (premiers.has(coup.cible)) {
                     return;
@@ -379,6 +421,9 @@
             }
             creerUnite(avant);
             afficherUnite(unites.get(combattant.id));
+        });
+        batiments.forEach((batiment, rang) => {
+            batiment.dataset.touches = touches[rang];
         });
         placerLesCamps();
     }
@@ -414,7 +459,8 @@
 
     function afficherEquipe() {
         const entete = creer('div', 'combat-equipe__ligne combat-equipe__ligne--titres');
-        entete.append(creer('span', '', ''), creer('span', '', 'Vie'), creer('span', '', 'Bouclier'), creer('span', '', 'Énergie'));
+        const aDesBoucliers = [...unites.values()].some((unite) => unite.donnees.bouclierMax > 0);
+        entete.append(creer('span', ''), creer('span', '', 'Vie'), creer('span', '', aDesBoucliers ? 'Bouclier' : ''), creer('span', '', 'Énergie'));
         const lignes = [];
         unites.forEach((unite, id) => {
             const donnees = unite.donnees;
@@ -423,7 +469,7 @@
             }
             const ligne = creer('div', 'combat-equipe__ligne');
             ligne.classList.toggle('combat-equipe__ligne--active', ecran !== null && !ecran.fini && ecran.file[0] === id);
-            const bouclier = creer('span', 'unite__jauge unite__jauge--bouclier');
+            const bouclier = creer('span', donnees.bouclierMax === 0 ? '' : 'unite__jauge unite__jauge--bouclier');
             const niveau = creer('span', 'unite__niveau');
             niveau.style.width = part(donnees.bouclier, donnees.bouclierMax) + '%';
             bouclier.append(niveau);

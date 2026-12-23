@@ -949,6 +949,12 @@ class Planete {
         return null;
     }
 
+    // Returns false when none of them was left.
+    public function perdreUnBatiment(string $batiment): bool {
+        $this->bdd->query("UPDATE planete SET $batiment=$batiment-1 WHERE id=? AND $batiment>0",$this->id);
+        return $this->bdd->lastRowCount === 1;
+    }
+
     // An academy trains the roles of the camp, some places offer theirs to any camp.
     private function recrute(string $role, int $idCamp): bool {
         $lieu = Perso::ROLES[$role]['lieu'] ?? null;

@@ -332,7 +332,7 @@ class Ia {
     public static function terminerReprise(array $contexte, array $assaut): array {
         $cible = new Planete($contexte['planete']);
         $nomDuCamp = Camp::nomDe($contexte['camp']);
-        $bilan = $nomDuCamp.' a échoué à reprendre '.$cible->nom.'.';
+        $bilan = $nomDuCamp.' a échoué à reprendre '.$cible->nom.'.'.Combat::bilanDesRuines($assaut);
         Combat::affaiblirLaDefense($cible, $contexte['bataillons'][Combat::DEFENSEUR], $assaut);
         if($assaut['conquete']){
             $cible->reprendreParIa($contexte['camp'], count($assaut['survivants'][Combat::ATTAQUANT]), $contexte['chasseurs']);

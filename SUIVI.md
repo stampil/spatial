@@ -10,26 +10,15 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-Ordre : les vrais bâtiments sur le champ de bataille, les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les trois camps.
+Ordre : les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les trois camps.
 
-### Champ de bataille au sol : les vrais bâtiments, que les tirs ratés abîment
+### Images de référence avec chaque prompt de sprite
 
-« pour les terrain de combat planetaire, le fond doit etre dynamique et afficher les batiments présent, des raté de tir peut toucher et abimer
-voir detruire des batiments, il faudra dans les prompt de sprite donner les image de reference en meme temps que le prompt » ; « pour l'instant
-c toi qui fait pour pas etre bloqué » (23/12)
+« il faudra dans les prompt de sprite donner les image de reference en meme temps que le prompt » ; « pour l'instant c toi qui fait pour pas etre
+bloqué » (23/12)
 
-Compris :
-
-- le décor au sol est composé pour chaque combat : le sol de la planète, et derrière le défenseur les bâtiments qu'elle possède vraiment ;
-- un tir peut rater sa cible et finir sur un bâtiment : il est abîmé (il fume), puis détruit s'il est touché encore ;
-- les images (décor sans bâtiments peints, bâtiment abîmé, ruine) sont faites par moi pour l'instant, je n'attends aucune génération ;
-- plus tard, chaque prompt de sprite est donné avec la ou les images de référence à joindre, fichiers prêts à glisser dans le générateur.
-
-Choisi en attendant ton avis, réglable :
-
-- au sol, un tir sur dix rate, des deux côtés ; seuls ceux de l'attaquant tombent sur les bâtiments, puisqu'ils sont derrière le défenseur ;
-- un bâtiment abîmé se remet tout seul après le combat ; un bâtiment détruit est vraiment perdu, à reconstruire ;
-- à l'entraînement, rien n'est abîmé.
+Compris : quand les prompts reprennent, chaque prompt de sprite arrive avec la ou les images de référence à joindre, prêtes à glisser dans le
+générateur. D'ici là, je fais les images moi-même.
 
 ### Rapports illustrés en hologramme
 
@@ -84,7 +73,7 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 - volets blindés et holoprojecteur, un par camp ;
 - ciel étoilé, vitre, traînées du saut, 9 planètes réalistes ;
 - 4 champs de bataille (désert, glace, volcan, prairie), sans bâtiments peints, et leurs 4 textures de sol ;
-- bâtiments abîmés et ruines ;
+- les 26 bâtiments abîmés et leurs 26 ruines (`tools/generer-ruines.py`) ;
 - 5 planches d'animation : coque touchée, destruction, bouclier, soin, fumée ;
 - escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut coupée aux tibias ;
 - pages hors jeu : pupitre, tasse, vapeur.
@@ -133,6 +122,11 @@ rôle à la fois sur une planète.
 « debarquer les troupes [...] sa doit pas etre auto au clique de la planete dont on a gagner un combat, c a nous de choisir par action
 context planete ou flotte » (22/12) : un clic sur une planète ouvre sa fiche, rien d'autre. Le débarquement part seulement du bouton
 « Débarquer les troupes », sur la fiche de la planète ou sur la flotte, tuto compris.
+
+« pour les terrain de combat planetaire, le fond doit etre dynamique et afficher les batiments présent, des raté de tir peut toucher et abimer
+voir detruire des batiments » (23/12) : au sol, un tir sur dix rate, des deux côtés. Ceux de l'attaquant finissent sur un bâtiment de la planète :
+abîmé au premier, détruit au deuxième. Un bâtiment abîmé se remet après le combat, un bâtiment détruit est perdu et n'aide plus la défense.
+Rien n'est abîmé à l'entraînement.
 
 ## Mis en pause
 

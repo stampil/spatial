@@ -126,6 +126,7 @@ class Affrontement {
             'noms' => $noms,
             'file' => $combat->file(),
             'combattants' => $combat->vueDesCombattants(),
+            'touches' => array_column($combat->batiments(), 'touches'),
             'ordres' => $aMoi ? $combat->ordresPossibles() : array(),
             'dernierEvenement' => $combat->nombreDEvenements(),
             'evenements' => array_map(fn(object $ligne): array => json_decode($ligne->contenu, true), $evenements),
@@ -136,10 +137,14 @@ class Affrontement {
     public static function decor(int $id): array {
         $lignes = MyPDO::getInstance()->query("SELECT lieu, id_planete FROM affrontement WHERE id=?",$id);
         if(count($lignes) === 0){
-            return array('lieu' => self::ESPACE, 'planete' => null);
+            return array('lieu' => self::ESPACE, 'planete' => null, 'batiments' => array());
         }
         $idPlanete = $lignes[0]->id_planete;
-        return array('lieu' => $lignes[0]->lieu, 'planete' => $idPlanete === null ? null : new Planete((int) $idPlanete));
+        return array(
+            'lieu' => $lignes[0]->lieu,
+            'planete' => $idPlanete === null ? null : new Planete((int) $idPlanete),
+            'batiments' => array_column(self::lire($id, true)->combat->batiments(), 'type'),
+        );
     }
 
     private static function commander(Joueur $joueur, int $id, string $commande): ?string {

@@ -119,18 +119,34 @@ class Assaut {
         );
     }
 
-    const SANS_BASE = array('energie' => false, 'bouclier' => false, 'soin' => false, 'atelier' => false, 'capteur' => false, 'antiaeriens' => 0);
+    const SANS_BASE = array('energie' => false, 'bouclier' => false, 'soin' => false, 'atelier' => false, 'capteur' => false, 'antiaeriens' => 0, 'batiments' => array());
+    // The building behind each help of the base.
+    const AIDES = array(
+        'energie' => Batiment::GENERATEUR_ENERGIE,
+        'bouclier' => Batiment::GENERATEUR_BOUCLIER,
+        'soin' => Batiment::STATION_SOIN,
+        'atelier' => Batiment::ATELIER,
+        'capteur' => Batiment::CAPTEUR,
+    );
 
     // What the planet opposes to a landing on top of its troops.
     public static function base(Planete $planete): array {
-        return array(
-            'energie' => $planete->nombre(Batiment::GENERATEUR_ENERGIE) > 0,
-            'bouclier' => $planete->nombre(Batiment::GENERATEUR_BOUCLIER) > 0,
-            'soin' => $planete->nombre(Batiment::STATION_SOIN) > 0,
-            'atelier' => $planete->nombre(Batiment::ATELIER) > 0,
-            'capteur' => $planete->nombre(Batiment::CAPTEUR) > 0,
-            'antiaeriens' => $planete->nombre(Batiment::TOURELLE_AIR),
-        );
+        $base = array('antiaeriens' => $planete->nombre(Batiment::TOURELLE_AIR), 'batiments' => self::batimentsExposes($planete));
+        foreach(self::AIDES as $aide => $batiment){
+            $base[$aide] = $planete->nombre($batiment) > 0;
+        }
+        return $base;
+    }
+
+    // Every building of the planet, but the towers that fight.
+    private static function batimentsExposes(Planete $planete): array {
+        $exposes = array();
+        foreach(array_diff(array_keys(Batiment::CATALOGUE), array_column(self::LOCAUX, 'batiment')) as $type){
+            for($i = 0; $i < $planete->nombre($type); $i++){
+                $exposes[] = array('type' => $type, 'touches' => 0);
+            }
+        }
+        return $exposes;
     }
 
 }

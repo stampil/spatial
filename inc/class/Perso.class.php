@@ -1049,8 +1049,7 @@ class Perso {
         }
         $planete = $this->sur_planete;
         $batiment = $this->mission_objet;
-        $this->bdd->query("UPDATE planete SET $batiment=$batiment-1 WHERE id=? AND $batiment>0",$planete->id);
-        if($this->bdd->lastRowCount !== 1){
+        if(!$planete->perdreUnBatiment($batiment)){
             Tools::addMessage(Batiment::CATALOGUE[$batiment]['nom'].' a été détruit entre-temps sur '.$planete->nom.'.');
             return;
         }

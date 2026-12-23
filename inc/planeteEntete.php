@@ -29,6 +29,9 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
                 if(QuartierRebelle::connuDe($Joueur) && QuartierRebelle::estSur($planete)){
                     echo Vue::pastille(QuartierRebelle::NOM, Vue::PASTILLE_OK);
                 }
+                if(Affrontement::enCoursSur($planete->id)){
+                    echo Vue::pastille('Combat en cours', Vue::PASTILLE_ALERTE);
+                }
                 if($planete->sousBlocus()){
                     echo Vue::pastille('Sous blocus', Vue::PASTILLE_ALERTE);
                 }

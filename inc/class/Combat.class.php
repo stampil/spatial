@@ -683,7 +683,9 @@ class Combat {
         $bataillons = $contexte['bataillons'];
         $bilans = array(self::ATTAQUANT => 'La planète a changé de main : les troupes sont perdues.', self::DEFENSEUR => $joueur->nom.' a échoué à prendre '.$planete->nom.'.');
         if(!$assaut['conquete']){
-            $bilans[self::ATTAQUANT] = self::echouer($joueur, $planete, $bataillons, $assaut);
+            $ruines = self::bilanDesRuines($assaut);
+            $bilans[self::ATTAQUANT] = self::echouer($joueur, $planete, $bataillons, $assaut).$ruines;
+            $bilans[self::DEFENSEUR] .= $ruines;
         }
         elseif(self::prendre($joueur, $planete, $bataillons, $assaut, $contexte['raid'])){
             $bilans = array(self::ATTAQUANT => self::bilanDeLaPrise($planete, $bataillons, $assaut), self::DEFENSEUR => $joueur->nom.' a pris '.$planete->nom.'.');
@@ -787,6 +789,14 @@ class Combat {
         }
     }
 
+    public static function bilanDesRuines(array $assaut): string {
+        if(count($assaut['batimentsDetruits']) === 0){
+            return '';
+        }
+        $noms = array_map(fn($type) => Batiment::CATALOGUE[$type]['nom'], $assaut['batimentsDetruits']);
+        return ' '.(count($noms) > 1 ? 'Bâtiments détruits' : 'Bâtiment détruit').' : '.implode(', ', $noms).'.';
+    }
+
     public static function affaiblirLaDefense(Planete $planete, array $bataillon, array $assaut): void {
         $db = MyPDO::getInstance();
         $survivants = $assaut['survivants'][self::DEFENSEUR];
@@ -798,6 +808,9 @@ class Combat {
                 $query = "UPDATE planete SET " . $infos['batiment'] . "=GREATEST(" . $infos['batiment'] . "-?,0) WHERE id=?";
                 $db->query($query,$assaut['pertes'][self::DEFENSEUR][$type],$planete->id);
             }
+        }
+        foreach($assaut['batimentsDetruits'] as $batiment){
+            $planete->perdreUnBatiment($batiment);
         }
     }
 

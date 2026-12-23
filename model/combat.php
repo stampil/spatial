@@ -4,11 +4,26 @@ $decor = Affrontement::decor($idAffrontement);
 $planete = $decor['planete'];
 $sortie = $planete === null ? Page::lien(Page::FLOTTES) : Page::planete($planete->id);
 $sol = $planete === null ? Planete::SOL_DESERT : $planete->sol();
+$nombreDeBatiments = count($decor['batiments']);
 ?>
 <div class="combat combat--<?= $decor['lieu'] ?> combat--<?= $sol ?>" id="combat" data-adresse="combat.php" data-id="<?= $idAffrontement ?>" data-sortie="<?= $sortie ?>"
     data-cle-jeton="<?= CSRF_KEY ?>" data-jeton="<?= htmlspecialchars($_SESSION[CSRF_KEY]) ?>">
     <?php if($planete !== null && $decor['lieu'] === Affrontement::ESPACE){ ?>
     <div class="combat__monde"<?= Vue::imageDeFond($planete->cheminTexture()) ?>></div>
+    <?php } ?>
+    <?php if($nombreDeBatiments > 0){ ?>
+    <div class="combat__batiments" style="--nombre:<?= $nombreDeBatiments ?>" aria-hidden="true">
+        <?php foreach($decor['batiments'] as $rang => $type){
+            $icone = Batiment::CATALOGUE[$type]['icone'];
+        ?>
+        <span class="batiment" style="--rang:<?= $rang ?>" data-touches="0">
+            <?= Vue::visuel('batiment', $icone, $icone) ?>
+            <?= Vue::visuel('batiment/abime', $icone, $icone) ?>
+            <?= Vue::visuel('batiment/ruine', $icone, $icone) ?>
+            <span class="batiment__fumee"></span>
+        </span>
+        <?php } ?>
+    </div>
     <?php } ?>
     <div class="combat__scene"></div>
     <div class="combat__effets" aria-hidden="true"></div>

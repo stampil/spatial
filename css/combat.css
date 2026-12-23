@@ -17,6 +17,7 @@
     flex: 1 !important;
     overflow: hidden;
     background: url('../img/cabine/espace.jpg') center / cover;
+    container-type: size;
 }
 
 .cabine--empire .combat,
@@ -54,6 +55,59 @@
     background-size: 200% 100%;
     box-shadow: inset 0 40px 90px -20px rgba(255, 255, 255, 0.35), inset 0 -120px 160px 40px #000, 0 0 60px rgba(150, 190, 255, 0.25);
     transform: translateX(-50%);
+}
+
+/* The base stands on the horizon of the ground pictures (1800 x 860, horizon at 39 %), behind the defender. */
+.combat__batiments {
+    --cadre-haut: max(100cqh, 47.8cqw);
+    --largeur: min(210px, 30cqh, 330% / (var(--nombre) + 1));
+    position: absolute;
+    top: calc(50cqh - var(--cadre-haut) * 0.11);
+    left: 1%;
+    width: 56%;
+}
+
+.combat--chez-moi .combat__batiments {
+    right: 1%;
+    left: auto;
+}
+
+.batiment {
+    position: absolute;
+    bottom: -9cqh;
+    left: calc((100% - var(--largeur)) * var(--rang) / max(1, var(--nombre) - 1));
+    z-index: 1;
+    width: var(--largeur);
+    aspect-ratio: 1;
+    filter: brightness(0.85) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5));
+}
+
+.batiment:nth-child(even) {
+    bottom: -2cqh;
+    z-index: 0;
+    filter: brightness(0.65);
+    transform-origin: bottom;
+    scale: 0.8;
+}
+
+.batiment .visuel {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    background-color: transparent;
+    background-position: center bottom;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.batiment[data-touches='0'] .visuel:nth-child(1),
+.batiment[data-touches='1'] .visuel:nth-child(2),
+.batiment[data-touches='2'] .visuel:nth-child(3) {
+    display: block;
 }
 
 .combat__scene,
@@ -106,6 +160,7 @@
 .unite__corps {
     position: absolute;
     inset: 0 0 46px;
+    z-index: var(--profondeur);
     transition: transform 0.26s cubic-bezier(0.3, 0, 0.2, 1);
 }
 
@@ -123,6 +178,10 @@
     background-repeat: no-repeat;
     filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.6));
     translate: -50% -50%;
+}
+
+.combat--sol .unite__corps .visuel {
+    height: calc(var(--taille) * 155%);
 }
 
 /* The pictures look to the left: the enemy is turned round. */
@@ -147,7 +206,7 @@
     position: absolute;
     top: 0;
     left: 50%;
-    z-index: 1;
+    z-index: 10;
     border: solid transparent;
     border-width: 16px 12px 0;
     border-top-color: var(--cabine-signal);
@@ -187,7 +246,8 @@
     filter: brightness(1.35);
 }
 
-.unite__fumee {
+.unite__fumee,
+.batiment__fumee {
     display: none;
     position: absolute;
     bottom: 45%;
@@ -199,12 +259,15 @@
     animation: planche 1.3s steps(14, jump-none) infinite;
 }
 
-.unite--abimee .unite__fumee {
+.unite--abimee .unite__fumee,
+.batiment[data-touches='1'] .batiment__fumee,
+.batiment[data-touches='2'] .batiment__fumee {
     display: block;
 }
 
 .unite__etiquette {
     position: absolute;
+    z-index: 9;
     right: 0;
     bottom: 0;
     left: 0;
@@ -690,6 +753,11 @@
     .combat__monde {
         top: 62%;
         width: 150%;
+    }
+
+    .combat__batiments {
+        --largeur: min(110px, 330% / (var(--nombre) + 1));
+        width: 98%;
     }
 
     .combat__file {

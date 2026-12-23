@@ -344,6 +344,7 @@ abstract class CombatParTours {
             'nom' => $this->nomDeLOrdre($ordre, $arme),
             'energie' => $this->combattant($id)['energie'],
             'coups' => $coups,
+            'batiment' => in_array(true, array_column($coups, 'manque'), true) ? $this->perdreLeTir() : null,
         ));
         $this->passerAuSuivant();
     }
@@ -432,6 +433,16 @@ abstract class CombatParTours {
 
     protected function manque(string $id): bool {
         return false;
+    }
+
+    // The buildings around the battle: none in space.
+    public function batiments(): array {
+        return array();
+    }
+
+    // The building a missed shot ends on, if any.
+    protected function perdreLeTir(): ?array {
+        return null;
     }
 
     // What the shields of a combatant give back each second, then all they can stop in this round.
