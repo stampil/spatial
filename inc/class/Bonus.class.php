@@ -22,7 +22,7 @@ class Bonus {
     const CATALOGUE = array(
         self::CHANTIER => array('icone' => Icone::CONSTRUIRE, 'nom' => 'Chantier', 'valeur' => 25, 'description' => 'Gros vaisseaux à -%d %% pour son gouverneur.'),
         self::FORGE => array('icone' => Icone::CHASSEUR, 'nom' => 'Forge de chasse', 'valeur' => 25, 'description' => 'Chasseurs à -%d %% pour son gouverneur.'),
-        self::MARCHE => array('icone' => Icone::REVENU, 'nom' => 'Marché', 'valeur' => 20, 'description' => 'Revenu du gouverneur à +%d %% (revenu positif).'),
+        self::MARCHE => array('icone' => Icone::REVENU, 'nom' => 'Marché', 'valeur' => 20, 'description' => 'Revenu du gouverneur à +%d %%.'),
         self::CITADELLE => array('icone' => Icone::BOUCLIER, 'nom' => 'Citadelle', 'valeur' => 25, 'description' => 'Défense de la planète à +%d %% face aux attaques.'),
         self::RELAIS => array('icone' => Icone::ROUTE, 'nom' => 'Relais', 'valeur' => 25, 'description' => 'Trajets à -%d %% au départ de cette planète pour son gouverneur.'),
         self::ARSENAL => array('icone' => Icone::BOMBARDIER, 'nom' => 'Arsenal', 'valeur' => 25, 'description' => 'Bombardiers et torpilleurs à -%d %% pour son gouverneur.'),
@@ -34,7 +34,7 @@ class Bonus {
         self::CALE => array('icone' => Icone::REPARER, 'nom' => 'Cale sèche', 'valeur' => 50, 'description' => 'Réparations sur la planète à -%d %%.'),
         self::RESEAU => array('icone' => Icone::PERSOS, 'nom' => 'Réseau d\'agents', 'valeur' => 25, 'description' => 'Persos à -%d %% pour son gouverneur.'),
         self::CADENCE => array('icone' => Icone::PRODUIRE, 'nom' => 'Chaîne d\'assemblage', 'valeur' => 25, 'description' => 'Constructions et productions de la planète %d %% plus rapides.'),
-        self::METROPOLE => array('icone' => Icone::PLANETES, 'nom' => 'Métropole', 'valeur' => 100, 'description' => 'Plafond d\'entretien du gouverneur à +%d.'),
+        self::METROPOLE => array('icone' => Icone::PLANETES, 'nom' => 'Métropole', 'valeur' => 40, 'description' => '+%d places pour les unités du gouverneur.'),
         self::LOYAUTE => array('icone' => Icone::APAISER, 'nom' => 'Peuple loyal', 'valeur' => 0, 'description' => 'La révolte n\'augmente jamais.'),
     );
     const REMISES_VAISSEAU = array(

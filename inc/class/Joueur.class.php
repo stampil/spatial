@@ -14,8 +14,6 @@ class Joueur {
     public string $nom;
     public int $credits;
     public ?string $credits_maj;
-    // Since when the upkeep is past its ceiling, moved forward at each unit lost.
-    public ?string $surcharge_maj;
     public ?string $repos_maj;
     public int $credits_reste;
     public int $etape_tuto;
@@ -90,7 +88,7 @@ class Joueur {
 
     private static function remettreAuDepart(int $id): void{
         $query = "UPDATE joueur
-            SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, surcharge_maj=NULL, repos_maj=NULL, credits_reste=0, tuto_explication_lue=0,
+            SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, repos_maj=NULL, credits_reste=0, tuto_explication_lue=0,
             tuto_aneantie=0, palier=?, tuto_agent=NULL
             WHERE id=?";
         MyPDO::getInstance()->query($query,self::CREDITS_DEPART,Technologie::PALIER_DEPART,$id);
@@ -155,7 +153,6 @@ class Joueur {
 
         $this->credits = $ligne->credits;
         $this->credits_maj = $ligne->credits_maj;
-        $this->surcharge_maj = $ligne->surcharge_maj;
         $this->repos_maj = $ligne->repos_maj;
         $this->credits_reste = $ligne->credits_reste;
         $this->mdp = $ligne->mdp;
@@ -208,7 +205,6 @@ class Joueur {
         $detail = array(
             'base' => 0,
             'fermes' => 0,
-            'maintenance' => 0,
             'blocus' => 0,
             'fraude' => 0,
             'vol' => 0,
@@ -218,19 +214,16 @@ class Joueur {
             'bonus' => 0,
         );
         foreach(Planete::coloniesDe($this->id) as $planete){
-            $fermes = $planete->revenuDesFermes();
-            $maintenance = $planete->maintenance();
             $detail['base'] += $planete->revenuDeBase();
-            $detail['fermes'] += $fermes;
-            $detail['maintenance'] += $maintenance;
+            $detail['fermes'] += $planete->revenuDesFermes();
             $detail['blocus'] += $planete->revenuBloque($planete->revenuBrut());
             $detail['fraude'] += $planete->revenuFraude();
             $detail['vol'] += $planete->revenuDetourne();
         }
         $gains = $detail['base'] + $detail['fermes'] + $detail['contrebande'] + $detail['routes'] + $detail['corruption'];
-        $pertes = $detail['maintenance'] + $detail['blocus'] + $detail['fraude'] + $detail['vol'];
+        $pertes = $detail['blocus'] + $detail['fraude'] + $detail['vol'];
         $revenu = $gains - $pertes;
-        if($revenu > 0 && $this->aBonus(Bonus::MARCHE)){
+        if($this->aBonus(Bonus::MARCHE)){
             $detail['bonus'] = intdiv($revenu * Bonus::valeur(Bonus::MARCHE), Bonus::PERCENT);
         }
         $detail['net'] = $revenu + $detail['bonus'];
@@ -258,19 +251,11 @@ class Joueur {
         $this->credits += $montant;
     }
 
-    public function daterLaSurcharge(?string $date): bool {
-        return $this->dater('surcharge_maj', $date);
-    }
-
-    public function daterLeRepos(string $date): bool {
-        return $this->dater('repos_maj', $date);
-    }
-
     // False when another page of the player moved it first.
-    private function dater(string $colonne, ?string $date): bool {
-        $query = "UPDATE joueur SET $colonne=? WHERE id=? AND $colonne <=> ?";
-        $this->bdd->query($query,$date,$this->id,$this->$colonne);
-        $this->$colonne = $date;
+    public function daterLeRepos(string $date): bool {
+        $query = "UPDATE joueur SET repos_maj=? WHERE id=? AND repos_maj <=> ?";
+        $this->bdd->query($query,$date,$this->id,$this->repos_maj);
+        $this->repos_maj = $date;
         return $this->bdd->lastRowCount === 1;
     }
 
@@ -291,10 +276,10 @@ class Joueur {
         $gain = intdiv($total, self::MINUTES_PAR_HEURE);
         $reste = $total - $gain * self::MINUTES_PAR_HEURE;
         $nouvelleMaj = Tools::formatDate($depuis + $minutes * self::SECONDES_PAR_MINUTE);
-        $query = "UPDATE joueur SET credits=GREATEST(credits+?,0), credits_reste=?, credits_maj=? WHERE id=? AND credits_maj=?";
+        $query = "UPDATE joueur SET credits=credits+?, credits_reste=?, credits_maj=? WHERE id=? AND credits_maj=?";
         $this->bdd->query($query,$gain,$reste,$nouvelleMaj,$this->id,$this->credits_maj);
         if($this->bdd->lastRowCount === 1){
-            $this->credits = max($this->credits + $gain, 0);
+            $this->credits += $gain;
             $this->credits_reste = $reste;
             $this->credits_maj = $nouvelleMaj;
         }
@@ -322,7 +307,6 @@ class Joueur {
         Vaisseau::resolveArrivees($this);
         Vaisseau::resoudreExpeditions($this);
         if(!$this->enTuto()){
-            Demontage::appliquerLePlafond($this);
             Repos::reparer($this);
             QuartierRebelle::installer();
         }

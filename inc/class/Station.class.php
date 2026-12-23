@@ -13,7 +13,6 @@ class Station {
     const RECHARGE_PAR_NIVEAU = 15;
     const TIR_PAR_NIVEAU = 10;
     const TIR_ESCADRONS_PAR_NIVEAU = 5;
-    const MAINTENANCE_PAR_NIVEAU = 5;
     const PRIX_REPARATION_PAR_NIVEAU = 25;
     const SECONDES_PAR_NIVEAU = 240;
     // The station level of an AI planet by its size, the biggest first.
@@ -90,7 +89,7 @@ class Station {
             'tir' => $planete->station_niveau * self::TIR_PAR_NIVEAU,
             'tirEscadrons' => $planete->station_niveau * self::TIR_ESCADRONS_PAR_NIVEAU,
             'torpilles' => 0,
-            'agilite' => 1,
+            'agilite' => 2,
             'perdus' => self::pointsPerdus($planete),
             'hote' => null,
             'lance' => false,

@@ -715,7 +715,7 @@ class Planete {
     }
 
     public function revenuBloque(int $brut): int {
-        if($brut <= 0 || !$this->sousBlocus()){
+        if(!$this->sousBlocus()){
             return 0;
         }
         return intdiv($brut * self::BLOCUS_REVENU_POURCENT, self::PERCENT);
@@ -735,16 +735,16 @@ class Planete {
 
     // What the governor would earn here if no blockade, smuggler or pirate took a share.
     public function revenuBrut(): int {
-        return $this->revenuDeBase() + $this->revenuDesFermes() - $this->maintenance();
+        return $this->revenuDeBase() + $this->revenuDesFermes();
     }
 
     public function partContrebandier(): int {
-        return intdiv(max(0, $this->revenuBrut()) * Heros::CONTREBANDE_POURCENT, self::PERCENT);
+        return intdiv($this->revenuBrut() * Heros::CONTREBANDE_POURCENT, self::PERCENT);
     }
 
     // What the smugglers of a planet in revolt take on what the blockade lets through.
     public function revenuFraude(): int {
-        $brut = max(0, $this->revenuBrut());
+        $brut = $this->revenuBrut();
         foreach(self::FRAUDE_POURCENT as $revolte => $part){
             if($this->perc_revolte >= $revolte){
                 return intdiv(($brut - $this->revenuBloque($brut)) * $part, self::PERCENT);
@@ -757,7 +757,7 @@ class Planete {
         if($this->gouverneur === 0){
             return 0;
         }
-        $brut = max(0, $this->revenuBrut());
+        $brut = $this->revenuBrut();
         $reste = $brut - $this->revenuBloque($brut) - $this->revenuFraude();
         return min($reste, Perso::contrebandiersEnnemis($this) * $this->partContrebandier() + Corruption::part($this));
     }
@@ -771,17 +771,6 @@ class Planete {
             return $prix;
         }
         return intdiv($prix * (self::PERCENT - Heros::REMISE_DIRIGEANT_POURCENT), self::PERCENT);
-    }
-
-    public function maintenance(): int {
-        if($this->gouverneur !== 0 && (new Joueur($this->gouverneur))->enTuto()){
-            return 0;
-        }
-        $maintenance = 0;
-        foreach(Batiment::CATALOGUE as $batiment => $infos){
-            $maintenance += $this->nombre($batiment) * $infos['maintenance'];
-        }
-        return $maintenance + $this->station_niveau * Station::MAINTENANCE_PAR_NIVEAU;
     }
 
     public function nombreEnConstruction(?string $batiment = null): int {
@@ -849,9 +838,6 @@ class Planete {
         }
         if($nombre < 1){
             return 'Choisissez au moins un bâtiment.';
-        }
-        if($joueur->revenuNet() < 0){
-            return 'Votre revenu est négatif : plus de construction possible.';
         }
         $palierRequis = Batiment::palierRequis($batiment);
         if($palierRequis > $joueur->palier){

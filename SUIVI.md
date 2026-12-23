@@ -6,31 +6,20 @@
 
 « limite attente integre et apres reprend au premier plan les travail des agents » (23/12)
 
-Je reprends moi-même, dans cet ordre :
+Le moteur des combats au tour par tour, côté serveur, sans l'écran. Les règles, les tours de 30 s, les tours manqués et la reprise par l'IA
+sont codés ; l'entraînement passe déjà par lui. Il reste :
 
-- nos propres chiffres et les places : codés, il reste à trancher torpilleur contre corvette (le même résultat dans les trois camps), à jouer
-  tout le tuto dans les trois camps, à passer la mise à jour de la base sur une partie existante, à relire et à commiter ;
-- le moteur des combats au tour par tour, côté serveur, sans l'écran : les règles sont codées, il reste les combats au sol qui finissent sans
-  vainqueur, le tour de chaque joueur (30 s, deux tours manqués, l'IA) et le branchement au jeu.
+- à y faire passer les vrais combats : attaque d'une planète, blocus, débarquement, raid, attaques de l'IA ;
+- à bloquer les unités engagées tant que le combat dure (départ, démontage) ;
+- à rééquilibrer les vaisseaux avec ce moteur : à prix égal, les escadrons battent presque tous les gros vaisseaux, et le croiseur léger de
+  l'Empire perd 12 duels sur 13 alors que son texte dit « Abat les escadrons, coque solide » ;
+- à rejouer tout le tuto dans les trois camps.
 
 Ensuite : les pages hors jeu, le nouveau rendu, l'écran des combats et les rapports en hologramme. L'IA par camp en dernier.
 
-### Nos propres chiffres, et l'entretien simplifié
+### Refonte du rendu : mettre la maquette dans le jeu
 
-« par contre oui pour les stats tu adapte d'ailleur leur systeme de ressource maintenance etait pas forcement clair, c'est loccasion de
-simplifier » (23/12)
-
-Compris : refaire nous-mêmes les chiffres de toutes les unités, en gardant l'équilibre. Et rendre l'entretien lisible. Aujourd'hui il y a deux
-choses qui se ressemblent : les bâtiments coûtent une « maintenance » en crédits par heure, et les unités remplissent un plafond « Entretien »,
-de 1 à 600 points selon l'unité. Plafond dépassé, une unité est démontée toutes les 10 h.
-
-La simplification, validée le 23/12 (« Go en recommandé ») : une seule monnaie, les crédits, et des « places ». Chaque unité prend de 1 à 10
-places, les plus grosses davantage. Planètes, fermes et avant-postes donnent des places. Les bâtiments ne coûtent plus rien par heure : le revenu
-affiché est celui que tu touches. Plus de place, plus de nouvelle unité, mais plus rien n'est démonté d'office ; démonter à la main reste.
-
-### Refonte du rendu : mettre la maquette dans le jeu, au « go »
-
-La maquette : https://claude.ai/artifact/BDNYasSGMsFhVuorAWKoCe (34 planches, ordinateur et mobile).
+La maquette, validée le 23/12 (« Elle me va ») : https://claude.ai/artifact/BDNYasSGMsFhVuorAWKoCe (34 planches, ordinateur et mobile).
 
 « rework le rendu pour que sa reseemble a du starwars rebellion, mais avec les contrainte d'affichage mobile, on doit etre sur une ihm jeu
 video [...] fait une maquette qui en jette et qui s'adapte sur mobile, quitte a faire 2 rendu totalement different » ; « je veux la mecanique
@@ -192,6 +181,10 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 - les deux bonus de camp (−20 % de l'Empire, bouclier des escadrons de la Rébellion) sont retirés ;
 - le Reset reste sans code : « moi j'ai juste demander que le reset all supprime aussi le joueur, tu l'a deja fait », « y a que moi sur le site
   pour l'instant » (23/12).
+
+« pour les stats tu adapte d'ailleur leur systeme de ressource maintenance etait pas forcement clair, c'est loccasion de simplifier » (23/12) :
+nos propres chiffres pour toutes les unités ; une seule monnaie, les crédits, et des « places » (1 à 10 par unité ; planète 20, ferme 20,
+avant-poste 40, Métropole +40). Les bâtiments ne coûtent rien par heure. Plus de place, plus de nouvelle unité, et rien n'est démonté d'office.
 
 « Oui, ajoute » (22/12) : petit compte à rebours sur le recrutement (perso 10 s, héros 30 s), les améliorations (20, 40 et 60 s), les
 paliers (30 à 75 s), les modules de station (30 s), la réparation de la station (20 s) et le marché noir (20 s). Un seul recrutement par

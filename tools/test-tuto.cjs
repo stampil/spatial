@@ -28,7 +28,7 @@ const HEURES_VECUES = 6;
 const ECRAN_BUREAU = {width: 1400, height: 900};
 const ECRAN_MOBILE = {width: 390, height: 844};
 const ETAPE_EXPLORATION = 4;
-const SELECTEUR_ACTION_LOCALE = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, .carte__systeme, .carte__zone, #carte-retour';
+const SELECTEUR_ACTION_LOCALE = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, [data-tuto-decocher], .carte__systeme, .carte__zone, #carte-retour';
 const PLANETES_PAR_ETAPE = {
     7: ['cible'], 9: ['deux'], 10: ['deux'], 11: ['deux'], 12: ['mere'],
     13: ['deux'], 14: ['deux'], 20: ['deux'], 21: ['deux', 'trois'], 22: ['deux', 'trois'],

@@ -19,7 +19,7 @@ if(count($posees) === 0 && count($enRoute) === 0 && count($flottes) === 0){
 <?php
 }
 if(!$Joueur->enTuto()){
-    echo Vue::jauge('Entretien', Effectif::occupe($Joueur), Effectif::maximum($Joueur), Icone::FLOTTE);
+    echo Vue::jauge('Places', Effectif::occupe($Joueur), Effectif::maximum($Joueur), Icone::FLOTTE);
     require 'inc/ordres.php';
     require 'inc/escarmouche.php';
 }

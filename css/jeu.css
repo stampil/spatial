@@ -38,10 +38,6 @@
     font-weight: 400;
 }
 
-.hud__element--negatif .hud__valeur {
-    color: var(--md-sys-color-error);
-}
-
 .messages {
     position: fixed;
     right: 12px;
@@ -1115,10 +1111,6 @@
 
 .chiffres-cles__valeur--positif {
     color: var(--couleur-vie-pleine);
-}
-
-.chiffres-cles__valeur--negatif {
-    color: var(--md-sys-color-error);
 }
 
 .rangee {

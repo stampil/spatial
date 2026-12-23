@@ -94,7 +94,7 @@ class Corruption {
         if($planete->corruption === null){
             return 0;
         }
-        return intdiv(max(0, $planete->revenuBrut()) * self::CATALOGUE[$planete->corruption]['part'], self::PERCENT);
+        return intdiv($planete->revenuBrut() * self::CATALOGUE[$planete->corruption]['part'], self::PERCENT);
     }
 
     public static function revenuDe(Joueur $joueur): int {

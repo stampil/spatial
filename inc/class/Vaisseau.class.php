@@ -80,35 +80,35 @@ class Vaisseau {
     const CLE_REPARATION = 'reparation-';
 
     const CATALOGUE = array(
-        'chasseur' => array('icone' => Icone::CHASSEUR, 'nom' => 'Chasseur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'vitesse' => 100, 'vehicules' => 0),
-        'torpilleur' => array('icone' => Icone::TORPILLEUR, 'nom' => 'Torpilleur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'vitesse' => 120, 'vehicules' => 0),
-        'intercepteur' => array('icone' => Icone::CHASSEUR, 'nom' => 'Intercepteur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'vitesse' => 90, 'vehicules' => 0),
-        'chasseur_lourd' => array('icone' => Icone::CHASSEUR, 'nom' => 'Chasseur lourd', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'vitesse' => 110, 'vehicules' => 0),
-        'reconnaissance' => array('icone' => Icone::RECONNAISSANCE, 'nom' => 'Vaisseau de reconnaissance', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'vitesse' => 50, 'vehicules' => 0),
-        'transport_perso' => array('icone' => Icone::TRANSPORT, 'nom' => 'Transport personnel', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'vitesse' => 60, 'vehicules' => 0),
-        'corvette' => array('icone' => Icone::CORVETTE, 'nom' => 'Corvette', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 75, 'vitesse' => 80, 'vehicules' => 0, 'prefixe' => 'Corvette'),
-        'croiseur_leger' => array('icone' => Icone::CORVETTE, 'nom' => 'Croiseur léger', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'vitesse' => 90, 'vehicules' => 0, 'prefixe' => 'Croiseur'),
-        'fregate' => array('icone' => Icone::FREGATE, 'nom' => 'Frégate', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'vitesse' => 100, 'vehicules' => 0, 'prefixe' => 'Frégate'),
-        'porte_chasseurs' => array('icone' => Icone::FREGATE, 'nom' => 'Porte-chasseurs', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Porte-chasseurs'),
-        'bombardier' => array('icone' => Icone::BOMBARDIER, 'nom' => 'Bombardier', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'vitesse' => 50, 'vehicules' => 0, 'prefixe' => 'Bombardier'),
-        'barge' => array('icone' => Icone::BARGE, 'nom' => 'Barge de débarquement', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Barge'),
-        'transport_lourd' => array('icone' => Icone::BARGE, 'nom' => 'Transport lourd', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Transport'),
-        'croiseur_lourd' => array('icone' => Icone::FREGATE, 'nom' => 'Croiseur lourd', 'usine' => Batiment::USINE_LOURDE, 'duree' => 200, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Croiseur lourd'),
-        'capital' => array('icone' => Icone::FUSEE, 'nom' => 'Vaisseau capital', 'usine' => Batiment::USINE_LOURDE, 'duree' => 300, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Capital'),
-        'cuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Cuirassé', 'usine' => Batiment::USINE_LOURDE, 'duree' => 420, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Cuirassé'),
-        'supercuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Supercuirassé', 'usine' => Batiment::USINE_LOURDE, 'duree' => 900, 'vitesse' => 200, 'vehicules' => 8, 'prefixe' => 'Supercuirassé'),
-        'restrictor' => array('icone' => Icone::RESTRICTOR, 'nom' => 'Restrictor', 'usine' => Batiment::USINE_LOURDE, 'duree' => 300, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Restrictor'),
-        'arme_ultime' => array('icone' => Icone::ARME_ULTIME, 'nom' => 'Arme ultime', 'usine' => Batiment::USINE_LOURDE, 'duree' => 10800, 'vitesse' => 400, 'vehicules' => 0, 'prefixe' => 'Arme ultime', 'camps' => array(Camp::EMPIRE), 'maximum' => 1),
-        'troupe_assaut' => array('icone' => Icone::TROUPE, 'nom' => 'Troupe d\'assaut', 'usine' => Batiment::ACADEMIE, 'duree' => 20, 'vitesse' => 200, 'vehicules' => 0),
-        'garde' => array('icone' => Icone::TROUPE, 'nom' => 'Garde planétaire', 'usine' => Batiment::ACADEMIE, 'duree' => 15, 'vitesse' => 200, 'vehicules' => 0),
-        'androide' => array('icone' => Icone::TROUPE, 'nom' => 'Androïde de guerre', 'usine' => Batiment::CASERNE, 'duree' => 25, 'vitesse' => 200, 'vehicules' => 0),
-        'elite' => array('icone' => Icone::COMMANDO, 'nom' => 'Garde d\'élite', 'usine' => Batiment::CASERNE, 'duree' => 40, 'vitesse' => 200, 'vehicules' => 0),
-        'antichar' => array('icone' => Icone::ANTICHAR, 'nom' => 'Antichar', 'usine' => Batiment::CASERNE, 'duree' => 25, 'vitesse' => 200, 'vehicules' => 0),
-        'commando' => array('icone' => Icone::COMMANDO, 'nom' => 'Commando', 'usine' => Batiment::CASERNE, 'duree' => 40, 'vitesse' => 200, 'vehicules' => 0),
-        'vehicule_leger' => array('icone' => Icone::VEHICULE_LEGER, 'nom' => 'Véhicule léger', 'usine' => Batiment::USINE_VEHICULES, 'duree' => 40, 'vitesse' => 200, 'vehicules' => 0),
-        'antiaerien' => array('icone' => Icone::ANTIAERIEN, 'nom' => 'Antiaérien', 'usine' => Batiment::USINE_VEHICULES, 'duree' => 40, 'vitesse' => 200, 'vehicules' => 0),
-        'char_lourd' => array('icone' => Icone::CHAR_LOURD, 'nom' => 'Char lourd', 'usine' => Batiment::USINE_CHARS, 'duree' => 90, 'vitesse' => 200, 'vehicules' => 0),
-        'artillerie' => array('icone' => Icone::ARTILLERIE, 'nom' => 'Artillerie', 'usine' => Batiment::USINE_CHARS, 'duree' => 75, 'vitesse' => 200, 'vehicules' => 0),
+        'chasseur' => array('icone' => Icone::CHASSEUR, 'nom' => 'Chasseur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'places' => 1, 'vitesse' => 100, 'vehicules' => 0),
+        'torpilleur' => array('icone' => Icone::TORPILLEUR, 'nom' => 'Torpilleur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'places' => 1, 'vitesse' => 120, 'vehicules' => 0),
+        'intercepteur' => array('icone' => Icone::CHASSEUR, 'nom' => 'Intercepteur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'places' => 1, 'vitesse' => 90, 'vehicules' => 0),
+        'chasseur_lourd' => array('icone' => Icone::CHASSEUR, 'nom' => 'Chasseur lourd', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'places' => 2, 'vitesse' => 110, 'vehicules' => 0),
+        'reconnaissance' => array('icone' => Icone::RECONNAISSANCE, 'nom' => 'Vaisseau de reconnaissance', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'places' => 1, 'vitesse' => 50, 'vehicules' => 0),
+        'transport_perso' => array('icone' => Icone::TRANSPORT, 'nom' => 'Transport personnel', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'places' => 1, 'vitesse' => 60, 'vehicules' => 0),
+        'corvette' => array('icone' => Icone::CORVETTE, 'nom' => 'Corvette', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 75, 'places' => 5, 'vitesse' => 80, 'vehicules' => 0, 'prefixe' => 'Corvette'),
+        'croiseur_leger' => array('icone' => Icone::CORVETTE, 'nom' => 'Croiseur léger', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'places' => 6, 'vitesse' => 90, 'vehicules' => 0, 'prefixe' => 'Croiseur'),
+        'fregate' => array('icone' => Icone::FREGATE, 'nom' => 'Frégate', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'places' => 6, 'vitesse' => 100, 'vehicules' => 0, 'prefixe' => 'Frégate'),
+        'porte_chasseurs' => array('icone' => Icone::FREGATE, 'nom' => 'Porte-chasseurs', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'places' => 6, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Porte-chasseurs'),
+        'bombardier' => array('icone' => Icone::BOMBARDIER, 'nom' => 'Bombardier', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'places' => 7, 'vitesse' => 50, 'vehicules' => 0, 'prefixe' => 'Bombardier'),
+        'barge' => array('icone' => Icone::BARGE, 'nom' => 'Barge de débarquement', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'places' => 4, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Barge'),
+        'transport_lourd' => array('icone' => Icone::BARGE, 'nom' => 'Transport lourd', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'places' => 5, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Transport'),
+        'croiseur_lourd' => array('icone' => Icone::FREGATE, 'nom' => 'Croiseur lourd', 'usine' => Batiment::USINE_LOURDE, 'duree' => 200, 'places' => 7, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Croiseur lourd'),
+        'capital' => array('icone' => Icone::FUSEE, 'nom' => 'Vaisseau capital', 'usine' => Batiment::USINE_LOURDE, 'duree' => 300, 'places' => 8, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Capital'),
+        'cuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Cuirassé', 'usine' => Batiment::USINE_LOURDE, 'duree' => 420, 'places' => 9, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Cuirassé'),
+        'supercuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Supercuirassé', 'usine' => Batiment::USINE_LOURDE, 'duree' => 900, 'places' => 10, 'vitesse' => 200, 'vehicules' => 8, 'prefixe' => 'Supercuirassé'),
+        'restrictor' => array('icone' => Icone::RESTRICTOR, 'nom' => 'Restrictor', 'usine' => Batiment::USINE_LOURDE, 'duree' => 300, 'places' => 7, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Restrictor'),
+        'arme_ultime' => array('icone' => Icone::ARME_ULTIME, 'nom' => 'Arme ultime', 'usine' => Batiment::USINE_LOURDE, 'duree' => 10800, 'places' => 10, 'vitesse' => 400, 'vehicules' => 0, 'prefixe' => 'Arme ultime', 'camps' => array(Camp::EMPIRE), 'maximum' => 1),
+        'troupe_assaut' => array('icone' => Icone::TROUPE, 'nom' => 'Troupe d\'assaut', 'usine' => Batiment::ACADEMIE, 'duree' => 20, 'places' => 2, 'vitesse' => 200, 'vehicules' => 0),
+        'garde' => array('icone' => Icone::TROUPE, 'nom' => 'Garde planétaire', 'usine' => Batiment::ACADEMIE, 'duree' => 15, 'places' => 1, 'vitesse' => 200, 'vehicules' => 0),
+        'androide' => array('icone' => Icone::TROUPE, 'nom' => 'Androïde de guerre', 'usine' => Batiment::CASERNE, 'duree' => 25, 'places' => 2, 'vitesse' => 200, 'vehicules' => 0),
+        'elite' => array('icone' => Icone::COMMANDO, 'nom' => 'Garde d\'élite', 'usine' => Batiment::CASERNE, 'duree' => 40, 'places' => 2, 'vitesse' => 200, 'vehicules' => 0),
+        'antichar' => array('icone' => Icone::ANTICHAR, 'nom' => 'Antichar', 'usine' => Batiment::CASERNE, 'duree' => 25, 'places' => 2, 'vitesse' => 200, 'vehicules' => 0),
+        'commando' => array('icone' => Icone::COMMANDO, 'nom' => 'Commando', 'usine' => Batiment::CASERNE, 'duree' => 40, 'places' => 3, 'vitesse' => 200, 'vehicules' => 0),
+        'vehicule_leger' => array('icone' => Icone::VEHICULE_LEGER, 'nom' => 'Véhicule léger', 'usine' => Batiment::USINE_VEHICULES, 'duree' => 40, 'places' => 3, 'vitesse' => 200, 'vehicules' => 0),
+        'antiaerien' => array('icone' => Icone::ANTIAERIEN, 'nom' => 'Antiaérien', 'usine' => Batiment::USINE_VEHICULES, 'duree' => 40, 'places' => 3, 'vitesse' => 200, 'vehicules' => 0),
+        'char_lourd' => array('icone' => Icone::CHAR_LOURD, 'nom' => 'Char lourd', 'usine' => Batiment::USINE_CHARS, 'duree' => 90, 'places' => 5, 'vitesse' => 200, 'vehicules' => 0),
+        'artillerie' => array('icone' => Icone::ARTILLERIE, 'nom' => 'Artillerie', 'usine' => Batiment::USINE_CHARS, 'duree' => 75, 'places' => 5, 'vitesse' => 200, 'vehicules' => 0),
         'station' => array('icone' => Icone::STATION, 'nom' => 'Station spatiale', 'usine' => null, 'duree' => 0, 'vitesse' => 0, 'vehicules' => 0),
     );
     // Shield points, vital points, room taken in the fight, preferred targets, and the share of its force that bites on light and heavy ones.
@@ -133,11 +133,11 @@ class Vaisseau {
         self::CORVETTE => 'Abat les escadrons, brouille les torpilles adverses',
         self::CROISEUR_LEGER => 'Abat les escadrons, coque solide',
         self::FREGATE => 'Frappe les gros vaisseaux et les canons des planètes',
-        self::PORTE_CHASSEURS => 'Transporte 6 escadrons',
+        self::PORTE_CHASSEURS => 'Transporte 8 escadrons',
         self::BOMBARDIER => 'Détruit les boucliers des planètes',
         self::CROISEUR_LOURD => 'Gros bouclier, frappe les gros vaisseaux',
         self::CAPITAL => 'Rayon tracteur : bloque un vaisseau moyen',
-        self::CUIRASSE => 'Rayon tracteur, deux fois plus de tir qu\'un capital',
+        self::CUIRASSE => 'Rayon tracteur, bien plus de tir qu\'un capital',
         self::SUPERCUIRASSE => 'Rayon tracteur, le plus gros vaisseau de ligne',
         self::TRANSPORT_LOURD => 'Débarque plus de troupes qu\'une barge',
         self::RESTRICTOR => 'Empêche la fuite, brouille les torpilles adverses',
@@ -1171,7 +1171,7 @@ class Vaisseau {
             return 'Station de niveau '.Station::niveauRequis($joueur, $type).' requise.';
         }
         if(Effectif::limiter($joueur, $type, $nombre) < $nombre){
-            return 'Plafond d\'entretien atteint : construisez des fermes.';
+            return Effectif::COMPLET;
         }
         $prix = $planete->prixLocal($joueur, $joueur->prixVaisseau($type));
         if($joueur->credits < $nombre * $prix){
@@ -1325,12 +1325,12 @@ class Vaisseau {
         if(count($besoins) === 0){
             return $flotte->nom.' est déjà pleine, ou la planète n\'a pas les usines nécessaires.';
         }
-        $poids = 0;
+        $places = 0;
         foreach($besoins as $type => $hotes){
-            $poids += count($hotes) * Effectif::poids($joueur, $type);
+            $places += count($hotes) * Effectif::places($type);
         }
-        if($poids > Effectif::libre($joueur)){
-            return 'Plafond d\'entretien atteint : construisez des fermes.';
+        if($places > Effectif::libre($joueur)){
+            return Effectif::COMPLET;
         }
         $cout = self::coutRenflouement($joueur, $besoins);
         if(!$joueur->payer($cout)){
@@ -1484,7 +1484,7 @@ class Vaisseau {
         self::annoncerLivraisons($prets);
     }
 
-    // A ship is paid when it leaves the factory; a repair was paid when ordered. A blockade or the upkeep ceiling stops the factories.
+    // A ship is paid when it leaves the factory; a repair was paid when ordered. A blockade or the lack of places stops the factories.
     private static function payerALaSortie(Joueur $joueur, object $ligne): bool {
         if($ligne->id_vaisseau !== null){
             return true;

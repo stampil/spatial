@@ -20,7 +20,7 @@ $productionVerrouillee = $maximum === 0 ? ' disabled' : '';
             <?php if(isset(Vaisseau::ATOUTS[$type])){ ?>
             <?= Vue::note(Vaisseau::ATOUTS[$type]) ?><br>
             <?php } ?>
-            <?= Vue::note(Vue::prixEtDuree($prixVaisseau, Vaisseau::dureeDeProduction($Joueur, $planete, $type)).' · entretien '.Effectif::poids($Joueur, $type)) ?>
+            <?= Vue::note(Vue::prixEtDuree($prixVaisseau, Vaisseau::dureeDeProduction($Joueur, $planete, $type)).' · '.quantite('place', 'places', Effectif::places($type))) ?>
         </div>
     </div>
     <?= Vue::formulaire(Page::PRODUIRE, array('planete' => $planete->id, 'type' => $type)) ?>

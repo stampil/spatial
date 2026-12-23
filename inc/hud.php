@@ -15,7 +15,7 @@ $aides = array_map('htmlspecialchars', Tuto::aidesIcones());
         <span class="hud__valeur"><?= Vue::nombre($Joueur->credits) ?></span>
         <span class="hud__nom"><?= __('credit', 'credits', $Joueur->credits) ?></span>
     </span>
-    <span class="<?= $revenu < 0 ? 'hud__element hud__element--negatif' : 'hud__element' ?>" data-tuto-aide="<?= $aides[Tuto::AIDE_REVENU] ?>">
+    <span class="hud__element" data-tuto-aide="<?= $aides[Tuto::AIDE_REVENU] ?>">
         <?= Icone::html(Icone::REVENU) ?>
         <span class="hud__valeur"><?= Vue::signe($revenu) ?></span>
         <span class="hud__nom">cr/h</span>

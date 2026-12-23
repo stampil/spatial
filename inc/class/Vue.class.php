@@ -337,16 +337,11 @@ class Vue {
         return sprintf('%+d', $nombre);
     }
 
-    public static function classeDuRevenu(int $revenu): string {
-        return $revenu < 0 ? 'chiffres-cles__valeur--negatif' : 'chiffres-cles__valeur--positif';
-    }
-
     // Where the income comes from; a loss or a gain only shows when there is one.
     public static function detailDuRevenu(array $revenu): string {
         $details = array(
             'Fermes '.self::signe($revenu['fermes']),
             'base '.self::signe($revenu['base']),
-            'maintenance −'.$revenu['maintenance'],
         );
         foreach(self::PERTES_DE_REVENU as $cle => $libelle){
             if($revenu[$cle] > 0){

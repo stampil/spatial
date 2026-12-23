@@ -6,7 +6,7 @@ $palierBatiment = Batiment::palierRequis($batiment);
 $maximum = $planete->maximumConstructible($Joueur, $batiment);
 $constructionVerrouillee = $maximum === 0 ? ' disabled' : '';
 $demolitionVerrouillee = $planete->nombre($batiment) === 0 ? ' disabled' : '';
-$detail = Vue::prixEtDuree($prixBatiment, $dureeBatiment).' · maintenance '.Vue::prix($infos['maintenance']).'/h';
+$detail = Vue::prixEtDuree($prixBatiment, $dureeBatiment);
 if($palierBatiment > $Joueur->palier){
     $detail .= ' · palier '.$palierBatiment.' requis';
 }
@@ -20,7 +20,7 @@ $dessin = Icone::html($infos['icone'], Vue::ICONE_STRUCTURE_TAILLE);
             <div class="popin__image"><?= Vue::visuel('batiment', $infos['icone'], $infos['icone']) ?></div>
             <h3><?= $infos['nom'] ?></h3>
             <p><?= htmlspecialchars(Batiment::description($batiment, $Joueur->id_camp)) ?></p>
-            <p class="md3-secondary"><?= Vue::prix($prixBatiment) ?> · maintenance <?= Vue::prix($infos['maintenance']) ?>/h</p>
+            <p class="md3-secondary"><?= Vue::prix($prixBatiment) ?></p>
             <form method="dialog"><?= Vue::boutonIcone(Icone::FERMER, 'Fermer', false, Vue::BOUTON_TONAL) ?></form>
         </dialog>
         <div>

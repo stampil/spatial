@@ -1,13 +1,10 @@
 <?php
 
-// Units broken up: by their owner for half their price, or lost one by one while the upkeep is past its ceiling.
+// Units broken up by their owner for half their price.
 class Demontage {
 
     const REMBOURSEMENT_POURCENT = 50;
     const PERCENT = 100;
-    const PERTE_HEURES = 10;
-    // They weigh next to nothing: losing them would not bring the upkeep down.
-    const EPARGNES = array(Vaisseau::RECONNAISSANCE, Vaisseau::TRANSPORT_PERSO);
     // At rest, with nobody aboard and no repair under way.
     const SQL_VIDE = "arrivee IS NULL
         AND id NOT IN (SELECT id_hote FROM vaisseau WHERE id_hote IS NOT NULL)
@@ -67,44 +64,6 @@ class Demontage {
         $credits = $nombre * self::remboursement($joueur, $type);
         $joueur->crediter($credits);
         Tools::addMessage('Démonté : '.$nom.'. +'.$credits.ESPACE_INSECABLE.'cr.');
-    }
-
-    public static function appliquerLePlafond(Joueur $joueur): void {
-        if(!Effectif::depasse($joueur)){
-            if($joueur->surcharge_maj !== null){
-                $joueur->daterLaSurcharge(null);
-            }
-            return;
-        }
-        if($joueur->surcharge_maj === null){
-            $joueur->daterLaSurcharge(Tools::now());
-            Tools::addMessage('Plafond d\'entretien dépassé : une unité démontée toutes les '.self::PERTE_HEURES.ESPACE_INSECABLE.'h.');
-            return;
-        }
-        $secondesParPerte = self::PERTE_HEURES * Planete::SECONDS_PER_HOUR;
-        $depuis = strtotime($joueur->surcharge_maj);
-        $pertes = intdiv(time() - $depuis, $secondesParPerte);
-        if($pertes < 1 || !$joueur->daterLaSurcharge(Tools::formatDate($depuis + $pertes * $secondesParPerte))){
-            return;
-        }
-        for($i = 0; $i < $pertes && Effectif::depasse($joueur); $i++){
-            self::perdreLaDerniere($joueur);
-        }
-        Flotte::dissoudreVides($joueur->id);
-    }
-
-    // The last unit built goes first.
-    private static function perdreLaDerniere(Joueur $joueur): void {
-        $marques = MyPDO::marques(self::EPARGNES);
-        $query = "SELECT id, type, nom, id_planete FROM vaisseau WHERE id_joueur=? AND type NOT IN ($marques) AND " . self::SQL_VIDE . " ORDER BY id DESC LIMIT 1";
-        $vaisseau = MyPDO::getInstance()->query($query,$joueur->id,...self::EPARGNES)[0] ?? null;
-        if($vaisseau === null || !self::retirer((int) $vaisseau->id)){
-            return;
-        }
-        $nom = $vaisseau->nom ?? Vaisseau::CATALOGUE[$vaisseau->type]['nom'];
-        $texte = 'Plafond d\'entretien dépassé, démonté sur '.(new Planete((int) $vaisseau->id_planete))->nom.' : '.$nom.'.';
-        Tools::addMessage($texte);
-        Journal::ajouter($joueur->id, $texte);
     }
 
 }

@@ -9,7 +9,7 @@ foreach($colonies as $colonie){
 <div class="chiffres-cles">
     <div class="panneau">
         <span class="chiffres-cles__titre">Revenu net</span>
-        <span class="chiffres-cles__valeur <?= Vue::classeDuRevenu($revenu['net']) ?>"><?= Vue::signe($revenu['net']) ?> cr/h</span>
+        <span class="chiffres-cles__valeur chiffres-cles__valeur--positif"><?= Vue::signe($revenu['net']) ?> cr/h</span>
         <?= Vue::note(Vue::detailDuRevenu($revenu)) ?>
     </div>
     <div class="panneau">
@@ -24,7 +24,7 @@ foreach($colonies as $colonie){
     </div>
     <?php if(!$Joueur->enTuto()){ ?>
     <div class="panneau">
-        <span class="chiffres-cles__titre">Entretien</span>
+        <span class="chiffres-cles__titre">Places</span>
         <span class="chiffres-cles__valeur"><?= Effectif::occupe($Joueur) ?>&nbsp;/&nbsp;<?= Effectif::maximum($Joueur) ?></span>
     </div>
     <?php } ?>

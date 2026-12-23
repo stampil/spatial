@@ -43,6 +43,8 @@ return array(
     'fregates' => 'frégates',
     'barge' => 'barge de débarquement',
     'barges' => 'barges de débarquement',
+    'place' => 'place',
+    'places' => 'places',
     'point' => 'point',
     'points' => 'points',
     'votre' => 'votre',
