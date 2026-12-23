@@ -191,7 +191,7 @@
     vector-effect: non-scaling-stroke;
 }
 
-.carte__systeme--moi .carte__halo,
+.carte__systeme--moi:hover .carte__halo,
 .carte__planete--moi:hover .carte__halo {
     display: inline;
 }

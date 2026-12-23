@@ -68,8 +68,6 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-- « je comprend pas ce detour d'étoiles » (23/12) : le cercle clair marque les systèmes où tu as une planète, l'arc du bas la couleur du camp.
-  Je le garde, ou seulement au survol comme sur les planètes ?
 - La molette du boîtier mobile est dans tes images reçues, mais aucun écran du jeu ne l'affiche. Je la pose (où ?) ou je la retire ?
 
 ## Choix retenus
@@ -88,10 +86,13 @@ lave, avec 3 type de taille » ; « repercue ses etoiles dans la vue systeme sol
 etoiles de la meme taille » ; « dans la vue systeme planetaire le soleil est trop gros c pas lui qui est mis en valeur » ; « peut etre fait une
 taille fix qui sot bien integré a cette vue au final » (23/12) : chaque système est un soleil de sa couleur d'étoile, à couronne de lave animée.
 Une seule taille sur la carte galaxie, une seule taille au centre de la vue système, plus discrète que les planètes. Le camp se lit à l'arc sous
-le soleil, ton système au cercle clair autour.
+le soleil.
 
 « dans la carte systeme ne fait le détour bleu de la planaete qu'au survol souris » (23/12) : dans la vue système, le contour d'une planète (couleur du
 camp, cercle clair des tiennes) n'apparaît qu'au survol, à la sélection ou au clavier.
+
+« je comprend pas ce detour d'étoiles » ; « Au survol seulement » (23/12) : sur la carte de la galaxie, le cercle clair des systèmes où tu as une
+planète n'apparaît qu'au survol, à la sélection ou au clavier. L'arc du bas, couleur du camp, reste.
 
 « dans le tuto débarquement sur planete j'ai eu le choix que de résoudre c expres tuto ? il faut avoir le combat jrpg » (23/12) : les combats du tuto
 se jouent au tour par tour comme les autres, dans l'espace et au sol, avec « Résolution auto » au choix. Chaque planète à prendre garde un
