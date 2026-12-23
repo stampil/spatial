@@ -98,17 +98,48 @@ class Tuto {
         Page::VOLER => self::CLE_VOLER,
         Page::CAPTURER => self::CLE_CAPTURER,
     );
-    const REFUS = 'Suivez d\'abord la flèche.';
+    const REFUS = 'Suivez d\'abord la consigne.';
+    // Why the officer asks for it: the end of his sentence.
+    const UTILITE_BATIMENT = array(
+        Batiment::USINE_LEGERE => 'pour produire nos premiers vaisseaux',
+        Batiment::USINE_MOYENNE => 'pour produire frégates et barges',
+        Batiment::USINE_LOURDE => 'pour produire un Restrictor',
+        Batiment::ACADEMIE => 'pour former nos troupes',
+    );
+    const UTILITE_UNITE = array(
+        Vaisseau::RECONNAISSANCE => 'pour chercher les systèmes voisins',
+        Vaisseau::CHASSEUR => 'pour chasser les vaisseaux ennemis',
+        Vaisseau::FREGATE => 'pour abattre les canons ennemis',
+        Vaisseau::BARGE => 'pour débarquer nos troupes',
+        Vaisseau::TROUPE => 'pour prendre les planètes',
+        Vaisseau::BOMBARDIER => 'pour briser les boucliers ennemis',
+        Vaisseau::TRANSPORT_PERSO => 'pour emmener notre agent',
+        Vaisseau::RESTRICTOR => 'pour abattre les canons et porter des chasseurs',
+    );
+    const UTILITE_ROLE = array(
+        Perso::ROLE_ASSASSIN => 'pour éliminer le gouverneur ennemi',
+        Perso::ROLE_SABOTEUR => 'pour saboter le bouclier ennemi',
+        Perso::ROLE_INFILTRATEUR => 'pour voler une technologie',
+        Perso::ROLE_CHASSEUR => 'pour capturer l\'infiltrateur ennemi',
+        Perso::ROLE_HEROS => 'pour renforcer notre flotte',
+    );
+    const PORTEURS = array(
+        Vaisseau::BARGE => 'la barge',
+        Vaisseau::FREGATE => 'la frégate',
+        Vaisseau::RESTRICTOR => 'le Restrictor',
+    );
+    const VIDER_LE_CURSEUR = 'mettez le nombre à 0, puis validez.';
     const PARAMETRES_DE_FICHE = array(Page::PLANETE => 'id_planete', Page::PERSO => 'id');
-    const ATTENTE = 'Patientez';
+    const ATTENTE = 'Patience, capitaine';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const MESSAGES_D_ENTREE = array(
         self::ETAPE_ANALYSE => 'Tutoriel : planète capturée ; la planète voisine vous attend.',
         self::ETAPE_ASSASSIN => 'Tutoriel : flotte remise en état.',
     );
-    const SANS_PLANETE = 'Plus de planète : reprenez-en une.';
+    const SANS_PLANETE = 'Nous n\'avons plus de planète, capitaine. Il faut en reprendre une.';
     const BOUTON_EXPLICATION = 'OK';
     const BOUTON_VALIDER = 'J\'ai compris';
+    const PAGES_DES_BOUTONS = array(self::BOUTON_EXPLICATION => Page::TUTO_EXPLICATION_LUE, self::BOUTON_VALIDER => Page::TUTO_SUIVANT);
     const AIDE_CREDITS = 'credits';
     const AIDE_REVENU = 'revenu';
     const AIDE_PLANETES = 'planetes';
@@ -169,17 +200,19 @@ class Tuto {
         if(!$joueur->enTuto()){
             return '';
         }
-        $icones = self::iconesAMontrer($joueur) ? ' data-tuto-icones' : '';
         $route = self::route($joueur, $page);
         if(count($route) === 0){
-            return $icones;
+            return '';
         }
-        $attributs = $icones.(isset(Page::MENU_JOUEUR[$route[0]['page']]) ? ' data-tuto-menu="'.$route[0]['page'].'"' : '');
+        $attributs = isset(Page::MENU_JOUEUR[$route[0]['page']]) ? ' data-tuto-menu="'.$route[0]['page'].'"' : '';
+        if($joueur->etape_tuto === self::ETAPE_EXPLORATION && self::explicationEnAttente($joueur)){
+            $attributs .= ' data-tuto-montre="'.self::CLE_EN_ROUTE.'"';
+        }
         foreach(array_reverse($route) as $niveau){
             if($niveau['page'] === $page && self::surLaBonneFiche($niveau)){
                 // Standing where the tutorial waits leaves nothing to point at, not even the menu.
                 if($niveau['cle'] === null){
-                    return $icones;
+                    return '';
                 }
                 $requis = $niveau['requis'] === null ? '' : ' data-tuto-requis="'.$niveau['requis'].'"';
                 return $attributs.' data-tuto-cible="'.$niveau['cle'].'"'.$requis;
@@ -385,16 +418,16 @@ class Tuto {
         return array(self::niveau(Page::COLONIES, self::CLE_PLANETE.$mere->id), self::niveau(Page::PLANETE, $cle, $consigne, $requis, $mere->id));
     }
 
-    private static function consigneConstruire(string $batiment): string {
-        return 'Construire 1 × '.Batiment::CATALOGUE[$batiment]['nom'];
+    private static function consigneConstruire(Planete $planete, string $batiment): string {
+        return 'Construisez 1 × '.Batiment::CATALOGUE[$batiment]['nom'].' sur '.$planete->nom.', '.self::UTILITE_BATIMENT[$batiment].'.';
     }
 
-    private static function consigneProduire(string $type, int $nombre): string {
-        return 'Produire '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'];
+    private static function consigneProduire(Planete $planete, string $type, int $nombre): string {
+        return 'Produisez '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].' sur '.$planete->nom.', '.self::UTILITE_UNITE[$type].'.';
     }
 
-    private static function consigneEmbarquer(string $type, int $nombre): string {
-        return 'Embarquer '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'];
+    private static function consigneEmbarquer(string $porteur, string $type, int $nombre): string {
+        return 'Embarquez '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].' dans '.self::PORTEURS[$porteur].', puis validez.';
     }
 
     // The slider gives the count wanted on board, then the single button applies it.
@@ -444,7 +477,7 @@ class Tuto {
         if(self::nombreEnProduction($mere, $type) > 0){
             return array();
         }
-        return self::routeVersPlanete($mere, self::CLE_PRODUIRE.$type, self::consigneProduire($type, 1));
+        return self::routeVersPlanete($mere, self::CLE_PRODUIRE.$type, self::consigneProduire($mere, $type, 1));
     }
 
     private static function nombreEnProduction(Planete $planete, string $type): int {
@@ -467,8 +500,11 @@ class Tuto {
     }
 
     private static function route(Joueur $joueur, string $page): array {
+        if(self::explicationEnAttente($joueur)){
+            return array(self::niveau($page, self::CLE_COMPRENDRE));
+        }
         if($joueur->etape_tuto === self::ETAPE_BIENVENUE){
-            return array(self::niveau(Page::PERSOS, null, 'Ouvrir vos persos'));
+            return array(self::niveau(Page::PERSOS, null, 'Bienvenue à bord, capitaine. Votre équipage vous attend.'));
         }
         if($joueur->etape_tuto === self::ETAPE_DIPLOMATIE){
             return self::routeDeDiplomatie($joueur);
@@ -484,12 +520,12 @@ class Tuto {
             case self::ETAPE_RECONNAISSANCE:
                 return self::routeDeProduction($mere, Vaisseau::RECONNAISSANCE);
             case self::ETAPE_EXPLORATION:
-                return self::routeDExploration($joueur, $page);
+                return self::routeDExploration($joueur);
             case self::ETAPE_PREPARATION:
                 return self::routeDePreparation($joueur, $mere);
             case self::ETAPE_FLOTTE:
                 $cles = self::CLE_ENREGISTRER_FLOTTE.' '.self::CLE_CASE_FLOTTE.' '.self::CLE_CREER_FLOTTE;
-                return array(self::niveau(Page::FLOTTES, $cles, 'Créer une flotte avec la frégate et la barge'));
+                return array(self::niveau(Page::FLOTTES, $cles, 'Réunissez la frégate et la barge dans une flotte : elles voyageront ensemble.'));
             case self::ETAPE_ENVOI:
                 return self::routeDEnvoi($joueur);
             case self::ETAPE_ASSAUT:
@@ -503,9 +539,9 @@ class Tuto {
             case self::ETAPE_REPARATION:
                 return self::routeDeReparation($joueur, $mere);
             case self::ETAPE_ASSASSIN:
-                return self::routeDEspion($joueur, $mere, Perso::ROLE_ASSASSIN, self::CLE_ASSASSIN, 'Assassiner le gouverneur de '.self::planeteDeux($joueur)->nom);
+                return self::routeDEspion($joueur, $mere, Perso::ROLE_ASSASSIN, self::CLE_ASSASSIN, 'Notre assassin est sur place. Assassinez le gouverneur de '.self::planeteDeux($joueur)->nom.'.');
             case self::ETAPE_SABOTAGE:
-                return self::routeDEspion($joueur, $mere, Perso::ROLE_SABOTEUR, self::CLE_SABOTER, 'Saboter le bouclier planétaire de '.self::planeteDeux($joueur)->nom);
+                return self::routeDEspion($joueur, $mere, Perso::ROLE_SABOTEUR, self::CLE_SABOTER, 'Notre saboteur est sur place. Sabotez le bouclier planétaire de '.self::planeteDeux($joueur)->nom.'.');
             case self::ETAPE_CHASSEUR:
                 return self::routeDeCapture($joueur, $mere);
             case self::ETAPE_HEROS:
@@ -529,8 +565,8 @@ class Tuto {
             return array();
         }
         return array(
-            self::niveau(Page::PERSOS, self::CLE_UN_PERSO, 'Ouvrir la fiche de votre perso'),
-            self::niveau(Page::PERSO, self::CLE_NEGOCIER, 'Lancer la diplomatie'),
+            self::niveau(Page::PERSOS, self::CLE_UN_PERSO, 'Voici votre équipage. Ouvrez la fiche de votre perso : il va négocier pour nous.'),
+            self::niveau(Page::PERSO, self::CLE_NEGOCIER, 'Lancez la diplomatie : une planète peut nous rejoindre sans combattre.'),
         );
     }
 
@@ -538,17 +574,14 @@ class Tuto {
         if($mere->nombreEnConstruction($batiment) > 0){
             return array();
         }
-        return self::routeVersPlanete($mere, self::CLE_CONSTRUIRE.$batiment, self::consigneConstruire($batiment));
+        return self::routeVersPlanete($mere, self::CLE_CONSTRUIRE.$batiment, self::consigneConstruire($mere, $batiment));
     }
 
-    private static function routeDExploration(Joueur $joueur, string $page): array {
-        if(self::explicationEnAttente($joueur)){
-            return array(self::niveau($page, self::CLE_EN_ROUTE));
-        }
+    private static function routeDExploration(Joueur $joueur): array {
         if(self::explorationEnCours($joueur)){
             return array();
         }
-        return array(self::niveau(Page::FLOTTES, self::CLE_CHERCHER, 'Chercher un système voisin'));
+        return array(self::niveau(Page::FLOTTES, self::CLE_CHERCHER, 'Envoyez le vaisseau de reconnaissance chercher un système voisin.'));
     }
 
     private static function routeDePreparation(Joueur $joueur, Planete $mere): array {
@@ -576,18 +609,18 @@ class Tuto {
         if(self::trajetEnCoursVers($joueur, $deux)){
             return self::routeDuVoyage();
         }
-        return self::routeDEnvoiVers($deux, self::CLE_VOYAGER.Vaisseau::RECONNAISSANCE, 'Reconnaître '.$deux->nom);
+        return self::routeDEnvoiVers($deux, self::CLE_VOYAGER.Vaisseau::RECONNAISSANCE, 'Envoyez le vaisseau de reconnaissance sur '.$deux->nom.' : il nous dira qui la défend.');
     }
 
     private static function routeDOrbite(Joueur $joueur): array {
         if(self::nombreDeVaisseaux($joueur, Vaisseau::CHASSEUR, true) > 0){
-            return array(self::niveau(Page::FLOTTES, self::cleChargement(Vaisseau::FREGATE, Vaisseau::CHASSEUR), 'Passer les chasseurs de la frégate à 0', 0));
+            return array(self::niveau(Page::FLOTTES, self::cleChargement(Vaisseau::FREGATE, Vaisseau::CHASSEUR), 'Débarquez les chasseurs de la frégate pour les envoyer seuls : '.self::VIDER_LE_CURSEUR, 0));
         }
         $deux = self::planeteDeux($joueur);
         if(self::trajetEnCoursVers($joueur, $deux)){
             return self::routeDuVoyage();
         }
-        return self::routeDEnvoiVers($deux, self::cleVoyager(Vaisseau::CHASSEUR), 'Envoyer les chasseurs sur '.$deux->nom);
+        return self::routeDEnvoiVers($deux, self::cleVoyager(Vaisseau::CHASSEUR), 'Envoyez les chasseurs sur '.$deux->nom.', pour en chasser les vaisseaux ennemis.');
     }
 
     private static function routeDePalier(Joueur $joueur, Planete $mere): array {
@@ -596,9 +629,9 @@ class Tuto {
         }
         $palierSuivant = $joueur->palier + 1;
         if(Technologie::achete($joueur)){
-            return self::routeVersPlanete($mere, self::CLE_ACHETER_PALIER, 'Acheter le palier '.$palierSuivant);
+            return self::routeVersPlanete($mere, self::CLE_ACHETER_PALIER, 'Achetez le palier '.$palierSuivant.', pour débloquer de nouvelles unités.');
         }
-        return self::routeDEspion($joueur, $mere, Perso::ROLE_INFILTRATEUR, self::CLE_VOLER, 'Voler le palier '.$palierSuivant.' sur '.self::planeteDeux($joueur)->nom);
+        return self::routeDEspion($joueur, $mere, Perso::ROLE_INFILTRATEUR, self::CLE_VOLER, 'Notre infiltrateur est sur '.self::planeteDeux($joueur)->nom.'. Volez le palier '.$palierSuivant.', pour débloquer de nouvelles unités.');
     }
 
     private static function routeDeNommage(Joueur $joueur, Planete $mere): array {
@@ -606,7 +639,7 @@ class Tuto {
         if($renommable === null){
             return array();
         }
-        return self::routeVersPlanete($renommable, self::CLE_RENOMMER_VALIDER.' '.self::CLE_RENOMMER, 'Renommer '.$renommable->nom);
+        return self::routeVersPlanete($renommable, self::CLE_RENOMMER_VALIDER.' '.self::CLE_RENOMMER, 'La planète '.$renommable->nom.' est à nous. Donnez-lui un nom.');
     }
 
     private static function routeDesFermes(Joueur $joueur): array {
@@ -615,7 +648,7 @@ class Tuto {
             return array();
         }
         $cle = self::CLE_CONSTRUIRE.Batiment::FERME;
-        return self::routeVersPlanete($aGarnir, self::CLE_CURSEUR.$cle.' '.$cle, 'Construire des fermes sur '.$aGarnir->nom, $aGarnir->emplacementsLibres());
+        return self::routeVersPlanete($aGarnir, self::CLE_CURSEUR.$cle.' '.$cle, 'Construisez des fermes sur '.$aGarnir->nom.', pour gagner plus de crédits.', $aGarnir->emplacementsLibres());
     }
 
     // First the button on the fleets page, then the planet on the map.
@@ -625,7 +658,7 @@ class Tuto {
 
     // The arrow leads to the fleets page, and the button of the planet page works as well.
     private static function routeDeDebarquement(Planete $cible): array {
-        $consigne = Combat::LIBELLE_DEBARQUER.' sur '.$cible->nom;
+        $consigne = 'Nos barges sont au-dessus de '.$cible->nom.'. Débarquez les troupes pour prendre la planète.';
         return array(
             self::niveau(Page::FLOTTES, self::CLE_DEBARQUEMENT, $consigne),
             self::niveau(Page::PLANETE, self::CLE_DEBARQUEMENT, $consigne, null, $cible->id),
@@ -638,14 +671,14 @@ class Tuto {
     }
 
     private static function routeVersLaCarte(array $route, Planete $cible): array {
-        $route[] = self::niveau(Page::CARTE, self::clesDeCarte($cible));
+        $route[] = self::niveau(Page::CARTE, self::clesDeCarte($cible), 'Choisissez '.$cible->nom.' sur la carte.');
         return $route;
     }
 
     private static function actionDePreparation(Joueur $joueur, Planete $mere): ?array {
         foreach(array(Batiment::USINE_MOYENNE, Batiment::ACADEMIE) as $batiment){
             if($mere->nombre($batiment) + $mere->nombreEnConstruction($batiment) < 1){
-                return array('cle' => self::CLE_CONSTRUIRE.$batiment, 'consigne' => self::consigneConstruire($batiment), 'requis' => null);
+                return array('cle' => self::CLE_CONSTRUIRE.$batiment, 'consigne' => self::consigneConstruire($mere, $batiment), 'requis' => null);
             }
         }
         if($mere->nombre(Batiment::USINE_MOYENNE) < 1 || $mere->nombre(Batiment::ACADEMIE) < 1){
@@ -656,13 +689,13 @@ class Tuto {
             $manquants = $minimum - ($stock[$type] ?? 0) - self::nombreEnProduction($mere, $type);
             if($manquants > 0){
                 $cle = self::CLE_CURSEUR.self::CLE_PRODUIRE.$type.' '.self::CLE_PRODUIRE.$type;
-                return array('cle' => $cle, 'consigne' => self::consigneProduire($type, $manquants), 'requis' => $manquants);
+                return array('cle' => $cle, 'consigne' => self::consigneProduire($mere, $type, $manquants), 'requis' => $manquants);
             }
         }
         if(self::enProductionQuelconque($mere)){
             return null;
         }
-        return array('cle' => self::CLE_PRODUIRE.Vaisseau::TROUPE, 'consigne' => self::consigneProduire(Vaisseau::TROUPE, 1), 'requis' => null);
+        return array('cle' => self::CLE_PRODUIRE.Vaisseau::TROUPE, 'consigne' => self::consigneProduire($mere, Vaisseau::TROUPE, 1), 'requis' => null);
     }
 
     private static function routeDeRecrutement(Joueur $joueur, Planete $mere, string $role): array {
@@ -670,7 +703,7 @@ class Tuto {
         if($enCours !== null){
             return self::routeDAttente($mere);
         }
-        return self::routeVersPlanete($mere, self::CLE_RECRUTER.$role, 'Recruter 1 × '.Perso::ROLES[$role]['nom']);
+        return self::routeVersPlanete($mere, self::CLE_RECRUTER.$role, 'Recrutez 1 × '.Perso::ROLES[$role]['nom'].' sur '.$mere->nom.', '.self::UTILITE_ROLE[$role].'.');
     }
 
     // The countdown waits on the planet, where its bar fills.
@@ -690,7 +723,7 @@ class Tuto {
         }
         $deux = self::planeteDeux($joueur);
         if((int) $espion->embarque === 1){
-            return self::routeDEnvoiVers($deux, self::cleVoyager(Vaisseau::TRANSPORT_PERSO), 'Envoyer le transport sur '.$deux->nom);
+            return self::routeDEnvoiVers($deux, self::cleVoyager(Vaisseau::TRANSPORT_PERSO), 'Notre agent est à bord. Envoyez le transport sur '.$deux->nom.'.');
         }
         if($espion->arrivee !== null){
             return array();
@@ -705,7 +738,7 @@ class Tuto {
         if((Vaisseau::stockLibre((int) $espion->sur_planete, $joueur->id)[Vaisseau::TRANSPORT_PERSO] ?? 0) < 1){
             return self::routeDeProduction($mere, Vaisseau::TRANSPORT_PERSO);
         }
-        return array_merge($versLaFiche, array(self::niveau(Page::PERSO, self::CLE_EMBARQUER_PERSO, 'Embarquer le '.mb_strtolower(Perso::ROLES[$role]['nom']), null, (int) $espion->id)));
+        return array_merge($versLaFiche, array(self::niveau(Page::PERSO, self::CLE_EMBARQUER_PERSO, 'Embarquez le '.mb_strtolower(Perso::ROLES[$role]['nom']).' dans un transport : il doit aller sur place.', null, (int) $espion->id)));
     }
 
     private static function routeDeCapture(Joueur $joueur, Planete $mere): array {
@@ -725,7 +758,7 @@ class Tuto {
         if($chasseur->action_diplomatie !== null){
             return array_merge($versLaFiche, array(self::niveau(Page::PERSO, null, null, null, (int) $chasseur->id)));
         }
-        return array_merge($versLaFiche, array(self::niveau(Page::PERSO, self::CLE_CAPTURER, 'Capturer l\'infiltrateur ennemi', null, (int) $chasseur->id)));
+        return array_merge($versLaFiche, array(self::niveau(Page::PERSO, self::CLE_CAPTURER, 'Un infiltrateur ennemi se cache chez nous. Capturez-le.', null, (int) $chasseur->id)));
     }
 
     public static function volScripte(Joueur $joueur, Planete $planete): bool {
@@ -741,13 +774,13 @@ class Tuto {
         if($chasseurs > 0){
             return self::actionDeChargement($joueur, Vaisseau::FREGATE, Vaisseau::CHASSEUR, $chasseurs);
         }
-        return array('cle' => self::CLE_VOYAGER_FLOTTE, 'consigne' => 'Envoyer la flotte sur '.self::planeteCible($joueur)->nom, 'requis' => null);
+        return array('cle' => self::CLE_VOYAGER_FLOTTE, 'consigne' => 'Envoyez la flotte sur '.self::planeteCible($joueur)->nom.', pour prendre la planète.', 'requis' => null);
     }
 
     private static function actionDeChargement(Joueur $joueur, string $porteur, string $type, int $manquants): array {
         return array(
             'cle' => self::cleChargement($porteur, $type),
-            'consigne' => self::consigneEmbarquer($type, $manquants),
+            'consigne' => self::consigneEmbarquer($porteur, $type, $manquants),
             'requis' => self::embarquesSur($joueur, $type, $porteur) + $manquants,
         );
     }
@@ -760,17 +793,17 @@ class Tuto {
         $bombardementPret = Combat::raisonPasDeBombardement($joueur, $deux) === null;
         if($deux->canon > 0){
             if($bombardementPret){
-                return self::routeVersLeBombardement('Bombarder le canon de '.$deux->nom);
+                return self::routeVersLeBombardement('Bombardez le canon de '.$deux->nom.' : tant qu\'il tient, nos troupes ne débarquent pas.');
             }
-            return self::routeDEnvoiVers($deux, self::CLE_VOYAGER_FLOTTE, 'Envoyer la flotte sur '.$deux->nom);
+            return self::routeDEnvoiVers($deux, self::CLE_VOYAGER_FLOTTE, 'Envoyez la flotte sur '.$deux->nom.', pour détruire son canon.');
         }
         if(self::nombreDeVaisseaux($joueur, Vaisseau::BOMBARDIER, false) < 1){
             return self::routeDeProduction($mere, Vaisseau::BOMBARDIER);
         }
         if($bombardementPret){
-            return self::routeVersLeBombardement('Bombarder le bouclier de '.$deux->nom);
+            return self::routeVersLeBombardement('Bombardez le bouclier de '.$deux->nom.' : tant qu\'il tient, nos troupes ne débarquent pas.');
         }
-        return self::routeDEnvoiVers($deux, self::cleVoyager(Vaisseau::BOMBARDIER), 'Envoyer le Bombardier sur '.$deux->nom);
+        return self::routeDEnvoiVers($deux, self::cleVoyager(Vaisseau::BOMBARDIER), 'Envoyez le Bombardier sur '.$deux->nom.', pour briser son bouclier.');
     }
 
     private static function routeVersLeBombardement(string $consigne): array {
@@ -788,13 +821,13 @@ class Tuto {
             return array();
         }
         if($flotte->planeteAuRepos() !== $mere->id){
-            return self::routeDEnvoiVers($mere, self::CLE_VOYAGER_FLOTTE, 'Ramener la flotte sur '.$mere->nom);
+            return self::routeDEnvoiVers($mere, self::CLE_VOYAGER_FLOTTE, 'La flotte est abîmée. Ramenez-la sur '.$mere->nom.'.');
         }
         if(count(Vaisseau::reparables($joueur, $mere)) > 0){
-            return array(self::niveau(Page::FLOTTES, self::CLE_REPARER, 'Réparer la flotte sur '.$mere->nom));
+            return array(self::niveau(Page::FLOTTES, self::CLE_REPARER, 'Réparez la flotte avant le prochain combat.'));
         }
         if(count(Vaisseau::besoinsRenflouement($joueur, $flotte)) > 0){
-            return array(self::niveau(Page::FLOTTES, self::CLE_RENFLOUER, 'Renflouer la flotte'));
+            return array(self::niveau(Page::FLOTTES, self::CLE_RENFLOUER, 'Renflouez la flotte, pour remplacer les unités perdues.'));
         }
         return array();
     }
@@ -849,20 +882,20 @@ class Tuto {
             return self::routeDuVoyage();
         }
         if(!self::restrictorSur($joueur, $deux)){
-            return self::routeDEnvoiVers($deux, self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$deux->nom);
+            return self::routeDEnvoiVers($deux, self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyez le Restrictor sur '.$deux->nom.'.');
         }
         $capacite = Vaisseau::capacite(Vaisseau::RESTRICTOR, Vaisseau::CAPACITE_CHASSEURS, $joueur->id_camp);
         $chasseurs = $capacite - self::embarquesSur($joueur, Vaisseau::CHASSEUR, Vaisseau::RESTRICTOR);
         if($chasseurs > 0){
-            return array(self::niveau(Page::FLOTTES, self::cleChargement(Vaisseau::RESTRICTOR, Vaisseau::CHASSEUR), self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs), $capacite));
+            return array(self::niveau(Page::FLOTTES, self::cleChargement(Vaisseau::RESTRICTOR, Vaisseau::CHASSEUR), self::consigneEmbarquer(Vaisseau::RESTRICTOR, Vaisseau::CHASSEUR, $chasseurs), $capacite));
         }
-        return self::routeDEnvoiVers($trois, self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$trois->nom);
+        return self::routeDEnvoiVers($trois, self::cleVoyager(Vaisseau::RESTRICTOR), 'Ses chasseurs sont à bord. Envoyez le Restrictor sur '.$trois->nom.'.');
     }
 
     private static function routeDuHerosABord(object $heros): array {
         $force = (int) $heros->FO;
         $bonus = Perso::bonusDeHeros($force, Combat::HEROS_BONUS_PAR_ETOILE_POURCENT) + Heros::bonusDeFlotte(array(Heros::fiche($heros->heros, $force)));
-        $consigne = 'Embarquer '.$heros->nom.' dans le Restrictor : +'.$bonus.ESPACE_INSECABLE.'% de puissance au combat';
+        $consigne = 'Embarquez '.$heros->nom.' dans le Restrictor : +'.$bonus.ESPACE_INSECABLE.'% de puissance au combat.';
         return array(
             self::niveau(Page::PERSOS, self::CLE_PERSO.Perso::ROLE_HEROS),
             self::niveau(Page::PERSO, self::CLE_MONTER.Vaisseau::RESTRICTOR, $consigne, null, (int) $heros->id),
@@ -989,10 +1022,10 @@ class Tuto {
         }
         if($barge->id_flotte !== null){
             $cles = self::CLE_CASE_VAISSEAU.$barge->id.' '.self::CLE_VALIDER_FLOTTE.$barge->id_flotte.' '.self::CLE_MODIFIER_FLOTTE.$barge->id_flotte;
-            return array(self::niveau(Page::FLOTTES, $cles, 'Sortir la barge de la flotte'));
+            return array(self::niveau(Page::FLOTTES, $cles, 'Sortez la barge de la flotte, pour l\'envoyer seule.'));
         }
         if((int) $barge->troupes > 0){
-            return self::routeDEnvoiVers($cible, self::CLE_VOYAGER_VAISSEAU.$barge->id, 'Envoyer la barge sur '.$cible->nom);
+            return self::routeDEnvoiVers($cible, self::CLE_VOYAGER_VAISSEAU.$barge->id, 'Envoyez la barge sur '.$cible->nom.' : ses troupes prendront la planète.');
         }
         return self::routePourChargerLaBarge($joueur, $barge, $mere);
     }
@@ -1001,16 +1034,16 @@ class Tuto {
     private static function routePourChargerLaBarge(Joueur $joueur, object $barge, Planete $mere): array {
         $planete = new Planete((int) $barge->id_planete);
         if((Vaisseau::stockLibre($planete->id, $joueur->id)[Vaisseau::TROUPE] ?? 0) > 0){
-            return array(self::niveau(Page::FLOTTES, self::cleChargementVaisseau($barge, Vaisseau::TROUPE), self::consigneEmbarquer(Vaisseau::TROUPE, 1), 1));
+            return array(self::niveau(Page::FLOTTES, self::cleChargementVaisseau($barge, Vaisseau::TROUPE), self::consigneEmbarquer(Vaisseau::BARGE, Vaisseau::TROUPE, 1), 1));
         }
         $porteur = self::porteurDeTroupes($joueur, $planete);
         if($porteur !== null){
-            return array(self::niveau(Page::FLOTTES, self::cleChargementVaisseau($porteur, Vaisseau::TROUPE), 'Débarquer les troupes de '.$porteur->nom, 0));
+            return array(self::niveau(Page::FLOTTES, self::cleChargementVaisseau($porteur, Vaisseau::TROUPE), 'Débarquez les troupes de '.$porteur->nom.' pour les passer dans la barge : '.self::VIDER_LE_CURSEUR, 0));
         }
         if($planete->id === $mere->id){
             return self::routeDeProduction($mere, Vaisseau::TROUPE);
         }
-        return self::routeDEnvoiVers($mere, self::CLE_VOYAGER_VAISSEAU.$barge->id, 'Ramener la barge sur '.$mere->nom);
+        return self::routeDEnvoiVers($mere, self::CLE_VOYAGER_VAISSEAU.$barge->id, 'Ramenez la barge sur '.$mere->nom.', pour y embarquer des troupes.');
     }
 
     private static function envoyerRenfort(Joueur $joueur): void {
@@ -1408,10 +1441,7 @@ class Tuto {
         return new Planete(MyPDO::getInstance()->query($query,$joueur->id_systeme_voisin)[0]->id);
     }
 
-    public static function bulle(Joueur $joueur, string $page): ?array {
-        if(!$joueur->enTuto()){
-            return null;
-        }
+    public static function bulle(Joueur $joueur, string $page): array {
         if(self::explicationEnAttente($joueur)){
             return array('consigne' => self::texteExplication($joueur), 'bouton' => self::BOUTON_EXPLICATION, 'echeance' => null);
         }
@@ -1421,23 +1451,34 @@ class Tuto {
         if($joueur->etape_tuto >= self::ETAPE_USINE && Planete::premiereGouvernee($joueur->id) === null){
             return array('consigne' => self::SANS_PLANETE, 'bouton' => null, 'echeance' => null);
         }
-        $route = self::route($joueur, $page);
-        $consigne = null;
-        foreach($route as $niveau){
-            if($consigne === null && $niveau['consigne'] !== null){
-                $consigne = $niveau['consigne'];
-            }
-        }
-        foreach(array_reverse($route) as $niveau){
-            if($niveau['page'] === $page && $niveau['consigne'] !== null){
-                $consigne = $niveau['consigne'];
-                break;
-            }
-        }
+        $consigne = self::consigneDeLaPage(self::route($joueur, $page), $page);
         if($consigne === null){
             return array('consigne' => self::ATTENTE, 'bouton' => null, 'echeance' => self::prochaineEcheance($joueur));
         }
         return array('consigne' => $consigne, 'bouton' => null, 'echeance' => null);
+    }
+
+    // The order of the page the player stands on; elsewhere, the first order of the step and the page to open.
+    private static function consigneDeLaPage(array $route, string $page): ?string {
+        $premiere = null;
+        $surPlace = false;
+        $consigneDIci = null;
+        foreach($route as $niveau){
+            if($premiere === null){
+                $premiere = $niveau['consigne'];
+            }
+            if($niveau['page'] === $page && self::surLaBonneFiche($niveau)){
+                $surPlace = true;
+                $consigneDIci = $niveau['consigne'];
+            }
+        }
+        if($consigneDIci !== null){
+            return $consigneDIci;
+        }
+        if($premiere === null || $surPlace){
+            return $premiere;
+        }
+        return $premiere.' Ouvrez «'.ESPACE_INSECABLE.Page::MENU_JOUEUR[$route[0]['page']].ESPACE_INSECABLE.'».';
     }
 
     // Whatever page the player waits on, the bubble counts down to the next thing that ends, then refreshes the page.

@@ -1,27 +1,30 @@
 <?php
+// The officer of the bridge speaks: what to do now, and why.
 $bulle = Tuto::bulle($Joueur, $pageAffichee);
-if($bulle !== null){
-    $consigne = htmlspecialchars(elider($bulle['consigne']));
-    if($bulle['echeance'] !== null){
-        $consigne .= ' : '.Vue::decompte($bulle['echeance']);
-    }
-?>
-<div class="tuto-bulle" role="note">
-    <p class="tuto-bulle__consigne"><?= $consigne ?></p>
-    <?php if($bulle['bouton'] === Tuto::BOUTON_EXPLICATION){ ?>
-    <?= Vue::formulaire(Page::TUTO_EXPLICATION_LUE, array(), 'tuto-bulle__actions') ?>
-        <button type="submit" class="md3-button <?= Vue::BOUTON_TONAL ?>"><?= Tuto::BOUTON_EXPLICATION ?></button>
-    </form>
-    <?php } elseif($bulle['bouton'] === Tuto::BOUTON_VALIDER){ ?>
-    <?= Vue::formulaire(Page::TUTO_SUIVANT, array(), 'tuto-bulle__actions') ?>
-        <button type="submit" class="md3-button <?= Vue::BOUTON_TONAL ?>"<?= Tuto::cible(Tuto::CLE_COMPRENDRE) ?>><?= Tuto::BOUTON_VALIDER ?></button>
-    </form>
-    <?php } ?>
-</div>
-<?php
+$consigne = htmlspecialchars(elider($bulle['consigne']));
+if($bulle['echeance'] !== null){
+    $consigne .= ' : '.Vue::decompte($bulle['echeance']);
 }
-if(Tuto::iconesAMontrer($Joueur)){
 ?>
-<?= Vue::formulaire(Page::MASQUER_AIDE_ICONES, array(), 'tuto-icones', 'hidden') ?>
-</form>
-<?php } ?>
+<aside class="guide">
+    <img class="guide__portrait" src="<?= Officier::portrait($Joueur->id_camp) ?>" alt="">
+    <div class="guide__bulle" role="note">
+        <strong class="guide__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
+        <div class="guide__consigne">
+            <p class="guide__texte"><?= $consigne ?></p>
+            <?php if($bulle['bouton'] !== null){ ?>
+            <?= Vue::formulaire(Tuto::PAGES_DES_BOUTONS[$bulle['bouton']], array(), 'guide__actions') ?>
+                <button type="submit" class="md3-button <?= Vue::BOUTON_TONAL ?>"<?= Tuto::cible(Tuto::CLE_COMPRENDRE) ?>><?= $bulle['bouton'] ?></button>
+            </form>
+            <?php } ?>
+        </div>
+        <?php if(Tuto::iconesAMontrer($Joueur)){ ?>
+        <?= Vue::formulaire(Page::MASQUER_AIDE_ICONES, array(), 'guide__icones', 'hidden') ?>
+            <p class="guide__texte"></p>
+            <div class="guide__actions">
+                <button type="button" class="md3-button <?= Vue::BOUTON_TONAL ?>"></button>
+            </div>
+        </form>
+        <?php } ?>
+    </div>
+</aside>

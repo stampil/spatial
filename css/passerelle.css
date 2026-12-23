@@ -307,7 +307,7 @@
     position: fixed;
     top: var(--fenetre-haut);
     right: var(--fenetre-cote);
-    bottom: var(--fenetre-bas);
+    bottom: calc(var(--fenetre-bas) + var(--guide-hauteur, 0px));
     left: var(--fenetre-gauche, var(--fenetre-cote));
     z-index: 1;
     display: flex;
@@ -356,7 +356,7 @@
 }
 
 .jeu .messages {
-    bottom: calc(var(--fenetre-bas) + 20px);
+    bottom: calc(var(--fenetre-bas) + var(--guide-hauteur, 0px) + 20px);
 }
 
 .jeu .colonie,
@@ -454,7 +454,7 @@
     .jeu--carte .barre__outils {
         top: auto;
         right: 12px;
-        bottom: calc(var(--console) + 20px);
+        bottom: calc(var(--console) + var(--guide-hauteur, 0px) + 20px);
     }
 
     .jeu--carte .md3-menu__liste {

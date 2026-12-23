@@ -2,8 +2,8 @@
 .jeu--carte > .md3-page {
     top: var(--bord-haut);
     right: var(--bord-cote);
-    bottom: var(--bord-bas);
-    left: var(--bord-cote);
+    bottom: calc(var(--bord-bas) + var(--guide-hauteur, 0px));
+    left: calc(var(--bord-cote) + var(--guide-largeur, 0px));
     padding: 0;
     overflow: hidden;
     border: 0;
@@ -12,15 +12,6 @@
 
 .jeu--carte > .md3-page > .carte {
     flex: 1;
-}
-
-.jeu--carte > .md3-page > .tuto-bulle {
-    position: absolute;
-    top: 5vh;
-    left: 2vw;
-    z-index: 1;
-    max-width: 340px;
-    margin: 0;
 }
 
 /* The legend stays above the raised centre of the console, 3.3 vh higher than the edge of the glass. */
@@ -71,15 +62,8 @@
     .jeu--carte > .md3-page {
         top: 23.6vw;
         right: 0;
-        bottom: var(--console);
+        bottom: calc(var(--console) + var(--guide-hauteur, 0px));
         left: 0;
-    }
-
-    .jeu--carte > .md3-page > .tuto-bulle {
-        top: 12px;
-        right: 12px;
-        left: 12px;
-        max-width: none;
     }
 
     .carte__legende {

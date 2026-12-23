@@ -22,36 +22,129 @@
     pointer-events: auto;
 }
 
-.tuto-bulle {
-    box-sizing: border-box;
-    max-width: 312px;
-    margin: 0 0 16px;
-    padding: 12px 16px;
-    border: 2px solid var(--md-sys-color-primary);
-    border-radius: var(--md-sys-shape-corner-medium);
-    background: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
-    box-shadow: var(--ombre-flottante);
+/* The officer of the tutorial: a strip under the window on a small screen, a column at its left on a computer. */
+.jeu:has(.guide) {
+    --guide-hauteur: 124px;
 }
 
-.tuto-bulle--flottante {
+.guide {
     position: fixed;
-    z-index: var(--plan-tuto-bulle);
-    width: max-content;
-    max-width: min(312px, calc(100% - 16px));
-    height: max-content;
-    margin: 0;
-    pointer-events: none;
+    right: var(--fenetre-cote);
+    bottom: var(--fenetre-bas);
+    left: var(--fenetre-cote);
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    box-sizing: border-box;
+    height: var(--guide-hauteur);
+    padding: 6px 8px 0;
 }
 
-.tuto-bulle--flottante .tuto-bulle__actions {
-    pointer-events: auto;
+.guide__portrait {
+    flex: none;
+    width: 92px;
 }
 
-.tuto-bulle .tuto-bulle__consigne {
+.guide__bulle {
+    position: relative;
+    flex: 1;
+    align-self: center;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 2px solid var(--cabine-signal);
+    background: var(--cabine-fond);
+    color: #fff;
+    font: 14px/18px var(--cabine-texte);
+}
+
+.guide__bulle::before {
+    position: absolute;
+    bottom: 18px;
+    left: -9px;
+    width: 14px;
+    height: 14px;
+    border: solid var(--cabine-signal);
+    border-width: 0 0 2px 2px;
+    background: var(--cabine-fond);
+    transform: rotate(45deg);
+    content: '';
+}
+
+.guide__nom {
+    color: var(--cabine-signal);
+    font: 700 16px/18px var(--cabine-titre);
+}
+
+.guide__bulle .guide__texte {
     margin: 0;
-    font-size: var(--md-sys-typescale-title-small-size);
-    font-weight: 500;
+}
+
+.guide__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 4px 0 0;
+}
+
+@media (min-width: 1100px) {
+    .jeu:has(.guide) {
+        --guide-hauteur: 0px;
+        --guide-largeur: 264px;
+    }
+
+    .jeu:not(.jeu--affichePlanete):has(.guide) {
+        --fenetre-gauche: calc(var(--fenetre-cote) + var(--guide-largeur));
+    }
+
+    .guide {
+        right: auto;
+        bottom: var(--bord-bas);
+        left: calc(var(--fenetre-cote) - 8px);
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 18px;
+        width: calc(var(--guide-largeur) - 8px);
+        height: auto;
+        padding: 0;
+    }
+
+    /* The officer already stands behind the glass: his key shows its icon instead of his face. */
+    .jeu:has(.guide) .onglet--tableauBord {
+        background-image: none !important;
+    }
+
+    .jeu:has(.guide) .onglet--tableauBord .onglet__indicateur {
+        visibility: visible;
+    }
+
+    .guide__portrait {
+        align-self: center;
+        width: min(210px, 26vh);
+    }
+
+    .guide__bulle {
+        flex: none;
+        align-self: stretch;
+        padding: 14px 16px;
+        font-size: 16px;
+        line-height: 23px;
+    }
+
+    .guide__bulle::before {
+        bottom: -9px;
+        left: 50%;
+        border-width: 0 2px 2px 0;
+    }
+
+    .guide__nom {
+        font-size: 20px;
+        line-height: 26px;
+    }
+
+    .guide__actions {
+        margin-top: 12px;
+    }
 }
 
 .menu-plus {
@@ -164,12 +257,6 @@
 .tuto-grise {
     opacity: 0.38;
     pointer-events: none;
-}
-
-.tuto-bulle__actions {
-    display: flex;
-    justify-content: flex-end;
-    margin: 8px 0 0;
 }
 
 .titre-vue {
@@ -1588,6 +1675,12 @@
 
 .tuto-fleche--sur-rapport {
     z-index: var(--plan-tuto-sur-rapport);
+}
+
+/* What the officer talks about. */
+.tuto-montre {
+    outline: 3px solid var(--cabine-signal);
+    outline-offset: 4px;
 }
 
 @keyframes tuto-rebond {

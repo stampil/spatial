@@ -21,20 +21,12 @@ Les prompts restants sont dans `/home/sgd/Documents/prompts.txt` et `tools/promp
 - bâtiment abîmé et bâtiment en ruine (130 et 131) : un même prompt à passer sur chacun des 26 bâtiments
   (`/home/sgd/Téléchargements/references-combat/batiments/`).
 
-### Troupes coupées aux tibias dans les combats au sol
+### Carte : flottes et usines en icônes sur les planètes
 
-« pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12)
+« dans rebellion et empire at war on voit nos flottes en icone sur les planetes, on vois aussi si y a des usine, toi tu as mit que les hero, reprend
+les disposition de ce jeu, » (23/12)
 
-Compris : dans un combat au sol, aucun personnage ne se termine en l'air. Seules les troupes d'assaut des trois camps sont coupées : elles se
-tiennent derrière un abri qui cache la coupe.
-
-### Tuto : un personnage parle
-
-« bulle passer les fregate a zero => pour debarquer les troupe. fait plutot parler un perso sur la gauche un tuto ou un perso te parle.. il te dit
-quoi faire, les fleches apparaisse apres 30 sec d'inactivitée » (23/12)
-
-Compris : la bulle collée aux boutons disparaît. Ton officier, à gauche, dit quoi faire et pourquoi (les frégates restent en orbite, seules les
-barges débarquent). La flèche ne vient montrer le bouton qu'après 30 secondes sans action.
+Compris : sur la carte, chaque planète porte autour d'elle de petites icônes, toujours à la même place : flotte en orbite, usines, défense, héros.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -104,6 +96,13 @@ camp, cercle clair des tiennes) n'apparaît qu'au survol, à la sélection ou au
 « dans l'attaque spacial , le joueur est tjrs a gauche et l'adversaire a droite, les vaisseau doivent etre positionné dans le bon sens donc flip les
 images pour quelle se fasse face » (23/12) : toi à gauche, l'adversaire à droite, face à face, dans l'espace, au sol et au bombardement. Toute image
 d'unité regarde à gauche ; le jeu retourne les tiennes.
+
+« fait plutot parler un perso sur la gauche un tuto ou un perso te parle.. il te dit quoi faire, les fleches apparaisse apres 30 sec d'inactivitée »
+(23/12) : pendant le tuto, un officier se tient à gauche et dit quoi faire et pourquoi, en une phrase. Il remplace les bulles. La flèche n'apparaît
+qu'après 30 secondes sans clic ni frappe.
+
+« pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12) :
+les troupes ont leurs bottes, et au sol chaque unité se tient debout sur son nom, sans rien devant ses pieds.
 
 « je comprend pas ce detour d'étoiles » ; « Au survol seulement » (23/12) : sur la carte de la galaxie, le cercle clair des systèmes où tu as une
 planète n'apparaît qu'au survol, à la sélection ou au clavier. L'arc du bas, couleur du camp, reste.

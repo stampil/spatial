@@ -12,6 +12,8 @@ const ACTIONS_MAXIMUM = 400;
 const AVANCES_SANS_FLECHE_MAXIMUM = 3;
 const REPETITIONS_MAXIMUM = 4;
 const ATTENTE_FLECHE_MS = 1500;
+// Same value as DELAI_INACTIVITE in js/tuto.js.
+const DELAI_INACTIVITE_MS = 30000;
 const ATTENTE_STABLE_MS = 400;
 const PAUSE_ENTRE_DEUX_POSITIONS_MS = 100;
 const ATTENTE_DEFILEMENT_MS = 800;
@@ -333,13 +335,33 @@ async function lireFleche(page) {
 // A bubble with a button (icon tour, explanation, rule to acknowledge) is read and closed like a player would.
 async function lireBulle(page) {
     return lireLaPage(page, () => {
-        const bouton = [...document.querySelectorAll('.tuto-bulle button')].find((noeud) => noeud.getBoundingClientRect().width > 0);
+        const visible = (noeud) => noeud.getBoundingClientRect().width > 0;
+        const bouton = [...document.querySelectorAll('.guide button')].find(visible);
         if (!bouton) {
             return null;
         }
         bouton.setAttribute('data-robot-bulle', '1');
-        return bouton.closest('.tuto-bulle').querySelector('.tuto-bulle__consigne').textContent.trim().slice(0, 40) + ' [' + bouton.textContent.trim() + ']';
+        return [...document.querySelectorAll('.guide__texte')].find(visible).textContent.trim().slice(0, 40) + ' [' + bouton.textContent.trim() + ']';
     });
+}
+
+// Every order of the officer is written down once: it must stay readable, clear of the window of the page.
+async function ecouterLOfficier(page, etape, entendues) {
+    const parole = await lireLaPage(page, () => {
+        const texte = [...document.querySelectorAll('.guide__texte')].find((noeud) => noeud.getBoundingClientRect().width > 0);
+        if (!texte) {
+            return null;
+        }
+        const bulle = document.querySelector('.guide__bulle').getBoundingClientRect();
+        const fenetre = document.querySelector('main').getBoundingClientRect();
+        const horsDeLaFenetre = bulle.right <= fenetre.left || bulle.top >= fenetre.bottom;
+        return {texte: texte.textContent.trim(), lisible: horsDeLaFenetre && bulle.top > fenetre.top};
+    });
+    if (parole === null || entendues.has(parole.texte)) {
+        return;
+    }
+    entendues.add(parole.texte);
+    noter(etape, 'officier', parole.texte, parole.lisible ? 'ok' : 'FAIL : la bulle déborde');
 }
 
 async function agir(page, fleche) {
@@ -388,6 +410,14 @@ async function main() {
     await contexte.addInitScript(() => {
         localStorage.setItem('musique_muet', '1');
     });
+    // The robot does not wait for the arrow as long as a player who does nothing.
+    await contexte.addInitScript((delai) => {
+        const attendre = window.setTimeout;
+        window.setTimeout = (action, duree, ...suite) => {
+            const pourLaFleche = duree === delai && new Error().stack.includes('js/tuto.js');
+            return attendre(action, pourLaFleche ? 0 : duree, ...suite);
+        };
+    }, DELAI_INACTIVITE_MS);
     const page = await contexte.newPage();
     page.on('pageerror', (erreur) => noter('-', 'js', erreur.message.slice(0, 60), 'FAIL : erreur JS'));
     page.on('response', (reponse) => {
@@ -417,6 +447,7 @@ async function main() {
     let sansFleche = 0;
     let actionLocale = false;
     const repetitions = new Map();
+    const entendues = new Set();
     for (let action = 0; action < ACTIONS_MAXIMUM; action++) {
         const etape = Number(sql('SELECT etape_tuto FROM joueur WHERE id=' + idJoueur));
         if (etape >= arret) {
@@ -434,6 +465,7 @@ async function main() {
         }
         await page.waitForSelector('.tuto-fleche', {timeout: ATTENTE_FLECHE_MS}).catch(() => {});
         await page.waitForTimeout(ATTENTE_DEFILEMENT_MS);
+        await ecouterLOfficier(page, etape, entendues);
         const bulle = await lireBulle(page);
         if (bulle !== null) {
             const pageBulle = new URL(page.url()).searchParams.get('p') || 'accueil';

@@ -9,15 +9,18 @@
     // Some embedded browsers drop long smooth scrolls: past this delay the page jumps to the target.
     const DELAI_DEFILEMENT_FLUIDE = 1000;
     const SELECTEUR_PAGE = 'main.md3-page';
-    const SELECTEUR_BULLE_DE_LA_PAGE = 'main.md3-page .tuto-bulle';
+    // The officer tells what to do; the arrow only comes to the rescue of a player who does nothing.
+    const DELAI_INACTIVITE = 30000;
+    const SELECTEUR_GUIDE = '.guide';
+    const SELECTEUR_CONSIGNE = '.guide__consigne';
+    const SELECTEUR_TEXTE = '.guide__texte';
+    const SELECTEUR_ICONES = '.guide__icones';
+    const SELECTEUR_BOUTON_ICONES = '.guide__icones button';
+    const CLASSE_MONTRE = 'tuto-montre';
     const SELECTEUR_NOMBRE = '.curseur__valeur';
     const APPUI_SOURIS = 'mousedown';
     const GESTES_DU_JOUEUR = ['wheel', 'touchmove', 'keydown', APPUI_SOURIS];
-    // These elements act inside the page: the arrow moves on at once instead of waiting for a reload.
-    const SELECTEUR_SANS_RECHARGEMENT = [
-        '[data-bascule]', '[data-flotte-creer]', '[data-flotte-annuler]', SELECTEUR_NOMBRE, '.case-flotte input',
-        '[data-tuto-decocher]', '#carte-retour', '.rapport__resoudre', '.rapport__fermer'
-    ].join(', ');
+    const ACTIONS_DU_JOUEUR = ['keydown', APPUI_SOURIS, 'input'];
     const SELECTEUR_RAPPORT = '.rapport';
     const SELECTEUR_PROJECTION = '#projection';
     const SELECTEUR_APPEL = '#appel';
@@ -30,31 +33,22 @@
     const ATTRIBUT_A_DECOCHER = 'data-tuto-decocher';
     const ATTRIBUT_DEPLIE = 'aria-expanded';
     const DEPLIE = 'true';
-    // The arrow bounces along its axis: the gap keeps the bubble clear of its tail.
-    const ECART_BULLE = 12;
-    const MARGE_BULLE = 8;
-    const CLASSE_BULLE = 'tuto-bulle';
-    const CLASSE_BULLE_FLOTTANTE = 'tuto-bulle--flottante';
-    // Inside the window of the page, the bubble would slide under the console: a popover stands above everything.
-    const ATTRIBUT_PREMIER_PLAN = 'popover';
-    const PREMIER_PLAN_MANUEL = 'manual';
     const LIBELLE_SUIVANT = 'Suivant';
     const LIBELLE_COMPRIS = 'Compris';
     const SELECTEUR_FORMULAIRES_ACTION = 'main.md3-page form[method="POST"]:not([data-navigation])';
-    const SELECTEUR_HORS_VERROU = '.tuto-bulle, .tuto-icones';
     const SELECTEUR_LIENS_ORDRE = 'main.md3-page a[href*="ordre="]';
     const CLASSE_GRISE = 'tuto-grise';
     const CLE_INDICE_ICONE = 'tutoIndiceIcone';
     let rubriqueOuverte = null;
     let fleche = null;
     let cible = null;
-    let bulle = null;
-    let bulleIcone = null;
+    let joueurInactif = false;
+    let attente = null;
+    let consigneAffichee = '';
     let indiceIcone = Number(window.Memoire.deLOnglet.lire(CLE_INDICE_ICONE));
     let derniereCible = null;
     let defilementEnCours = false;
     let defilementLibre = false;
-    let attenteRafraichissement = false;
     let miseAJourPrevue = false;
     let observateur = null;
 
@@ -185,64 +179,17 @@
         return rectangle.bottom > basVisible() || rectangle.bottom < hautVisible();
     }
 
-    function cibleDansLaBulle() {
-        return bulle !== null && bulle.contains(cible);
-    }
-
-    function bulleFlottante() {
-        return bulle !== null && !cibleDansLaBulle();
-    }
-
-    function poserBulleDansLaPage() {
-        if (!bulle) {
-            return;
-        }
-        bulle.classList.remove(CLASSE_BULLE_FLOTTANTE);
-        bulle.removeAttribute(ATTRIBUT_PREMIER_PLAN);
-        bulle.style.left = '';
-        bulle.style.top = '';
-    }
-
-    function borner(valeur, minimum, maximum) {
-        return Math.max(minimum, Math.min(valeur, maximum));
-    }
-
-    function placerBulle(versLeHaut) {
-        if (!bulleFlottante()) {
-            poserBulleDansLaPage();
-            return;
-        }
-        const gauche = parseFloat(fleche.style.left);
-        const haut = parseFloat(fleche.style.top);
-        const largeur = bulle.offsetWidth;
-        const hauteur = bulle.offsetHeight;
-        const x = gauche + fleche.offsetWidth / 2 - largeur / 2;
-        let y = haut - hauteur - ECART_BULLE;
-        if (versLeHaut) {
-            y = haut + fleche.offsetHeight + ECART_BULLE;
-        }
-        const ecran = document.documentElement;
-        bulle.style.left = borner(x, MARGE_BULLE, ecran.clientWidth - largeur - MARGE_BULLE) + 'px';
-        bulle.style.top = borner(y, MARGE_BULLE, ecran.clientHeight - hauteur - MARGE_BULLE) + 'px';
-    }
-
     function placer() {
         if (!fleche || !cible) {
             return;
         }
-        if (bulleFlottante() && !bulle.hasAttribute(ATTRIBUT_PREMIER_PLAN)) {
-            bulle.classList.add(CLASSE_BULLE_FLOTTANTE);
-            bulle.setAttribute(ATTRIBUT_PREMIER_PLAN, PREMIER_PLAN_MANUEL);
-            bulle.showPopover();
-        }
         const rectangle = cible.getBoundingClientRect();
         const hauteurFleche = fleche.offsetHeight;
-        const hauteurBulle = bulleFlottante() ? bulle.offsetHeight + ECART_BULLE : 0;
-        const sousLaCible = cibleDansLaBulle() || rectangle.top - hauteurBulle - hauteurFleche < 0;
+        // Above a button of the officer, the arrow would hide his words.
+        const sousLaCible = cible.closest(SELECTEUR_GUIDE) !== null || rectangle.top - hauteurFleche < 0;
         fleche.classList.toggle(CLASSE_FLECHE_VERS_LE_HAUT, sousLaCible);
         fleche.style.left = (rectangle.left + rectangle.width / 2 - fleche.offsetWidth / 2) + 'px';
         fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche) + 'px';
-        placerBulle(sousLaCible);
     }
 
     function allerALIcone(indice) {
@@ -251,54 +198,53 @@
     }
 
     function iconesAMontrer() {
-        const page = document.querySelector(SELECTEUR_PAGE);
-        if (!page || !page.hasAttribute('data-tuto-icones')) {
-            return [];
-        }
         return chercherTout('.barre [data-tuto-aide]').filter(visible);
     }
 
-    function creerBulleIcone(icone, derniere) {
-        const noeud = document.createElement('div');
-        noeud.className = CLASSE_BULLE + ' ' + CLASSE_BULLE_FLOTTANTE;
-        noeud.setAttribute('role', 'note');
-        const texte = document.createElement('p');
-        texte.className = 'tuto-bulle__consigne';
-        texte.textContent = icone.dataset.tutoAide;
-        const actions = document.createElement('div');
-        actions.className = 'tuto-bulle__actions';
-        const bouton = document.createElement('button');
-        bouton.type = 'button';
-        bouton.className = 'md3-button md3-button--tonal';
-        bouton.textContent = derniere ? LIBELLE_COMPRIS : LIBELLE_SUIVANT;
-        bouton.addEventListener('click', () => {
-            if (derniere) {
-                allerALIcone(0);
-                document.querySelector('.tuto-icones').requestSubmit();
-                return;
-            }
-            allerALIcone(indiceIcone + 1);
-            afficher();
-        });
-        actions.appendChild(bouton);
-        noeud.appendChild(texte);
-        noeud.appendChild(actions);
-        document.body.appendChild(noeud);
-        return noeud;
+    // The officer presents the icons one by one before he gives his order.
+    function presenterLesIcones() {
+        const formulaire = document.querySelector(SELECTEUR_ICONES);
+        if (formulaire === null) {
+            return;
+        }
+        const icones = iconesAMontrer();
+        const enCours = indiceIcone < icones.length;
+        document.querySelector(SELECTEUR_CONSIGNE).hidden = enCours;
+        formulaire.hidden = !enCours;
+        if (!enCours) {
+            return;
+        }
+        const icone = icones[indiceIcone];
+        const derniere = indiceIcone === icones.length - 1;
+        icone.classList.add(CLASSE_MONTRE);
+        formulaire.querySelector(SELECTEUR_TEXTE).textContent = icone.dataset.tutoAide;
+        document.querySelector(SELECTEUR_BOUTON_ICONES).textContent = derniere ? LIBELLE_COMPRIS : LIBELLE_SUIVANT;
+    }
+
+    function passerALIconeSuivante() {
+        if (indiceIcone === iconesAMontrer().length - 1) {
+            document.querySelector(SELECTEUR_ICONES).requestSubmit();
+            return;
+        }
+        allerALIcone(indiceIcone + 1);
+        afficher();
+    }
+
+    // What the officer is talking about.
+    function montrer() {
+        const cle = document.querySelector(SELECTEUR_PAGE).dataset.tutoMontre;
+        if (cle) {
+            chercherTout('[data-tuto~="' + cle + '"]').forEach((noeud) => noeud.classList.add(CLASSE_MONTRE));
+        }
     }
 
     function retirer() {
         if (fleche) {
             fleche.remove();
         }
-        if (bulleIcone) {
-            bulleIcone.remove();
-        }
-        poserBulleDansLaPage();
+        chercherTout('.' + CLASSE_MONTRE).forEach((noeud) => noeud.classList.remove(CLASSE_MONTRE));
         fleche = null;
         cible = null;
-        bulle = null;
-        bulleIcone = null;
     }
 
     function porteUneCle(noeud, cles) {
@@ -310,7 +256,7 @@
         const cles = clesDeLEtape();
         chercherTout(SELECTEUR_FORMULAIRES_ACTION).forEach((formulaire) => {
             const elements = Array.from(formulaire.elements);
-            if (formulaire.closest(SELECTEUR_HORS_VERROU) || elements.some((element) => porteUneCle(element, cles))) {
+            if (formulaire.closest(SELECTEUR_GUIDE) || elements.some((element) => porteUneCle(element, cles))) {
                 return;
             }
             elements.filter((element) => element.type === 'submit' && !element.disabled).forEach((bouton) => {
@@ -325,24 +271,15 @@
         });
     }
 
-    // What the arrow points at, and the bubble beside it: an open window first, then the icons, then the step itself.
-    function choisirCible(fenetre, bulleDeLaPage) {
+    // What the arrow points at: an open window first, then the words of the officer, then the step itself.
+    function choisirCible(fenetre) {
         if (document.querySelector(SELECTEUR_FENETRE_OUVERTE)) {
-            return;
+            return null;
         }
         if (fenetre) {
-            cible = chercherTout(SELECTEUR_BOUTONS_FENETRE, fenetre).find(visible) || null;
-            return;
+            return chercherTout(SELECTEUR_BOUTONS_FENETRE, fenetre).find(visible) || null;
         }
-        const icones = iconesAMontrer();
-        if (indiceIcone < icones.length) {
-            cible = icones[indiceIcone];
-            bulleIcone = creerBulleIcone(cible, indiceIcone === icones.length - 1);
-            bulle = bulleIcone;
-            return;
-        }
-        cible = chercherCible();
-        bulle = bulleDeLaPage;
+        return chercherTout(SELECTEUR_BOUTON_ICONES).find(visible) || chercherCible();
     }
 
     function creerFleche(surUneFenetre) {
@@ -363,17 +300,14 @@
     function afficher() {
         retirer();
         griserHorsEtape();
-        if (attenteRafraichissement) {
+        presenterLesIcones();
+        montrer();
+        if (!joueurInactif) {
             return;
         }
-        const bulleDeLaPage = document.querySelector(SELECTEUR_BULLE_DE_LA_PAGE);
         const fenetre = fenetreOuverte();
-        choisirCible(fenetre, bulleDeLaPage);
-        if (bulleDeLaPage) {
-            bulleDeLaPage.hidden = bulle !== bulleDeLaPage;
-        }
+        cible = choisirCible(fenetre);
         if (!cible) {
-            poserBulleDansLaPage();
             return;
         }
         fleche = creerFleche(fenetre !== undefined);
@@ -382,6 +316,23 @@
         }
         derniereCible = cible;
         placer();
+    }
+
+    function compterLInactivite() {
+        window.clearTimeout(attente);
+        joueurInactif = false;
+        attente = window.setTimeout(() => {
+            joueurInactif = true;
+            afficher();
+        }, DELAI_INACTIVITE);
+    }
+
+    function noterUneAction() {
+        const flecheAffichee = fleche !== null;
+        compterLInactivite();
+        if (flecheAffichee) {
+            afficher();
+        }
     }
 
     function reevaluer() {
@@ -444,7 +395,7 @@
         }
         if (page) {
             observateur = new MutationObserver((mutations) => {
-                if (mutations.some((mutation) => !mutation.target.closest('.' + CLASSE_BULLE))) {
+                if (mutations.some((mutation) => !mutation.target.closest(SELECTEUR_GUIDE))) {
                     reevaluer();
                 }
             });
@@ -455,22 +406,25 @@
         }
     }
 
+    // A refresh that brings a new order gives the player time to read it.
     function relancer() {
-        attenteRafraichissement = false;
+        const consigne = document.querySelector(SELECTEUR_TEXTE);
+        const texte = consigne === null ? '' : consigne.textContent;
+        if (texte !== consigneAffichee) {
+            consigneAffichee = texte;
+            compterLInactivite();
+        }
+        if (document.querySelector(SELECTEUR_ICONES) === null) {
+            allerALIcone(0);
+        }
         surveiller();
         afficher();
     }
 
     document.addEventListener('click', (evenement) => {
-        if (!cible || bulleIcone || !cible.contains(evenement.target)) {
-            return;
+        if (evenement.target.closest(SELECTEUR_BOUTON_ICONES)) {
+            passerALIconeSuivante();
         }
-        if (cible.matches(SELECTEUR_SANS_RECHARGEMENT)) {
-            reevaluer();
-            return;
-        }
-        attenteRafraichissement = true;
-        retirer();
     });
 
     // A reload must land on the arrow, not on the scroll position the browser remembers.
@@ -480,11 +434,8 @@
         window.requestAnimationFrame(suivre);
     });
     GESTES_DU_JOUEUR.forEach((geste) => document.addEventListener(geste, laisserDefiler, {passive: true}));
-    document.addEventListener('input', reevaluer);
-    // A form the browser refuses to send (empty required field) never reloads the page.
-    document.addEventListener('invalid', relancer, true);
+    ACTIONS_DU_JOUEUR.forEach((action) => document.addEventListener(action, noterUneAction, {passive: true}));
     document.addEventListener('page-rafraichie', relancer);
-    document.addEventListener('sante-verifier', relancer);
     window.addEventListener('load', placer);
     window.addEventListener('resize', placer);
 })();
