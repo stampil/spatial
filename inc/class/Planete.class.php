@@ -36,7 +36,7 @@ class Planete {
     const TROUPES_DU_SOULEVEMENT = 2;
     // The share of the income that smugglers take, from this much revolt.
     const FRAUDE_POURCENT = array(80 => 75, 70 => 50, 60 => 25);
-    const TEXTURES = 165;
+    const TEXTURES = 164;
     const ZONE_POURCENT = 33;
     const SITE_POURCENT = 30;
     const SITE_CANTINA = 'cantina';
@@ -81,7 +81,7 @@ class Planete {
     const TEXTURES_PAR_SOL = array(
         self::SOL_VOLCAN => array(6, 28, 50, 56, 61, 93, 127, 128),
         self::SOL_PRAIRIE => array(15, 21, 23, 69, 75, 79, 91, 97, 107, 140, 154, 160),
-        self::SOL_DESERT => array(3, 5, 9, 11, 12, 17, 19, 20, 24, 31, 37, 44, 45, 47, 49, 51, 52, 54, 57, 60, 62, 63, 64, 70, 74, 76, 78, 80, 84, 87, 94, 98, 100, 102, 103, 105, 106, 108, 111, 117, 119, 120, 121, 122, 125, 131, 133, 135, 136, 137, 139, 142, 143, 144, 150, 152, 153, 155, 158, 159),
+        self::SOL_DESERT => array(3, 5, 9, 11, 12, 19, 20, 24, 31, 37, 44, 45, 47, 49, 51, 52, 54, 57, 60, 62, 63, 64, 70, 74, 76, 78, 80, 84, 87, 94, 98, 100, 102, 103, 105, 106, 108, 111, 117, 119, 120, 121, 122, 125, 131, 133, 135, 136, 137, 139, 142, 143, 144, 150, 152, 153, 155, 158, 159),
     );
 
     private MyPDO $bdd;

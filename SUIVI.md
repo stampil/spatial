@@ -21,12 +21,12 @@ Les prompts restants sont dans `/home/sgd/Documents/prompts.txt` et `tools/promp
 - bâtiment abîmé et bâtiment en ruine (130 et 131) : un même prompt à passer sur chacun des 26 bâtiments
   (`/home/sgd/Téléchargements/references-combat/batiments/`).
 
-### Texture de planète 17
+### Combat spatial : face à face
 
-« affiche texture planete 17.jpg que je valide faudra la supprimer » (23/12)
+« dans l'attaque spacial , le joueur est tjrs a gauche et l'adversaire a droite, les vaisseau doivent etre positionné dans le bon sens donc flip les
+images pour quelle se fasse face » (23/12)
 
-Compris : je la montre, tu valides, puis je supprime `img/texture/17.jpg`. Une planète prend sa texture d'après son numéro, il ne faut pas de trou :
-la 165 devient la 17, avec sa description et son type de sol, et le jeu passe à 164 textures.
+Compris : dans l'espace, tes vaisseaux sont toujours à gauche et regardent à droite ; l'adversaire est à droite et regarde à gauche.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -70,7 +70,6 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-- Texture de planète 17 : je la supprime ? Avec 164 textures au lieu de 165, les planètes numérotées 164 et plus changent d'aspect, une seule fois.
 - La molette du boîtier mobile est dans tes images reçues, mais aucun écran du jeu ne l'affiche. Je la pose (où ?) ou je la retire ?
 
 ## Choix retenus

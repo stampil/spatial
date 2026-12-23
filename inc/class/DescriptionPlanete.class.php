@@ -37,7 +37,7 @@ class DescriptionPlanete {
         14 => array('milieu' => self::MILIEU_MINIER, 'texte' => 'Roche sombre et cratérisée, où des grappes de dômes argentés bordent d\'immenses fosses en gradins.', 'habitat' => 'dans les grappes de dômes'),
         15 => array('milieu' => self::MILIEU_AGRICOLE, 'texte' => 'Continents entièrement cultivés, damier de champs verts et blonds bordé d\'une mer peu profonde.', 'habitat' => 'dans des bourgs agricoles reliés par des routes'),
         16 => array('milieu' => self::MILIEU_GLACE, 'texte' => 'Banquise blanche et bleue, crevée de puits sombres et de réseaux de fissures où l\'eau regèle.', 'habitat' => 'dans des stations creusées sous la glace'),
-        17 => array('milieu' => self::MILIEU_INDUSTRIEL, 'texte' => 'Désert fauve quadrillé de champs de panneaux solaires et de grandes antennes paraboliques ; quelques salines blanches.', 'habitat' => 'dans des cités-dortoirs entre les centrales'),
+        17 => array('milieu' => self::MILIEU_OCEAN, 'texte' => 'Un océan bleu sans terre, ceinturé à l\'équateur par une chaîne de cités flottantes en étoile.', 'habitat' => 'dans la chaîne de cités flottantes de l\'équateur'),
         18 => array('milieu' => self::MILIEU_CRISTAL, 'texte' => 'Plateaux de cristal rose entaillés de gouffres violets ; des bassins turquoise brillent au creux des failles.', 'habitat' => 'dans des galeries creusées sous les plateaux'),
         19 => array('milieu' => self::MILIEU_TOXIQUE, 'texte' => 'Croûte jaune et orange marbrée de crêtes noires, avec de rares lacs turquoise ; du givre s\'accroche aux pôles.', 'habitat' => 'sous abri, près des lacs turquoise'),
         20 => array('milieu' => self::MILIEU_DESERT, 'texte' => 'Désert rouille sillonné de canyons, strié de longues traînées de poussière noire soufflées par les vents.', 'habitat' => 'dans des villes creusées dans les falaises'),
@@ -185,7 +185,6 @@ class DescriptionPlanete {
         162 => array('milieu' => self::MILIEU_SANS_AIR, 'texte' => 'Roche grise piquetée de cratères, avec de grandes mers de lave sombre figée depuis longtemps.', 'habitat' => 'sous des dômes au bord des mers sombres'),
         163 => array('milieu' => self::MILIEU_TEMPERE, 'texte' => 'Continents verts sous une épaisse couverture de nuages, dans un océan sombre où tournent des cyclones.', 'habitat' => 'dans des villes à l\'abri des cyclones'),
         164 => array('milieu' => self::MILIEU_CRISTAL, 'texte' => 'Roche vert sombre d\'où rayonnent deux immenses étoiles de filaments vert pâle et mauves, entre des cratères bleutés.', 'habitat' => 'à l\'écart des grandes étoiles de filaments'),
-        165 => array('milieu' => self::MILIEU_OCEAN, 'texte' => 'Un océan bleu sans terre, ceinturé à l\'équateur par une chaîne de cités flottantes en étoile.', 'habitat' => 'dans la chaîne de cités flottantes de l\'équateur'),
     );
     const HABITANTS_PAR_EMPLACEMENT = array(
         self::MILIEU_SANS_AIR => 50000,
