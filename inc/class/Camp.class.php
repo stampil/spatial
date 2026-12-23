@@ -106,7 +106,7 @@ class Camp {
     }
 
     public static function libelle(?int $id_camp): string {
-        return self::point(self::couleurDe($id_camp)).' '.htmlspecialchars(self::nomDe($id_camp));
+        return '<span class="md3-camp-nom">'.self::point(self::couleurDe($id_camp)).' '.htmlspecialchars(self::nomDe($id_camp)).'</span>';
     }
 
     // The coloured dot that stands before the name of a camp.

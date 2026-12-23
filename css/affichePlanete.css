@@ -29,6 +29,10 @@
         text-align: left;
     }
 
+    .jeu--affichePlanete .fiche-planete__nom {
+        justify-content: flex-start;
+    }
+
     .jeu--affichePlanete .colonies {
         grid-template-columns: minmax(0, 1fr);
     }

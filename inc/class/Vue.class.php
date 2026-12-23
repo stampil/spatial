@@ -19,8 +19,8 @@ class Vue {
     const AVATAR_PETIT = 'avatar--petit';
     const AVATAR_GRAND = 'avatar--planete-grand';
     const BOUTON_TONAL = 'md3-button--tonal';
-    const BOUTON_PLUS = 'md3-button--plus';
-    const BOUTON_MOINS = 'md3-button--moins';
+    // The character itself: an entity would show as text in a label that is escaped.
+    const ESPACE_INSECABLE = "\u{00A0}";
     const PANNEAU_RENOMMER = 'renommer';
     const PANNEAU_DEMONTER = 'demonter';
     const PASTILLE_OK = 'ok';
@@ -29,6 +29,7 @@ class Vue {
     const EXTENSION_FOND = 'jpg';
     const REPLI_REDUIRE = 'Réduire';
     const EN_PAUSE = 'En pause';
+    const DATE_DU_JOURNAL = 'd/m/Y H:i';
     const PERTES_DE_REVENU = array('blocus' => 'blocus', 'fraude' => 'contrebande des révoltés', 'vol' => 'contrebande et corruption ennemies');
     const GAINS_DE_REVENU = array(
         'contrebande' => 'contrebande',
@@ -263,7 +264,7 @@ class Vue {
     public static function journal(array $evenements): string {
         $lignes = '';
         foreach($evenements as $evenement){
-            $lignes .= '<li><span class="journal__date">'.htmlspecialchars($evenement->creato).'</span>'.htmlspecialchars($evenement->message).'</li>';
+            $lignes .= '<li><span class="journal__date">'.date(self::DATE_DU_JOURNAL, strtotime($evenement->creato)).'</span>'.htmlspecialchars($evenement->message).'</li>';
         }
         return '<ul class="journal">'.$lignes.'</ul>';
     }
@@ -430,11 +431,11 @@ class Vue {
     }
 
     public static function pourcent(int $valeur): string {
-        return $valeur.'&nbsp;%';
+        return $valeur.self::ESPACE_INSECABLE.'%';
     }
 
     public static function prix(int $credits): string {
-        return $credits.'&nbsp;cr';
+        return $credits.self::ESPACE_INSECABLE.'cr';
     }
 
     public static function prixEtDuree(int $credits, int $secondes): string {

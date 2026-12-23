@@ -7,6 +7,7 @@
     --fenetre-cote: 6.1vw;
     --fenetre-bas: 25.4vh;
     --titre-hauteur: 52px;
+    --fenetre-marge: 16px;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
@@ -83,7 +84,7 @@
 
 .compteurs__element {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
     height: 4.6vh;
     padding: 0 18px;
@@ -123,17 +124,23 @@
 
 .hud__valeur {
     color: var(--cabine-signal);
-    font: 700 clamp(12px, 2vh, 18px) / 1.15 var(--cabine-texte);
+    font: 700 clamp(12px, min(2vh, 1.7vw), 18px) / 1.15 var(--cabine-texte);
     font-variant-numeric: tabular-nums;
 }
 
-.compteurs .hud__valeur {
+.compteurs .icone {
+    align-self: center;
+}
+
+.compteurs .hud__valeur,
+.compteurs__nom {
     font-size: inherit;
+    line-height: 4.6vh;
 }
 
 /* The name fills the band engraved on the key, from 76 % to 92 % of its height. */
 .onglet {
-    --icone: 6.4vh;
+    --icone: min(6.4vh, 6vw);
     top: 77.9vh;
     display: flex;
     flex-direction: column;
@@ -145,7 +152,7 @@
     padding: 0 0 1.4vh;
     background: var(--cabine-touche) center / 100% 100% no-repeat;
     color: var(--cabine-clair);
-    font: 700 clamp(12px, 2.1vh, 19px) / 2.8vh var(--cabine-titre);
+    font: 700 clamp(12px, min(2.1vh, 1.8vw), 19px) / 2.8vh var(--cabine-titre);
     font-style: normal;
     text-align: center;
 }
@@ -252,7 +259,7 @@
 }
 
 .jeu:has(.retour) .titre-vue {
-    padding-left: 84px;
+    padding-left: 92px;
 }
 
 .officier,
@@ -294,13 +301,18 @@
 }
 
 .depeches__ligne {
+    display: flex;
+    gap: 12px;
+}
+
+.depeches__texte {
+    display: -webkit-box;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .depeches__heure {
-    margin-right: 12px;
     color: var(--cabine-signal);
 }
 
@@ -317,7 +329,7 @@
     box-sizing: border-box;
     max-width: none;
     margin: 0;
-    padding: 16px 20px 20px;
+    padding: var(--fenetre-marge) 20px 20px;
     overflow: hidden auto;
     border-style: solid;
     border-width: var(--titre-hauteur) 14px 14px;
@@ -346,7 +358,9 @@
     letter-spacing: 0.03em;
 }
 
+/* A sticky block stops at the padding of its window: the text would show above the tabs. */
 .jeu .onglets-fiche {
+    top: calc(-1 * var(--fenetre-marge));
     background: var(--cabine-fond);
 }
 
@@ -358,7 +372,9 @@
 }
 
 .jeu .messages {
+    right: calc(var(--fenetre-cote) + 12px);
     bottom: calc(var(--fenetre-bas) + var(--guide-hauteur, 0px) + 20px);
+    left: calc(var(--fenetre-gauche, var(--fenetre-cote)) + 12px);
 }
 
 .jeu .colonie,
@@ -384,6 +400,7 @@
         --fenetre-cote: 0px;
         --fenetre-bas: var(--console);
         --titre-hauteur: 48px;
+        --fenetre-marge: 12px;
     }
 
     .passerelle {
@@ -433,6 +450,10 @@
         font-size: 13px;
     }
 
+    .compteurs .hud__valeur {
+        line-height: 22px;
+    }
+
     .compteurs__element:last-child {
         left: 44.2vw;
     }
@@ -443,9 +464,13 @@
 
     .barre__outils {
         top: calc(var(--fenetre-haut) + 6px);
-        right: 104px;
+        right: 112px;
         height: 36px;
         gap: 6px;
+    }
+
+    .jeu--afficheSysteme .barre__outils {
+        right: 16px;
     }
 
     .barre__outil {
@@ -544,11 +569,11 @@
     }
 
     .jeu:has(.retour) .titre-vue {
-        padding-left: 72px;
+        padding-left: 78px;
     }
 
     .jeu > .md3-page {
-        padding: 12px 8px 16px;
+        padding: var(--fenetre-marge) 8px 16px;
         border-width: var(--titre-hauteur) 8px 8px;
         border-image-width: var(--titre-hauteur) 16px 8px 16px;
     }

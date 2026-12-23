@@ -6,8 +6,8 @@ if($planete->reparation_defense_fin !== null){
 <?php
 }
 elseif($pointsManquants > 0){
-    $bouton = Vue::boutonIcone(Icone::REPARER, 'Réparer la défense', false, Vue::BOUTON_TONAL, Tuto::cible(Tuto::CLE_REPARER_DEFENSE));
-    $detail = $pointsManquants.' points · '.Vue::prix($planete->prixReparationDefense()).' · '.Tools::chronoAvecHeures($planete->dureeReparationDefense());
+    $bouton = Vue::boutonTexte(Icone::REPARER, 'Réparer la défense', Vue::BOUTON_TONAL, Tuto::cible(Tuto::CLE_REPARER_DEFENSE));
+    $detail = quantite('point', 'points', $pointsManquants).' · '.Vue::prix($planete->prixReparationDefense()).' · '.Tools::chronoAvecHeures($planete->dureeReparationDefense());
     echo Vue::action(Page::REPARER_DEFENSE, array('planete' => $planete->id), $bouton, $detail);
 }
 ?>

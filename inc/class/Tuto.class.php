@@ -130,13 +130,13 @@ class Tuto {
     );
     const VIDER_LE_CURSEUR = 'mettez le nombre à 0, puis validez.';
     const PARAMETRES_DE_FICHE = array(Page::PLANETE => 'id_planete', Page::PERSO => 'id');
-    const ATTENTE = 'Patience, capitaine';
+    const ATTENTE = 'Patience, amiral';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const MESSAGES_D_ENTREE = array(
         self::ETAPE_ANALYSE => 'Tutoriel : planète capturée ; la planète voisine vous attend.',
         self::ETAPE_ASSASSIN => 'Tutoriel : flotte remise en état.',
     );
-    const SANS_PLANETE = 'Nous n\'avons plus de planète, capitaine. Il faut en reprendre une.';
+    const SANS_PLANETE = 'Nous n\'avons plus de planète, amiral. Il faut en reprendre une.';
     const BOUTON_EXPLICATION = 'OK';
     const BOUTON_VALIDER = 'J\'ai compris';
     const PAGES_DES_BOUTONS = array(self::BOUTON_EXPLICATION => Page::TUTO_EXPLICATION_LUE, self::BOUTON_VALIDER => Page::TUTO_SUIVANT);
@@ -504,7 +504,7 @@ class Tuto {
             return array(self::niveau($page, self::CLE_COMPRENDRE));
         }
         if($joueur->etape_tuto === self::ETAPE_BIENVENUE){
-            return array(self::niveau(Page::PERSOS, null, 'Bienvenue à bord, capitaine. Votre équipage vous attend.'));
+            return array(self::niveau(Page::PERSOS, null, 'Bienvenue à bord, amiral. Votre équipage vous attend.'));
         }
         if($joueur->etape_tuto === self::ETAPE_DIPLOMATIE){
             return self::routeDeDiplomatie($joueur);
@@ -1055,7 +1055,7 @@ class Tuto {
             return;
         }
         MyPDO::getInstance()->query("INSERT INTO vaisseau (id_joueur,id_planete,type,creato) VALUES (?,?,?,?)",$joueur->id,$deux->id,Vaisseau::TROUPE,Tools::now());
-        Tools::addMessage('Tutoriel : un renfort de troupes vous attend sur '.$deux->getNom().'.');
+        Tools::addMessage('Tutoriel : un renfort de troupes vous attend sur '.$deux->nom.'.');
     }
 
     private static function planeteRenommable(Joueur $joueur, Planete $mere): ?Planete {

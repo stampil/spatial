@@ -48,7 +48,7 @@ class ActionPerso {
     }
 
     private function boutonEmbarquer(string $libelle, string $cleTuto): string {
-        return Vue::boutonIcone(Icone::EMBARQUER, $libelle, false, Vue::BOUTON_TONAL.' '.Vue::BOUTON_PLUS, Tuto::cible($cleTuto));
+        return Vue::boutonTexte(Icone::EMBARQUER, $libelle, Vue::BOUTON_TONAL, Tuto::cible($cleTuto));
     }
 
     private function action(string $page, array $champs, string $bouton, string $detail): string {
@@ -74,7 +74,7 @@ class ActionPerso {
             $actions[] = $this->assassinatDuGouverneur();
         }
         foreach($this->ennemis() as $cible){
-            $bouton = Vue::boutonIcone(Icone::ASSASSIN, 'Assassiner');
+            $bouton = Vue::boutonTexte(Icone::ASSASSIN, 'Assassiner');
             $chance = $this->perso->chanceAssassinat($cible);
             $actions[] = $this->mission(Page::ASSASSINER, array('cible' => $cible->id), $bouton, $this->nomEtJoueur($cible), $chance);
         }
@@ -84,7 +84,7 @@ class ActionPerso {
     private function assassinatDuGouverneur(): string {
         $endurance = quantite('etoile', 'etoiles', $this->lieu->pnj_endurance);
         $detail = 'Gouverneur de '.htmlspecialchars($this->lieu->nom).' ('.$endurance.')';
-        $bouton = Vue::boutonIcone(Icone::ASSASSIN, 'Assassiner', false, '', Tuto::cible(Tuto::CLE_ASSASSIN));
+        $bouton = Vue::boutonTexte(Icone::ASSASSIN, 'Assassiner', '', Tuto::cible(Tuto::CLE_ASSASSIN));
         return $this->mission(Page::ASSASSINER_GOUVERNEUR, array(), $bouton, $detail, $this->perso->chanceAssassinatGouverneur($this->lieu));
     }
 
@@ -114,7 +114,7 @@ class ActionPerso {
                 continue;
             }
             $detail = htmlspecialchars($infos['nom'].' × '.$nombre);
-            $bouton = Vue::boutonIcone(Icone::SABOTER, 'Saboter', false, '', Tuto::cible(Tuto::CLE_SABOTER));
+            $bouton = Vue::boutonTexte(Icone::SABOTER, 'Saboter', '', Tuto::cible(Tuto::CLE_SABOTER));
             $actions[] = $this->mission(Page::SABOTER, array('batiment' => $batiment), $bouton, $detail, $this->perso->chanceInfiltration());
         }
         return $actions;
@@ -122,7 +122,7 @@ class ActionPerso {
 
     private function sabotageDuBouclier(): string {
         $detail = 'Bouclier '.$this->lieu->bouclier.' · '.Tools::dureeLisible(Perso::dureeSabotageBouclier());
-        $bouton = Vue::boutonIcone(Icone::BOUCLIER, 'Saboter le bouclier', false, '', Tuto::cible(Tuto::CLE_SABOTER_BOUCLIER));
+        $bouton = Vue::boutonTexte(Icone::BOUCLIER, 'Saboter le bouclier', '', Tuto::cible(Tuto::CLE_SABOTER_BOUCLIER));
         return $this->mission(Page::SABOTER_BOUCLIER, array(), $bouton, $detail, $this->perso->chanceSabotageBouclier());
     }
 
@@ -132,7 +132,7 @@ class ActionPerso {
             return array();
         }
         $palier = $this->joueur->palier + 1;
-        $bouton = Vue::boutonIcone(Icone::VOLER, 'Voler le palier '.$palier, false, '', Tuto::cible(Tuto::CLE_VOLER));
+        $bouton = Vue::boutonTexte(Icone::VOLER, 'Voler le palier '.$palier, '', Tuto::cible(Tuto::CLE_VOLER));
         return array($this->mission(Page::VOLER, array(), $bouton, 'Palier '.$palier, $this->perso->chanceInfiltration()));
     }
 
@@ -142,7 +142,7 @@ class ActionPerso {
         }
         $actions = array();
         if($this->joueur->tuto_agent === $this->lieu->id){
-            $bouton = Vue::boutonIcone(Icone::CAPTURER, 'Capturer', false, '', Tuto::cible(Tuto::CLE_CAPTURER));
+            $bouton = Vue::boutonTexte(Icone::CAPTURER, 'Capturer', '', Tuto::cible(Tuto::CLE_CAPTURER));
             $detail = 'Infiltrateur ennemi · prime '.Vue::prix(Perso::ROLES[Perso::ROLE_INFILTRATEUR]['prix']);
             $actions[] = $this->action(Page::CAPTURER, array('cible' => Perso::CIBLE_AGENT), $bouton, $detail);
         }
@@ -151,7 +151,7 @@ class ActionPerso {
                 continue;
             }
             $detail = $this->nomEtJoueur($cible).' · prime '.Vue::prix(Perso::primeDe($cible)).', capture sûre';
-            $bouton = Vue::boutonIcone(Icone::CAPTURER, 'Capturer');
+            $bouton = Vue::boutonTexte(Icone::CAPTURER, 'Capturer');
             $actions[] = $this->action(Page::CAPTURER, array('cible' => $cible->id), $bouton, $detail);
         }
         return $actions;
@@ -173,10 +173,10 @@ class ActionPerso {
         $champs = array('genre' => $genre);
         $detail = $infos['nom'].' · '.$infos['effet'].' '.Vue::prix($infos['prix']);
         if(!Corruption::estOuverte($this->joueur, $genre)){
-            $bouton = Vue::boutonIcone(Icone::CORROMPRE, $infos['nom'], false, '', ' disabled');
+            $bouton = Vue::boutonTexte(Icone::CORROMPRE, $infos['nom'], '', ' disabled');
             return $this->action(Page::CORROMPRE, $champs, $bouton, $detail.' · requiert : '.Corruption::nom($infos['requiert']));
         }
-        $bouton = Vue::boutonIcone(Icone::CORROMPRE, $infos['nom']);
+        $bouton = Vue::boutonTexte(Icone::CORROMPRE, $infos['nom']);
         return $this->mission(Page::CORROMPRE, $champs, $bouton, $detail, $this->perso->chanceInfiltration());
     }
 
@@ -185,7 +185,7 @@ class ActionPerso {
             return array();
         }
         $detail = Corruption::nom($this->lieu->corruption).' · '.Vue::prix(Corruption::PRIX_GUERISON);
-        return array($this->action(Page::GUERIR, array(), Vue::boutonIcone(Icone::GUERIR, 'Chasser la corruption'), $detail));
+        return array($this->action(Page::GUERIR, array(), Vue::boutonTexte(Icone::GUERIR, 'Chasser la corruption'), $detail));
     }
 
     private function sauvetages(): array {
@@ -194,7 +194,7 @@ class ActionPerso {
         }
         $actions = array();
         foreach(Perso::prisonniers($this->joueur, $this->lieu) as $prisonnier){
-            $bouton = Vue::boutonIcone(Icone::PERSOS, 'Libérer');
+            $bouton = Vue::boutonTexte(Icone::PERSOS, 'Libérer');
             $champs = array('cible' => $prisonnier->id);
             $actions[] = $this->mission(Page::SAUVER, $champs, $bouton, $this->nomEtJoueur($prisonnier), $this->perso->chanceInfiltration());
         }
@@ -206,7 +206,7 @@ class ActionPerso {
             return array();
         }
         $detail = 'Révolte +'.Vue::pourcent(Planete::POINTS_PAR_TROUPE).' · '.Tools::dureeLisible(Perso::dureeSoulevement());
-        $bouton = Vue::boutonIcone(Icone::REVOLTE, 'Soulever la population');
+        $bouton = Vue::boutonTexte(Icone::REVOLTE, 'Soulever la population');
         return array($this->mission(Page::SOULEVER, array(), $bouton, $detail, $this->perso->chanceSoulevement($this->lieu)));
     }
 
@@ -214,7 +214,7 @@ class ActionPerso {
         if(!$this->perso->peutReconnaitre($this->lieu)){
             return array();
         }
-        $bouton = Vue::boutonIcone(Icone::RECONNAITRE, 'Reconnaître', false, Vue::BOUTON_TONAL);
+        $bouton = Vue::boutonTexte(Icone::RECONNAITRE, 'Reconnaître', Vue::BOUTON_TONAL);
         return array($this->mission(Page::RECONNAITRE, array(), $bouton, 'sur '.$this->lieu->getNom(), Chance::MAX));
     }
 
@@ -239,12 +239,12 @@ class ActionPerso {
         }
         if($this->lieu->gouverneur === 0 && !$this->lieu->detruite){
             $detail = $this->detailDeDiplomatie(Perso::ACTION_CONQUETE);
-            $bouton = Vue::boutonIcone(Icone::NEGOCIER, 'Faire de la diplomatie', false, '', Tuto::cible(Tuto::CLE_NEGOCIER));
+            $bouton = Vue::boutonTexte(Icone::NEGOCIER, 'Faire de la diplomatie', '', Tuto::cible(Tuto::CLE_NEGOCIER));
             return array($this->action(Page::FAIRE_DIPLOMATIE, array('action' => Perso::ACTION_CONQUETE), $bouton, $detail));
         }
         if($this->lieu->gouverneur === $this->joueur->id && $this->lieu->perc_revolte > 0){
             $detail = $this->detailDeDiplomatie(Perso::ACTION_APAISER);
-            $bouton = Vue::boutonIcone(Icone::APAISER, 'Apaiser la révolte', false, Vue::BOUTON_TONAL);
+            $bouton = Vue::boutonTexte(Icone::APAISER, 'Apaiser la révolte', Vue::BOUTON_TONAL);
             return array($this->action(Page::FAIRE_DIPLOMATIE, array('action' => Perso::ACTION_APAISER), $bouton, $detail));
         }
         return array();

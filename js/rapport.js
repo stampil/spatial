@@ -12,6 +12,7 @@
     const TOUCHE_ECHAP = 'Escape';
     const TITRE_PERTES = 'Pertes';
     const AUCUNE_PERTE = 'Aucune perte';
+    const DETRUIT = 'Détruit';
     const SELECTEUR_VUES = '.rapport, .information';
     const SELECTEUR_INFORMATION = '.information';
     const SELECTEUR_ILLUSTRATION = '.hologramme__vue';
@@ -19,6 +20,7 @@
     const CLASSE_SUITE = 'hologramme--suite';
     const CLASSE_EN_SCENE = 'rapport--en-scene';
     const CLASSE_SANS_TRANSITION = 'vie__remplissage--immediat';
+    const CLASSE_DETRUIT = 'combat__issue combat__issue--defaite rapport__detruit';
     const CLASSE_GROUPE = 'visuel-vaisseau combat__groupe';
     const CLASSE_PERTE = CLASSE_GROUPE + ' combat__groupe--perdu';
     const CLASSE_COMPTEUR = 'combat__compteur';
@@ -99,16 +101,21 @@
             this.maximum = barre.maximum;
             this.remplissage = creer('div', 'rapport__remplissage rapport__remplissage--' + barre.cle);
             this.valeur = creer('span', 'rapport__valeur');
-            const piste = creer('div', 'rapport__piste');
-            piste.append(this.remplissage);
+            this.piste = creer('div', 'rapport__piste');
+            this.piste.append(this.remplissage);
             this.noeud = creer('div', 'rapport__barre');
-            this.noeud.append(creer('span', 'rapport__nom', barre.nom), piste, this.valeur);
+            this.noeud.append(creer('span', 'rapport__nom', barre.nom), this.piste, this.valeur);
             this.montrer(barre.maximum);
         }
 
         montrer(valeur) {
             this.remplissage.style.width = largeur(valeur, this.maximum);
             this.valeur.textContent = valeur + ESPACE_INSECABLE + '/' + ESPACE_INSECABLE + this.maximum;
+        }
+
+        tomber() {
+            this.piste.remove();
+            this.valeur.replaceWith(creer('span', CLASSE_DETRUIT, DETRUIT));
         }
     }
 
@@ -318,12 +325,12 @@
             this.boutonResoudre.hidden = true;
             this.boutonPasser.hidden = false;
             this.boutonPasser.focus();
-            if (mouvementReduit || this.donnees.vu) {
-                this.conclure();
-                return;
-            }
             if (this.donnees.scene) {
                 this.jouerLaScene();
+                return;
+            }
+            if (mouvementReduit || this.donnees.vu) {
+                this.conclure();
                 return;
             }
             if (this.combat) {
@@ -441,6 +448,9 @@
             const pertes = new Pertes(this.combat);
             pertes.ajouterLesTotaux(this.donnees.pertes);
             this.bilan.before(pertes.noeud);
+            if (this.donnees.scene) {
+                this.donnees.chutes.forEach((cle) => this.barres[cle].tomber());
+            }
             const issues = this.combat.issue || {};
             Object.keys(issues).forEach((camp) => {
                 const issue = issues[camp];

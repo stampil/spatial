@@ -6,8 +6,26 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
     <div class="fiche-planete__entete">
         <?= Vue::avatarPlanete($planete, isset($herosSurPlanete[$planete->id]), Vue::AVATAR_GRAND) ?>
         <div class="fiche-planete__infos">
-            <div class="fiche-planete__titre">
-                <h1 class="fiche__nom"><?= htmlspecialchars($planete->nom) ?></h1>
+            <div class="fiche-planete__titre" data-bloc>
+                <div class="fiche-planete__nom">
+                    <h1 class="fiche__nom"><?= htmlspecialchars($planete->nom) ?></h1>
+                    <?php
+                    if($proprietaire){
+                        require 'inc/planeteRenommer.php';
+                    }
+                    ?>
+                </div>
+                <?php if($proprietaire && $raisonRenommage === null){ ?>
+                <?= Vue::panneauRenommer(
+                    Page::RENOMMER_PLANETE,
+                    array('planete' => $planete->id),
+                    $planete->nom,
+                    Planete::NOM_LONGUEUR_MAX,
+                    'Nom de la planète',
+                    'Renommer la planète',
+                    Tuto::cible(Tuto::CLE_RENOMMER_VALIDER)
+                ) ?>
+                <?php } ?>
                 <p class="md3-secondary">Système <?= $planete->systeme->getNom() ?></p>
             </div>
             <?php if($planete->detruite){ ?>
@@ -44,12 +62,7 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
                 ?>
             </div>
             <p>Gouverneur : <?= $sembleLibre ? 'voir la fiche de défense' : $planete->getGouverneurNom() ?></p>
-            <?php
-            }
-            if($proprietaire){
-                require 'inc/planeteRenommer.php';
-            }
-            ?>
+            <?php } ?>
         </div>
     </div>
     <?php if($zone !== null){ ?>

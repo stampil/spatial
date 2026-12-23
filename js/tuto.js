@@ -3,6 +3,8 @@
 
     const MARGE_ECRAN = 96;
     const HAUTEUR_TITRE = 60;
+    const PART_AU_MILIEU = 0.5;
+    const PART_SUR_UN_APPEL = 0.15;
     const DEFILEMENT_FLUIDE = 'smooth';
     const DEFILEMENT_IMMEDIAT = 'instant';
     const RESTAURATION_MANUELLE = 'manual';
@@ -16,6 +18,8 @@
     const SELECTEUR_TEXTE = '.guide__texte';
     const SELECTEUR_ICONES = '.guide__icones';
     const SELECTEUR_BOUTON_ICONES = '.guide__icones button';
+    const CLASSE_FLECHE_SOUS_LE_GUIDE = 'guide--fleche-dessous';
+    const SELECTEUR_CONSOLE = '.rail';
     const CLASSE_MONTRE = 'tuto-montre';
     const SELECTEUR_NOMBRE = '.curseur__valeur';
     const APPUI_SOURIS = 'mousedown';
@@ -176,7 +180,13 @@
     }
 
     function horsDeVue(rectangle) {
-        return rectangle.bottom > basVisible() || rectangle.bottom < hautVisible();
+        return rectangle.bottom > basVisible() || rectangle.top < hautVisible();
+    }
+
+    // In the middle of the button, the arrow would hide the countdown of the call to battle.
+    function abscisse(rectangle) {
+        const part = cible.closest(SELECTEUR_APPEL) ? PART_SUR_UN_APPEL : PART_AU_MILIEU;
+        return rectangle.left + rectangle.width * part;
     }
 
     function placer() {
@@ -188,7 +198,7 @@
         // Above a button of the officer, the arrow would hide his words.
         const sousLaCible = cible.closest(SELECTEUR_GUIDE) !== null || rectangle.top - hauteurFleche < 0;
         fleche.classList.toggle(CLASSE_FLECHE_VERS_LE_HAUT, sousLaCible);
-        fleche.style.left = (rectangle.left + rectangle.width / 2 - fleche.offsetWidth / 2) + 'px';
+        fleche.style.left = (abscisse(rectangle) - fleche.offsetWidth / 2) + 'px';
         fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche) + 'px';
     }
 
@@ -243,6 +253,7 @@
             fleche.remove();
         }
         chercherTout('.' + CLASSE_MONTRE).forEach((noeud) => noeud.classList.remove(CLASSE_MONTRE));
+        chercherTout(SELECTEUR_GUIDE).forEach((noeud) => noeud.classList.remove(CLASSE_FLECHE_SOUS_LE_GUIDE));
         fleche = null;
         cible = null;
     }
@@ -315,6 +326,9 @@
             defilementLibre = false;
         }
         derniereCible = cible;
+        if (cible.closest(SELECTEUR_CONSOLE)) {
+            document.querySelector(SELECTEUR_GUIDE).classList.add(CLASSE_FLECHE_SOUS_LE_GUIDE);
+        }
         placer();
     }
 

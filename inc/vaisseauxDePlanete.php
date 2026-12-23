@@ -24,6 +24,7 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
         require 'inc/reparation.php';
         require 'inc/operations.php';
         ?>
+        <?= Vue::lienVersLaCarte($planete->id_systeme) ?>
     </div>
     <?php
     if($transports > 0){
@@ -37,7 +38,6 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
     ?>
     <p class="md3-secondary hors-creation">Persos embarqués (<?= $occupation ?>) : <?= $noms ?>. Ils partent avec le transport.</p>
     <?php } ?>
-    <p class="hors-creation"><?= Vue::lienVersLaCarte($planete->id_systeme) ?></p>
     <div class="vaisseaux-nommes">
     <?php
     foreach($nommesPlanete as $vaisseau){

@@ -8,7 +8,7 @@ class Officier {
         Camp::REBELLION => 'Ravel',
         Camp::PIRATES => 'Thorne',
     );
-    const REPOS = 'À vos ordres, capitaine.';
+    const REPOS = 'À vos ordres, amiral.';
 
     public static function portrait(int $idCamp): string {
         return 'img/cabine/officier-'.Camp::VISUELS[$idCamp].'.webp';

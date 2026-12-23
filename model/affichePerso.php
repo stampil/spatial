@@ -39,7 +39,7 @@ $etat = Perso::ETATS[$perso->etat()];
 </section>
 
 <?php if($perso->joueur->id === $Joueur->id){ ?>
-<section class="panneau" id="actions">
+<section class="panneau actions-perso" id="actions">
     <h2 class="panneau__titre"><?= Icone::html(Icone::ACTIONS) ?>Actions</h2>
     <?php
     if($perso->canAct()){
@@ -57,7 +57,7 @@ $etat = Perso::ETATS[$perso->etat()];
         $libelle = $perso->id_vaisseau === null ? 'Descendre du transport' : 'Descendre du vaisseau';
     ?>
     <?= Vue::formulaire(Page::EMBARQUER_PERSO, array('perso' => $perso->id, 'action' => Perso::ACTION_DESCENDRE), '') ?>
-        <?= Vue::boutonIcone(Icone::DECHARGER, $libelle, false, Vue::BOUTON_TONAL.' '.Vue::BOUTON_MOINS) ?>
+        <?= Vue::boutonTexte(Icone::DECHARGER, $libelle, Vue::BOUTON_TONAL) ?>
     </form>
     <?php } else { ?>
     <p class="md3-secondary">Aucune action possible pour l'instant.</p>

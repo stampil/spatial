@@ -16,9 +16,18 @@ echo Vue::filAriane(array(
 ));
 ?>
 <h1 class="titre-vue" style="--accent:<?= htmlspecialchars(Camp::couleurDe($idCamp)) ?>"><?= Vue::emblemeCamp($idCamp) ?><?= htmlspecialchars($systeme->nom) ?></h1>
-<div class="pastilles">
-    <?= Vue::pastille(Camp::nomDe($idCamp)) ?>
-    <?= Vue::pastille(quantite('planete', 'planetes', count($systeme->planetes))) ?>
+<div class="entete-systeme" data-bloc>
+    <div class="actions-icones">
+        <?= Vue::lienVersLaCarte($systeme->id) ?>
+        <?php if($systeme->gouverneTout($Joueur)){ ?>
+        <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer le système', false, Vue::BOUTON_TONAL) ?>
+        <?php } ?>
+        <?= Vue::pastille(Camp::nomDe($idCamp)) ?>
+        <?= Vue::pastille(quantite('planete', 'planetes', count($systeme->planetes))) ?>
+    </div>
+    <?php if($systeme->gouverneTout($Joueur)){ ?>
+    <?= Vue::panneauRenommer(Page::NOMMER_SYSTEME, array('systeme' => $systeme->id), $systeme->nom, Planete::NOM_LONGUEUR_MAX, 'Nom du système', 'Renommer le système') ?>
+    <?php } ?>
 </div>
 <?php
 foreach(Route::voisins($systeme->id) as $idVoisin){
@@ -28,17 +37,6 @@ foreach(Route::voisins($systeme->id) as $idVoisin){
     }
 }
 ?>
-<?php if($systeme->gouverneTout($Joueur)){ ?>
-<div data-bloc>
-    <div class="actions-icones">
-        <?= Vue::lienVersLaCarte($systeme->id) ?>
-        <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer le système', false, Vue::BOUTON_TONAL) ?>
-    </div>
-    <?= Vue::panneauRenommer(Page::NOMMER_SYSTEME, array('systeme' => $systeme->id), $systeme->nom, Planete::NOM_LONGUEUR_MAX, 'Nom du système', 'Renommer le système') ?>
-</div>
-<?php } else { ?>
-<p><?= Vue::lienVersLaCarte($systeme->id) ?></p>
-<?php } ?>
 <div class="fiches">
 <?php
 foreach($systeme->planetes as $ligne){

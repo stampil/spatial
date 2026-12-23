@@ -198,7 +198,7 @@ body {
     border: 1px solid transparent;
     border-radius: 0;
     background: var(--cabine-plaque-forte) center / 100% 100% no-repeat;
-    color: var(--md-sys-color-on-primary);
+    color: var(--cabine-encre);
     font: 700 18px/1.2 var(--cabine-titre);
     letter-spacing: 0.02em;
     cursor: pointer;
@@ -218,35 +218,13 @@ body {
     padding: 0;
 }
 
-.md3-button--plus,
-.md3-button--moins {
-    position: relative;
-}
-
-.md3-button--plus::after,
-.md3-button--moins::after {
-    content: '+';
-    position: absolute;
-    right: 6px;
-    bottom: 4px;
-    color: white;
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
-    pointer-events: none;
-}
-
-.md3-button--moins::after {
-    content: '\2212';
-}
-
 .md3-button--icone-flotte {
     width: 56px;
     height: 56px;
 }
 
 .md3-page .md3-button {
-    color: var(--md-sys-color-on-primary);
+    color: var(--cabine-encre);
     text-decoration: none;
 }
 
@@ -303,6 +281,10 @@ body {
     .md3-page input[type="submit"] {
         transition: none;
     }
+}
+
+.md3-camp-nom {
+    white-space: nowrap;
 }
 
 .md3-camp-dot {

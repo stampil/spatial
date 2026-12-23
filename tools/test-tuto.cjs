@@ -16,15 +16,17 @@ const ATTENTE_FLECHE_MS = 1500;
 const DELAI_INACTIVITE_MS = 30000;
 const ATTENTE_STABLE_MS = 400;
 const PAUSE_ENTRE_DEUX_POSITIONS_MS = 100;
-const ATTENTE_DEFILEMENT_MS = 800;
 const CONTEXTE_DETRUIT = 'Execution context was destroyed';
 // The map reloads itself when ships arrive: a navigation started at that moment is aborted.
 const NAVIGATION_INTERROMPUE = 'ERR_ABORTED';
 const ERREUR_DELAI = 'TimeoutError';
+const DELAI_CLIC_MS = 5000;
+const APPEL_AU_COMBAT = '.appel__prendre';
 const DUREE_MESSAGE_MS = 8000;
 const ADRESSE_COMBAT = /p=combat/;
 const CLE_BOMBARDER = 'bombarder';
-const RAPPORT_DE_BOMBARDEMENT = '.rapport[aria-label^="Bombardement"]:not([hidden])';
+const SCENE_DE_BOMBARDEMENT = '.bombardement-en-cours .bombardement';
+const PAGINATION = '.hologramme__rang';
 const ORDRES_DONNES = 2;
 const ATTENTE_COMBAT_MS = 40000;
 const MOT_DE_PASSE = 'secret1';
@@ -248,7 +250,7 @@ async function fermerFenetres(page, etape) {
 
 // A battle calls the player: he takes command, gives his first orders, leaves the rest to the AI and reads the outcome.
 async function combattre(page, etape) {
-    const appel = page.locator('.appel__prendre');
+    const appel = page.locator(APPEL_AU_COMBAT);
     if (!await appel.isVisible()) {
         return false;
     }
@@ -332,6 +334,11 @@ async function lireFleche(page) {
     }, SELECTEUR_ACTION_LOCALE);
 }
 
+// Read under a message or while the page refreshes, a wrong arrow only counts when it stays wrong.
+function douteuse(fleche) {
+    return fleche !== null && !fleche.fenetre && !fleche.attendue;
+}
+
 // A bubble with a button (icon tour, explanation, rule to acknowledge) is read and closed like a player would.
 async function lireBulle(page) {
     return lireLaPage(page, () => {
@@ -369,8 +376,9 @@ async function agir(page, fleche) {
     try {
         await agirSurLaCible(cible, fleche);
     } catch (erreur) {
-        // An order sent from the map reloads it: a target marked just before that reload is gone, the page moved on.
-        if (erreur.name !== ERREUR_DELAI || await cible.count() > 0) {
+        // The target is gone when an order reloaded the map, and covered when a battle called just before the click.
+        const appele = await page.locator(APPEL_AU_COMBAT).isVisible();
+        if (erreur.name !== ERREUR_DELAI || (await cible.count() > 0 && !appele)) {
             throw erreur;
         }
     }
@@ -399,7 +407,7 @@ async function agirSurLaCible(cible, fleche) {
                 noeud.form.querySelector('input.md3-text[name="nom"]').value = nom;
             }, NOM_RENOMMAGE);
         }
-        await cible.click();
+        await cible.click({timeout: DELAI_CLIC_MS});
     }
 }
 
@@ -464,7 +472,7 @@ async function main() {
             continue;
         }
         await page.waitForSelector('.tuto-fleche', {timeout: ATTENTE_FLECHE_MS}).catch(() => {});
-        await page.waitForTimeout(ATTENTE_DEFILEMENT_MS);
+        await attendreLaFinDuDefilement(page);
         await ecouterLOfficier(page, etape, entendues);
         const bulle = await lireBulle(page);
         if (bulle !== null) {
@@ -481,7 +489,7 @@ async function main() {
             continue;
         }
         let fleche = await lireFleche(page);
-        if (fleche !== null && fleche.masquee) {
+        if (douteuse(fleche)) {
             await page.waitForTimeout(DUREE_MESSAGE_MS);
             fleche = await lireFleche(page);
         }
@@ -528,8 +536,13 @@ async function main() {
         const avant = trajetsEnCours(idJoueur);
         const empreinteAvant = empreinte(idJoueur);
         await agir(page, fleche);
-        if (fleche.description.includes(CLE_BOMBARDER) && !await page.locator(RAPPORT_DE_BOMBARDEMENT).isVisible()) {
-            noter(etape, nomPage, 'bombardement', 'FAIL : aucun rapport affiché');
+        if (fleche.description.includes(CLE_BOMBARDER)) {
+            if (!await page.locator(SCENE_DE_BOMBARDEMENT).isVisible()) {
+                noter(etape, nomPage, 'bombardement', 'FAIL : la scène ne se joue pas');
+            }
+            if (await page.locator(PAGINATION).count() > 0) {
+                noter(etape, nomPage, 'bombardement', 'FAIL : plus d\'une fenêtre pour un bombardement');
+            }
         }
         actionLocale = fleche.locale;
         verifierNouveauxTrajets(etape, avant, trajetsEnCours(idJoueur), planetes);

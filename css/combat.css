@@ -120,9 +120,9 @@
 .combat__scene,
 .combat__effets {
     position: absolute;
-    top: 20%;
+    top: 23%;
     right: 2.5%;
-    bottom: 4%;
+    bottom: 3%;
     left: 2.5%;
 }
 
@@ -147,7 +147,7 @@
 .unite--active::before {
     position: absolute;
     top: 0;
-    left: 50%;
+    left: calc(50% - 12px);
     z-index: 10;
     border: solid transparent;
     border-width: 16px 12px 0;
@@ -155,6 +155,10 @@
     content: '';
     filter: drop-shadow(0 0 3px #000);
     animation: pointer 0.7s ease-in-out infinite;
+}
+
+.combat--sol .unite--active::before {
+    top: -16px;
 }
 
 .unite--garde .unite__corps::after {
@@ -247,12 +251,12 @@
 }
 
 .combat__annonce {
-    top: 15%;
+    top: 14%;
 }
 
 .combat__viseur {
     position: absolute;
-    top: 15%;
+    top: 14%;
     left: 50%;
     z-index: 12;
     display: flex;
@@ -261,6 +265,7 @@
     font: 700 24px/28px var(--cabine-titre);
     text-shadow: 0 0 8px #000, 0 0 3px #000;
     white-space: nowrap;
+    transform: translateX(-50%);
 }
 
 .combat__viseur[hidden] {
@@ -281,8 +286,15 @@
     left: 50%;
     z-index: 13;
     width: min(460px, 92%);
-    box-shadow: 0 0 0 100vmax rgba(2, 4, 8, 0.55);
     transform: translate(-50%, -50%);
+}
+
+.combat:has(.combat__fin:not([hidden]))::after {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background: rgba(2, 4, 8, 0.55);
+    content: '';
 }
 
 .combat__fin .plaque {
@@ -415,8 +427,10 @@
     left: 70.5vw;
     width: 27vw;
     height: 17vh;
-    padding: 0.6vh 0.8vw;
+    padding: 0 0.8vw;
     overflow: hidden auto;
+    scroll-padding-top: 3vh;
+    scroll-snap-type: y mandatory;
     scrollbar-color: var(--cabine-signal) transparent;
     scrollbar-width: thin;
 }
@@ -426,13 +440,18 @@
     grid-template-columns: minmax(0, 1fr) 96px minmax(0, 0.8fr) 50px;
     align-items: center;
     gap: 8px;
-    min-height: 3.2vh;
+    height: 3.5vh;
     padding: 0 8px;
+    scroll-snap-align: start;
     font-size: clamp(11px, 1.5vh, 14px);
 }
 
 .combat-equipe__ligne--titres {
-    min-height: 2.2vh;
+    position: sticky;
+    top: 0;
+    height: 3vh;
+    background: var(--cabine-ecran);
+    scroll-snap-align: none;
     color: var(--cabine-lettre-douce);
 }
 
@@ -481,6 +500,10 @@
         right: 6px;
         bottom: 10px;
         left: 6px;
+    }
+
+    .unite__corps .visuel {
+        width: calc(var(--taille) * 115%);
     }
 
     .combat__monde {

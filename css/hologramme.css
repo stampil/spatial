@@ -136,6 +136,13 @@
     animation: hologramme-allumage 1s 0.45s both;
 }
 
+/* A battle lists two camps side by side: its text gets half of the screen. */
+@media (min-width: 800px) {
+    .hologramme.rapport {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .hologramme:not([open]):not(.rapport),
 .hologramme[hidden] {
     display: none;
@@ -238,6 +245,8 @@
 .hologramme__recit {
     flex: 1;
     min-height: 0;
+    margin-right: -6px;
+    padding-right: 6px;
     overflow: hidden auto;
     font-size: 16px;
     line-height: 25px;
@@ -270,7 +279,7 @@
 .information h3 {
     margin: 0 0 14px;
     color: #fff;
-    font: 700 38px/40px var(--cabine-titre);
+    font: 700 clamp(27px, min(3.4vw, 4.6vh), 38px)/1.05 var(--cabine-titre);
     overflow-wrap: anywhere;
 }
 
@@ -285,6 +294,7 @@
 .hologramme .rapport__journal {
     min-height: 0;
     margin: 0 0 12px;
+    padding: 0;
 }
 
 .hologramme__actions {

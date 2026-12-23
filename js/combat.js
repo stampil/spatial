@@ -318,6 +318,10 @@
             lignes.push(ligne);
         });
         equipe.replaceChildren(entete, ...lignes);
+        const active = equipe.querySelector('.combat-equipe__ligne--active');
+        if (active !== null) {
+            active.scrollIntoView({block: 'nearest'});
+        }
     }
 
     function afficherOrdres() {

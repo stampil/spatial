@@ -7,7 +7,9 @@ if($bulle['echeance'] !== null){
 }
 ?>
 <aside class="guide">
-    <img class="guide__portrait" src="<?= Officier::portrait($Joueur->id_camp) ?>" alt="">
+    <div class="guide__ecran">
+        <img class="guide__portrait" src="<?= Officier::portrait($Joueur->id_camp) ?>" alt="">
+    </div>
     <div class="guide__bulle" role="note">
         <strong class="guide__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
         <div class="guide__consigne">

@@ -254,12 +254,21 @@
         };
     }
 
-    function centrerSur(point, echelle) {
+    function centrerSur(point, echelle, hauteurPrise = 0) {
         const dimensions = taille();
         vue.echelle = echelle;
         vue.x = dimensions.largeur / 2 - point.x * echelle;
-        vue.y = dimensions.hauteur / 2 - point.y * echelle;
+        vue.y = (dimensions.hauteur - hauteurPrise) / 2 - point.y * echelle;
         appliquerVue();
+    }
+
+    // The height that the legend takes at the bottom of the map: none when it is hidden.
+    function hauteurSousLaLegende() {
+        const legende = racine.querySelector('.carte__legende');
+        if (legende.offsetParent === null) {
+            return 0;
+        }
+        return racine.clientHeight - legende.offsetTop;
     }
 
     function ajuster(points, echelleMax) {
@@ -267,13 +276,14 @@
         const cadre = cadreDe(points);
         const largeur = Math.max(cadre.droite - cadre.gauche, ETENDUE_MIN);
         const hauteur = Math.max(cadre.bas - cadre.haut, ETENDUE_MIN);
+        const hauteurPrise = hauteurSousLaLegende();
         const echelle = Math.min(
             (dimensions.largeur - 2 * MARGE_AJUSTEMENT) / largeur,
-            (dimensions.hauteur - 2 * MARGE_AJUSTEMENT) / hauteur,
+            (dimensions.hauteur - hauteurPrise - 2 * MARGE_AJUSTEMENT) / hauteur,
             echelleMax
         );
         const centre = {x: (cadre.gauche + cadre.droite) / 2, y: (cadre.haut + cadre.bas) / 2};
-        centrerSur(centre, Math.max(ECHELLE_MIN, echelle));
+        centrerSur(centre, Math.max(ECHELLE_MIN, echelle), hauteurPrise);
     }
 
     function zoomer(facteur, centreX, centreY) {

@@ -14,10 +14,10 @@ $avatar = Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vu
     <td>
         <a class="tableau__planete" href="<?= Page::planete($colonie->id) ?>"><?= $avatar.htmlspecialchars($colonie->nom) ?></a>
     </td>
-    <td class="chiffres-cles__valeur--positif"><?= Vue::signe($revenuColonie) ?></td>
-    <td><?= $colonie->batimentsTotal() ?> / <?= $colonie->slot ?></td>
-    <td><?= count($defenses) === 0 ? '—' : implode(' · ', $defenses) ?></td>
-    <td>
+    <td class="chiffres-cles__valeur--positif" data-nom="Revenu"><?= Vue::signe($revenuColonie) ?></td>
+    <td data-nom="Emplacements"><?= $colonie->batimentsTotal() ?> / <?= $colonie->slot ?></td>
+    <td data-nom="Défense"><?= count($defenses) === 0 ? '—' : implode(' · ', $defenses) ?></td>
+    <td data-nom="En cours">
     <?php if(count($productions) > 0){ ?>
         <?= Vaisseau::CATALOGUE[$productions[0]->type]['nom'] ?> · <?= Vue::decompte($productions[0]->fin) ?>
     <?php } elseif(count($constructions) > 0){ ?>

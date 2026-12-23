@@ -28,6 +28,10 @@
     justify-content: center;
 }
 
+.entete-systeme {
+    margin: 12px 0 16px;
+}
+
 @keyframes approche {
     from {
         opacity: 0;

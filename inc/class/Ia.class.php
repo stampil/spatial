@@ -293,7 +293,7 @@ class Ia {
     private static function frapperLaDefense(Planete $cible, Camp $camp, int $force): bool {
         list($bouclier, $canon) = Combat::infliger($force, $cible->bouclier, $cible->canon);
         MyPDO::getInstance()->query("UPDATE planete SET bouclier=?, canon=? WHERE id=?",$bouclier,$canon,$cible->id);
-        Combat::annoncerDefensesDetruites($cible, $bouclier, $canon, '', null, 'une attaque '.$camp->nom);
+        Combat::prevenirLeGouverneur($cible, Combat::defensesTombees($cible, $bouclier, $canon), 'une attaque '.$camp->nom);
         return $bouclier + $canon === 0;
     }
 

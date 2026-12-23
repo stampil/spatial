@@ -349,6 +349,8 @@ class Combat {
             $vue['issue'] = array(self::ATTAQUANT => self::ISSUE_VICTOIRE);
         }
         Tools::addMessage($message);
+        $chutes = self::defensesTombees($planete, $defense[self::BOUCLIER], $defense[self::CANON]);
+        $derniereChute = end($chutes);
         Tools::addRapport(array(
             'titre' => 'Bombardement de '.$planete->nom,
             'barres' => array(
@@ -358,12 +360,14 @@ class Combat {
             'combat' => $vue,
             'scene' => array('nom' => $planete->nom, 'texture' => $planete->cheminTexture()),
             'etapes' => $passe['etapes'],
+            'chutes' => array_column($chutes, 'cle'),
+            'illustration_finale' => $derniereChute === false ? null : Vue::fichierFond($derniereChute['illustration']),
             'pertes' => array(self::ATTAQUANT => $passe['pertes']),
             'bilan' => $message,
             'id_planete' => $planete->id,
             'creato' => Tools::now(),
         ));
-        self::annoncerDefensesDetruites($planete, $defense[self::BOUCLIER], $defense[self::CANON], 'votre bombardement', $joueur, 'le bombardement de '.$joueur->nom);
+        self::prevenirLeGouverneur($planete, $chutes, 'le bombardement de '.$joueur->nom);
         return null;
     }
 
@@ -459,22 +463,25 @@ class Combat {
         return $message;
     }
 
-    public static function annoncerDefensesDetruites(Planete $planete, int $bouclier, int $canon, string $parPourLAttaquant, ?Joueur $attaquant, string $parPourLeDefenseur): void {
+    // What the strikes have brought to zero.
+    public static function defensesTombees(Planete $planete, int $bouclier, int $canon): array {
         $chutes = array();
         if($planete->bouclier > 0 && $bouclier === 0){
-            array_push($chutes, array('titre' => 'Bouclier détruit', 'quoi' => 'Le bouclier', 'illustration' => self::ILLUSTRATION_BOUCLIER_DETRUIT));
+            $chutes[] = array('cle' => self::BOUCLIER, 'titre' => 'Bouclier détruit', 'quoi' => 'Le bouclier', 'illustration' => self::ILLUSTRATION_BOUCLIER_DETRUIT);
         }
         if($planete->canon > 0 && $canon === 0){
-            array_push($chutes, array('titre' => 'Canon détruit', 'quoi' => 'Le canon', 'illustration' => self::ILLUSTRATION_CANON_DETRUIT));
+            $chutes[] = array('cle' => self::CANON, 'titre' => 'Canon détruit', 'quoi' => 'Le canon', 'illustration' => self::ILLUSTRATION_CANON_DETRUIT);
+        }
+        return $chutes;
+    }
+
+    public static function prevenirLeGouverneur(Planete $planete, array $chutes, string $cause): void {
+        if($planete->gouverneur === 0){
+            return;
         }
         foreach($chutes as $chute){
-            if($attaquant !== null){
-                Tools::addInfo($chute['titre'], $chute['quoi'].' de '.$planete->nom.' est tombé sous '.$parPourLAttaquant.'.', $chute['illustration'], $attaquant->id_camp, idPlanete: $planete->id);
-            }
-            if($planete->gouverneur !== 0 && ($attaquant === null || $planete->gouverneur !== $attaquant->id)){
-                $texte = $chute['quoi'].' de votre planète '.$planete->nom.' est tombé sous '.$parPourLeDefenseur.'.';
-                Tools::addInfoPour($planete->gouverneur, $chute['titre'], $texte, $chute['illustration'], $planete->id_camp, idPlanete: $planete->id);
-            }
+            $texte = $chute['quoi'].' de votre planète '.$planete->nom.' est tombé sous '.$cause.'.';
+            Tools::addInfoPour($planete->gouverneur, $chute['titre'], $texte, $chute['illustration'], $planete->id_camp, idPlanete: $planete->id);
         }
     }
 
@@ -724,13 +731,20 @@ class Combat {
     }
 
     public static function rapportAuSol(string $titre, array $assaut, int $idCampAttaquant, string $bilan): array {
+        $combat = $assaut['combat'];
+        $pertes = $assaut['pertes'];
+        foreach(array_count_values($assaut['batimentsDetruits']) as $batiment => $nombre){
+            $icone = Batiment::CATALOGUE[$batiment]['icone'];
+            $combat['camps'][self::DEFENSEUR]['visuels'][$batiment] = Vue::visuel('batiment', $icone, $icone);
+            $pertes[self::DEFENSEUR][$batiment] = $nombre;
+        }
         $rapport = array(
             'titre' => $titre,
             'illustration' => self::ILLUSTRATION_TERRESTRE,
             'barres' => array(),
-            'combat' => $assaut['combat'],
+            'combat' => $combat,
             'etapes' => $assaut['etapes'],
-            'pertes' => $assaut['pertes'],
+            'pertes' => $pertes,
             'bilan' => $bilan,
         );
         if($assaut['conquete']){

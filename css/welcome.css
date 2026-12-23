@@ -21,7 +21,7 @@
 
 .frise {
     position: relative;
-    margin: 64px 200px 0 32px;
+    margin: clamp(20px, 100vh - 880px, 64px) 200px 0 32px;
 }
 
 .frise__defile {
@@ -271,7 +271,7 @@
         line-height: 62px;
     }
 
-    .affiche__devise {
+    .affiche > .affiche__devise {
         max-width: 240px;
         margin: 10px auto 22px;
         font-size: 15px;
@@ -293,6 +293,7 @@
 
     .dehors .pupitre .sante {
         top: 98px;
+        transform: none;
     }
 
     .reclame {

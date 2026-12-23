@@ -12,12 +12,12 @@ if($toutes > 0){
     <h2 class="panneau__titre">Contrôle de la galaxie</h2>
     <div class="repartition" role="img" aria-label="Répartition des planètes entre les camps">
         <?php foreach($parts as $part){ ?>
-        <span style="width:<?= intdiv($part['planetes'] * Camp::PERCENT, $toutes) ?>%;background:<?= htmlspecialchars($part['couleur']) ?>"></span>
+        <span style="flex:<?= $part['planetes'] ?>;background:<?= htmlspecialchars($part['couleur']) ?>"></span>
         <?php } ?>
     </div>
     <p class="md3-secondary repartition__legende">
         <?php foreach($parts as $part){ ?>
-        <span><?= htmlspecialchars($part['nom']) ?> <?= Vue::pourcent(intdiv($part['planetes'] * Camp::PERCENT, $toutes)) ?></span>
+        <span class="md3-camp-nom"><?= Camp::point($part['couleur']) ?> <?= htmlspecialchars($part['nom']) ?> <?= Vue::pourcent(intdiv($part['planetes'] * Camp::PERCENT, $toutes)) ?></span>
         <?php } ?>
     </p>
 </section>

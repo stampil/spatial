@@ -26,6 +26,18 @@ Compris : vérifier ce que je n'avais pas encore contrôlé, et corriger ce que 
 Compris : passer toutes les pages en revue, sur PC et téléphone, mesurer le centrage des textes dans leurs boutons et leurs plaques, et corriger tout ce
 qui est décalé, coupé, collé, inégal ou illisible.
 
+« pour le tuto mobile deja tu nous appel amiral et la personne qui parle tu la met dans un cadre avec des ondes bleu style radio diffusion d'un
+ecran » (23/12)
+
+Compris : l'officier dit « amiral » au lieu de « capitaine », partout où il parle. Sur téléphone et tablette, son portrait est dans un petit écran
+encadré, avec des ondes bleues qui partent de lui et des lignes de balayage, comme une transmission radio. Bleu dans les trois camps. Sur ordinateur,
+il reste debout derrière la vitre.
+
+« pour le bombardement ne fait pasl pagination 1/2 2/2 en haut il faut faire la fleche et voir la resolution » (23/12)
+
+Compris : un bombardement n'ouvre qu'une fenêtre, sans « 1/2, 2/2 ». Le bombardement se joue toujours à l'écran, puis le rapport montre l'issue
+(« Canon détruit », « Bouclier détruit ») avec son image. Dans le tuto, la flèche montre le bouton de cette fenêtre.
+
 ### Images encore à générer : 3 prompts
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » ; « avant recupere le .tar téléchargé c toutes

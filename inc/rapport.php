@@ -7,7 +7,7 @@ if(Vue::fichierFond($illustration) === null){
 <div class="rapport hologramme" role="dialog" aria-modal="true" aria-label="<?= htmlspecialchars($rapport['titre']) ?>" hidden>
     <div class="hologramme__gauche">
         <?= Vue::hologramme($illustration, null) ?>
-        <?= Vue::rangDuRapport($rang, $nombreDeRapports) ?>
+        <?= isset($rapport['scene']) ? '' : Vue::rangDuRapport($rang, $nombreDeRapports) ?>
     </div>
     <div class="hologramme__droite">
         <div class="hologramme__recit">

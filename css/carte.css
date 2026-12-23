@@ -3,7 +3,7 @@
     top: var(--bord-haut);
     right: var(--bord-cote);
     bottom: calc(var(--bord-bas) + var(--guide-hauteur, 0px));
-    left: calc(var(--bord-cote) + var(--guide-largeur, 0px));
+    left: var(--carte-gauche, var(--bord-cote));
     padding: 0;
     overflow: hidden;
     border: 0;
@@ -23,11 +23,15 @@
     flex-wrap: wrap;
     gap: 12px;
     padding: 8px 12px;
-    border-radius: var(--md-sys-shape-corner-medium);
-    background: color-mix(in srgb, var(--md-sys-color-surface) 85%, transparent);
+    border: 1px solid var(--cabine-filet);
+    background: var(--cabine-ecran);
     color: var(--md-sys-color-on-surface-variant);
     font-size: var(--md-sys-typescale-label-medium-size);
     pointer-events: none;
+}
+
+.jeu--carte .messages {
+    bottom: calc(var(--bord-bas) + var(--guide-hauteur, 0px) + 3.3vh + 52px);
 }
 
 .carte__legende > span {
@@ -69,6 +73,11 @@
 
     .carte__legende {
         display: none;
+    }
+
+    .jeu--carte .messages {
+        right: 60px;
+        bottom: calc(var(--console) + var(--guide-hauteur, 0px) + 20px);
     }
 }
 
@@ -366,6 +375,11 @@
     padding: 0 16px;
 }
 
+#carte-zoom-avant,
+#carte-zoom-arriere {
+    font-size: 28px;
+}
+
 .carte__commande:hover,
 .carte__trajets:hover {
     filter: brightness(1.18);
@@ -554,12 +568,10 @@
 
     .jeu--carte:not(:has(.guide)) #carte-zoom-arriere {
         grid-area: 2 / 1;
-        font-size: 28px;
     }
 
     .jeu--carte:not(:has(.guide)) #carte-zoom-avant {
         grid-area: 2 / 3;
-        font-size: 28px;
     }
 
     .jeu--carte:not(:has(.guide)) #carte-base {
@@ -573,6 +585,11 @@
 
     .jeu--carte:not(:has(.guide)) .carte__bandeau {
         bottom: calc(var(--molette) + 24px);
+    }
+
+    .jeu--carte:not(:has(.guide)) .messages {
+        right: 12px;
+        bottom: calc(var(--console) + var(--molette) + 84px);
     }
 
     .jeu--carte:not(:has(.guide)) .barre__outils {

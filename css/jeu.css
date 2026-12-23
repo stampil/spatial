@@ -18,6 +18,7 @@
 
 .messages .md3-alert {
     margin: 0;
+    text-wrap: pretty;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     pointer-events: auto;
 }
@@ -25,6 +26,11 @@
 /* The officer of the tutorial: a strip under the window on a small screen, a column at its left on a computer. */
 .jeu:has(.guide) {
     --guide-hauteur: 124px;
+}
+
+/* The arrow then stands between his words and the keys of the console. */
+.jeu:has(.guide--fleche-dessous) {
+    --guide-hauteur: 168px;
 }
 
 .guide {
@@ -41,9 +47,85 @@
     padding: 6px 8px 0;
 }
 
-.guide__portrait {
+.guide__ecran {
     flex: none;
-    width: 92px;
+}
+
+.guide__portrait {
+    display: block;
+    width: 100%;
+}
+
+/* He already speaks beside the window: his key on the console shows its icon instead of his face. */
+@media (min-width: 800px) {
+    .jeu:has(.guide) .onglet--tableauBord {
+        background-image: none !important;
+    }
+
+    .jeu:has(.guide) .onglet--tableauBord .onglet__indicateur {
+        visibility: visible;
+    }
+}
+
+@property --onde {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+/* On a small screen the officer calls by radio: a blue picture on a screen, waves going out from him. */
+@media (max-width: 1099px) {
+    .guide__ecran {
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        box-sizing: border-box;
+        width: 100px;
+        height: 108px;
+        margin-bottom: 6px;
+        overflow: hidden;
+        border: 2px solid var(--onde-couleur);
+        background:
+            repeating-radial-gradient(circle at 50% 48%, transparent var(--onde) calc(var(--onde) + 9px), var(--onde-couleur) calc(var(--onde) + 11px), transparent calc(var(--onde) + 13px) calc(var(--onde) + 22px)),
+            radial-gradient(circle at 50% 48%, #0d3f73, #041226 75%);
+        box-shadow: 0 0 12px rgba(143, 212, 255, 0.45);
+        animation: guide-onde 1.6s linear infinite;
+        --onde-couleur: rgb(143, 212, 255);
+    }
+
+    .guide__ecran::after {
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(transparent, rgba(143, 212, 255, 0.35) 50%, transparent) 0 -40px / 100% 40px no-repeat,
+            repeating-linear-gradient(0deg, rgba(4, 18, 38, 0.5) 0 1px, transparent 1px 3px),
+            rgba(38, 132, 214, 0.22);
+        content: '';
+        animation: guide-balayage 3.2s linear infinite;
+    }
+
+    .guide__ecran .guide__portrait {
+        filter: drop-shadow(0 0 5px rgba(143, 212, 255, 0.8));
+    }
+}
+
+@keyframes guide-onde {
+    to {
+        --onde: 22px;
+    }
+}
+
+@keyframes guide-balayage {
+    to {
+        background-position: 0 120px, 0 0, 0 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guide__ecran,
+    .guide__ecran::after {
+        animation: none;
+    }
 }
 
 .guide__bulle {
@@ -57,6 +139,10 @@
     background: var(--cabine-fond);
     color: #fff;
     font: 14px/18px var(--cabine-texte);
+}
+
+.guide--fleche-dessous .guide__bulle {
+    margin-bottom: 44px;
 }
 
 .guide__bulle::before {
@@ -95,6 +181,16 @@
 
     .jeu:not(.jeu--affichePlanete):has(.guide) {
         --fenetre-gauche: calc(var(--fenetre-cote) + var(--guide-largeur));
+        --carte-gauche: var(--fenetre-gauche);
+    }
+
+    /* Beside the officer, the map starts under the raised centre of the metal. */
+    .jeu--carte:has(.guide) .carte__trajets {
+        top: calc(4.2vh + 12px);
+    }
+
+    .jeu--carte:has(.guide) .carte__svg {
+        mask-image: linear-gradient(90deg, transparent, #000 64px);
     }
 
     .guide {
@@ -109,23 +205,15 @@
         padding: 0;
     }
 
-    /* The officer already stands behind the glass: his key shows its icon instead of his face. */
-    .jeu:has(.guide) .onglet--tableauBord {
-        background-image: none !important;
-    }
-
-    .jeu:has(.guide) .onglet--tableauBord .onglet__indicateur {
-        visibility: visible;
-    }
-
-    .guide__portrait {
+    .guide__ecran {
         align-self: center;
         width: min(210px, 26vh);
     }
 
-    .guide__bulle {
+    .guide .guide__bulle {
         flex: none;
         align-self: stretch;
+        margin-bottom: 0;
         padding: 14px 16px;
         font-size: 16px;
         line-height: 23px;
@@ -133,7 +221,7 @@
 
     .guide__bulle::before {
         bottom: -9px;
-        left: 50%;
+        left: calc(50% - 8px);
         border-width: 0 2px 2px 0;
     }
 
@@ -243,14 +331,43 @@
     color: var(--cabine-signal);
 }
 
-@media (max-width: 799px) {
+@media (max-width: 1199px) {
     .onglets-fiche {
-        flex-wrap: nowrap;
-        overflow-x: auto;
+        gap: 0;
     }
 
     .onglets-fiche a {
         padding: 0 12px;
+    }
+}
+
+/* Six tabs on one line. */
+@media (max-width: 959px) {
+    .onglets-fiche {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        overflow-x: auto;
+    }
+
+    .onglets-fiche a {
+        padding: 0 4px;
+        font-size: 16px;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 799px) {
+    .onglets-fiche {
+        padding: 8px 0;
+    }
+
+    .onglets-fiche--panneau {
+        padding: 0;
+    }
+
+    .onglets-fiche a {
+        padding: 0 3px;
+        font-size: 14px;
     }
 }
 
@@ -309,6 +426,15 @@
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
 }
 
+/* The sheets of the camps side by side: each part starts at the same height in all of them. */
+.fiches--remplies > .panneau {
+    display: grid;
+    grid-row: span 9;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+}
+
 .fiches .panneau {
     margin: 0;
 }
@@ -355,7 +481,8 @@
 }
 
 .avatar .visuel--image {
-    background-size: 110%;
+    background-position: top;
+    background-size: 210%;
 }
 
 .visuel {
@@ -394,7 +521,7 @@
     height: var(--taille);
     background-repeat: repeat-x;
     background-size: auto var(--taille);
-    box-shadow: inset 10px 0 24px 4px rgb(0, 0, 0), inset -2px 0 4px 1px rgba(255, 255, 255, 0.2);
+    box-shadow: inset calc(var(--taille) * 0.15) 0 calc(var(--taille) * 0.36) calc(var(--taille) * 0.06) #000, inset -2px 0 4px 1px rgba(255, 255, 255, 0.2);
     animation: planete-rotation 90s linear infinite;
 }
 
@@ -436,6 +563,17 @@
     text-align: center;
 }
 
+.fiche-planete__nom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.fiche-planete__nom .fiche__nom {
+    margin: 0;
+}
+
 .fiche-planete__infos .fiche__description {
     max-width: 65ch;
     margin: 12px 0;
@@ -454,6 +592,10 @@
 
     .fiche-planete__titre {
         text-align: left;
+    }
+
+    .fiche-planete__nom {
+        justify-content: flex-start;
     }
 }
 
@@ -658,8 +800,9 @@
 }
 
 .combat__issue {
-    display: inline-block;
-    margin-left: 8px;
+    display: block;
+    width: fit-content;
+    margin-top: 4px;
     padding: 2px 8px;
     border-radius: var(--md-sys-shape-corner-small);
     font-size: 12px;
@@ -667,7 +810,17 @@
 }
 
 .combat__camp--droite .combat__issue {
-    margin-right: 0;
+    margin-left: auto;
+}
+
+/* Only one side fought: its name already stands above its ships. */
+.rapport__pertes .combat__camp:only-child .combat__nom {
+    display: none;
+}
+
+.rapport__detruit {
+    grid-column: -2 / -1;
+    margin-top: 0;
 }
 
 .combat__issue--victoire {
@@ -944,14 +1097,14 @@
 }
 
 .composition {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
     gap: 8px;
     margin: 0 0 12px;
 }
 
 .composition__element {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 4px;
     font-variant-numeric: tabular-nums;
@@ -1004,7 +1157,7 @@
 
 .chiffres-cles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
     margin-bottom: 16px;
 }
@@ -1038,8 +1191,11 @@
 .rangee {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
     gap: 16px;
+}
+
+.rangee > .panneau--replie {
+    align-self: flex-start;
 }
 
 .rangee > .panneau {
@@ -1064,6 +1220,41 @@
     width: 100%;
     border-collapse: collapse;
     font-size: var(--md-sys-typescale-body-medium-size);
+}
+
+/* On a phone each colony is a block of its own, with the name of every value. */
+@media (max-width: 799px) {
+    .tableau--colonies thead {
+        display: none;
+    }
+
+    .tableau--colonies tr {
+        display: grid;
+        grid-template-columns: 4fr 3fr;
+        column-gap: 12px;
+        align-items: center;
+        padding: 8px 0;
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .tableau--colonies tr:first-child {
+        border-top: 0;
+    }
+
+    .md3-page .tableau--colonies td {
+        padding: 4px 0;
+        border: 0;
+    }
+
+    .tableau--colonies td:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .tableau--colonies td[data-nom]::before {
+        margin-right: 8px;
+        color: var(--md-sys-color-on-surface-variant);
+        content: attr(data-nom);
+    }
 }
 
 .tableau th {
@@ -1100,10 +1291,10 @@
     background: var(--md-sys-color-surface-container-high);
 }
 
-.repartition__legende {
+.panneau .repartition__legende {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 4px 16px;
     margin: 12px 0 0;
 }
 
@@ -1197,6 +1388,12 @@
     white-space: nowrap;
 }
 
+@media (max-width: 1199px) {
+    .chiffres-cles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 599px) {
     .md3-top-app-bar {
         min-height: 56px;
@@ -1208,7 +1405,6 @@
     }
 
     .chiffres-cles {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
     }
 
@@ -1439,6 +1635,10 @@
     gap: 4px 12px;
 }
 
+.actions-perso .md3-button {
+    width: 288px;
+}
+
 .action__valeur {
     min-width: 7ch;
     text-align: right;
@@ -1490,11 +1690,29 @@
 }
 
 .chargement__lignes {
-    display: flex;
     flex: 1 1 auto;
-    flex-direction: column;
-    gap: 4px;
     min-width: 0;
+}
+
+.chargement .ligne-jeu {
+    padding: 2px 0;
+    gap: 0 8px;
+}
+
+.chargement .ligne-jeu__info {
+    flex: 0 0 148px;
+}
+
+.chargement .curseur {
+    flex: 1 1 240px;
+}
+
+.chargement .curseur__piste {
+    flex: 1 1 auto;
+}
+
+.chargement .curseur__maximum {
+    min-width: 4ch;
 }
 
 .ligne-jeu > form:has(> .curseur) {
@@ -1586,6 +1804,27 @@
     gap: 12px;
 }
 
+@media (max-width: 799px) {
+    .actions-icones--flotte {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .actions-icones--flotte .md3-button {
+        width: 100%;
+        padding: 0 8px;
+    }
+
+    .actions-icones--flotte .menu-plus {
+        position: static;
+    }
+
+    .actions-icones--flotte .menu-plus__liste {
+        right: 0;
+    }
+}
+
 .panneau__tete {
     display: flex;
     flex-wrap: wrap;
@@ -1596,6 +1835,7 @@
 }
 
 .panneau__tete .panneau__titre {
+    flex: 1;
     margin: 0;
 }
 
@@ -1663,6 +1903,13 @@
 
 .tuto-fleche--vers-le-haut {
     --rotation: 180deg;
+}
+
+@media (max-width: 799px) {
+    .tuto-fleche {
+        width: 42px;
+        height: 54px;
+    }
 }
 
 .tuto-fleche--sur-rapport {

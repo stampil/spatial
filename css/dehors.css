@@ -119,7 +119,6 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
     gap: 8px;
     min-height: 236px;
     box-sizing: border-box;
@@ -151,6 +150,10 @@
 
 .camp > * {
     position: relative;
+}
+
+.camp > :last-child {
+    margin-top: auto;
 }
 
 .camp > .camp__choix {
@@ -326,6 +329,14 @@
 
     .pupitre .sante {
         left: 2%;
+        padding: 0;
+    }
+}
+
+/* Under this width the window reaches the mug: the page keeps a band for it. */
+@media (max-width: 1319px) {
+    .dehors--inscription .md3-page {
+        padding-bottom: 150px;
     }
 }
 
@@ -338,7 +349,7 @@
         justify-content: center;
         height: 134px;
         box-sizing: border-box;
-        padding: 0 0 10px;
+        padding: 6px 0 0;
         background: url('../img/cabine/console-haut.webp') center / 100% 100% no-repeat;
     }
 
@@ -397,6 +408,16 @@
 
     .pupitre__ecran {
         display: none;
+    }
+
+    .pupitre .sante {
+        top: 50%;
+        left: 32px;
+        transform: translateY(-50%);
+    }
+
+    .pupitre .sante__texte {
+        display: inline;
     }
 
     .tasse {

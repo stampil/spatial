@@ -101,7 +101,7 @@ window.Scene = (function () {
         }
 
         // The big ones stand at the back, the small ones in front, in staggered columns.
-        placer(camp, grille, proportion) {
+        placer(camp, grille, plusGrande) {
             camp.sort((une, autre) => autre.donnees.taille - une.donnees.taille);
             camp.forEach((unite, rang) => {
                 const colonne = Math.floor(rang / grille.lignes);
@@ -114,34 +114,26 @@ window.Scene = (function () {
                 style.setProperty('--colonne', colonne);
                 style.setProperty('--ligne', hauteur);
                 style.setProperty('--decalage', ligne % 2);
-                style.setProperty('--taille', proportion(unite.donnees.taille));
+                style.setProperty('--taille', this.proportion(unite.donnees.taille, plusGrande));
                 style.setProperty('--profondeur', Math.ceil(hauteur) + 1);
             });
         }
 
-        // In space each camp fills its side of the glass.
-        placerDansLEspace(camps) {
-            camps.forEach((camp) => {
-                const plusGrande = Math.log(1 + Math.max(...camp.map((unite) => unite.donnees.taille)));
-                this.placer(camp, this.grille(camp.length), (taille) => TAILLE_MINIMUM + (1 - TAILLE_MINIMUM) * Math.log(1 + taille) / plusGrande);
-            });
+        // The share of its place a unit fills: in space the gap between the small and the big ones is narrowed.
+        proportion(taille, plusGrande) {
+            if (this.auSol) {
+                return taille / plusGrande;
+            }
+            return TAILLE_MINIMUM + (1 - TAILLE_MINIMUM) * Math.log(1 + taille) / Math.log(1 + plusGrande);
         }
 
-        // On the ground a man is as tall in both camps.
-        placerAuSol(camps) {
-            const grille = this.grille(Math.max(...camps.map((camp) => camp.length)));
-            const plusGrande = Math.max(...camps.flat().map((unite) => unite.donnees.taille));
-            camps.forEach((camp) => this.placer(camp, grille, (taille) => taille / plusGrande));
-        }
-
+        // The same unit is as big in both camps.
         placerLesCamps() {
             const cotes = new Set([...this.unites.values()].map((unite) => unite.donnees.cote));
             const camps = [...cotes].map((cote) => this.presentes(cote));
-            if (this.auSol) {
-                this.placerAuSol(camps);
-            } else {
-                this.placerDansLEspace(camps);
-            }
+            const grille = this.grille(Math.max(...camps.map((camp) => camp.length)));
+            const plusGrande = Math.max(...camps.flat().map((unite) => unite.donnees.taille));
+            camps.forEach((camp) => this.placer(camp, grille, plusGrande));
         }
 
         // ---- The shots and the hits
