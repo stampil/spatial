@@ -23,47 +23,88 @@
     pointer-events: auto;
 }
 
-/* The officer of the tutorial: a strip under the window on a small screen, a column at its left on a computer. */
-.jeu:has(.guide) {
-    --guide-hauteur: 124px;
-}
-
-/* The arrow then stands between his words and the keys of the console. */
-.jeu:has(.guide--fleche-dessous) {
-    --guide-hauteur: 168px;
-}
-
-.guide {
-    position: fixed;
-    right: var(--fenetre-cote);
-    bottom: var(--fenetre-bas);
-    left: var(--fenetre-cote);
-    z-index: 2;
-    display: flex;
-    align-items: flex-end;
-    gap: 14px;
-    box-sizing: border-box;
-    height: var(--guide-hauteur);
-    padding: 6px 8px 0;
-}
-
-.guide__ecran {
-    flex: none;
-}
-
-.guide__portrait {
-    display: block;
-    width: 100%;
-}
-
-/* He already speaks beside the window: his key on the console shows its icon instead of his face. */
-@media (min-width: 800px) {
-    .jeu:has(.guide) .onglet--tableauBord {
-        background-image: none !important;
+/* On a phone the officer of the tutorial calls by radio, in a strip under the window; on a computer he has his boxes on the console. */
+@media (max-width: 799px) {
+    .jeu:has(.guide) {
+        --guide-hauteur: 124px;
     }
 
-    .jeu:has(.guide) .onglet--tableauBord .onglet__indicateur {
-        visibility: visible;
+    /* The arrow then stands between his words and the keys of the console. */
+    .jeu:has(.guide--fleche-dessous) {
+        --guide-hauteur: 168px;
+    }
+
+    .jeu .guide {
+        top: auto;
+        right: var(--fenetre-cote);
+        bottom: var(--fenetre-bas);
+        left: var(--fenetre-cote);
+        z-index: 2;
+        flex-direction: row;
+        align-items: flex-end;
+        gap: 14px;
+        width: auto;
+        height: var(--guide-hauteur);
+        padding: 6px 8px 0;
+        overflow: visible;
+    }
+
+    .guide__ecran {
+        position: relative;
+        display: flex;
+        flex: none;
+        align-items: flex-end;
+        box-sizing: border-box;
+        width: 100px;
+        height: 108px;
+        margin-bottom: 6px;
+        border: 2px solid var(--onde-couleur);
+        box-shadow: 0 0 12px rgba(143, 212, 255, 0.45);
+    }
+
+    .guide__portrait {
+        display: block;
+        width: 100%;
+    }
+
+    .jeu .guide__bulle {
+        position: relative;
+        display: block;
+        align-self: center;
+        box-sizing: border-box;
+        min-width: 0;
+        padding: 8px 12px;
+        border: 2px solid var(--cabine-signal);
+        background: var(--cabine-fond);
+        color: #fff;
+        font: 14px/18px var(--cabine-texte);
+    }
+
+    .guide--fleche-dessous .guide__bulle {
+        margin-bottom: 44px;
+    }
+
+    .guide__bulle::before {
+        position: absolute;
+        bottom: 18px;
+        left: -9px;
+        width: 14px;
+        height: 14px;
+        border: solid var(--cabine-signal);
+        border-width: 0 0 2px 2px;
+        background: var(--cabine-fond);
+        transform: rotate(45deg);
+        content: '';
+    }
+
+    .jeu .guide__nom {
+        font: 700 16px/18px var(--cabine-titre);
+    }
+
+    .guide__actions {
+        display: flex;
+        justify-content: flex-end;
+        margin: 4px 0 0;
     }
 }
 
@@ -73,166 +114,52 @@
     initial-value: 0px;
 }
 
-/* On a small screen the officer calls by radio: a blue picture on a screen, waves going out from him. */
-@media (max-width: 1099px) {
-    .guide__ecran {
-        position: relative;
-        display: flex;
-        align-items: flex-end;
-        box-sizing: border-box;
-        width: 100px;
-        height: 108px;
-        margin-bottom: 6px;
-        overflow: hidden;
-        border: 2px solid var(--onde-couleur);
-        background:
-            repeating-radial-gradient(circle at 50% 48%, transparent var(--onde) calc(var(--onde) + 9px), var(--onde-couleur) calc(var(--onde) + 11px), transparent calc(var(--onde) + 13px) calc(var(--onde) + 22px)),
-            radial-gradient(circle at 50% 48%, #0d3f73, #041226 75%);
-        box-shadow: 0 0 12px rgba(143, 212, 255, 0.45);
-        animation: guide-onde 1.6s linear infinite;
-        --onde-couleur: rgb(143, 212, 255);
-    }
-
-    .guide__ecran::after {
-        position: absolute;
-        inset: 0;
-        background:
-            linear-gradient(transparent, rgba(143, 212, 255, 0.35) 50%, transparent) 0 -40px / 100% 40px no-repeat,
-            repeating-linear-gradient(0deg, rgba(4, 18, 38, 0.5) 0 1px, transparent 1px 3px),
-            rgba(38, 132, 214, 0.22);
-        content: '';
-        animation: guide-balayage 3.2s linear infinite;
-    }
-
-    .guide__ecran .guide__portrait {
-        filter: drop-shadow(0 0 5px rgba(143, 212, 255, 0.8));
-    }
+/* The officer calls by radio: a blue picture on a screen, waves going out from him. */
+.onde-radio {
+    --onde-couleur: rgb(143, 212, 255);
+    overflow: hidden;
+    background:
+        repeating-radial-gradient(circle at 50% 48%, transparent var(--onde) calc(var(--onde) + 9px), var(--onde-couleur) calc(var(--onde) + 11px), transparent calc(var(--onde) + 13px) calc(var(--onde) + 22px)),
+        radial-gradient(circle at 50% 48%, #0d3f73, #041226 75%);
+    animation: onde-emission 1.6s linear infinite;
 }
 
-@keyframes guide-onde {
+.onde-radio::after {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(transparent, rgba(143, 212, 255, 0.35) 50%, transparent) 0 -40px / 100% 40px no-repeat,
+        repeating-linear-gradient(0deg, rgba(4, 18, 38, 0.5) 0 1px, transparent 1px 3px),
+        rgba(38, 132, 214, 0.22);
+    content: '';
+    animation: onde-balayage 3.2s linear infinite;
+}
+
+.onde-radio img {
+    filter: drop-shadow(0 0 5px rgba(143, 212, 255, 0.8));
+}
+
+@keyframes onde-emission {
     to {
         --onde: 22px;
     }
 }
 
-@keyframes guide-balayage {
+@keyframes onde-balayage {
     to {
-        background-position: 0 120px, 0 0, 0 0;
+        background-position: 0 200px, 0 0, 0 0;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .guide__ecran,
-    .guide__ecran::after {
+    .onde-radio,
+    .onde-radio::after {
         animation: none;
     }
 }
 
-.guide__bulle {
-    position: relative;
-    flex: 1;
-    align-self: center;
-    box-sizing: border-box;
-    min-width: 0;
-    padding: 8px 12px;
-    border: 2px solid var(--cabine-signal);
-    background: var(--cabine-fond);
-    color: #fff;
-    font: 14px/18px var(--cabine-texte);
-}
-
-.guide--fleche-dessous .guide__bulle {
-    margin-bottom: 44px;
-}
-
-.guide__bulle::before {
-    position: absolute;
-    bottom: 18px;
-    left: -9px;
-    width: 14px;
-    height: 14px;
-    border: solid var(--cabine-signal);
-    border-width: 0 0 2px 2px;
-    background: var(--cabine-fond);
-    transform: rotate(45deg);
-    content: '';
-}
-
-.guide__nom {
-    color: var(--cabine-signal);
-    font: 700 16px/18px var(--cabine-titre);
-}
-
 .guide__bulle .guide__texte {
     margin: 0;
-}
-
-.guide__actions {
-    display: flex;
-    justify-content: flex-end;
-    margin: 4px 0 0;
-}
-
-@media (min-width: 1100px) {
-    .jeu:has(.guide) {
-        --guide-hauteur: 0px;
-        --guide-largeur: 264px;
-    }
-
-    .jeu:not(.jeu--affichePlanete):has(.guide) {
-        --fenetre-gauche: calc(var(--fenetre-cote) + var(--guide-largeur));
-        --carte-gauche: var(--fenetre-gauche);
-    }
-
-    /* Beside the officer, the map starts under the raised centre of the metal. */
-    .jeu--carte:has(.guide) .carte__trajets {
-        top: calc(4.2vh + 12px);
-    }
-
-    .jeu--carte:has(.guide) .carte__svg {
-        mask-image: linear-gradient(90deg, transparent, #000 64px);
-    }
-
-    .guide {
-        right: auto;
-        bottom: var(--bord-bas);
-        left: calc(var(--fenetre-cote) - 8px);
-        flex-direction: column-reverse;
-        align-items: stretch;
-        gap: 18px;
-        width: calc(var(--guide-largeur) - 8px);
-        height: auto;
-        padding: 0;
-    }
-
-    .guide__ecran {
-        align-self: center;
-        width: min(210px, 26vh);
-    }
-
-    .guide .guide__bulle {
-        flex: none;
-        align-self: stretch;
-        margin-bottom: 0;
-        padding: 14px 16px;
-        font-size: 16px;
-        line-height: 23px;
-    }
-
-    .guide__bulle::before {
-        bottom: -9px;
-        left: calc(50% - 8px);
-        border-width: 0 2px 2px 0;
-    }
-
-    .guide__nom {
-        font-size: 20px;
-        line-height: 26px;
-    }
-
-    .guide__actions {
-        margin-top: 12px;
-    }
 }
 
 .menu-plus {
@@ -1926,6 +1853,10 @@
 
 .tuto-fleche--vers-le-haut {
     --rotation: 180deg;
+}
+
+.tuto-fleche--vers-la-gauche {
+    --rotation: 90deg;
 }
 
 @media (max-width: 799px) {

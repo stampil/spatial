@@ -362,7 +362,9 @@ async function ecouterLOfficier(page, etape, entendues) {
         const bulle = document.querySelector('.guide__bulle').getBoundingClientRect();
         const fenetre = document.querySelector('main').getBoundingClientRect();
         const horsDeLaFenetre = bulle.right <= fenetre.left || bulle.top >= fenetre.bottom;
-        return {texte: texte.textContent.trim(), lisible: horsDeLaFenetre && bulle.top > fenetre.top};
+        const guide = document.querySelector('.guide');
+        const entier = guide.scrollHeight <= guide.clientHeight;
+        return {texte: texte.textContent.trim(), lisible: horsDeLaFenetre && bulle.top > fenetre.top && entier};
     });
     if (parole === null || entendues.has(parole.texte)) {
         return;

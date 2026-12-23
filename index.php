@@ -126,11 +126,11 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
         require 'inc/appelAuCombat.php';
     }
     ?>
+    <?php if(isset($Joueur)){ ?>
+    <div id="consignes"><?php if($guide){ require 'inc/tuto.php'; } ?></div>
+    <?php } ?>
     <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= $guide ? Tuto::attributsFleche($Joueur, $pageAffichee) : '' ?>>
     <?php
-    if($guide){
-        require 'inc/tuto.php';
-    }
     $messages = Tools::takeMessages();
     if(count($messages) > 0){
         echo '<div class="messages" role="status" aria-live="polite">';

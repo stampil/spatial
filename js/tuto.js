@@ -5,6 +5,7 @@
     const HAUTEUR_TITRE = 60;
     const PART_AU_MILIEU = 0.5;
     const PART_SUR_UN_APPEL = 0.15;
+    const ECART_FLECHE = 12;
     const DEFILEMENT_FLUIDE = 'smooth';
     const DEFILEMENT_IMMEDIAT = 'instant';
     const RESTAURATION_MANUELLE = 'manual';
@@ -32,6 +33,7 @@
     const SELECTEUR_BOUTONS_FENETRE = '.rapport__resoudre, .rapport__fermer, .appel__prendre';
     const CLASSE_FLECHE = 'tuto-fleche';
     const CLASSE_FLECHE_VERS_LE_HAUT = 'tuto-fleche--vers-le-haut';
+    const CLASSE_FLECHE_VERS_LA_GAUCHE = 'tuto-fleche--vers-la-gauche';
     const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
     const SELECTEUR_FENETRE_OUVERTE = 'dialog[open]';
     const ATTRIBUT_A_DECOCHER = 'data-tuto-decocher';
@@ -196,7 +198,16 @@
         const rectangle = cible.getBoundingClientRect();
         const hauteurFleche = fleche.offsetHeight;
         // Above a button of the officer, the arrow would hide his words.
-        const sousLaCible = cible.closest(SELECTEUR_GUIDE) !== null || rectangle.top - hauteurFleche < 0;
+        const boutonDuGuide = cible.closest(SELECTEUR_GUIDE) !== null;
+        const aDroite = boutonDuGuide && rectangle.bottom + hauteurFleche > window.innerHeight;
+        fleche.classList.toggle(CLASSE_FLECHE_VERS_LA_GAUCHE, aDroite);
+        if (aDroite) {
+            const debord = (hauteurFleche - fleche.offsetWidth) / 2;
+            fleche.style.left = (rectangle.right + debord + ECART_FLECHE) + 'px';
+            fleche.style.top = ((rectangle.top + rectangle.bottom - hauteurFleche) / 2) + 'px';
+            return;
+        }
+        const sousLaCible = boutonDuGuide || rectangle.top - hauteurFleche < 0;
         fleche.classList.toggle(CLASSE_FLECHE_VERS_LE_HAUT, sousLaCible);
         fleche.style.left = (abscisse(rectangle) - fleche.offsetWidth / 2) + 'px';
         fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche) + 'px';

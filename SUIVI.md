@@ -10,12 +10,22 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Officier du tuto sur ordinateur
+### Deux déséquilibres à corriger
 
-« en mode laptop tu me refous le mec dans sa case, et tu continue a le faire parler dans la case juste a coté » (23/12)
+« go pour tout en reco, publie avant test » (23/12)
 
-Compris : sur ordinateur, plus d'officier debout derrière la vitre ni de bulle. Pendant le tuto, il est dans sa case, au-dessus de « QG », et ses
-consignes s'écrivent dans la case juste à côté. Sur téléphone, où ces cases n'existent pas, il garde son écran radio bleu.
+- entraînement « Colonne blindée » : le joueur débarque par vagues de 10 places contre 40 en face et perd toujours ; les mêmes vagues pour les deux
+  côtés, à l'entraînement seulement ;
+- Pirates : un quart de leurs dégâts traverse les boucliers, ils gagnent 97 à 100 % des combats de petits vaisseaux ; bonus retiré, comme ceux des deux
+  autres camps.
+
+### Le perso qui agit prend la parole
+
+« quand un hero ou un espion fait un rapport ou une action il prendra sa place et sa case de dialogue pour afficher au temps t le dernier perso qui
+fait qqch » (23/12)
+
+Compris : dès qu'un de tes persos (héros, espion, saboteur, assassin, chasseur de primes, officier, diplomate) part en mission, agit ou rend compte, son
+portrait remplace celui de l'officier dans la case, et la case de dialogue montre ce qu'il fait ou ce qu'il rapporte. Le dernier qui agit l'emporte.
 
 ### Images encore à générer : 3 prompts
 
@@ -62,18 +72,17 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-Deux déséquilibres trouvés en mesurant les combats à armées égales, sans rapport avec les tirs ratés. Je corrige les deux ?
-
-- Entraînement « Colonne blindée » : le joueur débarque par vagues de 10 places contre 40 en face, il perd ses 60 combats sur 60. Recommandé : les mêmes
-  vagues pour les deux côtés, à l'entraînement seulement ; il en gagne alors 53 % (Empire) et 65 % (Rébellion).
-- Pirates : un quart de leurs dégâts traverse les boucliers, ils gagnent 97 à 100 % des combats de petits vaisseaux. Recommandé : retirer ce bonus,
-  comme ceux des deux autres camps ; tout revient à 50/50.
+Aucune.
 
 ## Choix retenus
 
+« en mode laptop tu me refous le mec dans sa case, et tu continue a le faire parler dans la case juste a coté » ; « la case aura aussi en fond les onde
+d'emission » (23/12) : sur ordinateur, l'officier est dans sa case, au-dessus de « QG », avec les ondes bleues derrière lui, et ses consignes du tuto
+s'écrivent dans la case juste à côté.
+
 « pour le tuto mobile deja tu nous appel amiral et la personne qui parle tu la met dans un cadre avec des ondes bleu style radio diffusion d'un
 ecran » (23/12) : l'officier dit « amiral » partout. Sur téléphone et tablette, son portrait est dans un petit écran à ondes bleues, dans les trois
-camps. Sur ordinateur, il reste debout derrière la vitre.
+camps.
 
 « pour le bombardement ne fait pasl pagination 1/2 2/2 en haut il faut faire la fleche et voir la resolution » (23/12) : un bombardement n'ouvre qu'une
 fenêtre, sans pagination. Il se joue toujours à l'écran, même quand l'appareil réduit les animations, puis le rapport marque « Détruit » en face du

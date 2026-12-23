@@ -3,7 +3,7 @@
     top: var(--bord-haut);
     right: var(--bord-cote);
     bottom: calc(var(--bord-bas) + var(--guide-hauteur, 0px));
-    left: var(--carte-gauche, var(--bord-cote));
+    left: var(--bord-cote);
     padding: 0;
     overflow: hidden;
     border: 0;

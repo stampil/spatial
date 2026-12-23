@@ -3,7 +3,7 @@
     <button type="button" class="combat-commandes__auto" aria-pressed="false">Auto</button>
     <button type="button" class="combat-commandes__passer">Passer</button>
 </div>
-<span class="onglet onglet--tableauBord"<?= Vue::imageDeFond(Officier::portrait($Joueur->id_camp)) ?>></span>
+<span class="onglet onglet--tableauBord"><?php require 'inc/ecranOfficier.php'; ?></span>
 <section class="combat-recit">
     <strong class="officier__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
     <span class="combat-recit__avis"></span>

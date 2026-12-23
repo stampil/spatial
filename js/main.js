@@ -12,7 +12,7 @@ $(function () {
     const FORMAT_COMPTE_A_REBOURS = '%H:%M:%S';
     const COMPTE_A_REBOURS_FINI = '00:00:00';
     const SELECTEUR_PAGE = 'main.md3-page';
-    const SELECTEURS_REMPLACES = [SELECTEUR_PAGE, '.hud', '.compteurs', '.officier', '.depeches', '#projection'];
+    const SELECTEURS_REMPLACES = [SELECTEUR_PAGE, '.hud', '.compteurs', '.officier', '.depeches', '#consignes', '#projection'];
     const SELECTEUR_PROJECTION_EN_COURS = 'body.projection-ouverte';
     const SELECTEUR_PANNEAU = '.panneau';
     const SELECTEUR_PISTE = '.curseur__piste';
@@ -234,7 +234,7 @@ $(function () {
         }
     }
 
-    $(document).on('submit', 'main form[method="POST"]:not([data-navigation])', function (evenement) {
+    $(document).on('submit', 'main form[method="POST"]:not([data-navigation]), #consignes form', function (evenement) {
         evenement.preventDefault();
         if (this.dataset.occupe) {
             return;
