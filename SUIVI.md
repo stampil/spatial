@@ -11,8 +11,6 @@ sont codés ; l'entraînement passe déjà par lui. Il reste :
 
 - à y faire passer les vrais combats : attaque d'une planète, blocus, débarquement, raid, attaques de l'IA ;
 - à bloquer les unités engagées tant que le combat dure (départ, démontage) ;
-- à rééquilibrer les vaisseaux avec ce moteur : à prix égal, les escadrons battent presque tous les gros vaisseaux, et le croiseur léger de
-  l'Empire perd 12 duels sur 13 alors que son texte dit « Abat les escadrons, coque solide » ;
 - à rejouer tout le tuto dans les trois camps.
 
 Ensuite : les pages hors jeu, le nouveau rendu, l'écran des combats et les rapports en hologramme. L'IA par camp en dernier.

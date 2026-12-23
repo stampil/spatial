@@ -55,14 +55,20 @@ class CombatSpatial extends CombatParTours {
             $unites = array();
             foreach($flotte[$type] as $unite){
                 $maximum = $this->etat['zone'] === Bataille::ZONE_NEBULEUSE ? 0 : intdiv($unite['bouclierMax'] * $puissance, self::PERCENT);
-                $unite['recharge'] = $unite['recharge'] * $puissance / self::PERCENT;
+                $unite['recharge'] = $maximum === 0 ? 0 : $unite['recharge'] * $puissance / self::PERCENT;
                 $unite['bouclierMax'] = $maximum;
                 $unite['bouclier'] = in_array(Bataille::BOUCLIERS, $unite['perdus'], true) ? 0 : $maximum;
-                $unite['perdusAuDepart'] = count($unite['perdus']);
-                $unites[] = $unite;
+                $unites[] = self::engagee($unite);
             }
             $this->rangerParType($cote, $type, $unites);
         }
+    }
+
+    // What the battle keeps on each ship: the vital points already lost, and what its shield can still produce in the round.
+    private static function engagee(array $unite): array {
+        $unite['perdusAuDepart'] = count($unite['perdus']);
+        $unite['reserve'] = 0;
+        return $unite;
     }
 
     // Squadrons fight in groups, every big ship by itself.
@@ -165,8 +171,7 @@ class CombatSpatial extends CombatParTours {
             for($i = 0; $i < $nombre; $i++){
                 $chasseur = Vaisseau::uniteNeuve(Vaisseau::CHASSEUR, $camp['id_camp']);
                 $chasseur['lance'] = true;
-                $chasseur['perdusAuDepart'] = 0;
-                $chasseurs[] = $chasseur;
+                $chasseurs[] = self::engagee($chasseur);
             }
             $ids = $this->ajouterEnGroupes($cote, Vaisseau::CHASSEUR, $chasseurs);
             $nom = Vaisseau::CATALOGUE[$type]['nom'].' : '.quantite('chasseur', 'chasseurs', $nombre);
@@ -181,6 +186,7 @@ class CombatSpatial extends CombatParTours {
 
     protected function ouvrirLeTour(): void {
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
+            $this->rechargerLesBoucliers($cote);
             $this->tracter($cote, $this->rayonsTracteurs($adversaire));
         }
         $minutes = intdiv((int) $this->etat['temps'], self::SECONDES_PAR_MINUTE) + 1;
@@ -197,6 +203,35 @@ class CombatSpatial extends CombatParTours {
                 $this->tirerDepuisLeSol($cote, $batiment, $ecoulees);
             }
         }
+    }
+
+    // A shield recharges while it is fired at: its reserve is what it produces before the round ends, or the ship falls under all the guns.
+    private function rechargerLesBoucliers(string $cote): void {
+        foreach($this->presents($cote) as $id){
+            foreach($this->combattant($id)['unites'] as $rang => $unite){
+                $unite['bouclier'] = min($unite['bouclierMax'], $unite['bouclier'] + $unite['reserve']);
+                $unite['reserve'] = 0;
+                $this->etat['combattants'][$id]['unites'][$rang] = $unite;
+            }
+        }
+        $tirs = array_map(fn($id) => $this->tir($id), $this->presents(Combat::ADVERSAIRE[$cote]));
+        foreach($this->presents($cote) as $id){
+            $recharge = $this->recharge($id);
+            if($recharge > 0){
+                $sousLeFeu = min($this->duree(), $this->dureePourAbattre($tirs, $id));
+                $this->etat['combattants'][$id]['unites'][0]['reserve'] = (int) round($recharge * $sousLeFeu);
+            }
+        }
+    }
+
+    // Only big ships recharge, and each one fights by itself; a damaged one recharges less.
+    protected function recharge(string $id): float {
+        $unite = $this->combattant($id)['unites'][0];
+        return in_array(Bataille::BOUCLIERS, $unite['perdus'], true) ? 0 : $unite['recharge'] * $unite['vie'] / $unite['maximum'];
+    }
+
+    protected function bouclierDuTour(string $id): int {
+        return $this->bouclier($id) + array_sum(array_column($this->combattant($id)['unites'], 'reserve'));
     }
 
     // One beam per big ship whose weapons still work, none in a nebula.
@@ -309,9 +344,11 @@ class CombatSpatial extends CombatParTours {
             if($degats === 0){
                 break;
             }
-            $absorbes = min($unite['bouclier'], intdiv($degats * (self::PERCENT - $percee), self::PERCENT));
+            $absorbes = min($unite['bouclier'] + $unite['reserve'], intdiv($degats * (self::PERCENT - $percee), self::PERCENT));
             $portes = min($unite['vie'], $degats - $absorbes);
-            $unites[$rang]['bouclier'] -= $absorbes;
+            $parLaReserve = min($unite['reserve'], $absorbes);
+            $unites[$rang]['reserve'] -= $parLaReserve;
+            $unites[$rang]['bouclier'] -= $absorbes - $parLaReserve;
             $unites[$rang]['vie'] -= $portes;
             $bouclier += $absorbes;
             $coque += $portes;
@@ -338,6 +375,7 @@ class CombatSpatial extends CombatParTours {
             }
             if(in_array(Bataille::BOUCLIERS, $unite['perdus'], true)){
                 $unite['bouclier'] = 0;
+                $unite['reserve'] = 0;
             }
             $gardees[] = $unite;
         }
@@ -365,27 +403,18 @@ class CombatSpatial extends CombatParTours {
         }
     }
 
+    // The rest of a shot avoids the ships on their guard.
     protected function semblables(string $id): array {
         $cible = $this->combattant($id);
         $semblables = array();
         foreach($this->presents($cible['cote']) as $autre){
-            if($autre !== $id && $this->combattant($autre)['type'] === $cible['type']){
+            $combattant = $this->combattant($autre);
+            if($autre !== $id && $combattant['type'] === $cible['type'] && !$combattant['garde']){
                 $semblables[$autre] = $this->resistance($autre);
             }
         }
         asort($semblables);
         return array_keys($semblables);
-    }
-
-    // The shields recharge for as long as the round lasts, a damaged ship recharges less.
-    protected function reposer(string $id): void {
-        parent::reposer($id);
-        foreach($this->combattant($id)['unites'] as $rang => $unite){
-            if(!in_array(Bataille::BOUCLIERS, $unite['perdus'], true)){
-                $recharge = (int) round($unite['recharge'] * $this->duree() * $unite['vie'] / $unite['maximum']);
-                $this->etat['combattants'][$id]['unites'][$rang]['bouclier'] = min($unite['bouclierMax'], $unite['bouclier'] + $recharge);
-            }
-        }
     }
 
     protected function proteger(string $id): int {
@@ -483,7 +512,7 @@ class CombatSpatial extends CombatParTours {
         return false;
     }
 
-    // Nimble squadrons are hard to hit; torpedoes only bite on a big ship once its shield is down, so for the end of the shot.
+    // Nimble squadrons are hard to hit; torpedoes only bite on a big ship once its shield is down.
     public function degatsPrevus(array $tir, string $cible, float $duree): float {
         $combattant = $this->combattant($cible);
         $encaissement = $this->encaissement($combattant['cote']);
@@ -491,11 +520,10 @@ class CombatSpatial extends CombatParTours {
             return $tir['escadrons'] * $duree / $combattant['vitesse'] * $encaissement;
         }
         $lasers = $tir['gros'] * $duree * $encaissement;
-        $bouclier = $this->bouclier($cible);
-        if($lasers <= $bouclier){
+        if($this->bouclierDuTour($cible) > 0){
             return $lasers;
         }
-        return $lasers + $tir['torpilles'] * $duree * $encaissement * ($lasers - $bouclier) / $lasers;
+        return $lasers + $tir['torpilles'] * $duree * $encaissement;
     }
 
     // More life and more dodging are the same as weaker blows.

@@ -47,7 +47,7 @@ class Tactique {
         $choix = $cibles[0];
         $meilleure = 0;
         foreach($cibles as $cible){
-            $part = $combat->degatsPrevus($tir, $cible, $combat->duree()) / $combat->resistance($cible);
+            $part = $combat->degatsAttendus($tir, $cible) / $combat->resistance($cible);
             if($part > $meilleure){
                 $meilleure = $part;
                 $choix = $cible;

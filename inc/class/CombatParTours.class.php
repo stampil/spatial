@@ -294,20 +294,31 @@ abstract class CombatParTours {
     // What an order would take off its targets, luck aside.
     public function effetPrevu(string $ordre, array $tir, ?string $cible): float {
         if($ordre === self::ATTAQUE){
-            return min($this->resistance($cible), $this->surLaGarde($cible, $this->degatsPrevus($tir, $cible, $this->duree())));
+            return min($this->resistance($cible), $this->degatsAttendus($tir, $cible));
         }
         $arme = $this->arme($this->combattant($this->acteur())['type']);
         if(!$arme['zone']){
-            $degats = $this->degatsPrevus($tir, $cible, $this->duree()) * self::SPECIAL_POURCENT / self::PERCENT;
-            return min($this->resistance($cible), $this->surLaGarde($cible, $degats));
+            return min($this->resistance($cible), $this->renforcer($cible, $this->degatsAttendus($tir, $cible), self::SPECIAL_POURCENT));
         }
+        // Spread over a whole fleet, what the shields stop comes back before the next shot.
         $effet = 0;
         $cibles = $this->presents(Combat::ADVERSAIRE[$this->coteQuiJoue()]);
         foreach($cibles as $touchee){
-            $degats = $this->degatsPrevus($tir, $touchee, $this->duree()) * self::SPECIAL_DE_ZONE_POURCENT / self::PERCENT / count($cibles);
-            $effet += min($this->resistance($touchee), $this->surLaGarde($touchee, $degats));
+            $degats = $this->degatsAttendus($tir, $touchee) * self::SPECIAL_DE_ZONE_POURCENT / self::PERCENT / count($cibles);
+            $effet += min($this->vie($touchee), max(0, $degats - $this->bouclierDuTour($touchee)));
         }
         return $effet;
+    }
+
+    // What one shot takes off a target in this round, its guard included, luck aside.
+    public function degatsAttendus(array $tir, string $cible): float {
+        return $this->surLaGarde($cible, $this->degatsPrevus($tir, $cible, $this->duree()));
+    }
+
+    // The bonus of a special weapon only counts past the shield, as torpedoes do.
+    private function renforcer(string $cible, float $degats, int $pourcent): float {
+        $bouclier = $this->bouclierDuTour($cible);
+        return $degats <= $bouclier ? $degats : $bouclier + ($degats - $bouclier) * $pourcent / self::PERCENT;
     }
 
     private function surLaGarde(string $cible, float $degats): float {
@@ -321,7 +332,7 @@ abstract class CombatParTours {
         $coups = array();
         $reste = self::PERCENT;
         foreach(array_merge(array($cible), $this->semblables($cible)) as $touchee){
-            $degats = $this->degatsTires($tir, $touchee, $chance, $pourcent * $reste / self::PERCENT);
+            $degats = (int) round($this->renforcer($touchee, $this->degatsTires($tir, $touchee, $chance, $reste), $pourcent));
             if($touchee !== $cible && $degats === 0){
                 break;
             }
@@ -359,6 +370,15 @@ abstract class CombatParTours {
 
     protected function manque(string $id): bool {
         return false;
+    }
+
+    // What the shields of a combatant give back each second, then all they can stop in this round.
+    protected function recharge(string $id): float {
+        return 0;
+    }
+
+    protected function bouclierDuTour(string $id): int {
+        return $this->bouclier($id);
     }
 
     protected function tempsEcoule(): bool {
@@ -539,12 +559,13 @@ abstract class CombatParTours {
     }
 
     // Infinite when none of these guns can hurt it.
-    private function dureePourAbattre(array $tirs, string $cible): float {
+    protected function dureePourAbattre(array $tirs, string $cible): float {
         $degats = 0;
         foreach($tirs as $tir){
             $degats += $this->degatsPrevus($tir, $cible, $this->dureeTemoin());
         }
-        return $degats > 0 ? $this->resistance($cible) * $this->dureeTemoin() / $degats : INF;
+        $utiles = $degats / $this->dureeTemoin() - $this->recharge($cible);
+        return $utiles > 0 ? $this->resistance($cible) / $utiles : INF;
     }
 
     // Same type, same group: a few of them whatever the number of units, so that a turn stays readable.
