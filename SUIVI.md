@@ -55,7 +55,7 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-- La molette du boîtier mobile est dans tes images reçues, mais aucun écran du jeu ne l'affiche. Je la pose (où ?) ou je la retire ?
+Aucune.
 
 ## Choix retenus
 
@@ -89,6 +89,10 @@ qu'après 30 secondes sans clic ni frappe.
 « pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12) :
 soldats aux proportions humaines (tête casquée 1/7 du corps, entrejambe 48 %, genou 28 %), même échelle dans les deux camps, un soldat à genoux plus
   petit qu'un soldat debout, tête tournée vers l'adversaire ; portrait du conseiller entier, bouton QG au bas de la page ; au sol, chaque unité se tient debout sur son nom, sans rien devant ses pieds.
+
+« c toi qui me la fait faire tu te demerde » (23/12) : la molette porte les commandes de la carte sur téléphone, en bas à droite, sous le pouce :
+« Galaxie » en haut, « − » à gauche, « + » à droite, « Base » en bas. Le bouton du son passe en haut à droite. Pendant le tuto et sur un
+écran trop bas (moins de 640 px), les plaques restent en haut : la molette cacherait ce qu'il faut toucher. Sur ordinateur, rien ne change.
 
 « quel ia de son gratuite me conseille tu » ; « prend la commande sur navigateur et genere les son » ; « Oui, garde » (23/12) : les combats et le
 bombardement ont 17 sons, dans `audio/combat/`. Le tir de laser vient de Stable Audio 3, les 16 autres sont faits par moi. Le bouton de la musique

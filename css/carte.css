@@ -521,3 +521,69 @@
         top: 68px;
     }
 }
+
+/* On a phone the buttons stand on the four quarters of a metal wheel, under the thumb.
+   A short screen and the tutorial keep them at the top: the wheel would cover what the player must touch. */
+@media (max-width: 799px) and (min-height: 640px) {
+    .jeu--carte:not(:has(.guide)) {
+        --molette: clamp(144px, 20vh, 168px);
+    }
+
+    .jeu--carte:not(:has(.guide)) .carte__commandes {
+        top: auto;
+        right: 12px;
+        bottom: 12px;
+        display: grid;
+        grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+        gap: 0;
+        width: var(--molette);
+        height: var(--molette);
+        border-radius: 50%;
+        background: var(--cabine-molette) center / contain no-repeat;
+    }
+
+    .jeu--carte:not(:has(.guide)) .carte__commande {
+        min-width: 0;
+        height: auto;
+        padding: 0;
+        background: none;
+        text-shadow: 0 1px 3px #000;
+    }
+
+    .jeu--carte:not(:has(.guide)) #carte-retour {
+        grid-area: 1 / 2;
+    }
+
+    .jeu--carte:not(:has(.guide)) #carte-zoom-arriere {
+        grid-area: 2 / 1;
+        font-size: 28px;
+    }
+
+    .jeu--carte:not(:has(.guide)) #carte-zoom-avant {
+        grid-area: 2 / 3;
+        font-size: 28px;
+    }
+
+    .jeu--carte:not(:has(.guide)) #carte-base {
+        grid-area: 3 / 2;
+        font-size: var(--md-sys-typescale-label-large-size);
+    }
+
+    .jeu--carte:not(:has(.guide)) .carte__trajets {
+        top: 12px;
+    }
+
+    .jeu--carte:not(:has(.guide)) .carte__bandeau {
+        bottom: calc(var(--molette) + 24px);
+    }
+
+    .jeu--carte:not(:has(.guide)) .barre__outils {
+        top: calc(var(--fenetre-haut) + 6px);
+        bottom: auto;
+    }
+
+    .jeu--carte:not(:has(.guide)) .md3-menu__liste {
+        top: 44px;
+        bottom: auto;
+    }
+}
