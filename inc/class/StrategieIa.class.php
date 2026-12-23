@@ -16,6 +16,7 @@ class StrategieIa {
     const DIPLOMATES_MAXIMUM = 3;
     const COLONIES_PAR_BARGE = 4;
     const COLONIES_PAR_NIVEAU_DE_STATION = 3;
+    const COLONIES_PAR_PALIER = 4;
     const VAISSEAUX_PAR_COLONIE = 2;
     const PREMIERE_FLOTTE = 4;
     const PALIER_DE_L_USINE_LOURDE = 2;
@@ -367,8 +368,8 @@ class StrategieIa {
             $this->souhaitsDeFlotte(1, 1, self::PREMIERE_FLOTTE),
             $this->souhaitsDeFermes(self::FERMES_PAR_COLONIE),
             $this->souhaitsDeGarnison(),
-            $this->souhaitsDeFlotte(1 + intdiv($colonies, self::COLONIES_PAR_NIVEAU_DE_STATION), 1 + intdiv($colonies, self::COLONIES_PAR_BARGE), self::PREMIERE_FLOTTE + $colonies * self::VAISSEAUX_PAR_COLONIE),
-            $this->souhaitsDeProgres()
+            $this->souhaitsDeProgres(1 + intdiv($colonies, self::COLONIES_PAR_PALIER)),
+            $this->souhaitsDeFlotte(1 + intdiv($colonies, self::COLONIES_PAR_NIVEAU_DE_STATION), 1 + intdiv($colonies, self::COLONIES_PAR_BARGE), self::PREMIERE_FLOTTE + $colonies * self::VAISSEAUX_PAR_COLONIE)
         );
     }
 
@@ -430,9 +431,9 @@ class StrategieIa {
         return $souhaits;
     }
 
-    private function souhaitsDeProgres(): array {
+    private function souhaitsDeProgres(int $palier): array {
         $souhaits = $this->engager(Perso::ROLE_SABOTEUR, 1);
-        if(Technologie::achete($this->ia) && $this->ia->palier < Technologie::PALIER_MAX && Commande::enCours($this->ia, Commande::PALIER) === null){
+        if(Technologie::achete($this->ia) && $this->ia->palier < min(Technologie::PALIER_MAX, $palier) && Commande::enCours($this->ia, Commande::PALIER) === null){
             $souhaits[] = self::souhait(self::PALIER, $this->capitale);
         }
         if($this->ia->palier >= self::PALIER_DE_L_USINE_LOURDE){
