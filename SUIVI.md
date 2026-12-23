@@ -8,11 +8,12 @@
 
 Je reprends moi-même, dans cet ordre :
 
-- nos propres chiffres et les places ;
-- le moteur des combats au tour par tour, côté serveur, sans l'écran ;
-- la maquette complète (gestion de flotte et toutes les fonctions manquantes).
+- nos propres chiffres et les places : codés, il reste à trancher torpilleur contre corvette (le même résultat dans les trois camps), à jouer
+  tout le tuto dans les trois camps, à passer la mise à jour de la base sur une partie existante, à relire et à commiter ;
+- le moteur des combats au tour par tour, côté serveur, sans l'écran : les règles sont codées, il reste les combats au sol qui finissent sans
+  vainqueur, le tour de chaque joueur (30 s, deux tours manqués, l'IA) et le branchement au jeu.
 
-Ensuite, quand la maquette est finie : les pages hors jeu, le nouveau rendu, l'écran des combats et les rapports en hologramme. L'IA par camp en dernier.
+Ensuite : les pages hors jeu, le nouveau rendu, l'écran des combats et les rapports en hologramme. L'IA par camp en dernier.
 
 ### Nos propres chiffres, et l'entretien simplifié
 
@@ -29,7 +30,7 @@ affiché est celui que tu touches. Plus de place, plus de nouvelle unité, mais 
 
 ### Refonte du rendu : mettre la maquette dans le jeu, au « go »
 
-La maquette : https://claude.ai/artifact/BDNYasSGMsFhVuorAWKoCe (20 écrans, ordinateur et mobile).
+La maquette : https://claude.ai/artifact/BDNYasSGMsFhVuorAWKoCe (34 planches, ordinateur et mobile).
 
 « rework le rendu pour que sa reseemble a du starwars rebellion, mais avec les contrainte d'affichage mobile, on doit etre sur une ihm jeu
 video [...] fait une maquette qui en jette et qui s'adapte sur mobile, quitte a faire 2 rendu totalement different » ; « je veux la mecanique
@@ -46,14 +47,10 @@ Compris : la vitre montre du réel, la cabine porte les commandes. Ordinateur : 
 
 « tu t'arrange que la maquette ne vire pas de fonctionnalité c inadmissible » (23/12)
 
-Vérifié le 23/12, écran par écran : la maquette ne montre que les grandes scènes, et beaucoup de fonctions du jeu n'y ont pas de place.
+Compris : un écran du jeu n'est remplacé que quand tout ce qu'il sait faire est dans le nouveau. Chaque action du jeu actuel est refaite une par
+une dans le nouveau rendu. Tout a sa place dans la maquette ; à refaire dans le jeu :
 
-Compris : compléter la maquette d'abord, ordinateur et mobile, avec tout ce qui suit. Un écran du jeu n'est remplacé que quand tout ce qu'il sait
-faire est dans le nouveau. À la fin, chaque action du jeu actuel est refaite une par une dans le nouveau rendu.
-
-À placer dans la maquette :
-
-- pages : Colonies, Flottes, Persos et Camps (les touches ne font que filtrer la carte), Quartier général, journal complet ;
+- pages : Colonies, Flottes, Persos, Camps, Quartier général, journal complet ;
 - carte : zoom, retour à la base, légende, liste des trajets en cours, routes commerciales, renommer un système ;
 - planète : emplacements, zone, site, bonus, habitants, révolte, blocus, renommer, démolir, défense au sol (tours et tourelles) ;
 - planète ennemie : fiche de reconnaissance, comparaison de ses forces avec nos flottes ;
@@ -64,20 +61,20 @@ faire est dans le nouveau. À la fin, chaque action du jeu actuel est refaite un
 - vaisseaux de reconnaissance : chercher un système, reconnaître une planète ;
 - persos : fiche, caractéristiques, loyauté, prison et évasion, embarquer et descendre ;
 - missions : assassiner, capturer, libérer, saboter le bouclier, voler un palier, corrompre, chasser la corruption, soulever, reconnaître,
-  apaiser, envoyer un leurre (déjà là : diplomatie, sabotage, infiltration) ;
+  apaiser, envoyer un leurre, diplomatie, sabotage, infiltration ;
 - ordres de bataille (ils guideront l'IA qui joue à ta place), entraînement ;
 - corruption, marché noir, QG de la Rébellion à déplacer ;
 - camps : contrôle de la galaxie, palmarès, objectifs, classement, fiche d'un joueur, envoyer des crédits ;
 - partout : tutoriel et sa flèche, missions avec prime, musique, santé du serveur, Reset.
 
-### Gestion de flotte, dans la maquette puis dans le jeu
+### Gestion de flotte, dans le jeu
 
 « j'ai pas vu mais pour la gestion de flotte un truc comme sa tu a fait ? » (23/12, avec une capture du jeu d'origine : la liste des flottes à
 gauche ; à droite la flotte choisie, quatre onglets, et les unités de l'onglet)
 
-Pas fait : la maquette montre une seule flotte derrière la vitre, un vaisseau à la fois. Le jeu a une page Flottes, sans onglets.
+Le jeu a une page Flottes, sans onglets.
 
-Compris : le même principe, dessiné à notre façon. Les flottes présentes en liste, avec leur vaisseau de tête. La flotte choisie en quatre
+Compris : comme dans la maquette, le même principe, dessiné à notre façon. Les flottes présentes en liste, avec leur vaisseau de tête. La flotte choisie en quatre
 onglets : gros vaisseaux, chasseurs, troupes, persos, avec le nombre et l'état de la coque. On touche des unités, puis « Transférer » vers une
 autre flotte ou une nouvelle : le même geste à la souris et au doigt. Sur mobile, la liste d'abord, puis la flotte en plein écran.
 
@@ -124,7 +121,7 @@ l'idée, fait une animation de fumée chaude » (23/12)
 « accueil seul » ; « garde juste la tasse et son effet on la rendra cliquable plus tard » (23/12)
 
 Compris : rien dans le jeu. La bannière sur l'accueil seul, comme dans la maquette. La tasse fumante sur l'accueil, la connexion et l'inscription,
-sans clic pour l'instant : à retirer aussi de la maquette, où elle répond encore au clic.
+sans clic pour l'instant.
 
 Règles de Google pour la bannière : pas d'annonce sur un écran sans contenu, ni juste à côté des boutons (150 px conseillés autour d'un jeu) ; seuls
 libellés permis « Publicités » ou « Liens commerciaux » ; un bandeau de consentement certifié pour les annonces personnalisées en Europe.
