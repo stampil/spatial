@@ -10,29 +10,28 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-« ha non reinit a 16h42, redonne le moi a ce moment la , poursuit le reste avec tes propre génération » (23/12) : la limite de génération revient à
-16h42, le prompt 116 est redonné à ce moment-là. D'ici là, je fais moi-même les images qui manquent et je continue la liste.
+### Images de l'interface : les prompts en premier
 
-### Carte galaxie : des soleils à la place des pastilles
+« donne moi les prompt on est bon là » ; « commence par ceux de l'interface » (23/12)
 
-« la vue carte galaxye je n'aime pas la representation des ssyteme en pastille bleu, represente putot les soleil avec leur couleur et des halo de
-lave, avec 3 type de taille » ; « repercue ses etoiles dans la vue systeme solaire celle avec les planete qui sont autour » (23/12)
+Compris : 12 prompts, 132 à 143 (`tools/prompts-a-generer.md`), donnés un par un à chaque « k », avant tous les autres, chacun avec son image à
+joindre (`/home/sgd/Téléchargements/references-interface/`). Un jeu par camp, dans l'ordre Empire, Rébellion, Pirates :
 
-Compris : sur la carte galaxie, chaque système devient son soleil, dans la couleur d'étoile qu'il a déjà en vue système, avec une couronne de lave
-animée autour, en trois tailles. Dans la vue système, le même soleil brûle au centre, les planètes autour. Maquette d'abord, rien dans le jeu
-avant ton « go ».
+- passerelle de l'écran d'ordinateur (132 à 134) ;
+- boîtier mobile : plaques et molette (135 à 137) ;
+- fenêtre, touches, boutons, projecteur (138 à 140) ;
+- volets blindés (141 à 143).
 
-Questions :
-- les trois tailles suivent-elles le nombre de planètes du système (petit, moyen, grand) ?
-- la pastille disait aussi le camp qui tient le système : je propose un arc à la couleur du camp sous le soleil, et un cercle clair autour du tien.
+À chaque image reçue, je la découpe et je remplace la mienne.
 
-### Terrains et sprites des combats : les prompts d'abord
+### Terrains et sprites des combats
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » (23/12) ; « il faudra dans les prompt de
 sprite donner les image de reference en meme temps que le prompt » ; « pour l'instant c toi qui fait pour pas etre bloqué » (23/12)
 
-Compris : 16 prompts, 116 à 131 (`tools/prompts-a-generer.md`), donnés un par un à chaque « k », avant ceux des unités, chacun avec son image à
-joindre (`/home/sgd/Téléchargements/references-combat/`). 
+Compris : 16 prompts, 116 à 131 (`tools/prompts-a-generer.md`), donnés un par un à chaque « k », après l'interface et avant les unités, chacun avec
+son image à joindre (`/home/sgd/Téléchargements/references-combat/`).
+
 - terrains au sol : désert, glace, volcan, prairie (116 à 119) ;
 - terrains dans l'espace : espace, champ d'astéroïdes, nébuleuse (120 à 122) ;
 - planches d'animation, 16 poses sur fond noir : bouclier touché, coque touchée, vaisseau détruit, tir au sol, véhicule ou bâtiment détruit, fumée,
@@ -62,11 +61,11 @@ libellés permis « Publicités » ou « Liens commerciaux » ; un bandeau de co
 
 Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 
-- passerelle, boîtier mobile (plaques, molette), touches, fenêtres, boutons : un jeu par camp ;
-- volets blindés et holoprojecteur, un par camp ;
+- fenêtre et boutons neutres, hors jeu ;
 - ciel étoilé, vitre, traînées du saut, 9 planètes réalistes ;
 - escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut coupée aux tibias ;
-- pages hors jeu : pupitre, tasse, vapeur.
+- pages hors jeu : pupitre, tasse, vapeur ;
+- six soleils et leurs couronnes de lave.
 
 ### Images des 11 unités : il en reste 14
 
@@ -100,6 +99,16 @@ Joueur absent : au plus une planète perdue face à l'ordinateur, et jamais la d
 
 « l'arme ultime n'est que pour les joueur, et sur l'info planete sa affichera detruit par  ... » (23/12) : seul un joueur construit l'arme ultime et
 tire avec. L'ordinateur ne tire plus, et ses tirs en cours sont arrêtés. Une planète détruite affiche « Détruite par » et le nom du joueur.
+
+« la vue carte galaxye je n'aime pas la representation des ssyteme en pastille bleu, represente putot les soleil avec leur couleur et des halo de
+lave, avec 3 type de taille » ; « repercue ses etoiles dans la vue systeme solaire » ; « Go » ; « au final dans la vue carte galactique affiche les
+etoiles de la meme taille » ; « dans la vue systeme planetaire le soleil est trop gros c pas lui qui est mis en valeur » ; « peut etre fait une
+taille fix qui sot bien integré a cette vue au final » (23/12) : chaque système est un soleil de sa couleur d'étoile, à couronne de lave animée.
+Une seule taille sur la carte galaxie, une seule taille au centre de la vue système, plus discrète que les planètes. Le camp se lit à l'arc sous
+le soleil, ton système au cercle clair autour.
+
+« dans la carte systeme ne fait le détour bleu de la planaete qu'au survol souris » (23/12) : dans la vue système, le contour d'une planète (couleur du
+camp, cercle clair des tiennes) n'apparaît qu'au survol, à la sélection ou au clavier.
 
 « tout le monde peut voir les armes ultimes sur les cartes, trouve un moyen intelligent de l'afficher » (23/12) : un marqueur rouge à son image, vu
 de tous, même dans un système inconnu, dont rien d'autre n'est révélé. Il glisse sur sa route ; hors du cadre, il reste collé au bord et pointe

@@ -19,8 +19,14 @@
     const MARGE_AJUSTEMENT = 70;
     const ETENDUE_MIN = 300;
     const RAYON_TOUCHER = 24;
-    const RAYON_NOEUD = 7;
-    const RAYON_PAR_PLANETE = 0.5;
+    const RAYON_SOLEIL = 15;
+    const RAYON_SOLEIL_OUVERT = 18;
+    // In radii of the sun: the pictures of the lava, then the tip of its flames.
+    const RAPPORT_LAVE = 2.45;
+    const RAPPORT_FLAMMES = 1.85;
+    const RAYON_FLAMMES = RAYON_SOLEIL * RAPPORT_FLAMMES;
+    const ECHELLE_SOLEIL_MIN = 0.4;
+    const ANGLE_ENTRE_SOLEILS = 137;
     const SEUIL_GLISSER = 8;
     const PAS_ZOOM = 1.3;
     const NB_ETOILES = 160;
@@ -45,9 +51,13 @@
     const CLASSE_BANDEAU_ERREUR = 'carte__bandeau--erreur';
     const PREFIXE_TUTO_SYSTEME = 'systeme-';
     const ECHELLE_SYSTEME_MAX = 3;
-    const RAYON_LUEUR_ETOILE = 56;
-    const ETOILE_COEUR = 0.15;
-    const ETOILE_DISQUE = 0.5;
+    const RAYON_LUMIERE = 300;
+    const LUMIERE = [
+        {decalage: 0, opacite: 0.3},
+        {decalage: 0.37, opacite: 0.11},
+        {decalage: 0.79, opacite: 0.03},
+        {decalage: 1, opacite: 0}
+    ];
     const RAYON_TOUCHER_PLANETE = 14;
     const ECART_ANNEAU = 4;
     const RAPPORT_TEXTURE = 2;
@@ -61,9 +71,8 @@
     const TETE_X = 236;
     const TETE_Y = 102;
     const TETE_RAYON = 80;
-    const DEGRADE_ETOILE = 'carte-etoile';
+    const DEGRADE_LUMIERE = 'carte-lumiere';
     const COULEUR_OMBRE = '#000000';
-    const COULEUR_COEUR_ETOILE = '#FFFFFF';
     const OMBRE_CENTRE_X = 0.68;
     const OMBRE_CENTRE_Y = 0.5;
     const OMBRE_RAYON = 0.72;
@@ -77,6 +86,7 @@
     const CONTOUR_NOM = 3;
     const DECALAGE_NOM = 17;
     const ECART_HALO = 6;
+    const ECART_HALO_SOLEIL = 3;
     const RAYON_ARME = 20;
     const COTE_IMAGE_ARME = 60;
     const HAUTEUR_TEXTE_ARME = 27;
@@ -331,38 +341,69 @@
         tete.setAttribute('y', bas - cote);
     }
 
+    // Zoomed out, the suns shrink with the map so that neighbours never cover each other.
+    function reductionDesSoleils(echelle) {
+        return Math.min(1, Math.max(ECHELLE_SOLEIL_MIN, echelle));
+    }
+
+    function creerImageCentree(adresse, cote) {
+        return creerSvg('image', {href: adresse, x: -cote / 2, y: -cote / 2, width: cote, height: cote});
+    }
+
+    // Centred on (0, 0): two crowns of lava turn against each other behind the disc.
+    function creerSoleil(systeme, rayon) {
+        const images = DONNEES.soleils[systeme.etoile];
+        const soleil = creerSvg('g', {'class': 'carte__soleil', transform: 'rotate(' + systeme.id * ANGLE_ENTRE_SOLEILS + ')'});
+        images.laves.forEach((adresse) => {
+            const lave = creerImageCentree(adresse, 2 * rayon * RAPPORT_LAVE);
+            lave.classList.add('carte__lave');
+            soleil.append(lave);
+        });
+        soleil.append(creerImageCentree(images.coeur, 2 * rayon));
+        return soleil;
+    }
+
+    // A quarter of a circle under the sun, in the colour of the camp that holds the system.
+    function creerArcDuCamp(rayon, couleur) {
+        const bord = rayon * Math.SQRT1_2;
+        const trace = ['M', -bord, bord, 'A', rayon, rayon, 0, 0, 0, bord, bord].join(' ');
+        return creerSvg('path', {'class': 'carte__arc', d: trace, stroke: couleur});
+    }
+
     function dessinerSysteme(systeme) {
-        const rayon = RAYON_NOEUD + systeme.planetes.length * RAYON_PAR_PLANETE;
         const groupe = creerSvg('g', {
             'class': 'carte__systeme',
-            'data-tuto': PREFIXE_TUTO_SYSTEME + systeme.id,
             'data-systeme': systeme.id,
             role: 'button',
             tabindex: '0',
             'aria-label': systeme.nom + ', ' + systeme.camp
         });
-        const halo = creerCercle('carte__halo', systeme);
-        const disque = creerCercle('carte__disque', systeme, {fill: systeme.couleur});
-        const zone = creerCercle('carte__zone', systeme);
+        const astre = creerSvg('g');
+        astre.append(creerSoleil(systeme, RAYON_SOLEIL), creerSvg('circle', {'class': 'carte__halo', r: RAYON_FLAMMES + ECART_HALO_SOLEIL}));
+        if (systeme.couleur !== null) {
+            astre.append(creerArcDuCamp(RAYON_FLAMMES, systeme.couleur));
+        }
+        const zone = creerCercle('carte__zone', systeme, {'data-tuto': PREFIXE_TUTO_SYSTEME + systeme.id});
         const nom = creerSvg('text', {'class': 'carte__nom', x: systeme.x, 'text-anchor': 'middle'});
         nom.textContent = systeme.nom;
-        groupe.append(halo, disque, nom, zone);
+        groupe.append(astre, nom, zone);
         groupe.classList.toggle('carte__systeme--moi', Boolean(systeme.moi));
         if (systeme.planetes.some((planete) => planete.heros)) {
             const tete = creerTeteHeros();
             groupe.append(tete);
             adapter((echelle) => {
-                placerTeteHeros(tete, systeme.x - rayon / echelle, systeme.y + rayon / echelle, echelle);
+                const ecart = RAYON_FLAMMES * reductionDesSoleils(echelle) * Math.SQRT1_2 / echelle;
+                placerTeteHeros(tete, systeme.x - ecart, systeme.y + ecart, echelle);
             });
         }
         surValidation(groupe, () => toucherSysteme(systeme.id));
         calqueSystemes.append(groupe);
         noeuds[systeme.id] = groupe;
         adapter((echelle) => {
-            halo.setAttribute('r', (rayon + ECART_HALO) / echelle);
-            disque.setAttribute('r', rayon / echelle);
-            zone.setAttribute('r', RAYON_TOUCHER / echelle);
-            nom.setAttribute('y', systeme.y + (rayon + DECALAGE_NOM) / echelle);
+            const reduction = reductionDesSoleils(echelle);
+            astre.setAttribute('transform', 'translate(' + systeme.x + ' ' + systeme.y + ') scale(' + reduction / echelle + ')');
+            zone.setAttribute('r', Math.max(RAYON_TOUCHER, RAYON_FLAMMES * reduction) / echelle);
+            nom.setAttribute('y', systeme.y + (RAYON_FLAMMES * reduction + DECALAGE_NOM) / echelle);
             nom.style.display = systeme.moi || echelle >= ECHELLE_NOMS ? '' : 'none';
             dimensionnerNom(nom, echelle);
         });
@@ -507,6 +548,8 @@
         if (systemeOuvert !== null) {
             const planete = systemes[systemeOuvert].planetes.find((candidate) => candidate.id === arme.versPlanete);
             ecart += planete.diametre / 2 * vue.echelle * Math.SQRT1_2;
+        } else if (systemes[arme.vers]) {
+            ecart += RAYON_SOLEIL * reductionDesSoleils(vue.echelle) * Math.SQRT1_2;
         }
         return {x: ecart + arme.rang * PAS_ENTRE_ARMES, y: -ecart};
     }
@@ -848,26 +891,21 @@
         });
     }
 
-    function creerDefinitions(couleurEtoile) {
+    function creerDefinitions(couleurLumiere) {
         const definitions = creerSvg('defs');
         const ombre = [
             {decalage: OMBRE_DEBUT, couleur: COULEUR_OMBRE, opacite: 0},
             {decalage: 1, couleur: COULEUR_OMBRE, opacite: OMBRE_OPACITE}
         ];
-        const etoile = [
-            {decalage: 0, couleur: COULEUR_COEUR_ETOILE, opacite: 1},
-            {decalage: ETOILE_COEUR, couleur: couleurEtoile, opacite: 1},
-            {decalage: ETOILE_DISQUE, couleur: couleurEtoile, opacite: 1},
-            {decalage: 1, couleur: couleurEtoile, opacite: 0}
-        ];
+        const lumiere = LUMIERE.map((palier) => ({decalage: palier.decalage, couleur: couleurLumiere, opacite: palier.opacite}));
         definitions.append(
             creerDegrade(DEGRADE_OMBRE, ombre, {cx: OMBRE_CENTRE_X, cy: OMBRE_CENTRE_Y, r: OMBRE_RAYON}),
-            creerDegrade(DEGRADE_ETOILE, etoile, {})
+            creerDegrade(DEGRADE_LUMIERE, lumiere, {})
         );
         return definitions;
     }
 
-    // From back to front: the orbits, the star, the routes, the planets, then the ships.
+    // From back to front: the light, the orbits, the sun, the routes, the planets, then the ships.
     function dessinerSystemeOuvert(systeme) {
         const centre = {x: 0, y: 0};
         calquePlanetes.textContent = '';
@@ -875,20 +913,14 @@
         vider(positionsPlanetes);
         vider(noeudsPlanetes);
         positionsPlanetes[CLE_ETOILE] = centre;
-        const definitions = creerDefinitions(systeme.etoile);
+        const definitions = creerDefinitions(DONNEES.soleils[systeme.etoile].lumiere);
         const routes = creerSvg('g');
         const vaisseaux = creerSvg('g');
-        calquePlanetes.append(definitions);
+        calquePlanetes.append(definitions, creerCercle('carte__lumiere', centre, {r: RAYON_LUMIERE, fill: 'url(#' + DEGRADE_LUMIERE + ')'}));
         systeme.planetes.forEach((planete) => {
             calquePlanetes.append(creerCercle('carte__orbite', centre, {r: Math.hypot(planete.x, planete.y)}));
         });
-        calquePlanetes.append(creerSvg('circle', {
-            cx: centre.x,
-            cy: centre.y,
-            r: RAYON_LUEUR_ETOILE,
-            fill: 'url(#' + DEGRADE_ETOILE + ')'
-        }));
-        calquePlanetes.append(routes);
+        calquePlanetes.append(creerSoleil(systeme, RAYON_SOLEIL_OUVERT), routes);
         systeme.planetes.forEach((planete) => {
             dessinerPlanete(planete, systeme, definitions);
         });

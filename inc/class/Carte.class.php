@@ -24,6 +24,7 @@ class Carte {
             'maintenant' => time(),
             'base' => self::systemeDeBase($joueur),
             'systemes' => array(),
+            'soleils' => self::soleils(),
             'routes' => self::routes($joueur, $systemes),
             'stocks' => self::stocks($joueur, $systemes, $systemes),
             'sansHyperespace' => Modele::sansHyperespace($joueur->id_camp),
@@ -41,6 +42,18 @@ class Carte {
             array_push($donnees['systemes'], self::systeme($joueur, $systeme, $camps, $analysees, $heros));
         }
         return $donnees;
+    }
+
+    private static function soleils(): array {
+        $soleils = array();
+        foreach(Systeme::ETOILES as $etoile => $lumiere){
+            $soleils[$etoile] = array(
+                'lumiere' => $lumiere,
+                'coeur' => Vue::cheminSoleil($etoile),
+                'laves' => array(Vue::cheminSoleil($etoile.'-lave-1'), Vue::cheminSoleil($etoile.'-lave-2')),
+            );
+        }
+        return $soleils;
     }
 
     private static function routes(Joueur $joueur, array $systemes): array {
@@ -98,7 +111,7 @@ class Carte {
     }
 
     private static function systeme(Joueur $joueur, Systeme $systeme, array $camps, array $analysees, array $heros): array {
-        $couleur = Camp::SANS_CAMP_COULEUR;
+        $couleur = null;
         $nomDuCamp = Camp::SANS_CAMP_NOM;
         $idCamp = $systeme->getIdCampPour($joueur);
         if($idCamp !== null){
@@ -119,7 +132,7 @@ class Carte {
             'x' => $systeme->x,
             'y' => $systeme->y,
             'couleur' => $couleur,
-            'etoile' => $systeme->couleurEtoile(),
+            'etoile' => $systeme->etoile(),
             'camp' => $nomDuCamp,
             'moi' => $moi,
             'planetes' => $planetes,

@@ -12,7 +12,15 @@ class Systeme {
     const AGRANDISSEMENT = 100;
     const DEGRES_TOUR = 360;
     const DISTANCE_MINIMUM = 1;
-    const COULEURS_ETOILES = array('#9BB0FF', '#CAD7FF', '#F8F7FF', '#FFE9A8', '#FFB56C', '#FF8A5B');
+    // Each star and the light it sheds on its planets.
+    const ETOILES = array(
+        'bleu' => '#6080FF',
+        'azur' => '#96CDFF',
+        'blanc' => '#E1E6FF',
+        'or' => '#FFCD6E',
+        'orange' => '#FF8C3C',
+        'rouge' => '#FF5A3C',
+    );
     const REQUETE_SYSTEMES_DES_ANCIENS = "SELECT p.id_systeme FROM planete p JOIN joueur j ON j.id=p.gouverneur WHERE j.fin_tuto<=?";
 
     private MyPDO $bdd;
@@ -174,8 +182,9 @@ class Systeme {
         return true;
     }
 
-    public function couleurEtoile(): string {
-        return self::COULEURS_ETOILES[crc32('etoile'.$this->id) % count(self::COULEURS_ETOILES)];
+    public function etoile(): string {
+        $etoiles = array_keys(self::ETOILES);
+        return $etoiles[crc32('etoile'.$this->id) % count($etoiles)];
     }
 
     public function distanceA(Systeme $autre): int {

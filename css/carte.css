@@ -151,10 +151,35 @@
     cursor: crosshair;
 }
 
-.carte__disque {
-    stroke: #FFFFFF;
-    stroke-width: 1.5;
-    vector-effect: non-scaling-stroke;
+.carte__soleil,
+.carte__lumiere {
+    pointer-events: none;
+}
+
+/* Twelve steps a second: smooth at this slow pace, and five times fewer redraws of the map. */
+.carte__lave {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: carte-lave 40s steps(480) infinite;
+}
+
+.carte__lave + .carte__lave {
+    animation-direction: reverse;
+    animation-duration: 53s;
+    animation-timing-function: steps(636);
+}
+
+@keyframes carte-lave {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.carte__arc {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    pointer-events: none;
 }
 
 .carte__halo {
@@ -166,7 +191,7 @@
 }
 
 .carte__systeme--moi .carte__halo,
-.carte__planete--moi .carte__halo {
+.carte__planete--moi:hover .carte__halo {
     display: inline;
 }
 
@@ -254,9 +279,16 @@
 }
 
 .carte__anneau {
+    display: none;
     fill: none;
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
+}
+
+.carte__planete:hover .carte__anneau,
+.carte__planete:focus-visible .carte__anneau,
+.carte__planete--choisie .carte__anneau {
+    display: inline;
 }
 
 .carte__rotation {
@@ -270,6 +302,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .carte__lave,
     .carte__rotation {
         animation: none;
     }
@@ -472,5 +505,10 @@
     .carte {
         border: 0;
         border-radius: 0;
+    }
+
+    /* Under the other buttons: beside them, it would cover the way back to the galaxy. */
+    .carte__trajets {
+        top: 68px;
     }
 }

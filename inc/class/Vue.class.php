@@ -119,6 +119,10 @@ class Vue {
         return self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp].'/'.$type.'.'.self::EXTENSION_OBJET;
     }
 
+    public static function cheminSoleil(string $nom): string {
+        return self::DOSSIER_IMAGES.'/soleil/'.$nom.'.'.self::EXTENSION_OBJET;
+    }
+
     private static function imageVaisseau(string $type, ?int $idCamp): string {
         if($idCamp !== null && isset(Camp::VISUELS[$idCamp])){
             $chemin = self::cheminVaisseau($type, $idCamp);
