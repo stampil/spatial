@@ -123,7 +123,7 @@ class Tuto {
             self::garnirPlaneteDeux($joueur);
         }
         if($joueur->etape_tuto === self::ETAPE_CONQUETE && $joueur->enTuto()){
-            self::garderSansDefense($joueur);
+            self::garderPresqueSansDefense($joueur);
             self::envoyerRenfort($joueur);
         }
         while($joueur->etape_tuto >= self::ETAPE_USINE && $joueur->enTuto() && self::objectifAtteint($joueur)){
@@ -907,22 +907,23 @@ class Tuto {
     }
 
     // Ungoverned planets rebuild their defenses every hour, which would hide the landing the mission promises.
-    private static function garderSansDefense(Joueur $joueur): void {
+    private static function garderPresqueSansDefense(Joueur $joueur): void {
         $aPrendre = array();
         foreach(array(self::planeteDeux($joueur), self::planeteTrois($joueur)) as $planete){
             if($planete->gouverneur !== $joueur->id){
                 $aPrendre[] = $planete;
             }
         }
-        self::vider($joueur, $aPrendre);
+        self::reduireALaGarnison($aPrendre);
     }
 
-    private static function vider(Joueur $joueur, array $planetes): void {
+    // Without a single defender, the landing would be over before its first turn.
+    private static function reduireALaGarnison(array $planetes): void {
         foreach($planetes as $planete){
             $query = "UPDATE planete
-                SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, " . Batiment::sqlRases() . ", bouclier=0, canon=0, troupes=0, defense_maj=?
+                SET id_camp=?, camp_origine=id_camp, gouverneur=0, pnj_endurance=NULL, flotte_ia=0, " . Batiment::sqlRases() . ", bouclier=0, canon=0, troupes=?, defense_maj=?
                 WHERE id=?";
-            MyPDO::getInstance()->query($query,Camp::PIRATES,Tools::now(),$planete->id);
+            MyPDO::getInstance()->query($query,Camp::PIRATES,Univers::TUTO_TROUPES,Tools::now(),$planete->id);
         }
     }
 
@@ -1168,7 +1169,7 @@ class Tuto {
                 self::lancerFlotteReduite($joueur);
                 break;
             case self::ETAPE_CONQUETE:
-                self::vider($joueur, array(self::planeteDeux($joueur), self::planeteTrois($joueur)));
+                self::reduireALaGarnison(array(self::planeteDeux($joueur), self::planeteTrois($joueur)));
                 break;
             case self::ETAPE_FERMES:
                 self::remplacerParDesFermes($joueur);

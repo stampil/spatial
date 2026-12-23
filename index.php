@@ -59,6 +59,8 @@ $decor = isset($Joueur)
     : 'cabine--neutre dehors dehors--'.$pageAffichee;
 $feuilleDeLaPage = 'css/'.$pageAffichee.'.css';
 $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
+// The arrow of the tutorial waits outside: a battle has its own orders.
+$guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
 
 ?>
 <!DOCTYPE html>
@@ -90,10 +92,11 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         <?php if(isset($Joueur)){ ?>
         <script src="<?= Vue::ressource('js/musique.js') ?>" defer></script>
         <script src="<?= Vue::ressource('js/rubriques.js') ?>" defer></script>
-        <?php if($Joueur->enTuto()){ ?>
-        <script src="<?= Vue::ressource('js/tuto.js') ?>" defer></script>
-        <?php } elseif($pageAffichee !== Page::COMBAT){ ?>
+        <?php if($pageAffichee !== Page::COMBAT){ ?>
         <script src="<?= Vue::ressource('js/appel.js') ?>" defer></script>
+        <?php } ?>
+        <?php if($guide){ ?>
+        <script src="<?= Vue::ressource('js/tuto.js') ?>" defer></script>
         <?php } ?>
         <?php } else { ?>
         <script src="<?= Vue::ressource('js/autoconnexion.js') ?>"
@@ -112,13 +115,13 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
     echo '<div class="sante-bandeau" id="sante-bandeau" role="alert" hidden></div>';
     ?>
     <?php
-    if(isset($Joueur) && !$Joueur->enTuto() && $pageAffichee !== Page::COMBAT){
+    if(isset($Joueur) && $pageAffichee !== Page::COMBAT){
         require 'inc/appelAuCombat.php';
     }
     ?>
-    <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= isset($Joueur) ? Tuto::attributsFleche($Joueur, $pageAffichee) : '' ?>>
+    <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= $guide ? Tuto::attributsFleche($Joueur, $pageAffichee) : '' ?>>
     <?php
-    if(isset($Joueur) && $Joueur->enTuto()){
+    if($guide){
         require 'inc/tuto.php';
     }
     $messages = Tools::takeMessages();

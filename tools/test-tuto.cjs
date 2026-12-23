@@ -20,6 +20,9 @@ const CONTEXTE_DETRUIT = 'Execution context was destroyed';
 const NAVIGATION_INTERROMPUE = 'ERR_ABORTED';
 const ERREUR_DELAI = 'TimeoutError';
 const DUREE_MESSAGE_MS = 8000;
+const ADRESSE_COMBAT = /p=combat/;
+const ORDRES_DONNES = 2;
+const ATTENTE_COMBAT_MS = 40000;
 const MOT_DE_PASSE = 'secret1';
 const NOM_RENOMMAGE = 'Robotia';
 const FORMAT_MOBILE = 'mobile';
@@ -237,6 +240,41 @@ async function fermerFenetres(page, etape) {
     }
 }
 
+// A battle calls the player: he takes command, gives his first orders, leaves the rest to the AI and reads the outcome.
+async function combattre(page, etape) {
+    const appel = page.locator('.appel__prendre');
+    if (!await appel.isVisible()) {
+        return false;
+    }
+    const lieu = await page.locator('.appel__lieu').textContent();
+    await appel.click();
+    await page.waitForURL(ADRESSE_COMBAT);
+    const sortie = page.locator('.combat__fin a');
+    const ordre = page.locator('.combat-ordres button:enabled').first();
+    let donnes = 0;
+    while (donnes < ORDRES_DONNES) {
+        await ordre.or(sortie).first().waitFor({timeout: ATTENTE_COMBAT_MS});
+        if (await sortie.isVisible()) {
+            break;
+        }
+        await ordre.click();
+        const visee = page.locator('.unite--visee').first();
+        if (await visee.isVisible()) {
+            await visee.click();
+        }
+        donnes++;
+        await page.waitForTimeout(ATTENTE_STABLE_MS);
+    }
+    if (!await sortie.isVisible()) {
+        await page.locator('.combat-commandes__passer').click();
+        await sortie.waitFor({timeout: ATTENTE_COMBAT_MS});
+    }
+    noter(etape, 'combat', lieu + ' : ' + donnes + ' ordre(s) donné(s)', donnes > 0 ? 'ok' : 'FAIL : aucun ordre à donner');
+    await sortie.click();
+    await stabiliser(page);
+    return true;
+}
+
 // Takes the element right under the arrow tip, as a player would, then checks it is what the page asks for.
 async function lireFleche(page) {
     return lireLaPage(page, (selecteurLocal) => {
@@ -256,7 +294,7 @@ async function lireFleche(page) {
         if (touche.closest('.messages')) {
             return {masquee: 'message temporaire'};
         }
-        if (touche.closest('.rapport, dialog')) {
+        if (touche.closest('.rapport, .appel, dialog')) {
             return {fenetre: true};
         }
         const cible = touche.closest('[data-tuto], a[href], button, input');
@@ -387,6 +425,9 @@ async function main() {
             await stabiliser(page);
         }
         await fermerFenetres(page, etape);
+        if (await combattre(page, etape)) {
+            continue;
+        }
         await page.waitForSelector('.tuto-fleche', {timeout: ATTENTE_FLECHE_MS}).catch(() => {});
         await page.waitForTimeout(ATTENTE_DEFILEMENT_MS);
         const bulle = await lireBulle(page);

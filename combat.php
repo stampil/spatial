@@ -15,10 +15,7 @@ if(empty($_SESSION[SESSION_JOUEUR])){
 }
 $Joueur = new Joueur($_SESSION[SESSION_JOUEUR]);
 Joueur::observer($Joueur);
-// The battles of the tutorial are settled at once: nobody is called to them.
-if(!$Joueur->enTuto()){
-    Presence::signaler($Joueur);
-}
+Presence::signaler($Joueur);
 Affrontement::avancerTout();
 
 $id = (int) ($_GET['id'] ?? 0);

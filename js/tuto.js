@@ -20,8 +20,9 @@
     ].join(', ');
     const SELECTEUR_RAPPORT = '.rapport';
     const SELECTEUR_PROJECTION = '#projection';
-    // While a report or a notice is open, the next step waits behind it.
-    const SELECTEUR_BOUTONS_RAPPORT = '.rapport__resoudre, .rapport__fermer';
+    const SELECTEUR_APPEL = '#appel';
+    // While a report, a notice or a call to battle is open, the next step waits behind it.
+    const SELECTEUR_BOUTONS_FENETRE = '.rapport__resoudre, .rapport__fermer, .appel__prendre';
     const CLASSE_FLECHE = 'tuto-fleche';
     const CLASSE_FLECHE_VERS_LE_HAUT = 'tuto-fleche--vers-le-haut';
     const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
@@ -318,13 +319,13 @@
         });
     }
 
-    // What the arrow points at, and the bubble beside it: a report first, then the icons, then the step itself.
-    function choisirCible(rapport, bulleDeLaPage) {
+    // What the arrow points at, and the bubble beside it: an open window first, then the icons, then the step itself.
+    function choisirCible(fenetre, bulleDeLaPage) {
         if (document.querySelector(SELECTEUR_FENETRE_OUVERTE)) {
             return;
         }
-        if (rapport) {
-            cible = chercherTout(SELECTEUR_BOUTONS_RAPPORT, rapport).find(visible) || null;
+        if (fenetre) {
+            cible = chercherTout(SELECTEUR_BOUTONS_FENETRE, fenetre).find(visible) || null;
             return;
         }
         const icones = iconesAMontrer();
@@ -338,13 +339,19 @@
         bulle = bulleDeLaPage;
     }
 
-    function creerFleche(surUnRapport) {
+    function creerFleche(surUneFenetre) {
         const noeud = document.createElement('div');
         noeud.className = CLASSE_FLECHE;
-        noeud.classList.toggle(CLASSE_FLECHE_SUR_RAPPORT, surUnRapport);
+        noeud.classList.toggle(CLASSE_FLECHE_SUR_RAPPORT, surUneFenetre);
         noeud.setAttribute('aria-hidden', 'true');
         document.body.appendChild(noeud);
         return noeud;
+    }
+
+    // A report covers the call to battle that waits under it.
+    function fenetreOuverte() {
+        const fenetres = [...chercherTout(SELECTEUR_RAPPORT), document.querySelector(SELECTEUR_APPEL)];
+        return fenetres.find((noeud) => !noeud.hidden);
     }
 
     function afficher() {
@@ -354,8 +361,8 @@
             return;
         }
         const bulleDeLaPage = document.querySelector(SELECTEUR_BULLE_DE_LA_PAGE);
-        const rapport = chercherTout(SELECTEUR_RAPPORT).find((noeud) => !noeud.hidden);
-        choisirCible(rapport, bulleDeLaPage);
+        const fenetre = fenetreOuverte();
+        choisirCible(fenetre, bulleDeLaPage);
         if (bulleDeLaPage) {
             bulleDeLaPage.hidden = bulle !== bulleDeLaPage;
         }
@@ -363,7 +370,7 @@
             poserBulleDansLaPage();
             return;
         }
-        fleche = creerFleche(rapport !== undefined);
+        fleche = creerFleche(fenetre !== undefined);
         if (cible !== derniereCible) {
             defilementLibre = false;
         }
@@ -438,6 +445,7 @@
             const changements = {attributes: true, attributeFilter: ['hidden', 'class', 'disabled', 'open'], subtree: true};
             observateur.observe(page, changements);
             observateur.observe(document.querySelector(SELECTEUR_PROJECTION), changements);
+            observateur.observe(document.querySelector(SELECTEUR_APPEL), changements);
         }
     }
 
