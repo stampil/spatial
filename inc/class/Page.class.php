@@ -74,11 +74,6 @@ class Page {
     const ENTREE_JEU = '?p='.self::ACCUEIL_JOUEUR.'&'.CADRE_PARAMETRE.'='.CADRE_ACTIF;
     const PUBLIQUES = array(self::ACCUEIL, self::CONNEXION, self::CONNECTER, self::INSCRIPTION, self::INSCRIRE, self::RECONNECTER, self::INTROUVABLE);
     const RESETS = array(self::RESET, self::RESET_SOLO);
-    const MENU_VISITEUR = array(
-        self::ACCUEIL => 'Accueil',
-        self::CONNEXION => 'Connexion',
-        self::INSCRIPTION => 'Inscription',
-    );
     const MENU_JOUEUR = array(
         self::CARTE => 'Carte',
         self::QUARTIER_GENERAL => 'Quartier général',
@@ -113,7 +108,10 @@ class Page {
         self::PLANETE => self::COLONIES,
         self::JOUEUR => self::CAMPS,
     );
-    const TITRES = self::MENU_JOUEUR + self::MENU_VISITEUR + array(
+    const TITRES = self::MENU_JOUEUR + array(
+        self::ACCUEIL => 'Accueil',
+        self::CONNEXION => 'Connexion',
+        self::INSCRIPTION => 'Inscription',
         self::SYSTEME => 'Système',
         self::PLANETE => 'Planète',
         self::PERSO => 'Perso',

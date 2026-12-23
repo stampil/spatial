@@ -65,10 +65,14 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="apple-touch-icon" href="img/favicon-180.png">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500&family=DM+Sans:wght@500&family=Literata:opsz,wght@7..72,700&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500&family=DM+Sans:wght@500&family=Literata:opsz,wght@7..72,700&family=B612:wght@400;700&family=Saira+Condensed:wght@500;600;700&display=swap">
         <link rel="stylesheet" href="<?= Vue::ressource('css/main.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/md3.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/jeu.css') ?>" type="text/css">
+        <?php if(!isset($Joueur)){ ?>
+        <link rel="stylesheet" href="<?= Vue::ressource('css/cabine.css') ?>" type="text/css">
+        <link rel="stylesheet" href="<?= Vue::ressource('css/dehors.css') ?>" type="text/css">
+        <?php } ?>
         <?php if(is_file($feuilleDeLaPage)){ ?>
         <link rel="stylesheet" href="<?= Vue::ressource($feuilleDeLaPage) ?>" type="text/css">
         <?php } ?>
@@ -95,7 +99,7 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         <?php } ?>
         <title><?= htmlspecialchars($titreDeLaPage) ?></title>
     </head>
-    <body<?= isset($Joueur) ? ' class="md3-avec-rail"' : '' ?>>
+    <body class="<?= isset($Joueur) ? 'md3-avec-rail' : 'cabine cabine--neutre dehors dehors--'.$pageAffichee ?>">
     <?php
     require 'inc/menu.php';
     echo '<div class="sante-bandeau" id="sante-bandeau" role="alert" hidden></div>';
@@ -119,7 +123,9 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
     foreach(Tools::takeInfos() as $info){
         require 'inc/info.php';
     }
-    echo Vue::illustrationPage($pageAffichee);
+    if(isset($Joueur)){
+        echo Vue::illustrationPage($pageAffichee);
+    }
 
     try{
         $refusTuto = isset($Joueur) ? Tuto::refusAction($Joueur, $pageAffichee) : null;
@@ -138,6 +144,10 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
     }
     ?>
     </main>
-
+    <?php
+    if(!isset($Joueur)){
+        require 'inc/pupitre.php';
+    }
+    ?>
     </body>
 </html>

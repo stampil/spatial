@@ -60,7 +60,7 @@ class Vue {
         return ' class="'.implode(' ', $presentes).'"';
     }
 
-    private static function imageDeFond(string $chemin): string {
+    public static function imageDeFond(string $chemin): string {
         return ' style="background-image:url('.$chemin.')"';
     }
 
@@ -123,15 +123,12 @@ class Vue {
         return '<span class="vie"'.$mesures.$infobulle.'><span class="vie__remplissage" style="width:'.$part.'%"></span></span>';
     }
 
-    public static function banniereCamp(?int $idCamp): string {
-        if($idCamp === null || !isset(Camp::VISUELS[$idCamp])){
-            return '';
-        }
-        $chemin = self::DOSSIER_IMAGES.'/camp/'.Camp::VISUELS[$idCamp].'.'.self::EXTENSION_FOND;
-        if(!is_file($chemin)){
-            return '';
-        }
-        return '<div class="banniere"'.self::imageDeFond($chemin).' aria-hidden="true"></div>';
+    public static function banniereCamp(int $idCamp): string {
+        return '<div class="banniere"'.self::imageDeFond(self::fichierBanniereCamp($idCamp)).' aria-hidden="true"></div>';
+    }
+
+    public static function fichierBanniereCamp(int $idCamp): string {
+        return self::DOSSIER_IMAGES.'/camp/'.Camp::VISUELS[$idCamp].'.'.self::EXTENSION_FOND;
     }
 
     public static function fichierFond(string $nom): ?string {

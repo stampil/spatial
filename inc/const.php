@@ -22,7 +22,6 @@ const ESPACE_INSECABLE = "\u{00A0}";
 const ELISION_MOTIF = '/(?<![\p{L}\'’-])(le|la|de|je|me|te|se|ne|que) +(?=[aeiouàâäéèêëîïôöùûü])/iu';
 // Every waiting time of the game (builds, trips, missions, AI) is divided by this pace; hourly rates are not.
 const VITESSE_JEU = 4;
-const MARQUE_SOUS_TITRE = UNIVERS_ANNEE_JEU.' · JEU DE GESTION 4X';
 const CARTE_TITRE = 'Carte galactique';
 const CARTE_JOURNAL_LIGNES = 2;
 const CARTE_LEGENDE_VOUS = ' (vous)';

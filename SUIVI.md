@@ -7,7 +7,7 @@
 « limite attente integre et apres reprend au premier plan les travail des agents » (23/12) ; « tu fait
 tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordre, sans rendre la main entre deux étapes.
 
-Ordre : les pages hors jeu, le nouveau rendu, l'écran des combats, les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les
+Ordre : le nouveau rendu, l'écran des combats, les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les
 trois camps. Tant que l'écran des combats n'existe pas, chaque combat se joue d'un coup par l'IA des deux côtés, sur le nouveau moteur.
 
 ### Refonte du rendu : mettre la maquette dans le jeu
@@ -102,8 +102,8 @@ l'idée, fait une animation de fumée chaude » (23/12)
 
 « accueil seul » ; « garde juste la tasse et son effet on la rendra cliquable plus tard » (23/12)
 
-Compris : rien dans le jeu. La bannière sur l'accueil seul, comme dans la maquette. La tasse fumante sur l'accueil, la connexion et l'inscription,
-sans clic pour l'instant.
+Compris : rien dans le jeu. Reste, une fois tout le jeu bon (« met de coté on fera une fois tout ok ») : la bannière sur l'accueil seul, dans l'écran
+du pupitre comme dans la maquette, avec le bandeau de consentement, et le lien sur la tasse.
 
 Règles de Google pour la bannière : pas d'annonce sur un écran sans contenu, ni juste à côté des boutons (150 px conseillés autour d'un jeu) ; seuls
 libellés permis « Publicités » ou « Liens commerciaux » ; un bandeau de consentement certifié pour les annonces personnalisées en Europe.

@@ -3,31 +3,23 @@ if(!empty($_SESSION[SESSION_JOUEUR])){
     header('Location: '.Page::ENTREE_JEU);
     exit();
 }
-$ereCourante = null;
 ?>
-<div class="ciel" aria-hidden="true">
-    <div class="ciel__nebuleuse" data-vitesse="0.05"></div>
-    <div class="ciel__couche ciel__couche--lointaine" data-vitesse="0.1"></div>
-    <div class="ciel__couche ciel__couche--moyenne" data-vitesse="0.25"></div>
-    <div class="ciel__couche ciel__couche--proche" data-vitesse="0.5"></div>
-</div>
-<div class="accueil">
-    <?= Vue::fond('accueil') ?>
-    <h1><?= APP_TITLE ?></h1>
-    <p class="accueil__devise">E<strong>x</strong>ploration. E<strong>x</strong>pansion. E<strong>x</strong>ploitation. E<strong>x</strong>termination.</p>
+<div class="affiche">
+    <h1 class="affiche__titre"><?php require 'inc/nomDuJeu.php'; ?></h1>
+    <p class="devise affiche__devise"><?php require 'inc/devise.php'; ?></p>
+    <div class="affiche__portes">
+        <a class="plaque plaque--forte" href="<?= Page::lien(Page::INSCRIPTION) ?>">S'inscrire</a>
+        <a class="plaque" href="<?= Page::lien(Page::CONNEXION) ?>">Se connecter</a>
+    </div>
 </div>
 <section class="frise" aria-label="Chronologie de l'univers">
-    <div class="frise__progression" aria-hidden="true"></div>
-    <?php
-    foreach(Chronologie::ETAPES as $rang => $etape){
-        if($etape['ere'] !== $ereCourante){
-            $ereCourante = $etape['ere'];
-    ?>
-    <h2 class="frise__ere frise__ere--<?= $ereCourante ?>"><?= htmlspecialchars(Chronologie::ERES[$ereCourante]) ?></h2>
-    <?php
+    <button type="button" class="frise__fleche frise__fleche--avant" aria-label="Époques précédentes" hidden>‹</button>
+    <div class="frise__defile" tabindex="0">
+        <?php
+        foreach(Chronologie::ETAPES as $etape){
+            require 'inc/etapeDeLaFrise.php';
         }
-        require 'inc/etapeDeLaFrise.php';
-    }
-    ?>
+        ?>
+    </div>
+    <button type="button" class="frise__fleche frise__fleche--apres" aria-label="Époques suivantes" hidden>›</button>
 </section>
-

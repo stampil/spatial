@@ -414,10 +414,6 @@
     background-size: cover;
 }
 
-.faction .banniere {
-    grid-column: 1 / -1;
-}
-
 .composition__element .visuel {
     width: 40px;
     height: 40px;
@@ -941,124 +937,6 @@
     padding: 0 16px 8px;
 }
 
-.accueil {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    width: min(100%, 853px);
-    aspect-ratio: 16 / 9;
-    box-sizing: border-box;
-    margin: 0 auto;
-    overflow: hidden;
-    padding: 32px 16px;
-    border-radius: var(--md-sys-shape-corner-medium);
-    text-align: center;
-}
-
-.accueil > * {
-    position: relative;
-}
-
-.fond {
-    position: absolute;
-    inset: 0;
-    background-position: center;
-    background-size: cover;
-    opacity: 0.4;
-}
-
-.accueil h1 {
-    margin: 16px 0 8px;
-    font-family: var(--marque-police);
-    font-weight: 700;
-    font-size: 2.5rem;
-    line-height: 1.1;
-}
-
-.accueil__devise {
-    margin: 0 0 24px;
-    color: var(--md-sys-color-on-surface-variant);
-}
-
-.factions {
-    display: grid;
-    gap: 12px;
-    margin: 0 0 20px;
-    padding: 0;
-    border: 0;
-}
-
-.factions legend {
-    margin-bottom: 8px;
-    color: var(--md-sys-color-on-surface);
-    font-size: var(--md-sys-typescale-title-medium-size);
-    font-weight: 500;
-}
-
-.faction {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 4px 16px;
-    padding: 16px;
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-sys-shape-corner-medium);
-    background: var(--md-sys-color-surface-container);
-    cursor: pointer;
-}
-
-.faction:has(input:checked) {
-    border-color: var(--accent, var(--md-sys-color-primary));
-    background: var(--md-sys-color-surface-container-high);
-    box-shadow: 0 0 0 2px var(--accent, var(--md-sys-color-primary));
-}
-
-.faction input {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 1;
-    width: 32px;
-    height: 32px;
-    margin: 0;
-    border: 3px solid var(--md-sys-color-on-surface);
-    border-radius: 50%;
-    background-color: var(--md-sys-color-surface-container-highest);
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6);
-    appearance: none;
-    cursor: pointer;
-}
-
-.faction input:checked {
-    border-color: var(--accent, var(--md-sys-color-primary));
-    background-image: radial-gradient(circle, var(--accent, var(--md-sys-color-primary)) 0 45%, transparent 50%);
-}
-
-.faction input:focus-visible {
-    outline: 2px solid var(--md-sys-color-primary);
-    outline-offset: 2px;
-}
-
-.faction .embleme {
-    grid-row: span 4;
-}
-
-.faction__nom {
-    font-size: var(--md-sys-typescale-title-medium-size);
-    font-weight: 500;
-}
-
-.faction__avantage {
-    color: var(--accent, var(--md-sys-color-primary));
-    font-weight: 500;
-}
-
-.formulaire {
-    max-width: 420px;
-    margin: 0 auto;
-}
-
 .journal {
     margin: 0;
     padding: 0;
@@ -1443,18 +1321,6 @@
     gap: 8px;
     margin: 0 0 8px;
     color: var(--md-sys-color-on-surface-variant);
-}
-
-.faction__vaisseaux {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 8px;
-}
-
-.faction__vaisseaux .visuel {
-    width: 120px;
-    height: 120px;
 }
 
 .sante {

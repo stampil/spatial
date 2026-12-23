@@ -1,48 +1,31 @@
 (function () {
     'use strict';
 
-    const SEUIL_VISIBLE = 0.15;
-    const frise = document.querySelector('.frise');
-    if (!frise || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const defile = document.querySelector('.frise__defile');
+    if (!defile) {
         return;
     }
-    const couches = Array.from(document.querySelectorAll('.ciel [data-vitesse]'));
-    const progression = frise.querySelector('.frise__progression');
-    let prevu = false;
+    const avant = document.querySelector('.frise__fleche--avant');
+    const apres = document.querySelector('.frise__fleche--apres');
 
-    frise.classList.add('frise--animee');
-    const observateur = new IntersectionObserver((entrees) => {
-        entrees.forEach((entree) => {
-            if (entree.isIntersecting) {
-                entree.target.classList.add('frise__etape--visible');
-                observateur.unobserve(entree.target);
-            }
-        });
-    }, {threshold: SEUIL_VISIBLE});
-    frise.querySelectorAll('.frise__etape').forEach((etape) => {
-        observateur.observe(etape);
+    function montrerLesFleches() {
+        const reste = defile.scrollWidth - defile.clientWidth - defile.scrollLeft;
+        avant.hidden = defile.scrollLeft < 1;
+        apres.hidden = reste < 1;
+    }
+
+    function avancer(sens) {
+        const doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        defile.scrollBy({left: sens * defile.clientWidth, behavior: doux ? 'smooth' : 'auto'});
+    }
+
+    avant.addEventListener('click', () => {
+        avancer(-1);
     });
-
-    function animer() {
-        prevu = false;
-        const defilement = window.scrollY;
-        couches.forEach((couche) => {
-            couche.style.backgroundPositionY = (-defilement * Number(couche.dataset.vitesse)) + 'px';
-        });
-        const zone = frise.getBoundingClientRect();
-        const parcouru = Math.min(zone.height, Math.max(0, window.innerHeight / 2 - zone.top));
-        progression.style.height = parcouru + 'px';
-    }
-
-    function demander() {
-        if (prevu) {
-            return;
-        }
-        prevu = true;
-        window.requestAnimationFrame(animer);
-    }
-
-    window.addEventListener('scroll', demander, {passive: true});
-    window.addEventListener('resize', demander);
-    animer();
+    apres.addEventListener('click', () => {
+        avancer(1);
+    });
+    defile.addEventListener('scroll', montrerLesFleches, {passive: true});
+    window.addEventListener('resize', montrerLesFleches);
+    montrerLesFleches();
 })();

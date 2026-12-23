@@ -1,0 +1,108 @@
+/* What the ship is made of, on every page: the metal, the screens, the letters and the colour of each camp. */
+:root {
+    --cabine-titre: 'Saira Condensed', sans-serif;
+    --cabine-texte: 'B612', sans-serif;
+    --cabine-nuit: #04060c;
+    --cabine-ecran: rgba(9, 10, 12, 0.94);
+    --cabine-creux: #050607;
+    --cabine-lettre: #ece6d8;
+    --cabine-lettre-douce: #d9d2c4;
+    --cabine-alerte: #ff8a7a;
+}
+
+.cabine--neutre {
+    --cabine-signal: #ffc46f;
+    --cabine-filet: rgba(255, 196, 111, 0.28);
+    --cabine-encre: #160e04;
+    --cabine-clair: #f3ece0;
+    --cabine-fenetre: url('../img/cabine/fenetre-neutre.webp');
+    --cabine-plaque: url('../img/cabine/plaque-repos-neutre.webp');
+    --cabine-plaque-forte: url('../img/cabine/plaque-forte-neutre.webp');
+}
+
+.cabine {
+    margin: 0;
+    background-color: var(--cabine-nuit);
+    color: var(--cabine-lettre);
+    font-family: var(--cabine-texte);
+    font-size: 14px;
+    line-height: 1.4;
+    letter-spacing: normal;
+}
+
+/* The metal frame of a window: its title sits in the upper bar. */
+.fenetre {
+    position: relative;
+    box-sizing: border-box;
+    border-style: solid;
+    border-width: 52px 14px 14px;
+    border-image: var(--cabine-fenetre) 104 56 28 56 / 52px 28px 14px 28px stretch;
+}
+
+.cabine .fenetre__titre {
+    position: absolute;
+    top: -45px;
+    left: 28px;
+    margin: 0;
+    color: #fff;
+    font: 700 25px/40px var(--cabine-titre);
+    letter-spacing: 0.03em;
+}
+
+.fenetre__ecran {
+    padding: 20px 22px;
+    background: var(--cabine-ecran);
+}
+
+.plaque {
+    display: inline-block;
+    box-sizing: border-box;
+    min-width: 200px;
+    height: 56px;
+    padding: 0 28px;
+    border: 0;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+    font: 700 22px/56px var(--cabine-titre);
+    letter-spacing: 0.02em;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.plaque--forte {
+    background-image: var(--cabine-plaque-forte);
+    color: var(--cabine-encre);
+}
+
+.plaque:hover {
+    filter: brightness(1.18);
+}
+
+.cabine a:focus-visible,
+.cabine button:focus-visible,
+.cabine input:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.saisie {
+    display: block;
+    color: var(--cabine-signal);
+    font: 600 17px/22px var(--cabine-titre);
+}
+
+.saisie__champ {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 50px;
+    margin-top: 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 0;
+    background: var(--cabine-creux);
+    box-shadow: inset 0 0 0 1px var(--cabine-filet), inset 0 3px 10px #000;
+    color: #fff;
+    font: 400 16px/50px var(--cabine-texte);
+}

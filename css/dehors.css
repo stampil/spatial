@@ -1,0 +1,383 @@
+/* The pages before the game: the view outside, the desk below and the mug on it. */
+/* The view is a layer of its own: iOS stretches a fixed background over the whole page. */
+.dehors {
+    --vue: url('../img/cabine/page-accueil.jpg');
+    --vue-cadrage: 78% top;
+    --vue-voile: linear-gradient(rgba(3, 5, 9, 0.55), rgba(3, 5, 9, 0.2) 45%, rgba(3, 5, 9, 0.72));
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.dehors::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--vue-voile), var(--vue) var(--vue-cadrage) / cover;
+    content: '';
+}
+
+.dehors--connection {
+    --vue: url('../img/cabine/page-connexion.jpg');
+    --vue-cadrage: center top;
+    --vue-voile: linear-gradient(rgba(3, 5, 9, 0.5), rgba(3, 5, 9, 0.25));
+}
+
+.dehors--inscription {
+    --vue: url('../img/cabine/page-inscription.jpg');
+    --vue-cadrage: 62% top;
+    --vue-voile: linear-gradient(rgba(3, 5, 9, 0.5), rgba(3, 5, 9, 0.35));
+}
+
+.dehors .md3-page {
+    flex: 1;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 24px 40px 40px;
+}
+
+.enseigne {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 40px 0;
+}
+
+.nom-du-jeu {
+    color: #fff;
+    font: 700 40px/56px var(--cabine-titre);
+    font-style: normal;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+}
+
+.nom-du-jeu__annee,
+.devise strong {
+    color: var(--cabine-signal);
+}
+
+.devise {
+    margin: 0;
+    color: #fff;
+    font-size: 20px;
+    line-height: 28px;
+    text-shadow: 0 1px 6px #000;
+}
+
+.guichet {
+    width: 460px;
+    max-width: 100%;
+    margin: 72px auto 0;
+}
+
+.guichet--large {
+    width: 1020px;
+    margin: 12px 0 0 110px;
+}
+
+.guichet__formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.guichet__champs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.guichet__portes {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+}
+
+.guichet .md3-alert {
+    margin: 0 0 16px;
+}
+
+.camps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.camp {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 236px;
+    box-sizing: border-box;
+    padding: 72px 16px 14px;
+    outline: 1px solid rgba(255, 255, 255, 0.18);
+    background-position: center;
+    background-size: cover;
+    cursor: pointer;
+}
+
+.camp:hover {
+    outline-color: rgba(255, 255, 255, 0.5);
+}
+
+.camp:has(input:checked) {
+    outline: 3px solid var(--cabine-signal);
+}
+
+.camp:has(input:focus-visible) {
+    box-shadow: 0 0 0 6px #fff;
+}
+
+.camp::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(5, 6, 8, 0.15), rgba(5, 6, 8, 0.93) 45%);
+    content: '';
+}
+
+.camp > * {
+    position: relative;
+}
+
+.camp > .camp__choix {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+}
+
+.camp__nom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+    font: 700 30px/32px var(--cabine-titre);
+}
+
+.camp__texte {
+    color: #f0eade;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.camp__avantage {
+    color: var(--cabine-signal);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.camp > .camp__vaisseaux {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 6px;
+}
+
+.camp__vaisseaux .visuel {
+    width: 56px;
+    height: 56px;
+    background-color: transparent;
+    object-fit: contain;
+}
+
+.camp__bonus {
+    align-self: flex-start;
+    padding: 2px 8px;
+    background: var(--cabine-signal);
+    color: var(--cabine-encre);
+    font: 700 16px/22px var(--cabine-titre);
+}
+
+.pupitre {
+    position: relative;
+    flex: none;
+    height: 196px;
+    background: url('../img/cabine/console.webp') center / 100% 100% no-repeat;
+}
+
+.pupitre__ecran {
+    position: absolute;
+    top: 30.6%;
+    right: 24.7%;
+    bottom: 23.5%;
+    left: 24.7%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.pupitre .sante {
+    position: absolute;
+    top: 40%;
+    left: 4%;
+    color: var(--cabine-lettre-douce);
+    font-family: var(--cabine-texte);
+}
+
+.tasse {
+    position: absolute;
+    top: -135px;
+    left: 86%;
+    width: 128px;
+    height: 148px;
+    pointer-events: none;
+}
+
+.tasse__ombre {
+    position: absolute;
+    right: 4%;
+    bottom: -5%;
+    left: -4%;
+    height: 13%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.8), transparent 68%);
+}
+
+.tasse__objet {
+    position: absolute;
+    inset: 0;
+    background: url('../img/cabine/tasse.webp') center / contain no-repeat;
+}
+
+.tasse__vapeur {
+    position: absolute;
+    top: -63%;
+    width: 62%;
+    height: 80%;
+    background: url('../img/cabine/vapeur-1.webp') center / 100% 100% no-repeat;
+    transform-origin: 50% 100%;
+    animation: vapeur 5.4s ease-out infinite;
+}
+
+.tasse__vapeur:nth-child(3) {
+    left: 10%;
+}
+
+.tasse__vapeur:nth-child(4) {
+    left: 19%;
+    background-image: url('../img/cabine/vapeur-2.webp');
+    animation-delay: -1.8s;
+}
+
+.tasse__vapeur:nth-child(5) {
+    left: 28%;
+    animation-delay: -3.6s;
+}
+
+@keyframes vapeur {
+    0% {
+        opacity: 0;
+        transform: translateY(12%) scale(0.5, 0.45);
+    }
+
+    22% {
+        opacity: 0.95;
+    }
+
+    60% {
+        opacity: 0.6;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-46%) scale(1.45, 1.3) rotate(5deg);
+    }
+}
+
+@media (max-width: 1100px) {
+    .guichet--large {
+        margin: 12px auto 0;
+    }
+}
+
+@media (max-width: 719px) {
+    .dehors .md3-page {
+        padding: 20px 14px 110px;
+    }
+
+    .enseigne {
+        justify-content: center;
+        height: 134px;
+        box-sizing: border-box;
+        padding: 0 0 10px;
+        background: url('../img/cabine/console-haut.webp') center / 100% 100% no-repeat;
+    }
+
+    .enseigne .nom-du-jeu {
+        font-size: 46px;
+    }
+
+    .guichet,
+    .guichet--large {
+        margin-top: 8px;
+    }
+
+    .fenetre__ecran {
+        padding: 14px 10px;
+    }
+
+    .guichet__champs {
+        grid-template-columns: 1fr;
+    }
+
+    .guichet__portes {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .camps {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .camp {
+        min-height: 0;
+        padding: 12px 12px 10px;
+        gap: 4px;
+    }
+
+    .camp__nom {
+        font-size: 23px;
+        line-height: 25px;
+    }
+
+    .camp__texte {
+        font-size: 13px;
+        line-height: 17px;
+    }
+
+    .pupitre {
+        height: 96px;
+        background-image: url('../img/cabine/console-bas.webp');
+    }
+
+    .pupitre__ecran {
+        display: none;
+    }
+
+    .tasse {
+        top: -90px;
+        left: 69%;
+        width: 88px;
+        height: 102px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tasse__vapeur {
+        animation: none;
+        opacity: 0.6;
+    }
+}
