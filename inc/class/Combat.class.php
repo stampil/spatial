@@ -744,7 +744,7 @@ class Combat {
         if($garnison + count($restants) === 0){
             $garnison = 1;
         }
-        $pris = $planete->capturer($joueur, $garnison, $raid);
+        $pris = $planete->raisonInattaquable($joueur) === null && $planete->capturer($joueur, $garnison, $raid);
         // The infantry becomes the garrison, everything else that survived stands on the planet.
         self::retirerLesTombes($bataillons[self::ATTAQUANT]['unites'], $pris ? $restants : array());
         if(!$pris){
@@ -752,6 +752,9 @@ class Combat {
         }
         self::retirerLesTombes($bataillons[self::DEFENSEUR]['unites'], array());
         if($planete->gouverneur !== 0){
+            if($joueur->ia){
+                (new Joueur($planete->gouverneur))->noterUnePerteFaceAUneIa();
+            }
             Tools::addInfoPour($planete->gouverneur, 'Planète perdue', $joueur->nom.' a pris '.$planete->nom.'.', Planete::ILLUSTRATION_REPRISE, $joueur->id_camp, idPlanete: $planete->id);
         }
         foreach($restants as $id){

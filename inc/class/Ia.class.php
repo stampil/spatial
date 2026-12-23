@@ -307,7 +307,7 @@ class Ia {
 
     // Returns false when the troops cannot even land.
     private static function reprendre(Planete $cible, array $contexte, bool $raid): bool {
-        if($cible->nb_bouclier_planetaire > 0 || $cible->camp_origine !== $contexte['camp']){
+        if($cible->nb_bouclier_planetaire > 0 || $cible->camp_origine !== $contexte['camp'] || (new Joueur($cible->gouverneur))->estEpargneParLesIa()){
             return false;
         }
         $camp = new Camp($contexte['camp']);
@@ -333,7 +333,9 @@ class Ia {
         $nomDuCamp = Camp::nomDe($contexte['camp']);
         $bilan = $nomDuCamp.' a échoué à reprendre '.$cible->nom.'.'.Combat::bilanDesRuines($assaut);
         Combat::affaiblirLaDefense($cible, $contexte['bataillons'][Combat::DEFENSEUR], $assaut);
-        if($assaut['conquete']){
+        $gouverneur = new Joueur($cible->gouverneur);
+        if($assaut['conquete'] && !$gouverneur->estEpargneParLesIa()){
+            $gouverneur->noterUnePerteFaceAUneIa();
             $cible->reprendreParIa($contexte['camp'], count($assaut['survivants'][Combat::ATTAQUANT]), $contexte['chasseurs']);
             $bilan = $cible->nom.' a été reprise par '.$nomDuCamp.'.'.Combat::sortDesMeneurs($contexte['bataillons'], true);
             Tools::addInfoPour($cible->gouverneur, 'Planète reprise', $bilan, Planete::ILLUSTRATION_REPRISE, $contexte['camp'], idPlanete: $cible->id);

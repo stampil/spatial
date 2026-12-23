@@ -13,7 +13,7 @@ arrêtés dès que l'essai est fini.
 « ha non reinit a 16h42, redonne le moi a ce moment la , poursuit le reste avec tes propre génération » (23/12) : la limite de génération revient à
 16h42, le prompt 116 est redonné à ce moment-là. D'ici là, je fais moi-même les images qui manquent et je continue la liste.
 
-Ordre : l'IA par camp, puis tout le tuto rejoué dans les trois camps.
+Reste : tout le tuto rejoué dans les trois camps.
 
 ### Terrains et sprites des combats : les prompts d'abord
 
@@ -44,29 +44,6 @@ du pupitre comme dans la maquette, avec le bandeau de consentement, et le lien s
 
 Règles de Google pour la bannière : pas d'annonce sur un écran sans contenu, ni juste à côté des boutons (150 px conseillés autour d'un jeu) ; seuls
 libellés permis « Publicités » ou « Liens commerciaux » ; un bandeau de consentement certifié pour les annonces personnalisées en Europe.
-
-### Étape suivante : une IA par camp, qui joue comme un joueur
-
-« oui les neutres on laisse facile a prendre, apres une forte expension c dur a tout controler, maintenir des troupe, il faudra en next step qu'a
-chaque fois qu'un joueur est connecté sa declenche des action ia sur totu l'univers avec les camps IA qui se developpe ) fait de l'IA pour chaque
-camps commesa un joueur d'un camps aura tjrs de l'opposition » (23/12)
-
-Aujourd'hui l'ordinateur agit déjà quand un joueur charge une page, mais planète par planète : il n'attaque que dans son propre système, ne
-construit rien et ne prend aucune planète neuve.
-
-Compris : les planètes de départ restent faciles à prendre. En plus, chaque camp a son IA, avec ses crédits, ses usines, ses flottes et ses persos.
-Elle s'étend, se défend et attaque dans tout l'univers, y compris les deux autres IA. L'IA de ton camp est ton alliée, sauf chez les Pirates.
-
-Garde-fous, validés le 23/12 (« Go en recommandé ») :
-
-- un seul rythme pour tout l'univers : dix joueurs connectés ne font pas jouer l'IA dix fois plus vite ;
-- personne de connecté, l'univers s'arrête, sans rattrapage au retour ;
-- une IA chassée de la carte revient s'installer dans un système libre, sinon il n'y aurait plus d'opposition ;
-- l'IA paie et attend comme un joueur, sans bonus caché ;
-- joueur absent : au plus une planète perdue par absence, et jamais la dernière.
-
-« les revenus de l'IA pendant ton absence. Tes crédits montent même quand tu n'es pas là. Je recommande la même chose pour l'IA, sans qu'elle rejoue
-les tours manqués. [...] => oui » (23/12) : les crédits de l'IA montent aussi pendant ton absence. Elle ne rejoue aucun tour manqué.
 
 ### Images à reprendre plus tard en haute qualité
 
@@ -103,6 +80,19 @@ Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages)
 Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le manuel (archive.org).
 
 ## Choix retenus
+
+« fait de l'IA pour chaque camps commesa un joueur d'un camps aura tjrs de l'opposition » ; « Go en recommandé » (23/12) : chaque camp a son IA, un
+compte « <camp> (IA) » qui paie et attend comme un joueur, sans bonus caché. Elle s'étend, se défend et attaque partout, y compris les deux autres IA ;
+elle est l'alliée de son camp, sauf chez les Pirates. Un seul rythme pour l'univers, un tour par minute et par camp, seulement quand un joueur est
+connecté. Chassée de la carte, elle se réinstalle dans un système neuf. Ses crédits montent aussi pendant l'absence, sans tour rejoué.
+Joueur absent : au plus une planète perdue face à l'ordinateur, et jamais la dernière.
+
+« l'arme ultime n'est que pour les joueur, et sur l'info planete sa affichera detruit par  ... » (23/12) : seul un joueur construit l'arme ultime et
+tire avec. L'ordinateur ne tire plus, et ses tirs en cours sont arrêtés. Une planète détruite affiche « Détruite par » et le nom du joueur.
+
+« tout le monde peut voir les armes ultimes sur les cartes, trouve un moyen intelligent de l'afficher » (23/12) : un marqueur rouge à son image, vu
+de tous, même dans un système inconnu, dont rien d'autre n'est révélé. Il glisse sur sa route ; hors du cadre, il reste collé au bord et pointe
+vers elle, un clic y amène. Pendant la charge, un anneau se referme avec le compte à rebours et la planète visée porte une mire.
 
 « Go en recommandé » (23/12), pour le plan calqué sur Star Wars: Rebellion :
 

@@ -7,9 +7,11 @@ class Decouverte {
         return MyPDO::getInstance()->query($query,$joueurId,$systemeId) !== MyPDO::QUERY_FAILED;
     }
 
-    public static function premierDecouvreur(int $systemeId): int {
-        $query = "SELECT id_joueur FROM decouverte WHERE id_systeme=? ORDER BY creato, id_joueur LIMIT 1";
-        return (int) MyPDO::getInstance()->query($query,$systemeId)[0]->id_joueur;
+    // The machines chart systems too, but leave their names to the players.
+    public static function premierDecouvreur(int $systemeId): ?int {
+        $query = "SELECT d.id_joueur FROM decouverte d JOIN joueur j ON j.id=d.id_joueur WHERE d.id_systeme=? AND j.ia=0 ORDER BY d.creato, d.id_joueur LIMIT 1";
+        $lignes = MyPDO::getInstance()->query($query,$systemeId);
+        return count($lignes) === 0 ? null : (int) $lignes[0]->id_joueur;
     }
 
     public static function existe(int $joueurId, int $systemeId): bool {

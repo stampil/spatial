@@ -32,6 +32,8 @@ class Joueur {
     public string $ordre_sol_cible;
     public int $ordre_sol_repli;
     public ?int $tuto_agent;
+    public bool $ia;
+    public bool $perte_absence;
 
     public string $IPs;
     
@@ -63,6 +65,17 @@ class Joueur {
         return $joueur;
     }
 
+    // Played by the machine: without a password, nobody can sign in to it.
+    public static function inscrireIa(string $nom, int $idCamp): ?Joueur{
+        $query = "INSERT INTO joueur (nom,IPs,mdp,credits,id_camp,ia,creato,lastco) VALUES(?,'','',?,?,1,now(),now())";
+        if(MyPDO::getInstance()->query($query,$nom,self::CREDITS_DEPART,$idCamp) === MyPDO::QUERY_FAILED){
+            return null;
+        }
+        $joueur = new Joueur(MyPDO::getInstance()->lastInsertId());
+        self::demarrer($joueur);
+        return $joueur;
+    }
+
     private static function demarrer(Joueur $joueur): void{
         $id_systeme = Systeme::create();
         $systeme = new Systeme($id_systeme);
@@ -70,7 +83,18 @@ class Joueur {
         $perso = new Perso($id_perso);
         Planete::fillSysteme($perso,$systeme);
         Decouverte::ajouter($joueur->id, $id_systeme);
+        if($joueur->ia){
+            self::installerIa($joueur, new Systeme($id_systeme));
+            return;
+        }
         Univers::creerVoisin($joueur, $systeme);
+    }
+
+    // The machine has no tutorial, no protection and no secret: its system is on the map like that of a veteran.
+    private static function installerIa(Joueur $joueur, Systeme $systeme): void{
+        $arrivee = Tools::formatDate(time() - self::VISIBILITE_APRES_TUTO_SECONDES);
+        MyPDO::getInstance()->query("UPDATE joueur SET etape_tuto=?, fin_tuto=? WHERE id=?",self::TUTO_END_STEP,$arrivee,$joueur->id);
+        (new Planete($systeme->planetes[0]->id))->gouverner($joueur);
     }
 
     public function repartirSeul(): string{
@@ -173,6 +197,8 @@ class Joueur {
         $this->ordre_sol_cible = $ligne->ordre_sol_cible;
         $this->ordre_sol_repli = (int) $ligne->ordre_sol_repli;
         $this->tuto_agent = $ligne->tuto_agent === null ? null : (int) $ligne->tuto_agent;
+        $this->ia = (bool) $ligne->ia;
+        $this->perte_absence = (bool) $ligne->perte_absence;
         $this->creato = $ligne->creato;
         $this->lastco = $ligne->lastco;
 
@@ -359,7 +385,24 @@ class Joueur {
         if($this->estProtege()){
             return 'Vous êtes encore sous protection : aucune attaque contre un joueur.';
         }
-        return $adversaire->estProtege() ? self::PROTEGE : null;
+        if($adversaire->estProtege() || ($this->ia && $adversaire->estEpargneParLesIa())){
+            return self::PROTEGE;
+        }
+        return null;
+    }
+
+    // A player who is away loses at most one planet to the machines until he comes back, and never his last one.
+    public function estEpargneParLesIa(): bool {
+        if($this->ia || Presence::estConnecte($this->id)){
+            return false;
+        }
+        return $this->perte_absence || count(Planete::coloniesDe($this->id)) <= 1;
+    }
+
+    public function noterUnePerteFaceAUneIa(): void {
+        if(!$this->ia && !Presence::estConnecte($this->id)){
+            $this->bdd->query("UPDATE joueur SET perte_absence=1 WHERE id=?",$this->id);
+        }
     }
 
     public function prixVaisseau(string $type): int {

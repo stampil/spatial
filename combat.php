@@ -24,6 +24,11 @@ Affrontement::avancerTout();
 $id = (int) ($_GET['id'] ?? 0);
 if($id === 0){
     echo json_encode(array('appel' => Affrontement::appel($Joueur)));
+    // The machines live only while somebody plays, and never make the pages of that player wait.
+    if(!$Joueur->enTuto()){
+        session_write_close();
+        CampIa::jouer();
+    }
     exit();
 }
 $erreur = null;

@@ -25,7 +25,7 @@ class Escarmouche {
         foreach(Camp::liste() as $ligne){
             $adversaires[self::CLE_CAMP.$ligne->id] = array('nom' => $ligne->nom.' (IA)', 'id_camp' => (int) $ligne->id, 'id_joueur' => null);
         }
-        $query = "SELECT id, nom, id_camp FROM joueur WHERE id<>? AND etape_tuto>=? ORDER BY nom";
+        $query = "SELECT id, nom, id_camp FROM joueur WHERE id<>? AND etape_tuto>=? AND ia=0 ORDER BY nom";
         foreach(MyPDO::getInstance()->query($query,$joueur->id,Joueur::TUTO_END_STEP) as $ligne){
             $adversaires[self::CLE_JOUEUR.$ligne->id] = array('nom' => $ligne->nom, 'id_camp' => (int) $ligne->id_camp, 'id_joueur' => (int) $ligne->id);
         }
