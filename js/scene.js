@@ -5,7 +5,8 @@ window.Scene = (function () {
     const DUREE_ENTRE_TRAITS = 60;
     const TRAITS_PAR_TIR = 3;
     const ECART_DES_TRAITS = 5;
-    const LIGNES_EN_LARGEUR = 4;
+    const LIGNES_DANS_L_ESPACE = 4;
+    const LIGNES_AU_SOL = 3;
     const LIGNES_EN_HAUTEUR = 5;
     const ECART_DES_NOMBRES = 42;
     const TAILLE_MINIMUM = 0.45;
@@ -43,6 +44,7 @@ window.Scene = (function () {
             this.plateau = plateau;
             this.calque = calque;
             this.effetDeDestruction = auSol ? EFFET_DESTRUCTION_AU_SOL : EFFET_DESTRUCTION;
+            this.lignesEnLargeur = auSol ? LIGNES_AU_SOL : LIGNES_DANS_L_ESPACE;
             this.unites = new Map();
             this.monCote = null;
         }
@@ -89,7 +91,7 @@ window.Scene = (function () {
         placer(cote) {
             const camp = [...this.unites.values()].filter((unite) => unite.donnees.cote === cote && unite.donnees.present);
             camp.sort((une, autre) => autre.donnees.taille - une.donnees.taille);
-            const lignesPossibles = this.plateau.clientHeight > this.plateau.clientWidth ? LIGNES_EN_HAUTEUR : LIGNES_EN_LARGEUR;
+            const lignesPossibles = this.plateau.clientHeight > this.plateau.clientWidth ? LIGNES_EN_HAUTEUR : this.lignesEnLargeur;
             const colonnes = Math.max(1, Math.ceil(camp.length / lignesPossibles));
             const lignes = Math.ceil(camp.length / colonnes);
             const plusGrande = camp.length === 0 ? 1 : Math.log(1 + camp[0].donnees.taille);
@@ -127,9 +129,9 @@ window.Scene = (function () {
 
         // A unit is as wide as its picture is drawn: a square that fits in its box.
         centre(id) {
-            const corps = this.unites.get(id).corps;
-            const image = corps.querySelector('.visuel').getBoundingClientRect();
-            return {...this.milieu(corps), largeur: Math.min(image.width, image.height)};
+            const visuel = this.unites.get(id).corps.querySelector('.visuel');
+            const image = visuel.getBoundingClientRect();
+            return {...this.milieu(visuel), largeur: Math.min(image.width, image.height)};
         }
 
         poserEffet(nom, x, y, taille) {

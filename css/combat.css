@@ -13,6 +13,7 @@
 .combat {
     position: relative;
     flex: 1 !important;
+    margin: 0;
     overflow: hidden;
     background: url('../img/combat/espace.jpg') center / cover;
     container-type: size;
@@ -134,8 +135,13 @@
     pointer-events: none;
 }
 
+/* The feet stand on the name: the pictures keep an empty margin of 5 % under them. */
 .combat--sol .unite__corps .visuel {
-    height: calc(var(--taille) * 155%);
+    top: auto;
+    bottom: calc(var(--taille) * -6%);
+    height: calc(var(--taille) * 120%);
+    background-position: center bottom;
+    translate: -50% 0;
 }
 
 .unite--active::before {
