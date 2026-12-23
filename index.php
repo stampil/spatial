@@ -70,7 +70,7 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="favicon.ico" sizes="any">
         <link rel="apple-touch-icon" href="img/favicon-180.png">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500&family=DM+Sans:wght@500&family=Literata:opsz,wght@7..72,700&family=B612:wght@400;700&family=Saira+Condensed:wght@500;600;700&display=swap">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@400;500&family=DM+Sans:wght@500&family=Literata:opsz,wght@7..72,700&family=B612:wght@400;700&family=Saira+Condensed:wght@500;600;700&family=Cinzel:wght@700&family=Saira+Stencil+One&display=swap">
         <link rel="stylesheet" href="<?= Vue::ressource('css/main.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/md3.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/jeu.css') ?>" type="text/css">

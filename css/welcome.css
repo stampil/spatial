@@ -12,13 +12,9 @@
     font: inherit;
 }
 
-.affiche__devise {
-    display: none;
-}
-
 .affiche__portes {
     display: flex;
-    margin-top: 48px;
+    margin-top: 24px;
     flex-wrap: wrap;
     gap: 16px;
 }
@@ -121,6 +117,118 @@
     right: -22px;
 }
 
+/* The advertisements take turns in the screen of the desk: one comes in from the right, the last one leaves on the left. */
+.reclames {
+    display: grid;
+    width: 100%;
+    max-width: 728px;
+    height: 90px;
+    overflow: hidden;
+}
+
+.reclame {
+    --reclame-fond: #04060c;
+    --reclame-encre: var(--cabine-signal);
+    --reclame-lettre: var(--cabine-titre);
+    position: relative;
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0 16px;
+    background-position: center;
+    background-size: cover;
+    font-style: normal;
+    text-align: left;
+    transform: translateX(100%);
+    visibility: hidden;
+}
+
+.reclame--visible {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.7s ease;
+}
+
+.reclame--sortante {
+    transform: translateX(-100%);
+    transition: transform 0.7s ease, visibility 0s 0.7s;
+}
+
+.reclame--eckume-2099 {
+    --reclame-fond: #171a17;
+    --reclame-encre: #c7d47c;
+    --reclame-lettre: Literata, serif;
+}
+
+.reclame--centurion {
+    --reclame-fond: #4a0d0a;
+    --reclame-encre: #ffd98a;
+    --reclame-lettre: Cinzel, serif;
+}
+
+.reclame--french-touch {
+    --reclame-fond: #202b28;
+    --reclame-encre: #ffd27a;
+    --reclame-lettre: 'Saira Stencil One', sans-serif;
+}
+
+.reclame::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--reclame-fond) 180px, transparent 330px);
+    content: '';
+}
+
+.reclame > * {
+    position: relative;
+}
+
+.reclame:hover {
+    filter: brightness(1.12);
+}
+
+.cabine .reclame:focus-visible {
+    outline-offset: -3px;
+}
+
+.reclame__nom {
+    display: block;
+    color: #fff;
+    font: 700 32px/38px var(--reclame-lettre);
+    white-space: nowrap;
+}
+
+.reclame--eckume-3046 .reclame__nom {
+    font-size: 36px;
+    letter-spacing: 0.05em;
+}
+
+.reclame--french-touch .reclame__nom {
+    font-weight: 400;
+}
+
+.reclame__accent {
+    color: var(--reclame-encre);
+}
+
+.reclame__accroche {
+    color: #fff;
+    font: 600 17px/22px var(--cabine-titre);
+}
+
+.reclame__bouton {
+    flex: none;
+    min-width: 0;
+    width: 128px;
+    height: 48px;
+    padding: 0;
+    line-height: 48px;
+}
+
 @media (max-width: 1100px) {
     .cabine .affiche__titre {
         font-size: 88px;
@@ -140,11 +248,61 @@
     }
 
     .affiche__devise {
-        display: block;
         max-width: 240px;
         margin: 10px auto 22px;
         font-size: 15px;
         line-height: 22px;
+    }
+
+    .dehors .pupitre {
+        height: 124px;
+    }
+
+    .dehors .pupitre__ecran {
+        top: 30px;
+        right: 0;
+        bottom: auto;
+        left: 0;
+        display: flex;
+    }
+
+    .dehors .pupitre .sante {
+        top: 92px;
+    }
+
+    .reclames {
+        width: 320px;
+        height: 50px;
+        box-shadow: 0 0 0 3px var(--cabine-creux);
+    }
+
+    .reclame {
+        padding: 0 8px 0 10px;
+    }
+
+    .reclame::before {
+        background: linear-gradient(90deg, var(--reclame-fond) 140px, transparent 230px);
+    }
+
+    .reclame__nom {
+        font-size: 20px;
+        line-height: 24px;
+    }
+
+    .reclame--eckume-3046 .reclame__nom {
+        font-size: 23px;
+    }
+
+    .reclame__accroche {
+        font-size: 13px;
+        line-height: 16px;
+    }
+
+    .reclame__bouton {
+        width: 88px;
+        height: 34px;
+        font-size: 17px;
+        line-height: 34px;
     }
 
     .affiche__portes {
@@ -169,5 +327,12 @@
 
     .frise__image {
         height: 92px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reclame--visible,
+    .reclame--sortante {
+        transition: none;
     }
 }

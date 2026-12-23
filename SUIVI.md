@@ -30,8 +30,8 @@ l'idée, fait une animation de fumée chaude » (23/12)
 
 « accueil seul » ; « garde juste la tasse et son effet on la rendra cliquable plus tard » (23/12)
 
-Compris : rien dans le jeu. Reste, une fois tout le jeu bon (« met de coté on fera une fois tout ok ») : la bannière sur l'accueil seul, dans l'écran
-du pupitre comme dans la maquette, avec le bandeau de consentement, et le lien sur la tasse.
+Compris : rien dans le jeu. L'écran du pupitre de l'accueil porte déjà nos pubs maison. Reste, une fois tout le jeu bon (« met de coté on fera une fois
+tout ok ») : l'annonce de Google à leur place, avec le bandeau de consentement, et le lien sur la tasse.
 
 Règles de Google pour la bannière : pas d'annonce sur un écran sans contenu, ni juste à côté des boutons (150 px conseillés autour d'un jeu) ; seuls
 libellés permis « Publicités » ou « Liens commerciaux » ; un bandeau de consentement certifié pour les annonces personnalisées en Europe.
@@ -89,6 +89,10 @@ qu'après 30 secondes sans clic ni frappe.
 « pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12) :
 soldats aux proportions humaines (tête casquée 1/7 du corps, entrejambe 48 %, genou 28 %), même échelle dans les deux camps, un soldat à genoux plus
   petit qu'un soldat debout, tête tournée vers l'adversaire ; portrait du conseiller entier, bouton QG au bas de la page ; au sol, chaque unité se tient debout sur son nom, sans rien devant ses pieds.
+
+« fait une banniere place holder, pub de mon jeu » ; « fait aussi une bannier pour l'autre jeu eckume et tu fait defiler les pub » ; « fait une
+banniere pour centurion.gamer.free et ww2.game.free egalement » (23/12) : quatre pubs défilent toutes les 6 secondes dans l'écran du pupitre de
+l'accueil (ECKUME 3046, ECKUME 2099, Centurion, French Touch) ; elles s'arrêtent sous la souris. La devise passe sous le titre.
 
 « c toi qui me la fait faire tu te demerde » (23/12) : la molette porte les commandes de la carte sur téléphone, en bas à droite, sous le pouce :
 « Galaxie » en haut, « − » à gauche, « + » à droite, « Base » en bas. Le bouton du son passe en haut à droite. Pendant le tuto et sur un

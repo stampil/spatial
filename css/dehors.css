@@ -207,6 +207,7 @@
     position: relative;
     flex: none;
     height: 196px;
+    overflow-x: clip;
     background: url('../img/cabine/console.webp') center / 100% 100% no-repeat;
 }
 

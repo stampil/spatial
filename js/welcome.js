@@ -29,3 +29,35 @@
     window.addEventListener('resize', montrerLesFleches);
     montrerLesFleches();
 })();
+
+(function () {
+    'use strict';
+
+    const DUREE_D_UNE_RECLAME = 6000;
+    const CLASSE_VISIBLE = 'reclame--visible';
+    const CLASSE_SORTANTE = 'reclame--sortante';
+    const ecran = document.querySelector('.reclames');
+    if (!ecran) {
+        return;
+    }
+    const reclames = Array.from(ecran.querySelectorAll('.reclame'));
+    let rang = 0;
+
+    function estLue() {
+        return ecran.matches(':hover') || ecran.querySelector(':focus-visible') !== null;
+    }
+
+    function passerALaSuivante() {
+        if (estLue()) {
+            return;
+        }
+        const suivante = (rang + 1) % reclames.length;
+        reclames.forEach((reclame, i) => {
+            reclame.classList.toggle(CLASSE_SORTANTE, i === rang);
+            reclame.classList.toggle(CLASSE_VISIBLE, i === suivante);
+        });
+        rang = suivante;
+    }
+
+    window.setInterval(passerALaSuivante, DUREE_D_UNE_RECLAME);
+})();
