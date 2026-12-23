@@ -48,13 +48,12 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 - pages hors jeu : pupitre, tasse, vapeur ;
 - six soleils et leurs couronnes de lave.
 
-### Sons des combats
+### Sons des combats : 17 prompts
 
 « a faire apres : generer des prompt pour des son ( laser impact etc ) pour les partie rpg » (23/12)
 
-Compris : après les travaux en cours, j'écris un prompt par son, à coller dans un générateur de sons, donnés un par un comme les images : tir de laser,
-tir lourd, missile, impact sur bouclier, impact sur coque, bouclier qui tombe, explosion, réparation, défense, tour qui commence, victoire, défaite,
-dans l'espace et au sol. Puis j'intègre les sons reçus aux combats.
+Les prompts sont dans `tools/prompts-sons.md`, donnés un par un comme les images. Reste de mon côté : intégrer les sons reçus aux combats et au
+bombardement, coupés par le même bouton que la musique.
 
 ### Sources des chiffres
 
