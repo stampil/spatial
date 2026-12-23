@@ -472,6 +472,13 @@ class Vue {
         return self::formulaire($page, $champs).$bouton.self::note($detail).'</form>';
     }
 
+    // A filter chip that leads to the same page, seen another way.
+    public static function puce(string $lien, string $libelle, bool $active): string {
+        $classe = $active ? 'puce puce--active' : 'puce';
+        $etat = $active ? ' aria-current="true"' : '';
+        return '<a class="'.$classe.'" href="'.htmlspecialchars($lien).'"'.$etat.'>'.htmlspecialchars($libelle).'</a>';
+    }
+
     // The hidden panel that a "Renommer" button opens.
     public static function panneauRenommer(string $page, array $champs, string $nom, int $longueurMaximale, string $libelleDuChamp, string $libelleDuBouton, string $cible = ''): string {
         return '<div class="panneau-action" data-panneau="'.self::PANNEAU_RENOMMER.'" hidden>'

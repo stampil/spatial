@@ -164,6 +164,29 @@
             'protège un témoin', 'remplace le chef de la garde', 'suit une mallette de crédits', 'fait arrêter un intermédiaire',
             'rallume les caméras du port', 'promet l\'amnistie à un comptable', 'démasque une société écran',
         ],
+        infiltration: [
+            'photographie une salle de contrôle', 'copie un registre codé', 'compte les patrouilles', 'se glisse par un conduit',
+            'emprunte le badge d\'un lieutenant', 'relève la position des batteries', 'écoute aux portes de l\'état-major',
+            'se mêle aux dockers', 'dessine le plan des hangars', 'intercepte une transmission', 'fouille un bureau vide',
+            'note les numéros de coque des vaisseaux', 'désactive une caméra', 'mémorise les codes du jour',
+        ],
+        sauvetage: [
+            'repère la cellule du prisonnier', 'étudie les rondes des geôliers', 'vole un uniforme de gardien', 'crochète une grille',
+            'fait passer un message au prisonnier', 'trafique le verrou du bloc de détention', 'neutralise une sentinelle',
+            'prépare un glisseur pour la fuite', 'soudoie le cuisinier de la prison', 'coupe l\'alarme du mirador',
+            'creuse sous le mur d\'enceinte', 'falsifie un ordre de transfert',
+        ],
+        soulevement: [
+            'harangue une foule', 'distribue des tracts', 'réunit les mécontents dans une cave', 'peint des slogans sur le palais',
+            'pousse les dockers à la grève', 'fait circuler une rumeur', 'pirate la radio locale', 'arme un groupe d\'étudiants',
+            'dresse une barricade', 'fait chanter l\'hymne interdit', 'recueille les plaintes des fermiers', 'rallie un sergent de la milice',
+        ],
+        diversion: [
+            'déclenche une fausse alarme', 'provoque une bagarre dans une cantina', 'met le feu à un tas de caisses',
+            'se fait poursuivre par une patrouille', 'joue les touristes égarés', 'bloque un carrefour avec un cargo en panne',
+            'appelle la garde pour un vol imaginaire', 'lâche un troupeau dans l\'avenue', 'discute les papiers d\'un douanier',
+            'fait sauter un transformateur vide', 'demande son chemin à chaque sentinelle',
+        ],
     };
     const LIEUX_MISSION = [
         'dans les bas quartiers', 'près du palais', 'sous une pluie acide', 'à la tombée de la nuit', 'dans les égouts',
@@ -198,6 +221,23 @@
         enquete: [
             'Un témoin change de version devant {nom}.', 'Des archives brûlent avant l\'arrivée {de_nom}.',
             'Un garde prévient les corrompus du passage {de_nom}.', 'Une fausse piste fait perdre du temps à {nom}.',
+        ],
+        infiltration: [
+            'Une sentinelle réclame le mot de passe à {nom}.', 'Les codes {de_nom} ont été changés ce matin.', 'Un projecteur balaie la cachette {de_nom}.',
+            'Un droïde de garde scanne {nom}.', 'Le registre visé est vide.', 'Des bottes approchent, {nom} retient son souffle.',
+            'Un officier s\'étonne de croiser {nom} ici.',
+        ],
+        sauvetage: [
+            'Le prisonnier a changé de cellule.', 'La relève surprend {nom} dans le couloir.', 'La serrure résiste à {nom}.',
+            'Un détenu crie en voyant {nom}.', 'L\'uniforme {de_nom} ne trompe personne.', 'La porte du bloc se referme devant {nom}.',
+        ],
+        soulevement: [
+            'La foule se disperse avant l\'arrivée {de_nom}.', 'La milice arrache les tracts {de_nom}.', 'Un mouchard donne le nom {de_nom}.',
+            'La radio coupe la parole à {nom}.', 'Les dockers reprennent le travail malgré {nom}.', 'Une patrouille renverse la barricade {de_nom}.',
+        ],
+        diversion: [
+            'La garde ignore les cris {de_nom}.', 'Un sergent flaire le manège {de_nom}.', 'La fausse alarme {de_nom} est coupée aussitôt.',
+            'Une patrouille cerne {nom}.', 'Le glisseur {de_nom} refuse de démarrer.',
         ],
     };
 

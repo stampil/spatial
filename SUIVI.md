@@ -9,13 +9,14 @@ fonctionnalité, on les integres aussi » ; « va plus loin que le manuel il fau
 maintenance etc » ; « ce jeux est deja equilibré, on en profite » ; « calque leur unité sur les notres si faut en rajouter qu'on a pas
 rajoute les et genere les prompt qui vont bien » (23/12)
 
-**6. Les agents.** Réussite selon leurs tables au lieu d'un pourcentage fixe, agents en leurre pour détourner la garde, et trois missions qu'on n'a pas :
-sauver un prisonnier, soulever une planète ennemie, reconnaissance.
+### Refonte du rendu façon Star Wars: Rebellion
 
-**7. Le reste qu'on n'a pas.** Personnages secondaires qui peuvent trahir ; quartier général caché et déplaçable de la Rébellion, à trouver pour gagner ;
-réparation gratuite et lente loin d'un chantier.
+« rework le rendu pour que sa reseemble a du starwars rebellion, mais avec les contrainte d'affichage mobile, on doit etre sur une ihm jeu
+video, prévoir qu'on peut enrichir les prompt par de la haute génération d'image et texture, donc fait une maquette qui en jette et qui
+s'adapte sur mobile, quitte a faire 2 rendu totalement different » (23/12)
 
-**8. À la fin.** Tuto rejoué en entier avec les nouveaux prix, flottes existantes converties.
+Compris : une maquette d'abord, rien dans le jeu avant validation. Deux rendus, ordinateur et mobile, avec la liste des images et textures à
+faire générer.
 
 ### Images des 11 unités
 
@@ -39,7 +40,8 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 - au sol, on garde nos tours avec véhicules et tourelles, avec leurs valeurs d'attaque et de défense ;
 - les Pirates ont les mêmes valeurs que la Rébellion ;
 - les deux bonus de camp (−20 % de l'Empire, bouclier des escadrons de la Rébellion) sont retirés ;
-- le droit de Reset demande un code secret rangé dans inc/config.php, hors du dépôt.
+- le Reset reste sans code : « moi j'ai juste demander que le reset all supprime aussi le joueur, tu l'a deja fait », « y a que moi sur le site
+  pour l'instant » (23/12).
 
 « Oui, on garde » (22/12) : les combats se jouent seuls, d'après les ordres donnés avant. Pas de batailles pilotées en direct.
 

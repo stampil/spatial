@@ -7,10 +7,12 @@ class Victoire {
     const ARME_TIREE = 'arme_tiree';
     const ARME_DETRUITE = 'arme_detruite';
     const CHASSE = 'chasse';
+    const QUARTIER = 'quartier';
     const OBJECTIFS = array(
         self::DIRIGEANT => array('nom' => 'Éliminer un dirigeant ennemi', 'fait' => 'Dirigeant éliminé', 'camps' => array(Camp::PIRATES, Camp::EMPIRE, Camp::REBELLION)),
         self::ARME_TIREE => array('nom' => 'Détruire une planète ennemie avec l\'arme ultime', 'fait' => 'Planète détruite', 'camps' => array(Camp::EMPIRE)),
         self::ARME_DETRUITE => array('nom' => 'Détruire l\'arme ultime', 'fait' => 'Arme ultime détruite', 'camps' => array(Camp::REBELLION)),
+        self::QUARTIER => array('nom' => 'Trouver et prendre le QG de la Rébellion', 'fait' => 'QG de la Rébellion pris', 'camps' => array(Camp::PIRATES, Camp::EMPIRE)),
         self::CHASSE => array('nom' => 'Chasser un camp de la carte', 'fait' => 'Camp chassé de la carte', 'camps' => array(Camp::PIRATES, Camp::EMPIRE, Camp::REBELLION)),
     );
     const TREVE_SECONDES = 168 * Planete::SECONDS_PER_HOUR;

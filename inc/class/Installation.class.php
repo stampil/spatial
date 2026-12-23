@@ -3,7 +3,7 @@
 class Installation {
 
     const SQL_FILE = 'database/installation.sql';
-    const TABLES_A_VIDER = array('joueur', 'jeton_connexion', 'perso', 'planete', 'systeme', 'production', 'vaisseau', 'flotte', 'decouverte', 'journal', 'menace', 'analyse_planete', 'construction', 'info_attente', 'trajet_ia', 'route', 'amelioration', 'tir_ultime', 'victoire', 'mission_reussie', 'don', 'commande');
+    const TABLES_A_VIDER = array('joueur', 'jeton_connexion', 'perso', 'planete', 'systeme', 'production', 'vaisseau', 'flotte', 'decouverte', 'journal', 'menace', 'analyse_planete', 'construction', 'info_attente', 'trajet_ia', 'route', 'amelioration', 'tir_ultime', 'victoire', 'mission_reussie', 'don', 'commande', 'quartier_rebelle', 'quartier_trouve');
     const MIGRATIONS_DIR = 'database/migrations';
     const LOCK_NAME = 'spatial_installation';
     const LOCK_TIMEOUT_SECONDS = 30;

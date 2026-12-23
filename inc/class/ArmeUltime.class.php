@@ -246,6 +246,7 @@ class ArmeUltime {
         if($cible->id_camp !== null){
             Victoire::remporter(Victoire::ARME_TIREE, Camp::EMPIRE, $cible->id_camp, $cible->nom);
             Victoire::siCampChasse($cible->id_camp, Camp::EMPIRE);
+            QuartierRebelle::tomberAvec($cible, Camp::EMPIRE);
         }
     }
 

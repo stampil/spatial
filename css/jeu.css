@@ -1963,3 +1963,35 @@
 .groupe-vaisseau__liste .vaisseau-nomme {
     background: var(--md-sys-color-surface-container-highest);
 }
+
+.puces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.puce {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 16px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-small);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-label-large-size);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.puce:hover,
+.puce:focus-visible {
+    background: var(--md-sys-color-surface-container-highest);
+}
+
+.puce--active,
+.puce--active:hover {
+    border-color: transparent;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+}

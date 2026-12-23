@@ -1,5 +1,5 @@
 <?php
 Page::exigerJeton();
-$perso = Page::persoRecu($Joueur);
+$perso = Page::agentRecu($Joueur);
 $erreur = $perso->commencerSabotageBouclier();
 Page::terminerAction($erreur, Page::perso($perso->id));

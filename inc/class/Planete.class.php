@@ -1024,6 +1024,7 @@ class Planete {
         $this->chasserLeCorrupteur($joueur);
         $this->abandonnerLesChantiers();
         Victoire::siCampChasse($this->id_camp, $joueur->id_camp);
+        QuartierRebelle::tomberAvec($this, $joueur->id_camp);
         return true;
     }
 
@@ -1045,6 +1046,10 @@ class Planete {
         }
         $query = "UPDATE planete SET troupes=GREATEST(troupes-?, 0), perc_revolte=LEAST(perc_revolte+?, ?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
         $this->bdd->query($query,$troupes,$revolte,self::MAX_REVOLTE,Tools::now(),$this->id);
+    }
+
+    public function attiser(int $points): void {
+        $this->bdd->query("UPDATE planete SET perc_revolte=LEAST(perc_revolte+?, ?) WHERE id=?",$points,self::MAX_REVOLTE,$this->id);
     }
 
     public function apaiser(int $points): void {
@@ -1166,6 +1171,7 @@ class Planete {
         $this->bdd->query($query,$idCamp,$troupes,$chasseurs,Tools::now(),$this->id);
         $this->oublierLeGouverneur();
         Victoire::siCampChasse($this->id_camp, $idCamp);
+        QuartierRebelle::tomberAvec($this, $idCamp);
     }
 
     private function abandonnerLesChantiers(): void {
@@ -1207,10 +1213,6 @@ class Planete {
             return intdiv($duree * (self::PERCENT + self::MALUS_OCCUPATION_POURCENT), self::PERCENT);
         }
         return $duree;
-    }
-
-    public function penaliteOrbite(): int {
-        return min(Perso::PENALITE_ORBITE_MAX_POURCENT, array_sum(Combat::defenseurs($this)) * Perso::PENALITE_ORBITE_PAR_VAISSEAU_POURCENT);
     }
 
     public function updateRevolte(): void {

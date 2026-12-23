@@ -3,6 +3,8 @@
 // What a free character can do where he stands: one form per possible action.
 class ActionPerso {
 
+    const CHAMP_LEURRE = 'leurre';
+
     private Perso $perso;
     private Joueur $joueur;
     private Planete $lieu;
@@ -21,7 +23,10 @@ class ActionPerso {
             $this->captures(),
             $this->corruptions(),
             $this->guerisons(),
-            $this->diplomaties()
+            $this->sauvetages(),
+            $this->soulevements(),
+            $this->diplomaties(),
+            $this->reconnaissances()
         );
     }
 
@@ -50,6 +55,16 @@ class ActionPerso {
         return Vue::action($page, array('perso' => $this->perso->id) + $champs, $bouton, $detail);
     }
 
+    // A mission the guards may spoil: the decoy chosen on the page goes with it.
+    private function mission(string $page, array $champs, string $bouton, string $detail, int $chance): string {
+        $infiltration = $this->perso->infiltration();
+        if($this->perso->leurre !== null){
+            $champs[self::CHAMP_LEURRE] = $this->perso->leurre->id;
+        }
+        $detail .= ' · réussite '.Vue::pourcent($infiltration->chanceReussite($chance)).', repéré '.Vue::pourcent($infiltration->chanceReperage());
+        return $this->action($page, $champs, $bouton, $detail);
+    }
+
     private function assassinats(): array {
         if(!$this->perso->peut(Perso::ROLE_ASSASSIN)){
             return array();
@@ -59,21 +74,18 @@ class ActionPerso {
             $actions[] = $this->assassinatDuGouverneur();
         }
         foreach($this->ennemis() as $cible){
-            $detail = $this->nomEtJoueur($cible)
-                .' (chance de réussite '.Vue::pourcent($this->perso->chanceAssassinat($cible)).', en cas d\'échec : prison ou mort)';
             $bouton = Vue::boutonIcone(Icone::ASSASSIN, 'Assassiner');
-            $actions[] = $this->action(Page::ASSASSINER, array('cible' => $cible->id), $bouton, $detail);
+            $chance = $this->perso->chanceAssassinat($cible);
+            $actions[] = $this->mission(Page::ASSASSINER, array('cible' => $cible->id), $bouton, $this->nomEtJoueur($cible), $chance);
         }
         return $actions;
     }
 
     private function assassinatDuGouverneur(): string {
         $endurance = quantite('etoile', 'etoiles', $this->lieu->pnj_endurance);
-        $reussite = Vue::pourcent($this->perso->chanceAssassinatGouverneur($this->lieu));
-        $detail = 'Gouverneur de '.htmlspecialchars($this->lieu->nom).' ('.$endurance.') · réussite '.$reussite
-            .', orbite gardée : −'.Vue::pourcent($this->lieu->penaliteOrbite());
+        $detail = 'Gouverneur de '.htmlspecialchars($this->lieu->nom).' ('.$endurance.')';
         $bouton = Vue::boutonIcone(Icone::ASSASSIN, 'Assassiner', false, '', Tuto::cible(Tuto::CLE_ASSASSIN));
-        return $this->action(Page::ASSASSINER_GOUVERNEUR, array(), $bouton, $detail);
+        return $this->mission(Page::ASSASSINER_GOUVERNEUR, array(), $bouton, $detail, $this->perso->chanceAssassinatGouverneur($this->lieu));
     }
 
     private function ennemis(): array {
@@ -101,18 +113,17 @@ class ActionPerso {
             if($nombre === 0){
                 continue;
             }
-            $detail = htmlspecialchars($infos['nom'].' × '.$nombre).' · réussite '.Vue::pourcent($this->perso->chanceSabotage($this->lieu));
+            $detail = htmlspecialchars($infos['nom'].' × '.$nombre);
             $bouton = Vue::boutonIcone(Icone::SABOTER, 'Saboter', false, '', Tuto::cible(Tuto::CLE_SABOTER));
-            $actions[] = $this->action(Page::SABOTER, array('batiment' => $batiment), $bouton, $detail);
+            $actions[] = $this->mission(Page::SABOTER, array('batiment' => $batiment), $bouton, $detail, $this->perso->chanceInfiltration());
         }
         return $actions;
     }
 
     private function sabotageDuBouclier(): string {
-        $detail = 'Bouclier '.$this->lieu->bouclier.' · '.Tools::dureeLisible(Perso::dureeSabotageBouclier())
-            .' · réussite '.Vue::pourcent($this->perso->chanceSabotageBouclier($this->lieu)).', échec : capture';
+        $detail = 'Bouclier '.$this->lieu->bouclier.' · '.Tools::dureeLisible(Perso::dureeSabotageBouclier());
         $bouton = Vue::boutonIcone(Icone::BOUCLIER, 'Saboter le bouclier', false, '', Tuto::cible(Tuto::CLE_SABOTER_BOUCLIER));
-        return $this->action(Page::SABOTER_BOUCLIER, array(), $bouton, $detail);
+        return $this->mission(Page::SABOTER_BOUCLIER, array(), $bouton, $detail, $this->perso->chanceSabotageBouclier());
     }
 
     private function vols(): array {
@@ -121,9 +132,8 @@ class ActionPerso {
             return array();
         }
         $palier = $this->joueur->palier + 1;
-        $detail = 'Palier '.$palier.' · réussite '.Vue::pourcent($this->perso->chanceVol($this->lieu)).', échec : prison ou mort';
         $bouton = Vue::boutonIcone(Icone::VOLER, 'Voler le palier '.$palier, false, '', Tuto::cible(Tuto::CLE_VOLER));
-        return array($this->action(Page::VOLER, array(), $bouton, $detail));
+        return array($this->mission(Page::VOLER, array(), $bouton, 'Palier '.$palier, $this->perso->chanceInfiltration()));
     }
 
     private function captures(): array {
@@ -160,15 +170,14 @@ class ActionPerso {
 
     private function corruption(string $genre): string {
         $infos = Corruption::CATALOGUE[$genre];
-        $verrou = '';
-        $condition = 'réussite '.$this->perso->chanceCorruption($this->lieu).ESPACE_INSECABLE.'%';
+        $champs = array('genre' => $genre);
+        $detail = $infos['nom'].' · '.$infos['effet'].' '.Vue::prix($infos['prix']);
         if(!Corruption::estOuverte($this->joueur, $genre)){
-            $verrou = ' disabled';
-            $condition = 'requiert : '.Corruption::nom($infos['requiert']);
+            $bouton = Vue::boutonIcone(Icone::CORROMPRE, $infos['nom'], false, '', ' disabled');
+            return $this->action(Page::CORROMPRE, $champs, $bouton, $detail.' · requiert : '.Corruption::nom($infos['requiert']));
         }
-        $detail = $infos['nom'].' · '.$infos['effet'].' '.Vue::prix($infos['prix']).' · '.$condition;
-        $bouton = Vue::boutonIcone(Icone::CORROMPRE, $infos['nom'], false, '', $verrou);
-        return $this->action(Page::CORROMPRE, array('genre' => $genre), $bouton, $detail);
+        $bouton = Vue::boutonIcone(Icone::CORROMPRE, $infos['nom']);
+        return $this->mission(Page::CORROMPRE, $champs, $bouton, $detail, $this->perso->chanceInfiltration());
     }
 
     private function guerisons(): array {
@@ -179,21 +188,70 @@ class ActionPerso {
         return array($this->action(Page::GUERIR, array(), Vue::boutonIcone(Icone::GUERIR, 'Chasser la corruption'), $detail));
     }
 
+    private function sauvetages(): array {
+        if(!$this->perso->peut(Perso::ROLE_SABOTEUR)){
+            return array();
+        }
+        $actions = array();
+        foreach(Perso::prisonniers($this->joueur, $this->lieu) as $prisonnier){
+            $bouton = Vue::boutonIcone(Icone::PERSOS, 'Libérer');
+            $champs = array('cible' => $prisonnier->id);
+            $actions[] = $this->mission(Page::SAUVER, $champs, $bouton, $this->nomEtJoueur($prisonnier), $this->perso->chanceInfiltration());
+        }
+        return $actions;
+    }
+
+    private function soulevements(): array {
+        if(!$this->perso->peut(Perso::ROLE_DIPLOMATE) || !$this->perso->peutSoulever($this->lieu)){
+            return array();
+        }
+        $detail = 'Révolte +'.Vue::pourcent(Planete::POINTS_PAR_TROUPE).' · '.Tools::dureeLisible(Perso::dureeSoulevement());
+        $bouton = Vue::boutonIcone(Icone::REVOLTE, 'Soulever la population');
+        return array($this->mission(Page::SOULEVER, array(), $bouton, $detail, $this->perso->chanceSoulevement($this->lieu)));
+    }
+
+    private function reconnaissances(): array {
+        if(!$this->perso->peutReconnaitre($this->lieu)){
+            return array();
+        }
+        $bouton = Vue::boutonIcone(Icone::RECONNAITRE, 'Reconnaître', false, Vue::BOUTON_TONAL);
+        return array($this->mission(Page::RECONNAITRE, array(), $bouton, 'sur '.$this->lieu->getNom(), Chance::MAX));
+    }
+
+    // Who draws the guards away during the next mission.
+    public function choixDuLeurre(): string {
+        $leurres = $this->perso->leurresPossibles();
+        if(count($leurres) === 0 || !$this->perso->infiltration()->estGardee()){
+            return '';
+        }
+        $puces = Vue::puce(Page::perso($this->perso->id), 'Sans leurre', $this->perso->leurre === null);
+        foreach($leurres as $leurre){
+            $lien = Page::lien(Page::PERSO, array('id' => $this->perso->id, self::CHAMP_LEURRE => $leurre->id));
+            $puces .= Vue::puce($lien, 'Leurre : '.$leurre->nom, $this->perso->leurre !== null && $this->perso->leurre->id === $leurre->id);
+        }
+        return '<div class="puces">'.$puces.'</div>';
+    }
+
     // A diplomat wins a free planet over, or calms down one of the player's own.
     private function diplomaties(): array {
         if(!$this->perso->peut(Perso::ROLE_DIPLOMATE)){
             return array();
         }
-        $detail = 'sur '.$this->lieu->getNom();
         if($this->lieu->gouverneur === 0 && !$this->lieu->detruite){
+            $detail = $this->detailDeDiplomatie(Perso::ACTION_CONQUETE);
             $bouton = Vue::boutonIcone(Icone::NEGOCIER, 'Faire de la diplomatie', false, '', Tuto::cible(Tuto::CLE_NEGOCIER));
             return array($this->action(Page::FAIRE_DIPLOMATIE, array('action' => Perso::ACTION_CONQUETE), $bouton, $detail));
         }
         if($this->lieu->gouverneur === $this->joueur->id && $this->lieu->perc_revolte > 0){
+            $detail = $this->detailDeDiplomatie(Perso::ACTION_APAISER);
             $bouton = Vue::boutonIcone(Icone::APAISER, 'Apaiser la révolte', false, Vue::BOUTON_TONAL);
             return array($this->action(Page::FAIRE_DIPLOMATIE, array('action' => Perso::ACTION_APAISER), $bouton, $detail));
         }
         return array();
+    }
+
+    private function detailDeDiplomatie(int $action): string {
+        return 'sur '.$this->lieu->getNom().' · réussite '.Vue::pourcent($this->perso->chanceDiplomatie($action));
     }
 
 }

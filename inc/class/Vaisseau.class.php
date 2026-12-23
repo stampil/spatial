@@ -1223,6 +1223,12 @@ class Vaisseau {
         MyPDO::getInstance()->query($query,$retard,$ligne->id_planete,...$types);
     }
 
+    public static function rendreDeLaCoque(int $idVaisseau, int $points): void {
+        $db = MyPDO::getInstance();
+        $db->query("UPDATE vaisseau SET degats=GREATEST(degats-?, 0) WHERE id=?",$points,$idVaisseau);
+        $db->query("UPDATE vaisseau SET points_perdus='' WHERE id=? AND degats=0",$idVaisseau);
+    }
+
     public static function reparables(Joueur $joueur, Planete $planete): array {
         if($planete->gouverneur !== $joueur->id){
             return array();

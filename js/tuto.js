@@ -12,7 +12,8 @@
     const SELECTEUR_PAGE = 'main.md3-page';
     const SELECTEUR_BULLE_DE_LA_PAGE = 'main.md3-page .tuto-bulle';
     const SELECTEUR_NOMBRE = '.curseur__valeur';
-    const GESTES_DU_JOUEUR = ['wheel', 'touchmove', 'keydown', 'mousedown'];
+    const APPUI_SOURIS = 'mousedown';
+    const GESTES_DU_JOUEUR = ['wheel', 'touchmove', 'keydown', APPUI_SOURIS];
     const DIRECTION_COLONNE = 'column';
     // The arrow is rotated around its centre: this offset puts its tip on the right edge of the rail entry.
     const DECALAGE_LATERAL = 8;
@@ -396,7 +397,11 @@
         }, DELAI_DEFILEMENT_FLUIDE);
     }
 
-    function laisserDefiler() {
+    // A click made while the page is still on its way to the target does not leave it there.
+    function laisserDefiler(evenement) {
+        if (evenement.type === APPUI_SOURIS && defilementEnCours) {
+            return;
+        }
         defilementLibre = true;
     }
 

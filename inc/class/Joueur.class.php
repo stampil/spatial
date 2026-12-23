@@ -16,6 +16,7 @@ class Joueur {
     public ?string $credits_maj;
     // Since when the upkeep is past its ceiling, moved forward at each unit lost.
     public ?string $surcharge_maj;
+    public ?string $repos_maj;
     public int $credits_reste;
     public int $etape_tuto;
     public int $id_camp;
@@ -89,7 +90,7 @@ class Joueur {
 
     private static function remettreAuDepart(int $id): void{
         $query = "UPDATE joueur
-            SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, surcharge_maj=NULL, credits_reste=0, tuto_explication_lue=0,
+            SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, surcharge_maj=NULL, repos_maj=NULL, credits_reste=0, tuto_explication_lue=0,
             tuto_aneantie=0, palier=?, tuto_agent=NULL
             WHERE id=?";
         MyPDO::getInstance()->query($query,self::CREDITS_DEPART,Technologie::PALIER_DEPART,$id);
@@ -155,6 +156,7 @@ class Joueur {
         $this->credits = $ligne->credits;
         $this->credits_maj = $ligne->credits_maj;
         $this->surcharge_maj = $ligne->surcharge_maj;
+        $this->repos_maj = $ligne->repos_maj;
         $this->credits_reste = $ligne->credits_reste;
         $this->mdp = $ligne->mdp;
         $this->etape_tuto= $ligne->etape_tuto;
@@ -256,11 +258,19 @@ class Joueur {
         $this->credits += $montant;
     }
 
-    // False when another page of the player moved it first.
     public function daterLaSurcharge(?string $date): bool {
-        $query = "UPDATE joueur SET surcharge_maj=? WHERE id=? AND surcharge_maj <=> ?";
-        $this->bdd->query($query,$date,$this->id,$this->surcharge_maj);
-        $this->surcharge_maj = $date;
+        return $this->dater('surcharge_maj', $date);
+    }
+
+    public function daterLeRepos(string $date): bool {
+        return $this->dater('repos_maj', $date);
+    }
+
+    // False when another page of the player moved it first.
+    private function dater(string $colonne, ?string $date): bool {
+        $query = "UPDATE joueur SET $colonne=? WHERE id=? AND $colonne <=> ?";
+        $this->bdd->query($query,$date,$this->id,$this->$colonne);
+        $this->$colonne = $date;
         return $this->bdd->lastRowCount === 1;
     }
 
@@ -313,6 +323,8 @@ class Joueur {
         Vaisseau::resoudreExpeditions($this);
         if(!$this->enTuto()){
             Demontage::appliquerLePlafond($this);
+            Repos::reparer($this);
+            QuartierRebelle::installer();
         }
         Analyse::ecouter($this);
         Ia::jouer();

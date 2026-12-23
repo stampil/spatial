@@ -44,6 +44,9 @@ if($planete->corruption !== null && ($proprietaire || $planete->corrupteur === $
     require 'inc/corruption.php';
 }
 if($proprietaire){
+    if(!$Joueur->enTuto() && QuartierRebelle::estSur($planete)){
+        require 'inc/quartierRebelle.php';
+    }
     if(!$Joueur->enTuto()){
         require 'inc/station.php';
     }

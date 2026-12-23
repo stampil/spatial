@@ -7,5 +7,12 @@
     </div>
     <p class="md3-secondary"><?= htmlspecialchars($camp->histoire) ?></p>
     <p><strong>Avantage :</strong> <?= htmlspecialchars($camp->avantage()) ?></p>
+    <?php
+    $quartier = QuartierRebelle::connuDe($Joueur) ? QuartierRebelle::planete() : null;
+    if($quartier !== null){
+        $arriveeDuQuartier = QuartierRebelle::arrivee();
+    ?>
+    <p><strong><?= QuartierRebelle::NOM ?> :</strong> <?= $quartier->getNom() ?><?= $arriveeDuQuartier === null ? '' : ', arrivée dans '.Vue::decompte($arriveeDuQuartier) ?></p>
+    <?php } ?>
     <a href="<?= Page::lien(Page::CAMPS) ?>">Voir les camps</a>
 </section>

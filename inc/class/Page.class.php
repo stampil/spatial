@@ -32,6 +32,7 @@ class Page {
     const CREER_FLOTTE = 'creerFlotte';
     const DEMONTER = 'demonter';
     const DEPLACER = 'deplacer';
+    const DEPLACER_QUARTIER = 'deplacerQuartier';
     const DONNER_ORDRES = 'donnerOrdres';
     const EMBARQUER = 'embarquer';
     const EMBARQUER_PERSO = 'embarquerPerso';
@@ -47,6 +48,7 @@ class Page {
     const NOMMER_SYSTEME = 'nommerSysteme';
     const PRODUIRE = 'produire';
     const RECHERCHER = 'rechercher';
+    const RECONNAITRE = 'reconnaitre';
     const RECOMPOSER_FLOTTE = 'recomposerFlotte';
     const RECONNECTER = 'reconnecter';
     const RECRUTER = 'recruter';
@@ -59,6 +61,8 @@ class Page {
     const RESET_SOLO = 'resetSolo';
     const SABOTER = 'saboter';
     const SABOTER_BOUCLIER = 'saboterBouclier';
+    const SAUVER = 'sauver';
+    const SOULEVER = 'soulever';
     const TUTO_EXPLICATION_LUE = 'tutoExplicationLue';
     const TUTO_SUIVANT = 'tutoSuivant';
     const VOLER = 'voler';
@@ -130,6 +134,7 @@ class Page {
         self::GUERIR,
         self::DEMONTER,
         self::DEPLACER,
+        self::DEPLACER_QUARTIER,
         self::EMBARQUER,
         self::EMBARQUER_PERSO,
         self::ENVOYER_CREDITS,
@@ -145,10 +150,13 @@ class Page {
         self::RENOMMER_PLANETE,
         self::RENOMMER_VAISSEAU,
         self::RECHERCHER,
+        self::RECONNAITRE,
         self::REPARER,
         self::REPARER_DEFENSE,
         self::SABOTER,
         self::SABOTER_BOUCLIER,
+        self::SAUVER,
+        self::SOULEVER,
         self::VOLER,
     );
 
@@ -214,6 +222,12 @@ class Page {
             exit('Ce perso ne vous appartient pas');
         }
         return $perso;
+    }
+
+    public static function agentRecu(Joueur $joueur): Perso {
+        $agent = self::persoRecu($joueur);
+        $agent->prendrePourLeurre(self::entierRecu(ActionPerso::CHAMP_LEURRE));
+        return $agent;
     }
 
     // The page header is already sent when an action runs, hence a script rather than a Location header.

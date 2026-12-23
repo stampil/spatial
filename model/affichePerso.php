@@ -15,6 +15,7 @@ $etat = Perso::ETATS[$perso->etat()];
             <div class="pastilles">
                 <?= Vue::pastille($perso->getRole()) ?>
                 <?= Vue::pastille($etat['libelle'], $etat['variante']) ?>
+                <?= $perso->joueur->id === $Joueur->id && $perso->peutTrahir() ? Vue::pastille('Loyauté '.Vue::pourcent($perso->loyaute)) : '' ?>
             </div>
         </div>
     </div>
@@ -37,12 +38,15 @@ $etat = Perso::ETATS[$perso->etat()];
     <?php require 'inc/statutPerso.php'; ?>
 </section>
 
+<?php if($perso->joueur->id === $Joueur->id){ ?>
 <section class="panneau" id="actions">
     <h2 class="panneau__titre"><?= Icone::html(Icone::ACTIONS) ?>Actions</h2>
     <?php
     if($perso->canAct()){
+        $perso->prendrePourLeurre((int) ($_GET[ActionPerso::CHAMP_LEURRE] ?? 0));
         $actionsPerso = new ActionPerso($perso, $Joueur);
         $actions = $actionsPerso->possibles();
+        echo $actionsPerso->choixDuLeurre();
         if(count($actions) === 0){
             echo 'Aucune action possible sur '.$perso->sur_planete->getNom().'.';
         }
@@ -59,3 +63,4 @@ $etat = Perso::ETATS[$perso->etat()];
     <p class="md3-secondary">Aucune action possible pour l'instant.</p>
     <?php } ?>
 </section>
+<?php } ?>

@@ -26,6 +26,9 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
                 if($proprietaire && !$Joueur->enTuto()){
                     echo Vue::pastilleDeGarnison($planete);
                 }
+                if(QuartierRebelle::connuDe($Joueur) && QuartierRebelle::estSur($planete)){
+                    echo Vue::pastille(QuartierRebelle::NOM, Vue::PASTILLE_OK);
+                }
                 if($planete->sousBlocus()){
                     echo Vue::pastille('Sous blocus', Vue::PASTILLE_ALERTE);
                 }
