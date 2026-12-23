@@ -172,6 +172,14 @@ coller, gere le plutot mais e ntache prio » ; « limite attente integre et apre
 Compris : je donne moi-même un prompt à la fois, à chaque « k », fond magenta uni #FF00FF. Limite de génération atteinte : la suite reprend à la 102
 (`tools/prompts-a-generer.md`, 102 à 115). Les unités sans image montrent leur icône.
 
+### Sons des combats
+
+« a faire apres : generer des prompt pour des son ( laser impact etc ) pour les partie rpg » (23/12)
+
+Compris : après les travaux en cours, j'écris un prompt par son, à coller dans un générateur de sons, donnés un par un comme les images : tir de laser,
+tir lourd, missile, impact sur bouclier, impact sur coque, bouclier qui tombe, explosion, réparation, défense, tour qui commence, victoire, défaite,
+dans l'espace et au sol. Puis j'intègre les sons reçus aux combats.
+
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
