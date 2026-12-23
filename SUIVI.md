@@ -55,8 +55,7 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-- Les tuiles de la frise de l'accueil passent-elles de 214 à 280 px de large ? Toutes ont la hauteur du texte le plus long (480 px) ; plus larges, elles
-  descendent à 384 px et laissent moins de vide.
+Aucune.
 
 ## Choix retenus
 
@@ -111,6 +110,7 @@ Un seul bouton : « Donner ces ordres », éteint en « Ordres donnés » quand 
 Pirates, impérial pour la Rébellion.
 
 « les tuiles tjrs de la taille de celle qui prnd le plus, homognense » (23/12) : dans un même groupe, toutes les tuiles ont la taille de la plus grande.
+« Oui, élargis » (23/12) : celles de la frise de l'accueil font 280 px de large.
 
 « dans rebellion et empire at war on voit nos flottes en icone sur les planetes, on vois aussi si y a des usine, toi tu as mit que les hero, reprend
 les disposition de ce jeu, » (23/12) : chaque planète porte ses icônes aux places de Rebellion : usines en haut à gauche, flottes en haut à droite,
