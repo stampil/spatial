@@ -28,8 +28,8 @@ RATIO_FOND = 16 / 9
 QUALITE_JPEG = 82
 QUALITE_WEBP = 85
 TAILLE_COIN = 8
-DISTANCE_TRANSPARENTE = 30.0
-DISTANCE_OPAQUE = 140.0
+OPACITE_NULLE = 0.08
+OPACITE_PLEINE = 0.92
 FOND_ROUGE_MIN = 200
 FOND_BLEU_MIN = 120
 FOND_VERT_MAX = 110
@@ -57,6 +57,10 @@ def a_un_fond_transparent(image):
     return coins_hauts.max() <= SEUIL_OPACITE_CADRAGE
 
 
+def teinte_magenta(pixels):
+    return numpy.clip(numpy.minimum(pixels[..., 0], pixels[..., 2]) - pixels[..., 1], 0, None)
+
+
 def detourer(image):
     if a_un_fond_transparent(image):
         return image.convert(MODE_TRANSPARENT)
@@ -64,13 +68,14 @@ def detourer(image):
     fond = couleur_du_fond(pixels)
     if fond is None:
         return None
-    distance = numpy.sqrt(((pixels - fond) ** 2).sum(axis=2))
-    opacite = numpy.clip((distance - DISTANCE_TRANSPARENTE) / (DISTANCE_OPAQUE - DISTANCE_TRANSPARENTE), 0.0, 1.0)
-    teinte = numpy.clip(numpy.minimum(pixels[:, :, 0], pixels[:, :, 2]) - pixels[:, :, 1], 0, None)
-    couleurs = pixels.copy()
-    couleurs[:, :, 0] -= teinte
-    couleurs[:, :, 2] -= teinte
-    resultat = numpy.dstack([numpy.clip(couleurs, 0, 255), opacite * 255]).astype(numpy.uint8)
+    # The share of magenta left in a pixel is the share of background seen through it: a glow or a shadow stays translucent.
+    part_du_fond = teinte_magenta(pixels) / teinte_magenta(fond)
+    opacite = numpy.clip((1.0 - part_du_fond - OPACITE_NULLE) / (OPACITE_PLEINE - OPACITE_NULLE), 0.0, 1.0)
+    couleurs = (pixels - part_du_fond[:, :, None] * fond) / numpy.maximum(1.0 - part_du_fond, OPACITE_NULLE)[:, :, None]
+    exces = teinte_magenta(couleurs)
+    couleurs[:, :, 0] -= exces
+    couleurs[:, :, 2] -= exces
+    resultat = numpy.dstack([numpy.clip(couleurs, 0, MAXIMUM_COULEUR), opacite * MAXIMUM_COULEUR]).astype(numpy.uint8)
     return Image.fromarray(resultat, 'RGBA')
 
 

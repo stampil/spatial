@@ -2,13 +2,15 @@
 
 ## À faire
 
-### En cours, en arrière-plan
+### En cours, au premier plan
 
-« lance des agent en arriere plan pour poursuivre le reste » (23/12)
+« limite attente integre et apres reprend au premier plan les travail des agents » (23/12)
 
-- agent 1 : la maquette complète (gestion de flotte et toutes les fonctions manquantes) ;
-- agent 2 : nos propres chiffres et les places ;
-- agent 3 : le moteur des combats au tour par tour, côté serveur, sans l'écran.
+Je reprends moi-même, dans cet ordre :
+
+- nos propres chiffres et les places ;
+- le moteur des combats au tour par tour, côté serveur, sans l'écran ;
+- la maquette complète (gestion de flotte et toutes les fonctions manquantes).
 
 Ensuite, quand la maquette est finie : les pages hors jeu, le nouveau rendu, l'écran des combats et les rapports en hologramme. L'IA par camp en dernier.
 
@@ -161,15 +163,14 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 - escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut coupée aux tibias ;
 - pages hors jeu : pupitre, tasse, vapeur.
 
-### Images des 11 unités
+### Images des 11 unités : il en reste 14
 
 « en parallee fait moi faire les prompt, refait avec le magenta uni sans degradé, car j'utilise plusieurs générateur pour avoir plus de limite » ;
-« prompt 1 par 1 en priorité, dedie un agent pour cela » (23/12)
+« prompt 1 par 1 en priorité, dedie un agent pour cela » ; « l'agent prompt c peut etre pas une bonne idée, je les vois pas ses prompt a copier
+coller, gere le plutot mais e ntache prio » ; « limite attente integre et apres reprend au premier plan les travail des agents » (23/12)
 
-« l'agent prompt c peut etre pas une bonne idée, je les vois pas ses prompt a copier coller, gere le plutot mais e ntache prio » (23/12)
-
-Compris : je donne moi-même un prompt à la fois, à chaque « k », avant tout le reste, utilisable dans n'importe quel générateur, fond magenta uni
-#FF00FF sans dégradé. Prompts 84 à 115 dans `tools/prompts-a-generer.md` ; la 83 est arrivée. À la fin, j'intègre les images.
+Compris : je donne moi-même un prompt à la fois, à chaque « k », fond magenta uni #FF00FF. Limite de génération atteinte : la suite reprend à la 102
+(`tools/prompts-a-generer.md`, 102 à 115). Les unités sans image montrent leur icône.
 
 ### Sources des chiffres
 
