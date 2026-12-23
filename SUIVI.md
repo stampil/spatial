@@ -10,6 +10,22 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
+### Vérifications qui restent de mon côté
+
+« t'arrette pas » (23/12)
+
+Compris : vérifier ce que je n'avais pas encore contrôlé, et corriger ce que j'y trouve.
+
+- le tuto jusqu'à la fin avec la nouvelle carte et le combat au sol ; l'officier à 1000 px de large ;
+- les combats : « Égalité », « Auto », réparer, soigner, « Combat en cours », bâtiments en ruine dans le rapport ;
+- les écrans de 800 à 1300 px : compteurs du haut, bandeau de panne, fenêtre de transfert ;
+- l'équilibre des unités avec un tir raté sur dix.
+
+« ai un oeil critique sur l'integration du design, sa doit pas avoir de text mal centré o autre horreur de design » (23/12)
+
+Compris : passer toutes les pages en revue, sur PC et téléphone, mesurer le centrage des textes dans leurs boutons et leurs plaques, et corriger tout ce
+qui est décalé, coupé, collé, inégal ou illisible.
+
 ### Images encore à générer : 3 prompts
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » ; « avant recupere le .tar téléchargé c toutes

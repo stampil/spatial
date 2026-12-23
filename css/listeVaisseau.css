@@ -93,6 +93,7 @@
     --ordre-gain: color-mix(in srgb, var(--cabine-signal) 70%, white);
     --ordre-perte: #ffb9ad;
     --ordre-blason: var(--cabine-signal);
+    --ordre-hauteur: 84px;
     position: relative;
     container-type: inline-size;
 }
@@ -128,7 +129,7 @@
 
 .theatre__paire {
     display: grid;
-    grid-template-columns: minmax(0, 342fr) minmax(0, 208fr);
+    grid-template-columns: minmax(0, 320fr) minmax(0, 230fr);
     gap: 16px;
 }
 
@@ -195,7 +196,7 @@
     justify-content: center;
     gap: 1px;
     box-sizing: border-box;
-    min-height: 76px;
+    min-height: var(--ordre-hauteur);
     padding: 6px 6px 6px 16px;
     border: 1px solid transparent;
     border-image: var(--cabine-plaque) 48 fill / 13px stretch;
@@ -263,9 +264,8 @@
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 10px;
-    min-height: 72px;
-    padding: 6px 10px 6px 14px;
+    gap: 8px;
+    padding: 6px 8px 6px 14px;
 }
 
 .touche--formation .touche__effet {
@@ -284,8 +284,8 @@
 
 .formation {
     flex: none;
-    width: 48px;
-    height: 38px;
+    width: 44px;
+    height: 35px;
 }
 
 .formation__tirs {
@@ -306,7 +306,7 @@
 /* The enemy ship in the middle, a key in each corner, a line from each key to the point it aims at. */
 .vise {
     position: relative;
-    height: 160px;
+    height: calc(2 * var(--ordre-hauteur) + 8px);
     overflow: hidden;
     background: url('../img/combat/espace.jpg') center / cover;
 }
@@ -364,18 +364,17 @@
 .vise .touche {
     position: absolute;
     width: 158px;
-    height: 76px;
     padding-right: 10px;
 }
 
 .touche--armes,
 .touche--boucliers {
-    top: 2px;
+    top: 0;
 }
 
 .touche--hangar,
 .touche--moteurs {
-    bottom: 2px;
+    bottom: 0;
 }
 
 .touche--armes,
@@ -399,7 +398,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    height: 120px;
+    height: calc(2 * var(--ordre-hauteur) - 32px);
     overflow: hidden;
 }
 
@@ -416,14 +415,14 @@
     position: absolute;
     bottom: 0;
     left: 50%;
-    width: 118px;
-    height: 118px;
+    width: 128px;
+    height: 128px;
     transform: translateX(-50%);
 }
 
 .proie__soldat {
-    width: 104px;
-    height: 104px;
+    width: 116px;
+    height: 116px;
 }
 
 .proie__soldat:nth-of-type(1) {
@@ -456,9 +455,8 @@
 .cran {
     display: grid;
     place-items: center;
-    box-sizing: border-box;
-    height: 72px;
-    border-right: 1px solid color-mix(in srgb, var(--cabine-signal) 35%, transparent);
+    height: var(--ordre-hauteur);
+    box-shadow: inset -1px 0 0 color-mix(in srgb, var(--cabine-signal) 35%, transparent);
     background: color-mix(in srgb, var(--cabine-signal) 10%, transparent);
     color: var(--cabine-lettre-douce);
     font: 700 17px/22px var(--cabine-titre);
@@ -470,7 +468,7 @@
 }
 
 .choix:has(:checked) .cran {
-    border-right: 3px solid #fff;
+    box-shadow: inset -3px 0 0 #fff;
     color: #fff;
 }
 
@@ -494,12 +492,16 @@
     width: 220px;
     height: 44px;
     padding: 0;
+    border: 1px solid transparent;
+    border-image: var(--cabine-plaque-forte) 48 fill / 13px stretch;
+    background: none;
     font-size: 19px;
-    line-height: 44px;
+    line-height: 42px;
 }
 
 .panneau--ordres .bataille__donner:disabled {
-    background-image: var(--cabine-plaque);
+    border-image-source: var(--cabine-plaque);
+    background: none;
     color: var(--cabine-clair);
     cursor: default;
     filter: none;
@@ -538,10 +540,6 @@
         min-height: 60px;
     }
 
-    .touche {
-        min-height: 80px;
-    }
-
     .vise {
         height: auto;
         overflow: visible;
@@ -573,8 +571,6 @@
     .vise .touche {
         position: static;
         width: auto;
-        height: auto;
-        min-height: 76px;
     }
 
     .terrain {
@@ -608,6 +604,6 @@
         position: static;
         width: 100%;
         height: 56px;
-        line-height: 56px;
+        line-height: 54px;
     }
 }
