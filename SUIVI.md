@@ -44,7 +44,7 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 
 - fenêtre et boutons neutres, hors jeu ;
 - ciel étoilé, vitre, traînées du saut, 9 planètes réalistes ;
-- escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut, jambes ajoutées sous le genou ;
+- escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut, jambes refaites ; commandos, tête reprise de l'antichar ;
 - pages hors jeu : pupitre, tasse, vapeur ;
 - six soleils et leurs couronnes de lave.
 
@@ -63,8 +63,6 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-- « fait moi valider mais j'ai peut que tu ai pas respecter l'anatomie humaine en rajoutant des pied on dirais des nains » (23/12) : jambes refaites
-  sous le genou, à la proportion des gardes. Je garde ces trois troupes d'assaut ?
 - La molette du boîtier mobile est dans tes images reçues, mais aucun écran du jeu ne l'affiche. Je la pose (où ?) ou je la retire ?
 
 ## Choix retenus
@@ -97,7 +95,8 @@ d'unité regarde à gauche ; le jeu retourne les tiennes.
 qu'après 30 secondes sans clic ni frappe.
 
 « pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12) :
-au sol, chaque unité se tient debout sur son nom, sans rien devant ses pieds.
+soldats aux proportions humaines (tête casquée 1/7 du corps, entrejambe 48 %, genou 28 %), même échelle dans les deux camps, un soldat à genoux plus
+  petit qu'un soldat debout, tête tournée vers l'adversaire ; portrait du conseiller entier, bouton QG au bas de la page ; au sol, chaque unité se tient debout sur son nom, sans rien devant ses pieds.
 
 « dans rebellion et empire at war on voit nos flottes en icone sur les planetes, on vois aussi si y a des usine, toi tu as mit que les hero, reprend
 les disposition de ce jeu, » (23/12) : chaque planète porte ses icônes aux places de Rebellion : usines en haut à gauche, flottes en haut à droite,

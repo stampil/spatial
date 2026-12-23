@@ -301,7 +301,7 @@ abstract class CombatParTours {
                 'id' => $id,
                 'cote' => $combattant['cote'],
                 'nom' => $combattant['nom'],
-                'taille' => $combattant['vieMax'] / $combattant['nombre'],
+                'taille' => $this->taille($combattant),
                 'nombre' => count($combattant['unites']),
                 'vie' => $this->vie($id),
                 'vieMax' => $combattant['vieMax'],
@@ -690,5 +690,6 @@ abstract class CombatParTours {
     abstract protected function nomDuCombattant(string $type, array $unites): string;
     abstract protected function vitesse(string $type, array $unites): int;
     abstract protected function energieMax(string $type): int;
+    abstract protected function taille(array $combattant): float;
 
 }

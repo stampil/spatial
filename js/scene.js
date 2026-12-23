@@ -43,6 +43,7 @@ window.Scene = (function () {
         constructor(plateau, calque, auSol) {
             this.plateau = plateau;
             this.calque = calque;
+            this.auSol = auSol;
             this.effetDeDestruction = auSol ? EFFET_DESTRUCTION_AU_SOL : EFFET_DESTRUCTION;
             this.lignesEnLargeur = auSol ? LIGNES_AU_SOL : LIGNES_DANS_L_ESPACE;
             this.unites = new Map();
@@ -87,32 +88,58 @@ window.Scene = (function () {
             unite.element.classList.toggle('unite--absente', !donnees.present);
         }
 
-        // The big ones stand at the back, the small ones in front, in staggered columns.
-        placer(cote) {
-            const camp = [...this.unites.values()].filter((unite) => unite.donnees.cote === cote && unite.donnees.present);
-            camp.sort((une, autre) => autre.donnees.taille - une.donnees.taille);
+        presentes(cote) {
+            return [...this.unites.values()].filter((unite) => unite.donnees.cote === cote && unite.donnees.present);
+        }
+
+        grille(nombre) {
             const lignesPossibles = this.plateau.clientHeight > this.plateau.clientWidth ? LIGNES_EN_HAUTEUR : this.lignesEnLargeur;
-            const colonnes = Math.max(1, Math.ceil(camp.length / lignesPossibles));
-            const lignes = Math.ceil(camp.length / colonnes);
-            const plusGrande = camp.length === 0 ? 1 : Math.log(1 + camp[0].donnees.taille);
+            const colonnes = Math.max(1, Math.ceil(nombre / lignesPossibles));
+            return {colonnes: colonnes, lignes: Math.ceil(nombre / colonnes)};
+        }
+
+        // The big ones stand at the back, the small ones in front, in staggered columns.
+        placer(camp, grille, proportion) {
+            camp.sort((une, autre) => autre.donnees.taille - une.donnees.taille);
             camp.forEach((unite, rang) => {
-                const colonne = Math.floor(rang / lignes);
-                const ligne = rang % lignes;
-                const taille = TAILLE_MINIMUM + (1 - TAILLE_MINIMUM) * Math.log(1 + unite.donnees.taille) / plusGrande;
+                const colonne = Math.floor(rang / grille.lignes);
+                const ligne = rang % grille.lignes;
+                const dansLaColonne = Math.min(grille.lignes, camp.length - colonne * grille.lignes);
+                const hauteur = ligne + (grille.lignes - dansLaColonne) / 2;
                 const style = unite.element.style;
-                style.setProperty('--colonnes', colonnes);
-                style.setProperty('--lignes', lignes);
+                style.setProperty('--colonnes', grille.colonnes);
+                style.setProperty('--lignes', grille.lignes);
                 style.setProperty('--colonne', colonne);
-                style.setProperty('--ligne', ligne);
+                style.setProperty('--ligne', hauteur);
                 style.setProperty('--decalage', ligne % 2);
-                style.setProperty('--taille', taille);
-                style.setProperty('--profondeur', ligne + 1);
+                style.setProperty('--taille', proportion(unite.donnees.taille));
+                style.setProperty('--profondeur', Math.ceil(hauteur) + 1);
             });
+        }
+
+        // In space each camp fills its side of the glass.
+        placerDansLEspace(camps) {
+            camps.forEach((camp) => {
+                const plusGrande = Math.log(1 + Math.max(...camp.map((unite) => unite.donnees.taille)));
+                this.placer(camp, this.grille(camp.length), (taille) => TAILLE_MINIMUM + (1 - TAILLE_MINIMUM) * Math.log(1 + taille) / plusGrande);
+            });
+        }
+
+        // On the ground a man is as tall in both camps.
+        placerAuSol(camps) {
+            const grille = this.grille(Math.max(...camps.map((camp) => camp.length)));
+            const plusGrande = Math.max(...camps.flat().map((unite) => unite.donnees.taille));
+            camps.forEach((camp) => this.placer(camp, grille, (taille) => taille / plusGrande));
         }
 
         placerLesCamps() {
             const cotes = new Set([...this.unites.values()].map((unite) => unite.donnees.cote));
-            cotes.forEach((cote) => this.placer(cote));
+            const camps = [...cotes].map((cote) => this.presentes(cote));
+            if (this.auSol) {
+                this.placerAuSol(camps);
+            } else {
+                this.placerDansLEspace(camps);
+            }
         }
 
         // ---- The shots and the hits

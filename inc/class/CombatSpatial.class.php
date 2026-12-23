@@ -90,6 +90,10 @@ class CombatSpatial extends CombatParTours {
         return $unites[0]['agilite'];
     }
 
+    protected function taille(array $combattant): float {
+        return $combattant['vieMax'] / $combattant['nombre'];
+    }
+
     protected function energieMax(string $type): int {
         if(in_array($type, Combat::LEGERS, true)){
             return self::ENERGIE_ESCADRON;

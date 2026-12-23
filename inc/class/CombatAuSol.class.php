@@ -37,6 +37,26 @@ class CombatAuSol extends CombatParTours {
         Assaut::TOURELLE_CHAR => 3,
         Vaisseau::ARTILLERIE => 2,
     );
+    // Drawn heights: every picture fills its frame, so a kneeling soldier is drawn smaller to stay at the scale of a standing one.
+    const TAILLE_ENGIN = 1.0;
+    const TAILLE_DEBOUT = 0.8;
+    const TAILLE_A_GENOUX = 0.52;
+    const TAILLES = array(
+        Vaisseau::TROUPE => self::TAILLE_DEBOUT,
+        Vaisseau::GARDE => self::TAILLE_DEBOUT,
+        Vaisseau::ELITE => self::TAILLE_DEBOUT,
+        Assaut::HABITANTS => self::TAILLE_DEBOUT,
+        Vaisseau::ANTICHAR => self::TAILLE_A_GENOUX,
+        Vaisseau::COMMANDO => self::TAILLE_A_GENOUX,
+        Vaisseau::ANDROIDE => self::TAILLE_ENGIN,
+        Vaisseau::VEHICULE_LEGER => self::TAILLE_ENGIN,
+        Vaisseau::CHAR_LOURD => self::TAILLE_ENGIN,
+        Vaisseau::ARTILLERIE => self::TAILLE_ENGIN,
+        Vaisseau::ANTIAERIEN => self::TAILLE_ENGIN,
+        Assaut::TOUR => self::TAILLE_ENGIN,
+        Assaut::TOURELLE_INFANTERIE => self::TAILLE_ENGIN,
+        Assaut::TOURELLE_CHAR => self::TAILLE_ENGIN,
+    );
     const CHANCE_DE_RATER_POURCENT = 10;
     // A building is damaged by the first shot, and falls at the last one.
     const TOUCHES_POUR_DETRUIRE = 2;
@@ -83,6 +103,10 @@ class CombatAuSol extends CombatParTours {
 
     protected function vitesse(string $type, array $unites): int {
         return self::VITESSES[$type];
+    }
+
+    protected function taille(array $combattant): float {
+        return self::TAILLES[$combattant['type']];
     }
 
     protected function energieMax(string $type): int {
