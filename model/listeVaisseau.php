@@ -18,11 +18,6 @@ if(count($posees) === 0 && count($enRoute) === 0 && count($flottes) === 0){
 <p class="md3-secondary">Vous n'avez aucun vaisseau. Construisez une usine sur une planète que vous gouvernez pour en produire.</p>
 <?php
 }
-if(!$Joueur->enTuto()){
-    echo Vue::jauge('Places', Effectif::occupe($Joueur), Effectif::maximum($Joueur), Icone::FLOTTE);
-    require 'inc/ordres.php';
-    require 'inc/escarmouche.php';
-}
 ?>
 <div class="rangee rangee--flottes">
 <?php
@@ -32,6 +27,7 @@ foreach($flottes as $flotte){
 ?>
 <section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= htmlspecialchars($flotte->nom) ?><?= Vue::boutonRepli('flotte-'.$flotte->id) ?></h2>
+    <?= Vue::vitre(array_keys($flotte->composition()), $Joueur->id_camp) ?>
     <?php
     if($auRepos !== null){
         require 'inc/flotteAuRepos.php';
@@ -70,3 +66,9 @@ if(count($productionsEnCours) > 0){
 </section>
 <?php } ?>
 </div>
+<?php
+if(!$Joueur->enTuto()){
+    require 'inc/ordres.php';
+    require 'inc/escarmouche.php';
+}
+?>

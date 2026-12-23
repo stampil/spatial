@@ -328,6 +328,18 @@ class Perso {
         return in_array($this->role, self::POLYVALENTS, true);
     }
 
+    public static function recruteSur(Planete $planete): bool {
+        if($planete->nombre(Batiment::ACADEMIE) > 0){
+            return true;
+        }
+        foreach(self::ROLES as $infos){
+            if(isset($infos['lieu']) && $planete->nombre($infos['lieu']) > 0){
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function recrutable(string $role, int $idCamp): bool {
         return !isset(self::ROLES[$role]['camps']) || in_array($idCamp, self::ROLES[$role]['camps'], true);
     }
@@ -1179,6 +1191,11 @@ class Perso {
     public static function suivreLeurVaisseau(Joueur $joueur): void {
         $query = "UPDATE perso p JOIN vaisseau v ON v.id=p.id_vaisseau SET p.sur_planete=v.id_planete WHERE p.id_joueur=? AND v.arrivee IS NULL";
         MyPDO::getInstance()->query($query,$joueur->id);
+    }
+
+    public static function aBordDeLaFlotte(int $flotteId): array {
+        $query = "SELECT p.id FROM perso p JOIN vaisseau v ON v.id=p.id_vaisseau WHERE v.id_flotte=? ORDER BY p.id";
+        return array_map(fn(object $ligne): Perso => new Perso((int) $ligne->id), MyPDO::getInstance()->query($query,$flotteId));
     }
 
     public static function herosParVaisseau(Joueur $joueur): array {

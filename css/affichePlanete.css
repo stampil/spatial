@@ -1,0 +1,62 @@
+/* On a computer the planet fills the glass, its window stands beside it. */
+.hublot {
+    display: none;
+}
+
+@media (min-width: 1100px) {
+    .hublot {
+        position: fixed;
+        top: calc(var(--bord-haut) + 7vh);
+        left: 5vw;
+        display: block;
+        animation: approche 0.9s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .hublot .avatar {
+        --taille: min(29vw, 54vh);
+        box-shadow: inset 9vh 2vh 16vh 2vh #000, inset -1vh 0 2vh rgba(255, 255, 255, 0.25), 0 0 7vh color-mix(in srgb, var(--accent, var(--cabine-signal)) 35%, transparent);
+    }
+
+    .jeu--affichePlanete {
+        --fenetre-gauche: 37vw;
+    }
+
+    .jeu--affichePlanete .fiche-planete__entete > .avatar {
+        display: none;
+    }
+
+    .jeu--affichePlanete .fiche-planete__titre {
+        text-align: left;
+    }
+
+    .jeu--affichePlanete .colonies {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .jeu--affichePlanete .mes-colonies {
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .jeu--affichePlanete .mes-colonies .panneau__titre {
+        display: none;
+    }
+
+    .jeu--affichePlanete .colonie {
+        flex: none;
+    }
+}
+
+@keyframes approche {
+    from {
+        opacity: 0;
+        transform: scale(0.35);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hublot {
+        animation: none;
+    }
+}

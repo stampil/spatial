@@ -6,6 +6,7 @@ $joueurVu = new Joueur((int) $_GET['id_joueur']);
 $camp = $joueurVu->getCamp();
 $classement = Classement::du($joueurVu->id);
 ?>
+<p class="titre-vue"><?= Page::TITRES[Page::JOUEUR] ?></p>
 <section class="panneau" style="--accent:<?= htmlspecialchars($camp->couleur) ?>">
     <div class="fiche__tete">
         <?= Vue::emblemeCamp($camp->id, Vue::EMBLEME_GRAND) ?>

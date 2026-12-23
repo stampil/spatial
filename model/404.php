@@ -1,2 +1,2 @@
 
-<h1>404 - Page <?= $pageAffichee ?> non trouvée</h1>
+<h1 class="titre-vue">404 - Page <?= $pageAffichee ?> non trouvée</h1>

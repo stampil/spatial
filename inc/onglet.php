@@ -1,23 +1,15 @@
 <?php
-// A phone keeps the tabs of MENU_BAS, in that order; the others only show on a computer.
-$ordreCompact = array_search($page, Page::MENU_BAS, true);
-$classes = 'onglet';
+$classes = 'onglet onglet--'.$page;
 $attributs = '';
-if($ordreCompact === false){
-    $classes .= ' onglet--bureau';
-}
-else{
-    $attributs .= ' style="--ordre-compact:'.$ordreCompact.'"';
-}
 if($page === $activePage){
     $classes .= ' onglet--actif';
-    $attributs .= ' aria-current="page"';
+    $attributs = ' aria-current="page"';
 }
-$pictogramme = isset(Page::MENU_ICONES[$page])
-    ? Icone::html(Page::MENU_ICONES[$page])
-    : Vue::emblemeCamp($Joueur->id_camp, Vue::ICONE_VAISSEAU_TAILLE);
+if($page === Page::QUARTIER_GENERAL){
+    $attributs .= Vue::imageDeFond(Officier::portrait($Joueur->id_camp));
+}
 ?>
 <a class="<?= $classes ?>" href="<?= Page::lien($page) ?>"<?= $attributs ?>>
-    <span class="onglet__indicateur"><?= $pictogramme ?></span>
-    <?= $libelle ?>
+    <span class="onglet__indicateur"><?= Icone::html(Page::MENU_ICONES[$page]) ?></span>
+    <span class="onglet__nom"><?= $libelle ?></span>
 </a>

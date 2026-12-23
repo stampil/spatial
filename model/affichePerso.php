@@ -6,7 +6,7 @@ $perso = new Perso((int) $_GET['id']);
 $couleur = Camp::couleurDe($perso->joueur->id_camp);
 $etat = Perso::ETATS[$perso->etat()];
 ?>
-
+<p class="titre-vue"><?= Page::TITRES[Page::PERSO] ?></p>
 <section class="panneau" style="--accent:<?= htmlspecialchars($couleur) ?>">
     <div class="fiche__tete">
         <div class="avatar" style="--accent:<?= htmlspecialchars($couleur) ?>"><?= $perso->visuel() ?></div>

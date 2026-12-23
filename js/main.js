@@ -12,7 +12,7 @@ $(function () {
     const FORMAT_COMPTE_A_REBOURS = '%H:%M:%S';
     const COMPTE_A_REBOURS_FINI = '00:00:00';
     const SELECTEUR_PAGE = 'main.md3-page';
-    const SELECTEURS_REMPLACES = [SELECTEUR_PAGE, '.hud'];
+    const SELECTEURS_REMPLACES = [SELECTEUR_PAGE, '.hud', '.compteurs', '.officier', '.depeches'];
     const SELECTEUR_RAPPORT = '.md3-dialog';
     const SELECTEUR_RAPPORT_OUVERT = '.md3-dialog:not([hidden])';
     const SELECTEUR_PANNEAU = '.panneau';
@@ -119,6 +119,7 @@ $(function () {
             return;
         }
         const page = new DOMParser().parseFromString(html, 'text/html');
+        const defilement = document.querySelector(SELECTEUR_PAGE).scrollTop;
         SELECTEURS_REMPLACES.forEach((selecteur) => {
             const ancien = document.querySelector(selecteur);
             const nouveau = page.querySelector(selecteur);
@@ -127,6 +128,7 @@ $(function () {
             }
         });
         initialiserPage();
+        document.querySelector(SELECTEUR_PAGE).scrollTop = defilement;
         document.dispatchEvent(new Event('page-rafraichie'));
     }
 
@@ -389,7 +391,6 @@ $(function () {
             }
             element.data(compte);
             element.find('.hud__valeur').text(formaterNombre(compte.credits));
-            element.find('.hud__nom').text(compte.credits > 1 ? element.data('plusieurs') : element.data('un'));
         });
     }
 

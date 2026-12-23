@@ -1,4 +1,3 @@
-<h1 class="titre-carte"><?= CARTE_TITRE ?></h1>
 <div class="carte" id="carte" data-jeton="<?= htmlspecialchars($_SESSION[CSRF_KEY]) ?>">
     <?= Vue::fond('carte') ?>
     <svg class="carte__svg" role="group" aria-label="<?= CARTE_TITRE ?>"></svg>
@@ -35,18 +34,6 @@
         <div class="carte__feuille-corps" id="carte-feuille-corps"></div>
     </aside>
 </div>
-<?php
-$recents = array_slice(Journal::page($Joueur->id, 1)['evenements'], 0, CARTE_JOURNAL_LIGNES);
-if(count($recents) > 0){
-?>
-<section class="panneau journal-court">
-    <h2 class="panneau__titre"><?= Icone::html(Icone::JOURNAL) ?><?= Page::MENU_JOUEUR[Page::JOURNAL] ?></h2>
-    <?php foreach($recents as $evenement){ ?>
-    <span><b><?= date('H:i', strtotime($evenement->creato)) ?></b> · <?= htmlspecialchars($evenement->message) ?></span>
-    <?php } ?>
-    <a class="journal-court__tout" href="<?= Page::lien(Page::JOURNAL) ?>"><?= CARTE_JOURNAL_TOUT ?></a>
-</section>
-<?php } ?>
 <?php
 $donnees = Carte::donnees($Joueur);
 $donnees['focus'] = isset($_GET['systeme']) ? (int) $_GET['systeme'] : null;

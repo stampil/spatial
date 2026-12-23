@@ -16,6 +16,13 @@ elseif($action === Flotte::ACTION_RENFLOUER){
         Tools::addMessage($erreur);
     }
 }
+elseif($action === Flotte::ACTION_TRANSFERER){
+    $vaisseaux = array_values(array_unique(array_map('intval', Page::listeRecue('vaisseau'))));
+    $idDestination = Page::entierRecu('destination');
+    $destination = $idDestination === Flotte::NOUVELLE ? null : new Flotte($idDestination);
+    $erreur = $flotte->transferer($Joueur, $vaisseaux, $destination);
+    Tools::addMessage($erreur ?? 'Transfert fait : '.quantite('vaisseau', 'vaisseaux', count($vaisseaux)).'.');
+}
 else{
     Tools::addMessage('Action inconnue.');
 }

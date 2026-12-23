@@ -10,11 +10,15 @@ $proprietaire = $planete->gouverneur === $Joueur->id;
 $campApparent = $planete->campPour($Joueur);
 $couleur = Camp::couleurDe($campApparent);
 $herosSurPlanete = Perso::herosParPlanete($Joueur);
+?>
+<p class="titre-vue"><?= Page::TITRES[Page::PLANETE] ?></p>
+<div class="hublot"><?= Vue::avatarPlanete($planete, isset($herosSurPlanete[$planete->id]), Vue::AVATAR_GRAND) ?></div>
+<?php
 if($proprietaire){
 ?>
 <div class="colonies">
 <?php require 'inc/mesColonies.php'; ?>
-<div class="colonies__detail">
+<div class="colonies__detail" data-rubriques="planete">
 <?php
 }
 echo Vue::filAriane(array(
@@ -26,6 +30,9 @@ require 'inc/planeteEntete.php';
 if($proprietaire){
     require 'inc/planeteOnglets.php';
 }
+?>
+<div class="rubrique" id="rubrique-defense" data-rubrique="defense">
+<?php
 if(!$planete->detruite){
     require 'inc/planeteDefense.php';
 }
@@ -43,12 +50,19 @@ if(count(Operation::possibles($Joueur, $planete)) > 0 || Combat::obstacleAuDebar
 if($planete->corruption !== null && ($proprietaire || $planete->corrupteur === $Joueur->id)){
     require 'inc/corruption.php';
 }
+if($proprietaire && !$Joueur->enTuto() && QuartierRebelle::estSur($planete)){
+    require 'inc/quartierRebelle.php';
+}
+?>
+</div>
+<?php
 if($proprietaire){
-    if(!$Joueur->enTuto() && QuartierRebelle::estSur($planete)){
-        require 'inc/quartierRebelle.php';
-    }
     if(!$Joueur->enTuto()){
-        require 'inc/station.php';
+?>
+<div class="rubrique" id="rubrique-station" data-rubrique="station">
+<?php require 'inc/station.php'; ?>
+</div>
+<?php
     }
     require 'inc/planeteGestion.php';
 ?>

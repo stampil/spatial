@@ -84,19 +84,13 @@ class Page {
         self::JOURNAL => 'Journal',
     );
     // The five tabs a phone keeps at the bottom of the screen; the others go to the drop-down menu.
-    const MENU_BAS = array(
-        self::CARTE,
-        self::COLONIES,
-        self::FLOTTES,
-        self::PERSOS,
-        self::QUARTIER_GENERAL,
-    );
     const MENU_ICONES = array(
         self::CARTE => Icone::CARTE,
         self::QUARTIER_GENERAL => Icone::QUARTIER,
         self::COLONIES => Icone::PLANETES,
         self::FLOTTES => Icone::FUSEE,
         self::PERSOS => Icone::PERSOS,
+        self::CAMPS => Icone::MISSION,
         self::JOURNAL => Icone::JOURNAL,
     );
     const MENU_LIBELLES_COURTS = array(

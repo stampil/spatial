@@ -1,0 +1,553 @@
+/* The bridge on a computer: the metal is one picture stretched over the screen, every place is a share of it. */
+.jeu {
+    --bord-haut: 5.1vh;
+    --bord-cote: 2.4vw;
+    --bord-bas: 23.2vh;
+    --fenetre-haut: 8.4vh;
+    --fenetre-cote: 6.1vw;
+    --fenetre-bas: 24.8vh;
+    --titre-hauteur: 52px;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.vue {
+    position: fixed;
+    inset: 0;
+    background: url('../img/cabine/vitre.webp') center / 100% 100% no-repeat, url('../img/cabine/espace.jpg') center / cover;
+}
+
+.passerelle {
+    position: fixed;
+    inset: 0;
+    z-index: var(--plan-navigation);
+    background: var(--cabine-passerelle) center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+.barre__joueur,
+.barre__outils,
+.compteurs,
+.hud,
+.officier,
+.depeches,
+.onglet,
+.retour {
+    position: fixed;
+    z-index: var(--plan-navigation);
+}
+
+.barre__joueur,
+.barre__outils,
+.compteurs {
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 4.6vh;
+    color: var(--cabine-lettre-douce);
+    font: 600 clamp(12px, 1.9vh, 17px) / 1 var(--cabine-titre);
+}
+
+.barre__joueur {
+    left: 2.4vw;
+    padding: 0 10px;
+    background: rgba(4, 6, 10, 0.75);
+}
+
+.barre__outils {
+    right: 2.4vw;
+}
+
+.barre__outil {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 4.2vh;
+    padding: 0;
+    border: 0;
+    background: rgba(4, 6, 10, 0.75);
+    color: var(--cabine-signal);
+    cursor: pointer;
+    list-style: none;
+}
+
+.compteurs {
+    right: 14vw;
+}
+
+.compteurs__element {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 4.2vh;
+    padding: 0 10px;
+    background: rgba(4, 6, 10, 0.75);
+}
+
+.compteurs .icone,
+.barre__outil .icone {
+    width: 18px;
+    height: 18px;
+    color: var(--cabine-signal);
+}
+
+.hud {
+    top: 1.5vh;
+    left: 34.5vw;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5vw;
+    width: 31vw;
+    height: 5.3vh;
+}
+
+.hud__element {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.hud__nom {
+    color: var(--cabine-lettre-douce);
+    font: 500 clamp(10px, 1.5vh, 14px) / 1.1 var(--cabine-titre);
+}
+
+.hud__valeur {
+    color: var(--cabine-signal);
+    font: 700 clamp(12px, 2vh, 18px) / 1.15 var(--cabine-texte);
+    font-variant-numeric: tabular-nums;
+}
+
+.compteurs .hud__valeur {
+    font-size: inherit;
+}
+
+.onglet {
+    --icone: 6.4vh;
+    top: 77.9vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 8.6vw;
+    height: 17.4vh;
+    padding: 0 0 1.1vh;
+    background: var(--cabine-touche) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+    font: 700 clamp(12px, 2.1vh, 19px) / 1.2 var(--cabine-titre);
+    font-style: normal;
+    text-align: center;
+}
+
+.onglet:hover {
+    filter: brightness(1.2);
+}
+
+.onglet--actif {
+    background-image: var(--cabine-touche-active);
+}
+
+.onglet__indicateur {
+    display: flex;
+    flex: 1;
+    align-items: center;
+}
+
+/* Icone writes its size on the element. */
+.onglet__indicateur .icone {
+    width: var(--icone) !important;
+    height: var(--icone) !important;
+}
+
+.onglet--listePlanete {
+    left: 32.1vw;
+}
+
+.onglet--listeVaisseau {
+    left: 41.1vw;
+}
+
+.onglet--listePerso {
+    left: 50.2vw;
+}
+
+.onglet--listeCamp {
+    left: 59.3vw;
+}
+
+.onglet--tableauBord {
+    top: 79.8vh;
+    left: 2.4vw;
+    width: 10.5vw;
+    height: 17vh;
+    padding: 0;
+    background: center bottom 3vh / auto 100% no-repeat;
+}
+
+.onglet--tableauBord .onglet__indicateur {
+    visibility: hidden;
+}
+
+.onglet--tableauBord .onglet__nom {
+    box-sizing: border-box;
+    width: 100%;
+    height: 4vh;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    line-height: 4vh;
+}
+
+.onglet--journal {
+    --icone: 4vh;
+    top: 79.8vh;
+    left: 91.6vw;
+    width: 6vw;
+    height: 17vh;
+    padding: 3vh 0;
+    border-left: 1px solid var(--cabine-filet);
+    background: none;
+    color: var(--cabine-signal);
+}
+
+/* The way back to the stars sits on the title bar of the window, where a window closes. */
+.onglet--carte {
+    --icone: 20px;
+    top: calc(var(--fenetre-haut) + 8px);
+    right: calc(var(--fenetre-cote) + 26px);
+    flex-direction: row;
+    gap: 8px;
+    width: auto;
+    height: 36px;
+    padding: 0 12px;
+    background: rgba(4, 6, 10, 0.6);
+    box-shadow: inset 0 0 0 1.5px var(--cabine-signal);
+    color: var(--cabine-signal);
+    font-size: 18px;
+}
+
+.onglet--carte.onglet--actif {
+    display: none;
+}
+
+.retour {
+    top: calc(var(--fenetre-haut) + 8px);
+    left: calc(var(--fenetre-gauche, var(--fenetre-cote)) + 26px);
+    width: 44px;
+    height: 36px;
+    background: rgba(4, 6, 10, 0.6);
+    box-shadow: inset 0 0 0 1.5px var(--cabine-signal);
+    color: var(--cabine-signal);
+    font: 700 22px/36px var(--cabine-texte);
+    text-align: center;
+}
+
+.jeu:has(.retour) .titre-vue {
+    padding-left: 84px;
+}
+
+.officier,
+.depeches {
+    top: 79.8vh;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 17vh;
+    padding: 1.2vh 0.8vw;
+    overflow: hidden;
+    font-size: clamp(11px, 1.6vh, 15px);
+    line-height: 1.35;
+}
+
+.officier {
+    left: 13.9vw;
+    width: 15.6vw;
+    gap: 0.5vh;
+}
+
+.officier__nom {
+    color: var(--cabine-signal);
+    font: 700 clamp(13px, 2vh, 18px) / 1.2 var(--cabine-titre);
+}
+
+.officier__action {
+    align-self: flex-start;
+    margin-top: auto;
+    border-bottom: 1px solid;
+    color: var(--cabine-signal);
+    font: 700 clamp(13px, 2vh, 18px) / 1.3 var(--cabine-titre);
+}
+
+.depeches {
+    left: 70.5vw;
+    justify-content: space-around;
+    width: 21vw;
+}
+
+.depeches__ligne {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.depeches__heure {
+    margin-right: 12px;
+    color: var(--cabine-signal);
+}
+
+/* The window of a page: the bars are fixed, its content scrolls inside. */
+.jeu > .md3-page {
+    position: fixed;
+    top: var(--fenetre-haut);
+    right: var(--fenetre-cote);
+    bottom: var(--fenetre-bas);
+    left: var(--fenetre-gauche, var(--fenetre-cote));
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-width: none;
+    margin: 0;
+    padding: 0 20px 20px;
+    overflow: hidden auto;
+    border-style: solid;
+    border-width: 0 14px 14px;
+    border-image: var(--cabine-fenetre) 104 56 28 56 / 0 28px 14px 28px stretch;
+    background: var(--cabine-ecran);
+    scrollbar-color: var(--cabine-signal) transparent;
+    scrollbar-width: thin;
+}
+
+.jeu > .md3-page > * {
+    flex: none;
+}
+
+.jeu .titre-vue {
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--plan-onglets) + 1);
+    order: -1;
+    box-sizing: border-box;
+    height: var(--titre-hauteur);
+    margin: 0 -34px 16px;
+    padding: 0 28px;
+    border-style: solid;
+    border-width: 0;
+    border-image: var(--cabine-fenetre) 104 56 28 56 fill / 52px 28px 0 stretch;
+    background: var(--cabine-fond);
+    color: #fff;
+    font: 700 25px/52px var(--cabine-titre);
+    letter-spacing: 0.03em;
+}
+
+.jeu .onglets-fiche {
+    top: var(--titre-hauteur);
+    background: var(--cabine-fond);
+}
+
+.jeu .sante-bandeau {
+    position: fixed;
+    top: var(--fenetre-haut);
+    right: var(--fenetre-cote);
+    left: var(--fenetre-cote);
+}
+
+.jeu .messages {
+    bottom: calc(var(--fenetre-bas) + 20px);
+}
+
+.jeu .colonie,
+.jeu .md3-pastille {
+    border-radius: 0;
+}
+
+@media (max-width: 1299px) {
+    .compteurs {
+        right: calc(2.4vw + 50px);
+    }
+
+    .compteurs__nom {
+        display: none;
+    }
+}
+
+/* The datapad on a phone: another rendering, the same places to go. */
+@media (max-width: 799px) {
+    .jeu {
+        --console: 76px;
+        --fenetre-haut: 23.6vw;
+        --fenetre-cote: 0px;
+        --fenetre-bas: var(--console);
+        --titre-hauteur: 48px;
+    }
+
+    .passerelle {
+        background:
+            var(--cabine-datapad-haut) top center / 100vw 23.6vw no-repeat,
+            var(--cabine-datapad-bas) center bottom calc(var(--console) - 53.8vw) / 100vw 53.8vw no-repeat;
+    }
+
+    .hud {
+        top: 4vw;
+        left: 3.6vw;
+        gap: 2.2vw;
+        width: 92.8vw;
+        height: 11vw;
+    }
+
+    .hud__nom {
+        font-size: 12px;
+    }
+
+    .hud__valeur {
+        font-size: 15px;
+    }
+
+    .barre__joueur {
+        display: none;
+    }
+
+    .compteurs {
+        top: auto;
+        right: auto;
+        bottom: calc(var(--console) - 12px);
+        left: 0;
+        width: 100vw;
+        height: 0;
+        z-index: calc(var(--plan-navigation) + 1);
+        pointer-events: none;
+    }
+
+    .compteurs__element {
+        position: absolute;
+        left: 28vw;
+        height: 22px;
+        padding: 0 6px;
+        box-shadow: 0 0 0 1px var(--cabine-filet);
+        font-size: 13px;
+    }
+
+    .compteurs__element:last-child {
+        left: 44.2vw;
+    }
+
+    .compteurs .icone {
+        display: none;
+    }
+
+    .barre__outils {
+        top: calc(var(--fenetre-haut) + 6px);
+        right: 104px;
+        height: 36px;
+        gap: 6px;
+    }
+
+    .barre__outil {
+        width: 36px;
+        height: 36px;
+    }
+
+    .jeu--carte .barre__outils {
+        top: auto;
+        right: 12px;
+        bottom: calc(var(--console) + 20px);
+    }
+
+    .officier,
+    .depeches {
+        display: none;
+    }
+
+    .onglet,
+    .onglet--tableauBord,
+    .onglet--journal {
+        --icone: 26px;
+        top: auto;
+        bottom: 6px;
+        width: 15.6vw;
+        height: 58px;
+        padding: 0 0 5px;
+        border: 0;
+        background: var(--cabine-touche) center / 100% 100% no-repeat;
+        color: var(--cabine-clair);
+        font-size: 13px;
+    }
+
+    .onglet.onglet--actif {
+        background-image: var(--cabine-touche-active);
+    }
+
+    .onglet--tableauBord {
+        left: 1.6vw;
+        background-image: var(--cabine-touche) !important;
+    }
+
+    .onglet--tableauBord .onglet__indicateur {
+        visibility: visible;
+    }
+
+    .onglet--tableauBord .onglet__nom {
+        height: auto;
+        background: none;
+        line-height: 1.2;
+    }
+
+    .onglet--listePlanete {
+        left: 17.8vw;
+    }
+
+    .onglet--listeVaisseau {
+        left: 34vw;
+    }
+
+    .onglet--listePerso {
+        left: 50.2vw;
+    }
+
+    .onglet--listeCamp {
+        left: 66.4vw;
+    }
+
+    .onglet--journal {
+        left: 82.6vw;
+    }
+
+    .onglet--carte {
+        top: calc(var(--fenetre-haut) + 6px);
+        right: 16px;
+        bottom: auto;
+        width: auto;
+        height: 36px;
+        padding: 0 10px;
+        background: rgba(4, 6, 10, 0.6);
+        color: var(--cabine-signal);
+        font-size: 17px;
+    }
+
+    .retour {
+        left: 16px;
+        top: calc(var(--fenetre-haut) + 6px);
+    }
+
+    .jeu:has(.retour) .titre-vue {
+        padding-left: 72px;
+    }
+
+    .jeu > .md3-page {
+        padding: 0 8px 16px;
+        border-width: 0 8px 8px;
+        border-image-width: 0 16px 8px 16px;
+    }
+
+    .jeu .titre-vue {
+        margin: 0 -16px 12px;
+        padding: 0 20px;
+        border-image-width: 48px 20px 0;
+        font-size: 22px;
+        line-height: 48px;
+    }
+}

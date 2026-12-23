@@ -54,6 +54,9 @@ $titreDeLaPage = APP_TITLE;
 if(isset(Page::TITRES[$pageAffichee])){
     $titreDeLaPage .= ' · '.Page::TITRES[$pageAffichee];
 }
+$decor = isset($Joueur)
+    ? 'cabine--'.Camp::VISUELS[$Joueur->id_camp].' jeu jeu--'.$pageAffichee
+    : 'cabine--neutre dehors dehors--'.$pageAffichee;
 $feuilleDeLaPage = 'css/'.$pageAffichee.'.css';
 $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
 
@@ -69,10 +72,8 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         <link rel="stylesheet" href="<?= Vue::ressource('css/main.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/md3.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/jeu.css') ?>" type="text/css">
-        <?php if(!isset($Joueur)){ ?>
         <link rel="stylesheet" href="<?= Vue::ressource('css/cabine.css') ?>" type="text/css">
-        <link rel="stylesheet" href="<?= Vue::ressource('css/dehors.css') ?>" type="text/css">
-        <?php } ?>
+        <link rel="stylesheet" href="<?= Vue::ressource(isset($Joueur) ? 'css/passerelle.css' : 'css/dehors.css') ?>" type="text/css">
         <?php if(is_file($feuilleDeLaPage)){ ?>
         <link rel="stylesheet" href="<?= Vue::ressource($feuilleDeLaPage) ?>" type="text/css">
         <?php } ?>
@@ -85,6 +86,7 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         <script src="<?= Vue::ressource('js/infobulle.js') ?>" defer></script>
         <?php if(isset($Joueur)){ ?>
         <script src="<?= Vue::ressource('js/musique.js') ?>" defer></script>
+        <script src="<?= Vue::ressource('js/rubriques.js') ?>" defer></script>
         <?php if($Joueur->enTuto()){ ?>
         <script src="<?= Vue::ressource('js/tuto.js') ?>" defer></script>
         <?php } ?>
@@ -99,7 +101,7 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         <?php } ?>
         <title><?= htmlspecialchars($titreDeLaPage) ?></title>
     </head>
-    <body class="<?= isset($Joueur) ? 'md3-avec-rail' : 'cabine cabine--neutre dehors dehors--'.$pageAffichee ?>">
+    <body class="cabine <?= $decor ?>">
     <?php
     require 'inc/menu.php';
     echo '<div class="sante-bandeau" id="sante-bandeau" role="alert" hidden></div>';

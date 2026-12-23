@@ -23,11 +23,10 @@ const ELISION_MOTIF = '/(?<![\p{L}\'’-])(le|la|de|je|me|te|se|ne|que) +(?=[aei
 // Every waiting time of the game (builds, trips, missions, AI) is divided by this pace; hourly rates are not.
 const VITESSE_JEU = 4;
 const CARTE_TITRE = 'Carte galactique';
-const CARTE_JOURNAL_LIGNES = 2;
+const PASSERELLE_JOURNAL_LIGNES = 3;
 const CARTE_LEGENDE_VOUS = ' (vous)';
 const CARTE_LEGENDE_TRAJET = 'Trajet';
 const CARTE_LEGENDE_ROUTE = 'Route commerciale';
-const CARTE_JOURNAL_TOUT = 'Tout le journal';
 const MENU_ICON_LABEL = 'Menu';
 const HTTP_NON_AUTORISE = 401;
 const RESET_NUMERO = 4;

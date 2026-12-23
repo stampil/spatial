@@ -1,0 +1,42 @@
+/* The planets of the system, seen through the glass as the ship comes near. */
+.jeu--afficheSysteme > .md3-page {
+    background: color-mix(in srgb, var(--cabine-ecran) 35%, transparent);
+}
+
+.jeu--afficheSysteme .fiches > .panneau {
+    background: none;
+    animation: approche 0.9s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.jeu--afficheSysteme .fiche__tete {
+    position: relative;
+    flex-direction: column;
+    text-align: center;
+}
+
+.jeu--afficheSysteme .fiche__tete .avatar {
+    --taille: 170px;
+}
+
+.jeu--afficheSysteme .fiche__tete .repli {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.jeu--afficheSysteme .pastilles {
+    justify-content: center;
+}
+
+@keyframes approche {
+    from {
+        opacity: 0;
+        transform: scale(0.35);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jeu--afficheSysteme .fiches > .panneau {
+        animation: none;
+    }
+}

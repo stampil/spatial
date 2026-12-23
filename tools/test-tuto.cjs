@@ -153,7 +153,7 @@ async function stabiliser(page) {
 
 // The arrow brings its target into view with a smooth scroll: it only points at it once the page has stopped.
 async function attendreLaFinDuDefilement(page) {
-    const lirePosition = () => page.evaluate(() => window.scrollY).catch(() => null);
+    const lirePosition = () => page.evaluate(() => document.querySelector('main').scrollTop).catch(() => null);
     let avant = await lirePosition();
     for (;;) {
         await page.waitForTimeout(PAUSE_ENTRE_DEUX_POSITIONS_MS);
@@ -247,13 +247,8 @@ async function lireFleche(page) {
         }
         const rectangle = fleche.getBoundingClientRect();
         const versLeHaut = fleche.classList.contains('tuto-fleche--vers-le-haut');
-        const versLaGauche = fleche.classList.contains('tuto-fleche--vers-la-gauche');
-        let x = rectangle.left + rectangle.width / 2;
-        let y = versLeHaut ? rectangle.top - 4 : rectangle.bottom + 4;
-        if (versLaGauche) {
-            x = rectangle.left - 4;
-            y = rectangle.top + rectangle.height / 2;
-        }
+        const x = rectangle.left + rectangle.width / 2;
+        const y = versLeHaut ? rectangle.top - 4 : rectangle.bottom + 4;
         const touche = document.elementsFromPoint(x, y).find((noeud) => !noeud.classList.contains('tuto-fleche'));
         if (!touche) {
             return {erreur: 'la pointe de la flèche ne touche rien'};

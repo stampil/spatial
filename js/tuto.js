@@ -2,21 +2,17 @@
     'use strict';
 
     const MARGE_ECRAN = 96;
-    const HAUT_ENTETE = 120;
+    const HAUTEUR_TITRE = 60;
     const DEFILEMENT_FLUIDE = 'smooth';
     const DEFILEMENT_IMMEDIAT = 'instant';
     const RESTAURATION_MANUELLE = 'manual';
     // Some embedded browsers drop long smooth scrolls: past this delay the page jumps to the target.
     const DELAI_DEFILEMENT_FLUIDE = 1000;
-    const SELECTEUR_RAIL = '.rail';
     const SELECTEUR_PAGE = 'main.md3-page';
     const SELECTEUR_BULLE_DE_LA_PAGE = 'main.md3-page .tuto-bulle';
     const SELECTEUR_NOMBRE = '.curseur__valeur';
     const APPUI_SOURIS = 'mousedown';
     const GESTES_DU_JOUEUR = ['wheel', 'touchmove', 'keydown', APPUI_SOURIS];
-    const DIRECTION_COLONNE = 'column';
-    // The arrow is rotated around its centre: this offset puts its tip on the right edge of the rail entry.
-    const DECALAGE_LATERAL = 8;
     // These elements act inside the page: the arrow moves on at once instead of waiting for a reload.
     const SELECTEUR_SANS_RECHARGEMENT = [
         '[data-bascule]', '[data-flotte-creer]', '[data-flotte-annuler]', SELECTEUR_NOMBRE, '.case-flotte input',
@@ -26,7 +22,6 @@
     // While a report or a notice is open, the next step waits behind it.
     const SELECTEUR_BOUTONS_RAPPORT = '.rapport__resoudre, .rapport__fermer';
     const CLASSE_FLECHE = 'tuto-fleche';
-    const CLASSE_FLECHE_VERS_LA_GAUCHE = 'tuto-fleche--vers-la-gauche';
     const CLASSE_FLECHE_VERS_LE_HAUT = 'tuto-fleche--vers-le-haut';
     const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
     const SELECTEUR_FENETRE_OUVERTE = 'dialog.popin[open]';
@@ -45,6 +40,7 @@
     const SELECTEUR_LIENS_ORDRE = 'main.md3-page a[href*="ordre="]';
     const CLASSE_GRISE = 'tuto-grise';
     const CLE_INDICE_ICONE = 'tutoIndiceIcone';
+    let rubriqueOuverte = null;
     let fleche = null;
     let cible = null;
     let bulle = null;
@@ -134,10 +130,31 @@
         });
     }
 
+    // Shown once by itself; if the player leaves the tab, the arrow points at it.
+    function dansUneRubriqueFermee(selecteurs) {
+        for (const selecteur of selecteurs) {
+            const cachee = chercherTout(selecteur).find((noeud) => noeud.closest('.rubrique[hidden]') !== null);
+            if (cachee) {
+                return window.Rubriques.contenant(cachee);
+            }
+        }
+        return null;
+    }
+
     function chercherCible() {
         const cles = clesDeLEtape();
         ouvrirLesMenus(cles);
-        const trouve = premierVisible(cles.map((cle) => '[data-tuto~="' + cle + '"]'));
+        const selecteurs = cles.map((cle) => '[data-tuto~="' + cle + '"]');
+        let trouve = premierVisible(selecteurs);
+        const rubrique = trouve ? null : dansUneRubriqueFermee(selecteurs);
+        if (rubrique !== null && rubrique === rubriqueOuverte) {
+            return window.Rubriques.lien(rubrique);
+        }
+        if (rubrique !== null) {
+            rubriqueOuverte = rubrique;
+            window.Rubriques.ouvrir(rubrique);
+            trouve = premierVisible(selecteurs);
+        }
         const page = document.querySelector(SELECTEUR_PAGE);
         if (trouve === null && page && page.dataset.tutoMenu) {
             return lienDeMenu(page.dataset.tutoMenu);
@@ -147,19 +164,20 @@
 
     function basVisible() {
         const messages = document.querySelector('.messages');
+        const basDeLaPage = document.querySelector(SELECTEUR_PAGE).getBoundingClientRect().bottom - MARGE_ECRAN;
         if (messages && messages.children.length > 0) {
-            return Math.min(window.innerHeight - MARGE_ECRAN, messages.getBoundingClientRect().top);
+            return Math.min(basDeLaPage, messages.getBoundingClientRect().top);
         }
-        return window.innerHeight - MARGE_ECRAN;
+        return basDeLaPage;
+    }
+
+    // The page scrolls inside its window, under its title bar.
+    function hautVisible() {
+        return document.querySelector(SELECTEUR_PAGE).getBoundingClientRect().top + HAUTEUR_TITRE;
     }
 
     function horsDeVue(rectangle) {
-        return rectangle.bottom > basVisible() || rectangle.bottom < HAUT_ENTETE;
-    }
-
-    function dansLeRailVertical(noeud) {
-        const rail = noeud.closest(SELECTEUR_RAIL);
-        return rail !== null && getComputedStyle(rail).flexDirection === DIRECTION_COLONNE;
+        return rectangle.bottom > basVisible() || rectangle.bottom < hautVisible();
     }
 
     function cibleDansLaBulle() {
@@ -183,7 +201,7 @@
         return Math.max(minimum, Math.min(valeur, maximum));
     }
 
-    function placerBulle(versLaGauche, versLeHaut) {
+    function placerBulle(versLeHaut) {
         if (!bulleFlottante()) {
             poserBulleDansLaPage();
             return;
@@ -192,12 +210,9 @@
         const haut = parseFloat(fleche.style.top);
         const largeur = bulle.offsetWidth;
         const hauteur = bulle.offsetHeight;
-        let x = gauche + fleche.offsetWidth / 2 - largeur / 2;
+        const x = gauche + fleche.offsetWidth / 2 - largeur / 2;
         let y = haut - hauteur - ECART_BULLE;
-        if (versLaGauche) {
-            x = gauche + fleche.offsetWidth / 2 + fleche.offsetHeight / 2 + ECART_BULLE;
-            y = haut + fleche.offsetHeight / 2 - hauteur / 2;
-        } else if (versLeHaut) {
+        if (versLeHaut) {
             y = haut + fleche.offsetHeight + ECART_BULLE;
         }
         const ecran = document.documentElement;
@@ -213,22 +228,13 @@
             bulle.classList.add(CLASSE_BULLE_FLOTTANTE);
         }
         const rectangle = cible.getBoundingClientRect();
-        const versLaGauche = dansLeRailVertical(cible);
-        fleche.classList.toggle(CLASSE_FLECHE_VERS_LA_GAUCHE, versLaGauche);
-        if (versLaGauche) {
-            fleche.classList.remove(CLASSE_FLECHE_VERS_LE_HAUT);
-            fleche.style.left = (rectangle.right + DECALAGE_LATERAL) + 'px';
-            fleche.style.top = (rectangle.top + rectangle.height / 2 - fleche.offsetHeight / 2) + 'px';
-            placerBulle(true, false);
-            return;
-        }
         const hauteurFleche = fleche.offsetHeight;
         const hauteurBulle = bulleFlottante() ? bulle.offsetHeight + ECART_BULLE : 0;
-        const sousLaCible = cibleDansLaBulle() || rectangle.top - hauteurBulle < HAUT_ENTETE;
+        const sousLaCible = cibleDansLaBulle() || rectangle.top - hauteurBulle - hauteurFleche < 0;
         fleche.classList.toggle(CLASSE_FLECHE_VERS_LE_HAUT, sousLaCible);
         fleche.style.left = (rectangle.left + rectangle.width / 2 - fleche.offsetWidth / 2) + 'px';
         fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche) + 'px';
-        placerBulle(false, sousLaCible);
+        placerBulle(sousLaCible);
     }
 
     function allerALIcone(indice) {
@@ -241,7 +247,7 @@
         if (!page || !page.hasAttribute('data-tuto-icones')) {
             return [];
         }
-        return chercherTout('.hud [data-tuto-aide]').filter(visible);
+        return chercherTout('.barre [data-tuto-aide]').filter(visible);
     }
 
     function creerBulleIcone(icone, derniere) {

@@ -15,6 +15,7 @@ class Vue {
     const ETOILE_DESSIN = 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z';
     const ETOILE_MOITIE_DESSIN = 'M12 3L9.4 8.6 3.3 9.3 7.8 13.5 6.6 19.5 12 16.5z';
     const DOSSIER_IMAGES = 'img';
+    const VITRE_VAISSEAUX = 4;
     const AVATAR_PETIT = 'avatar--petit';
     const AVATAR_GRAND = 'avatar--planete-grand';
     const BOUTON_TONAL = 'md3-button--tonal';
@@ -105,6 +106,16 @@ class Vue {
         return '<span class="tete-heros"'.self::imageDeFond(self::cheminPortraitHeros()).' role="img" aria-label="'.$nom.'"></span>';
     }
 
+    // The ships seen through the glass, the heaviest first.
+    public static function vitre(array $types, int $idCamp): string {
+        usort($types, fn(string $un, string $deux): int => Effectif::places($deux) <=> Effectif::places($un));
+        $images = '';
+        foreach(array_slice($types, 0, self::VITRE_VAISSEAUX) as $type){
+            $images .= self::imageVaisseau($type, $idCamp);
+        }
+        return '<div class="vitre" aria-hidden="true">'.$images.'</div>';
+    }
+
     private static function imageVaisseau(string $type, ?int $idCamp): string {
         if($idCamp !== null && isset(Camp::VISUELS[$idCamp])){
             $chemin = self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp].'/'.$type.'.'.self::EXTENSION_OBJET;
@@ -179,7 +190,7 @@ class Vue {
         $question = htmlspecialchars(json_encode($confirmation, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
         return '<form class="reset" method="POST" action="'.Page::lien($page).'" data-navigation onsubmit="return confirm('.$question.')">'
             .csrfField()
-            .'<button type="submit" class="md3-nav-link md3-nav-link--bouton">'.$libelle.'</button></form>';
+            .'<button type="submit" class="md3-menu__bouton">'.$libelle.'</button></form>';
     }
 
     public static function boutonRepli(string $cle): string {
@@ -228,6 +239,15 @@ class Vue {
     public static function pastille(string $texte, string $variante = ''): string {
         $classeVariante = $variante === '' ? '' : 'pastille--'.$variante;
         return '<span'.self::classes('pastille', $classeVariante).'>'.htmlspecialchars($texte).'</span>';
+    }
+
+    // A row of tabs for the sections of the same block: name of the section => its label.
+    public static function onglets(array $onglets, string $description, string $classes = ''): string {
+        $liens = '';
+        foreach($onglets as $rubrique => $libelle){
+            $liens .= '<a href="#rubrique-'.$rubrique.'" data-rubrique="'.$rubrique.'">'.$libelle.'</a>';
+        }
+        return '<nav'.self::classes('onglets-fiche', $classes).' aria-label="'.$description.'">'.$liens.'</nav>';
     }
 
     public static function composition(array $nombres, ?int $idCamp = null, array $vies = array()): string {
@@ -531,6 +551,11 @@ class Vue {
 
     public static function boutonTexte(string $icone, string $libelle, string $classes = '', string $attributs = ''): string {
         return '<button type="submit"'.self::classes('md3-button', $classes).$attributs.'>'.self::iconeEtTexte($icone, $libelle).'</button>';
+    }
+
+    public static function basculeTexte(string $panneau, string $icone, string $libelle): string {
+        return '<button type="button" class="md3-button '.self::BOUTON_TONAL.'" data-bascule="'.$panneau.'" aria-expanded="false">'
+            .self::iconeEtTexte($icone, $libelle).'</button>';
     }
 
     public static function entreeMenu(string $type, string $icone, string $libelle, string $attributs = ''): string {

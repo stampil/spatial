@@ -1,6 +1,5 @@
 :root {
     --couleur-vie-pleine: #6DD58C;
-    --couleur-reflet: #6F4BFF;
     --zone-messages: 96px;
     --marque-police: "Literata", Georgia, serif;
     --md-sys-color-primary: #D0BCFF;
@@ -111,47 +110,6 @@ body {
     margin: 0 0 12px;
 }
 
-.md3-top-app-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px 16px;
-    min-height: 64px;
-    padding: 8px 16px;
-    box-sizing: border-box;
-    background: var(--md-sys-color-surface-container);
-    color: var(--md-sys-color-on-surface);
-}
-
-.md3-top-app-bar a {
-    color: inherit;
-    font-style: normal;
-}
-
-.md3-top-app-bar__lead {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.md3-top-app-bar__title {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    font-size: var(--md-sys-typescale-title-large-size);
-    line-height: var(--md-sys-typescale-title-large-line-height);
-    font-weight: 400;
-}
-
-.md3-top-app-bar__nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-}
-
-.md3-nav-link,
 .md3-icon-link {
     display: inline-flex;
     align-items: center;
@@ -164,19 +122,13 @@ body {
     letter-spacing: var(--md-sys-typescale-label-large-tracking);
 }
 
-.md3-nav-link {
-    height: 40px;
-    padding: 0 12px;
-}
-
 .md3-icon-link {
     width: 48px;
     height: 48px;
     font-size: 1.5rem;
 }
 
-.musique,
-.md3-nav-link--bouton {
+.musique {
     border: 0;
     background: transparent;
     color: inherit;
@@ -196,21 +148,9 @@ body {
     border: 0;
 }
 
-.md3-nav-link:hover,
-.md3-nav-link:focus-visible,
 .md3-icon-link:hover,
 .md3-icon-link:focus-visible {
     background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
-}
-
-.md3-top-app-bar .md3-nav-link--active {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-}
-
-.md3-top-app-bar .md3-nav-link--active:hover,
-.md3-top-app-bar .md3-nav-link--active:focus-visible {
-    background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container));
 }
 
 .md3-field {
@@ -250,7 +190,6 @@ body {
 
 .md3-button,
 .md3-page input[type="submit"] {
-    --coupe: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -259,17 +198,10 @@ body {
     padding: 0 28px;
     border: 1px solid transparent;
     border-radius: 0;
-    clip-path: polygon(var(--coupe) 0, 100% 0, 100% calc(100% - var(--coupe)), calc(100% - var(--coupe)) 100%, 0 100%, 0 var(--coupe));
-    background:
-        linear-gradient(135deg, color-mix(in srgb, var(--md-sys-color-primary) 100%, white 12%), color-mix(in srgb, var(--md-sys-color-primary) 70%, var(--couleur-reflet))) padding-box,
-        linear-gradient(135deg, white, var(--md-sys-color-primary) 55%, var(--couleur-reflet)) border-box;
+    background: var(--cabine-plaque-forte) center / 100% 100% no-repeat;
     color: var(--md-sys-color-on-primary);
-    font-family: inherit;
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: 600;
-    line-height: var(--md-sys-typescale-label-large-line-height);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font: 700 18px/1.2 var(--cabine-titre);
+    letter-spacing: 0.02em;
     cursor: pointer;
     gap: 8px;
     transition: transform 0.12s ease, filter 0.12s ease;
@@ -282,7 +214,6 @@ body {
 }
 
 .md3-button--icone {
-    --coupe: 8px;
     width: 40px;
     height: 40px;
     padding: 0;
@@ -311,7 +242,6 @@ body {
 }
 
 .md3-button--icone-flotte {
-    --coupe: 12px;
     width: 56px;
     height: 56px;
 }
@@ -340,24 +270,17 @@ body {
 }
 
 .md3-page .md3-button.md3-button--tonal {
-    background:
-        linear-gradient(135deg, var(--md-sys-color-secondary-container), color-mix(in srgb, var(--md-sys-color-secondary-container) 80%, black)) padding-box,
-        linear-gradient(135deg, color-mix(in srgb, white 70%, transparent), var(--md-sys-color-outline)) border-box;
+    background-image: var(--cabine-plaque);
     color: var(--md-sys-color-on-secondary-container);
 }
 
 .md3-page .md3-button.md3-button--icone {
-    background:
-        linear-gradient(135deg, var(--md-sys-color-secondary-container), color-mix(in srgb, var(--md-sys-color-secondary-container) 80%, black)) padding-box,
-        linear-gradient(135deg, color-mix(in srgb, white 70%, transparent), var(--md-sys-color-outline)) border-box;
+    background-image: var(--cabine-plaque);
     color: white;
 }
 
 .md3-page .md3-button.md3-button--icone:not(.md3-button--tonal) {
-    border-width: 2px;
-    background:
-        linear-gradient(135deg, var(--md-sys-color-secondary-container), color-mix(in srgb, var(--md-sys-color-secondary-container) 80%, black)) padding-box,
-        linear-gradient(135deg, white, var(--md-sys-color-primary) 55%, var(--couleur-reflet)) border-box;
+    box-shadow: inset 0 0 0 1.5px var(--cabine-signal);
 }
 
 .md3-page .md3-button.md3-button--grand,
@@ -448,172 +371,8 @@ body {
     vertical-align: middle;
 }
 
-body.md3-avec-rail {
-    display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    min-height: 100vh;
-}
-
-.barre {
-    position: sticky;
-    top: 0;
-    z-index: var(--plan-navigation);
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    gap: 8px 16px;
-    height: 64px;
-    padding: 0 16px;
-    box-sizing: border-box;
-    border-bottom: 1px solid var(--md-sys-color-outline-variant);
-    background: var(--md-sys-color-surface-container);
-    color: var(--md-sys-color-on-surface);
-}
-
-.barre a {
-    color: inherit;
-    font-style: normal;
-}
-
-.barre__marque {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--marque-police);
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-}
-
-.barre__marque img {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--md-sys-shape-corner-small);
-}
-
-.barre__joueur {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-sys-typescale-body-medium-size);
-    white-space: nowrap;
-}
-
-body.md3-avec-rail > .sante-bandeau {
-    grid-column: 1 / -1;
-}
-
-body.md3-avec-rail::before {
-    content: "";
-    position: fixed;
-    top: 64px;
-    bottom: 0;
-    left: 0;
-    width: 88px;
-    box-sizing: border-box;
-    border-right: 1px solid var(--md-sys-color-outline-variant);
-    background: var(--md-sys-color-surface-container);
-}
-
-.rail {
-    position: sticky;
-    top: 64px;
-    grid-column: 1;
-    grid-row: 3;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    height: calc(100vh - 64px);
-    padding: 12px 8px;
-    box-sizing: border-box;
-    overflow-y: auto;
-    border-right: 1px solid var(--md-sys-color-outline-variant);
-    background: var(--md-sys-color-surface-container);
-}
-
-.onglet {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    min-height: 56px;
-    padding: 6px 0;
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-sys-typescale-label-medium-size);
-    font-style: normal;
-    font-weight: 500;
-    line-height: var(--md-sys-typescale-label-medium-line-height);
-    text-align: center;
-}
-
-.onglet:hover,
-.onglet:focus-visible {
-    color: var(--md-sys-color-on-surface);
-}
-
-.onglet__indicateur {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 32px;
-    border-radius: var(--md-sys-shape-corner-full);
-}
-
-.onglet:hover .onglet__indicateur {
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
-}
-
-.onglet--actif {
-    color: var(--md-sys-color-on-surface);
-}
-
-.onglet--actif .onglet__indicateur,
-.onglet--actif:hover .onglet__indicateur {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-}
-
-body.md3-avec-rail > .md3-page {
-    grid-column: 2;
-    grid-row: 3;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 24px 24px var(--zone-messages);
-}
-
-.md3-menu__page {
-    display: none;
-}
-
-@media (min-width: 600px) {
-    .md3-menu--compact {
-        display: none;
-    }
-}
-
 .md3-menu {
     position: relative;
-}
-
-.md3-menu summary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--md-sys-shape-corner-full);
-    cursor: pointer;
-    list-style: none;
 }
 
 .md3-menu summary::-webkit-details-marker {
@@ -639,85 +398,21 @@ body.md3-avec-rail > .md3-page {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
-.md3-menu__liste a {
-    display: flex;
-    align-items: center;
+.md3-menu__bouton {
+    width: 100%;
     min-height: 48px;
     padding: 0 16px;
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: 500;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 700 17px/1.2 var(--cabine-titre);
+    text-align: left;
+    cursor: pointer;
 }
 
-.md3-menu__liste a:hover,
-.md3-menu__liste a:focus-visible {
+.md3-menu__bouton:hover,
+.md3-menu__bouton:focus-visible {
     background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
-}
-
-@media (max-width: 599px) {
-    body.md3-avec-rail::before {
-        display: none;
-    }
-
-    body.md3-avec-rail {
-        grid-template-columns: minmax(0, 1fr);
-        padding-bottom: 80px;
-    }
-
-    .barre {
-        gap: 4px;
-        height: 56px;
-        padding: 0 4px 0 8px;
-    }
-
-    .barre__nom {
-        display: none;
-    }
-
-    .barre .sante {
-        padding: 0;
-    }
-
-    .barre__marque img {
-        width: 28px;
-        height: 28px;
-    }
-
-    .rail {
-        position: fixed;
-        top: auto;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        z-index: var(--plan-navigation);
-        flex-direction: row;
-        gap: 0;
-        height: 80px;
-        padding: 0;
-        overflow: visible;
-        border-top: 1px solid var(--md-sys-color-outline-variant);
-        border-right: 0;
-    }
-
-    .onglet {
-        flex: 1 1 0;
-        justify-content: center;
-        min-height: 80px;
-        padding: 0;
-        order: var(--ordre-compact);
-    }
-
-    .onglet--bureau {
-        display: none;
-    }
-
-    body.md3-avec-rail > .md3-page {
-        grid-column: 1;
-        padding: 16px 16px var(--zone-messages);
-    }
-
-    .md3-menu__page {
-        display: flex;
-    }
 }
 
 .md3-dialog {
@@ -835,15 +530,6 @@ body.md3-dialog-ouvert {
     display: contents;
 }
 
-.md3-menu__liste .md3-nav-link--bouton {
-    justify-content: flex-start;
-    width: 100%;
-    height: auto;
-    min-height: 48px;
-    padding: 0 16px;
-    border-radius: 0;
-}
-
 .infobulle {
     position: fixed;
     z-index: var(--plan-infobulle);
@@ -876,29 +562,12 @@ body.md3-dialog-ouvert {
     font-weight: 500;
 }
 
-.marque {
-    gap: 11px;
-    font-family: var(--marque-police);
-    font-size: 19px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
 .marque__logo {
     display: block;
     width: 60px;
     height: 60px;
     flex: 0 0 60px;
     object-fit: contain;
-}
-
-.marque small {
-    display: block;
-    color: var(--md-sys-color-on-surface-variant);
-    font-family: "DM Sans", sans-serif;
-    font-size: 9px;
-    font-weight: 500;
-    line-height: 1.2;
 }
 
 @media (max-width: 768px) {

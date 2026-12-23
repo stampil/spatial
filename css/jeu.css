@@ -2,42 +2,6 @@
     max-width: 90%;
 }
 
-.hud {
-    display: flex;
-    flex: 0 1 auto;
-    gap: 8px;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.hud__element {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 6px;
-    height: 40px;
-    padding: 0 14px 0 10px;
-    border-radius: var(--md-sys-shape-corner-full);
-    background: var(--md-sys-color-surface-container-high);
-    color: var(--md-sys-color-on-surface);
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: 500;
-}
-
-.hud__element .icone {
-    color: var(--md-sys-color-primary);
-}
-
-.hud__valeur {
-    font-variant-numeric: tabular-nums;
-}
-
-.hud__nom {
-    color: var(--md-sys-color-on-surface-variant);
-    font-weight: 400;
-}
-
 .messages {
     position: fixed;
     right: 12px;
@@ -163,11 +127,16 @@
     align-items: center;
     min-height: 40px;
     padding: 0 16px;
-    border-radius: var(--md-sys-shape-corner-full);
     color: var(--md-sys-color-on-surface);
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: 500;
+    font: 700 18px/1 var(--cabine-titre);
     text-decoration: none;
+}
+
+.onglets-fiche--panneau {
+    position: static;
+    margin: 12px 0;
+    padding: 0;
+    border-bottom: 1px solid var(--cabine-filet);
 }
 
 .onglets-fiche a:hover,
@@ -175,16 +144,19 @@
     background: var(--md-sys-color-secondary-container);
 }
 
-#defense,
-#batiments,
-#academie,
-.panneau[id^="usine-"] {
-    scroll-margin-top: 136px;
+.onglets-fiche a[aria-current] {
+    box-shadow: inset 0 -3px var(--cabine-signal);
+    color: var(--cabine-signal);
 }
 
-@media (max-width: 599px) {
+@media (max-width: 799px) {
     .onglets-fiche {
-        top: 56px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .onglets-fiche a {
+        padding: 0 12px;
     }
 }
 
@@ -1193,26 +1165,6 @@
     .chiffres-cles__valeur {
         font-size: 24px;
     }
-
-    .hud__nom,
-    .hud__element--bureau {
-        display: none;
-    }
-    .hud {
-        gap: 6px;
-    }
-
-    .hud__element {
-        gap: 4px;
-        height: 32px;
-        padding: 0 10px 0 6px;
-    }
-}
-
-@media (min-width: 600px) {
-    .messages {
-        bottom: 16px;
-    }
 }
 
 @media (pointer: coarse) {
@@ -1227,7 +1179,7 @@
 }
 
 [id] {
-    scroll-margin-top: 64px;
+    scroll-margin-top: 124px;
 }
 
 .fil ol {
@@ -1648,10 +1600,6 @@
 
 .tuto-fleche--vers-le-haut {
     --rotation: 180deg;
-}
-
-.tuto-fleche--vers-la-gauche {
-    --rotation: 90deg;
 }
 
 .tuto-fleche--sur-rapport {

@@ -7,58 +7,11 @@
 « limite attente integre et apres reprend au premier plan les travail des agents » (23/12) ; « tu fait
 tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordre, sans rendre la main entre deux étapes.
 
-Ordre : le nouveau rendu, l'écran des combats, les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les
+« evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
+arrêtés dès que l'essai est fini.
+
+Ordre : l'écran des combats, les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les
 trois camps. Tant que l'écran des combats n'existe pas, chaque combat se joue d'un coup par l'IA des deux côtés, sur le nouveau moteur.
-
-### Refonte du rendu : mettre la maquette dans le jeu
-
-La maquette, validée le 23/12 (« Elle me va ») : https://claude.ai/artifact/BDNYasSGMsFhVuorAWKoCe (34 planches, ordinateur et mobile).
-
-« rework le rendu pour que sa reseemble a du starwars rebellion, mais avec les contrainte d'affichage mobile, on doit etre sur une ihm jeu
-video [...] fait une maquette qui en jette et qui s'adapte sur mobile, quitte a faire 2 rendu totalement different » ; « je veux la mecanique
-simple du jeu original avec une interface qui s'en inspire mais qui la calque aps a l'identique » ; « il ne faut pas pomper a 100% je veux
-faire un jeu legit qui s'inspire, faut pas que sa soit un plagiat » (23/12)
-
-« il faut jouer le plus possible qu'on est sur une vue vaiseau, donc ce qu'on y vois doit etre réaliste, pour les systeme faut une
-representation réaliste, quand on affiches les planete du systeme, une sorte de zoom comme si le vaisseau se deplacais, pour les flottes, voir
-le vaisseau comme si il etait derriere la vitre etc, bref le plus possible comme si on etait derriere la vitre de notre vaisseau » (23/12)
-
-Compris : la vitre montre du réel, la cabine porte les commandes. Ordinateur : la passerelle. Mobile : le boîtier de commandement.
-
-### Aucune fonction du jeu ne disparaît
-
-« tu t'arrange que la maquette ne vire pas de fonctionnalité c inadmissible » (23/12)
-
-Compris : un écran du jeu n'est remplacé que quand tout ce qu'il sait faire est dans le nouveau. Chaque action du jeu actuel est refaite une par
-une dans le nouveau rendu. Tout a sa place dans la maquette ; à refaire dans le jeu :
-
-- pages : Colonies, Flottes, Persos, Camps, Quartier général, journal complet ;
-- carte : zoom, retour à la base, légende, liste des trajets en cours, routes commerciales, renommer un système ;
-- planète : emplacements, zone, site, bonus, habitants, révolte, blocus, renommer, démolir, défense au sol (tours et tourelles) ;
-- planète ennemie : fiche de reconnaissance, comparaison de ses forces avec nos flottes ;
-- production : usines, file d'attente, annuler, académie (persos et héros), paliers, améliorations ;
-- station spatiale : niveaux, modules, réparations ;
-- opérations : attaquer l'orbite, bombarder, trois frappes (militaire, civile, générale), raid furtif, arme ultime (tirer, l'attaquer) ;
-- flottes : créer, modifier, dissoudre, renommer, renflouer, réparer, charger troupes et chasseurs, démonter ;
-- vaisseaux de reconnaissance : chercher un système, reconnaître une planète ;
-- persos : fiche, caractéristiques, loyauté, prison et évasion, embarquer et descendre ;
-- missions : assassiner, capturer, libérer, saboter le bouclier, voler un palier, corrompre, chasser la corruption, soulever, reconnaître,
-  apaiser, envoyer un leurre, diplomatie, sabotage, infiltration ;
-- ordres de bataille (ils guideront l'IA qui joue à ta place), entraînement ;
-- corruption, marché noir, QG de la Rébellion à déplacer ;
-- camps : contrôle de la galaxie, palmarès, objectifs, classement, fiche d'un joueur, envoyer des crédits ;
-- partout : tutoriel et sa flèche, missions avec prime, musique, santé du serveur, Reset.
-
-### Gestion de flotte, dans le jeu
-
-« j'ai pas vu mais pour la gestion de flotte un truc comme sa tu a fait ? » (23/12, avec une capture du jeu d'origine : la liste des flottes à
-gauche ; à droite la flotte choisie, quatre onglets, et les unités de l'onglet)
-
-Le jeu a une page Flottes, sans onglets.
-
-Compris : comme dans la maquette, le même principe, dessiné à notre façon. Les flottes présentes en liste, avec leur vaisseau de tête. La flotte choisie en quatre
-onglets : gros vaisseaux, chasseurs, troupes, persos, avec le nombre et l'état de la coque. On touche des unités, puis « Transférer » vers une
-autre flotte ou une nouvelle : le même geste à la souris et au doigt. Sur mobile, la liste d'abord, puis la flotte en plein écran.
 
 ### Combats JRPG, dans l'espace et au sol
 

@@ -15,12 +15,87 @@
     --cabine-filet: rgba(255, 196, 111, 0.28);
     --cabine-encre: #160e04;
     --cabine-clair: #f3ece0;
+    --cabine-fond: #0d0e10;
     --cabine-fenetre: url('../img/cabine/fenetre-neutre.webp');
     --cabine-plaque: url('../img/cabine/plaque-repos-neutre.webp');
     --cabine-plaque-forte: url('../img/cabine/plaque-forte-neutre.webp');
 }
 
+.cabine--empire {
+    --cabine-signal: #a9d6ff;
+    --cabine-filet: rgba(169, 214, 255, 0.3);
+    --cabine-encre: #ffffff;
+    --cabine-clair: #eef5fc;
+    --cabine-fond: #0a1018;
+    --cabine-fenetre: url('../img/cabine/fenetre-empire.webp');
+    --cabine-plaque: url('../img/cabine/plaque-repos-empire.webp');
+    --cabine-plaque-forte: url('../img/cabine/plaque-forte-empire.webp');
+    --cabine-passerelle: url('../img/cabine/passerelle-empire.webp');
+    --cabine-datapad-haut: url('../img/cabine/datapad-haut-empire.webp');
+    --cabine-datapad-bas: url('../img/cabine/datapad-bas-empire.webp');
+    --cabine-molette: url('../img/cabine/molette-empire.webp');
+    --cabine-touche: url('../img/cabine/touche-repos-empire.webp');
+    --cabine-touche-active: url('../img/cabine/touche-active-empire.webp');
+}
+
+.cabine--rebellion {
+    --cabine-signal: #ffcb7a;
+    --cabine-filet: rgba(255, 203, 122, 0.3);
+    --cabine-encre: #17140a;
+    --cabine-clair: #f6eed8;
+    --cabine-fond: #14110a;
+    --cabine-fenetre: url('../img/cabine/fenetre-rebellion.webp');
+    --cabine-plaque: url('../img/cabine/plaque-repos-rebellion.webp');
+    --cabine-plaque-forte: url('../img/cabine/plaque-forte-rebellion.webp');
+    --cabine-passerelle: url('../img/cabine/passerelle-rebellion.webp');
+    --cabine-datapad-haut: url('../img/cabine/datapad-haut-rebellion.webp');
+    --cabine-datapad-bas: url('../img/cabine/datapad-bas-rebellion.webp');
+    --cabine-molette: url('../img/cabine/molette-rebellion.webp');
+    --cabine-touche: url('../img/cabine/touche-repos-rebellion.webp');
+    --cabine-touche-active: url('../img/cabine/touche-active-rebellion.webp');
+}
+
+.cabine--pirates {
+    --cabine-signal: #ffa584;
+    --cabine-filet: rgba(255, 165, 132, 0.3);
+    --cabine-encre: #ffffff;
+    --cabine-clair: #fff0e6;
+    --cabine-fond: #170c08;
+    --cabine-fenetre: url('../img/cabine/fenetre-pirates.webp');
+    --cabine-plaque: url('../img/cabine/plaque-repos-pirates.webp');
+    --cabine-plaque-forte: url('../img/cabine/plaque-forte-pirates.webp');
+    --cabine-passerelle: url('../img/cabine/passerelle-pirates.webp');
+    --cabine-datapad-haut: url('../img/cabine/datapad-haut-pirates.webp');
+    --cabine-datapad-bas: url('../img/cabine/datapad-bas-pirates.webp');
+    --cabine-molette: url('../img/cabine/molette-pirates.webp');
+    --cabine-touche: url('../img/cabine/touche-repos-pirates.webp');
+    --cabine-touche-active: url('../img/cabine/touche-active-pirates.webp');
+}
+
 .cabine {
+    --md-sys-color-primary: var(--cabine-signal);
+    --md-sys-color-on-primary: #0b0d12;
+    --md-sys-color-primary-container: color-mix(in srgb, var(--cabine-signal) 26%, #0b0d12);
+    --md-sys-color-on-primary-container: #fff;
+    --md-sys-color-secondary: var(--cabine-lettre-douce);
+    --md-sys-color-secondary-container: color-mix(in srgb, var(--cabine-signal) 20%, #0b0d12);
+    --md-sys-color-on-secondary-container: var(--cabine-clair);
+    --md-sys-color-tertiary: #ffd76a;
+    --md-sys-color-surface: var(--cabine-fond);
+    --md-sys-color-on-surface: var(--cabine-lettre);
+    --md-sys-color-on-surface-variant: var(--cabine-lettre-douce);
+    --md-sys-color-surface-container: rgba(4, 6, 10, 0.72);
+    --md-sys-color-surface-container-high: color-mix(in srgb, var(--cabine-signal) 9%, #0b0d12);
+    --md-sys-color-surface-container-highest: color-mix(in srgb, var(--cabine-signal) 15%, #0b0d12);
+    --md-sys-color-outline: color-mix(in srgb, var(--cabine-signal) 65%, transparent);
+    --md-sys-color-outline-variant: var(--cabine-filet);
+    --md-sys-shape-corner-extra-small: 0;
+    --md-sys-shape-corner-small: 0;
+    --md-sys-shape-corner-medium: 0;
+    --md-sys-shape-corner-large: 0;
+    --md-sys-shape-corner-extra-large: 0;
+    --md-sys-typescale-font: var(--cabine-texte);
+    --marque-police: var(--cabine-titre);
     margin: 0;
     background-color: var(--cabine-nuit);
     color: var(--cabine-lettre);

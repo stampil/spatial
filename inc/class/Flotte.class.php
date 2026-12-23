@@ -4,6 +4,12 @@ class Flotte {
 
     const ACTION_DISSOUDRE = 'dissoudre';
     const ACTION_RENFLOUER = 'renflouer';
+    const ACTION_TRANSFERER = 'transferer';
+    const NOUVELLE = 0;
+    const RUBRIQUE_VAISSEAUX = 'vaisseaux';
+    const RUBRIQUE_CHASSEURS = 'chasseurs';
+    const RUBRIQUE_TROUPES = 'troupes';
+    const RUBRIQUE_PERSOS = 'persos';
 
     const NOM_LONGUEUR_MAX = 32;
     const NOM_PAR_DEFAUT = 'Flotte ';
@@ -121,6 +127,17 @@ class Flotte {
         return $forces;
     }
 
+    // What its ships carry, by tab of the fleet page.
+    public function soute(): array {
+        $query = "SELECT v.type, COUNT(*) AS nombre FROM vaisseau v JOIN vaisseau h ON h.id=v.id_hote WHERE h.id_flotte=? GROUP BY v.type";
+        $soute = array(self::RUBRIQUE_CHASSEURS => array(), self::RUBRIQUE_TROUPES => array());
+        foreach($this->bdd->query($query,$this->id) as $ligne){
+            $rubrique = in_array($ligne->type, Vaisseau::AU_SOL, true) ? self::RUBRIQUE_TROUPES : self::RUBRIQUE_CHASSEURS;
+            $soute[$rubrique][$ligne->type] = (int) $ligne->nombre;
+        }
+        return $soute;
+    }
+
     public function vaisseaux(): array {
         return $this->bdd->query("SELECT id, id_joueur, id_planete, type, nom, degats FROM vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
     }
@@ -189,6 +206,38 @@ class Flotte {
         $this->bdd->query("UPDATE vaisseau SET id_flotte=NULL WHERE id_flotte=? AND id NOT IN ($marquesIds)",$this->id,...$vaisseauxIds);
         $this->bdd->query("UPDATE vaisseau SET id_flotte=? " . $conditions,$this->id,...$parametres);
         return null;
+    }
+
+    // Moves ships to another fleet of the same planet, or to a new one when no destination is given.
+    public function transferer(Joueur $joueur, array $vaisseauxIds, ?Flotte $destination): ?string {
+        $membres = array_map(fn(object $membre): int => (int) $membre->id, $this->vaisseaux());
+        $planeteId = $this->planeteAuRepos();
+        if($planeteId === null || Affrontement::enCoursSur($planeteId)){
+            return 'Cette flotte ne peut pas transférer de vaisseaux maintenant.';
+        }
+        if(count($vaisseauxIds) === 0 || count(array_diff($vaisseauxIds, $membres)) > 0){
+            return 'Choisissez les vaisseaux à transférer.';
+        }
+        if($destination === null && count($vaisseauxIds) < self::VAISSEAUX_MINIMUM){
+            return 'Une flotte demande au moins '.self::VAISSEAUX_MINIMUM.' vaisseaux.';
+        }
+        if($destination !== null && !$destination->peutRecevoirDe($this, $planeteId)){
+            return 'Ces deux flottes ne sont pas au repos sur la même planète.';
+        }
+        $marques = MyPDO::marques($vaisseauxIds);
+        $this->bdd->query("UPDATE vaisseau SET id_flotte=NULL WHERE id_flotte=? AND id IN ($marques)",$this->id,...$vaisseauxIds);
+        if(count($membres) - count($vaisseauxIds) < self::VAISSEAUX_MINIMUM){
+            $this->dissoudre();
+        }
+        if($destination === null){
+            return self::creer($joueur, new Planete($planeteId), $vaisseauxIds);
+        }
+        $dejaDedans = array_map(fn(object $membre): int => (int) $membre->id, $destination->vaisseaux());
+        return $destination->recomposer(array_merge($dejaDedans, $vaisseauxIds));
+    }
+
+    private function peutRecevoirDe(Flotte $origine, int $planeteId): bool {
+        return $this->id !== $origine->id && $this->id_joueur === $origine->id_joueur && $this->planeteAuRepos() === $planeteId;
     }
 
     public function dissoudre(): void {

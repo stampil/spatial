@@ -4,6 +4,7 @@ $file = Vaisseau::enFile($planete->id);
 $constructions = $planete->constructionsEnCours();
 $blocus = $planete->sousBlocus();
 ?>
+<div class="rubrique" id="rubrique-batiments" data-rubrique="batiments">
 <section class="panneau" id="batiments">
     <h2 class="panneau__titre"><?= Icone::html(Icone::EMPLACEMENTS) ?>Emplacements <?= $planete->batimentsTotal() ?>&nbsp;/&nbsp;<?= $planete->slot ?></h2>
     <div class="emplacements">
@@ -71,6 +72,11 @@ $blocus = $planete->sousBlocus();
 </section>
 <?php } ?>
 
+</div>
+
+<?php if(Perso::recruteSur($planete)){ ?>
+<div class="rubrique" id="rubrique-academie" data-rubrique="academie">
+<?php } ?>
 <?php if($planete->nombre(Batiment::ACADEMIE) > 0){ ?>
 <section class="panneau" id="academie">
     <h2 class="panneau__titre"><?= Icone::html(Icone::ACADEMIE) ?>Académie<?= Vue::boutonRepli('academie') ?></h2>
@@ -108,14 +114,25 @@ foreach(Perso::ROLES as $role => $infosRole){
     </div>
 </section>
 <?php } ?>
+<?php if(Perso::recruteSur($planete)){ ?>
+</div>
+<?php } ?>
 
+<?php if($planete->nombre(Batiment::CENTRE_RECHERCHE) > 0){ ?>
+<div class="rubrique" id="rubrique-recherche" data-rubrique="recherche">
+<?php require 'inc/recherche.php'; ?>
+</div>
+<?php } ?>
+
+<?php if($planete->premiereUsine() !== null){ ?>
+<div class="rubrique" id="rubrique-production" data-rubrique="production">
 <?php
-if($planete->nombre(Batiment::CENTRE_RECHERCHE) > 0){
-    require 'inc/recherche.php';
-}
 foreach(Batiment::CATALOGUE as $usine => $infosUsine){
     $types = Vaisseau::typesPour($usine, $Joueur->id_camp);
     if(count($types) > 0 && $planete->nombre($usine) > 0){
         require 'inc/usine.php';
     }
 }
+?>
+</div>
+<?php } ?>

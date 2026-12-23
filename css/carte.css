@@ -1,20 +1,26 @@
-body.md3-avec-rail > main.md3-page {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    max-width: none;
-    margin: 0;
-    padding: 16px;
+/* The map has no window: it fills the glass of the bridge. */
+.jeu--carte > .md3-page {
+    top: var(--bord-haut);
+    right: var(--bord-cote);
+    bottom: var(--bord-bas);
+    left: var(--bord-cote);
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
 }
 
-body.md3-avec-rail > main.md3-page > .tuto-bulle {
-    margin: 0;
+.jeu--carte > .md3-page > .carte {
+    flex: 1;
 }
 
-.titre-carte {
+.jeu--carte > .md3-page > .tuto-bulle {
+    position: absolute;
+    top: 5vh;
+    left: 2vw;
+    z-index: 1;
+    max-width: 340px;
     margin: 0;
-    font-family: var(--marque-police);
-    font-weight: 700;
 }
 
 .carte__legende {
@@ -52,35 +58,22 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
     display: none;
 }
 
-.journal-court {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
-    margin: 0;
-}
-
-.journal-court .panneau__titre {
-    margin: 0;
-}
-
-.journal-court__tout {
-    margin-left: auto;
-}
-
-@media (max-width: 599px) {
-    body.md3-avec-rail > main.md3-page {
-        gap: 0;
-        padding: 0;
+@media (max-width: 799px) {
+    .jeu--carte > .md3-page {
+        top: 23.6vw;
+        right: 0;
+        bottom: var(--console);
+        left: 0;
     }
 
-    body.md3-avec-rail > main.md3-page > .tuto-bulle {
-        margin: 8px 16px;
+    .jeu--carte > .md3-page > .tuto-bulle {
+        top: 12px;
+        right: 12px;
+        left: 12px;
+        max-width: none;
     }
 
-    .titre-carte,
-    .carte__legende,
-    .journal-court {
+    .carte__legende {
         display: none;
     }
 }
@@ -88,11 +81,7 @@ body.md3-avec-rail > main.md3-page > .tuto-bulle {
 .carte {
     position: relative;
     flex: 1;
-    min-height: 420px;
     overflow: hidden;
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-sys-shape-corner-large);
-    background: var(--md-sys-color-surface);
     color: var(--md-sys-color-on-surface);
 }
 
