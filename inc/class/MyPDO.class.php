@@ -6,6 +6,7 @@ class MyPDO extends PDO {
     // Where PDOStatement::errorInfo() keeps the text of the error.
     const ERREUR_TEXTE = 2;
     const ERREUR_DOUBLON = 'Duplicate entry';
+    const VERROU_OBTENU = 1;
 
     public static array $cache = array();
     public int $lastRowCount = 0;
@@ -50,6 +51,19 @@ class MyPDO extends PDO {
     // For the queries that only ask "SELECT COUNT(*) AS nombre".
     public function compter(string $query, ...$args): int {
         return (int) $this->query($query, ...$args)[0]->nombre;
+    }
+
+    // The cache would answer a second request for the same lock without asking the server, or keep what was read before it.
+    public function verrouiller(string $nom, int $secondes): bool {
+        MyPDO::$cache = array();
+        $ret = $this->query("SELECT GET_LOCK(?, ?) AS obtenu", $nom, $secondes);
+        MyPDO::$cache = array();
+        return $ret !== self::QUERY_FAILED && (int) $ret[0]->obtenu === self::VERROU_OBTENU;
+    }
+
+    public function liberer(string $nom): void {
+        $this->query("SELECT RELEASE_LOCK(?)", $nom);
+        MyPDO::$cache = array();
     }
 
     #[\ReturnTypeWillChange]

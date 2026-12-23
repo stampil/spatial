@@ -40,7 +40,7 @@ class Joueur {
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
     const PROTECTION_APRES_TUTO_SECONDES = 24 * 3600;
     const PROTEGE = 'Ce joueur est encore sous protection.';
-    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente', 'amelioration', 'mission_reussie', 'commande');
+    const TABLES_DU_JOUEUR = array('perso', 'vaisseau', 'flotte', 'production', 'construction', 'decouverte', 'journal', 'menace', 'analyse_planete', 'info_attente', 'amelioration', 'mission_reussie', 'commande', 'presence');
     const MESSAGE_REPARTI_SEUL = "Compte réinitialisé : le tutoriel recommence.";
 
     const CREDITS_DEPART = 500;
@@ -79,6 +79,7 @@ class Joueur {
         }
         Corruption::leverCellesDe($this);
         Perso::abandonnerLesTraques($this);
+        Affrontement::abandonner($this);
         foreach(self::TABLES_DU_JOUEUR as $table){
             $this->bdd->query("DELETE FROM " . $table . " WHERE id_joueur=?",$this->id);
         }
@@ -295,6 +296,7 @@ class Joueur {
         Planete::terminerReparationsDefense($this);
         $this->updateCredits();
         Tuto::garantirCredits($this);
+        Affrontement::avancerTout();
         if(!$this->enTuto()){
             foreach(Planete::coloniesDe($this->id) as $colonie){
                 $colonie->updateRevolte();
@@ -316,6 +318,7 @@ class Joueur {
         foreach(Perso::liste($this) as $ligne){
             (new Perso($ligne->id))->resolve($this);
         }
+        Affrontement::remettreLesRapports($this);
         // The missions just resolved can end a step: the arrow must not point at them once more.
         $this->load($this->id);
         Tuto::avancer($this);

@@ -3,11 +3,10 @@
 class Installation {
 
     const SQL_FILE = 'database/installation.sql';
-    const TABLES_A_VIDER = array('joueur', 'jeton_connexion', 'perso', 'planete', 'systeme', 'production', 'vaisseau', 'flotte', 'decouverte', 'journal', 'menace', 'analyse_planete', 'construction', 'info_attente', 'trajet_ia', 'route', 'amelioration', 'tir_ultime', 'victoire', 'mission_reussie', 'don', 'commande', 'quartier_rebelle', 'quartier_trouve');
+    const TABLES_A_VIDER = array('joueur', 'jeton_connexion', 'perso', 'planete', 'systeme', 'production', 'vaisseau', 'flotte', 'decouverte', 'journal', 'menace', 'analyse_planete', 'construction', 'info_attente', 'trajet_ia', 'route', 'amelioration', 'tir_ultime', 'victoire', 'mission_reussie', 'don', 'commande', 'quartier_rebelle', 'quartier_trouve', 'affrontement', 'affrontement_camp', 'affrontement_evenement', 'presence');
     const MIGRATIONS_DIR = 'database/migrations';
     const LOCK_NAME = 'spatial_installation';
     const LOCK_TIMEOUT_SECONDS = 30;
-    const LOCK_OBTAINED = 1;
 
     public static function verifier(): void {
         if(self::estInstallee() && count(self::enAttente()) === 0){
@@ -29,7 +28,7 @@ class Installation {
         if($nouvelle){
             Univers::peupler();
         }
-        $bdd->query("SELECT RELEASE_LOCK(?)", self::LOCK_NAME);
+        $bdd->liberer(self::LOCK_NAME);
     }
 
     public static function reinitialiser(): void {
@@ -44,12 +43,11 @@ class Installation {
         // A player still logged in would enter the account of a newcomer given the same id.
         $bdd->query("ALTER TABLE joueur AUTO_INCREMENT = " . ($dernierJoueur + 1));
         Univers::peupler();
-        $bdd->query("SELECT RELEASE_LOCK(?)", self::LOCK_NAME);
+        $bdd->liberer(self::LOCK_NAME);
     }
 
     private static function verrouiller(): void {
-        $ret = MyPDO::getInstance()->query("SELECT GET_LOCK(?, ?) AS obtenu", self::LOCK_NAME, self::LOCK_TIMEOUT_SECONDS);
-        if($ret === MyPDO::QUERY_FAILED || (int) $ret[0]->obtenu !== self::LOCK_OBTAINED){
+        if(!MyPDO::getInstance()->verrouiller(self::LOCK_NAME, self::LOCK_TIMEOUT_SECONDS)){
             exit("Installation de la base en cours, réessayez dans un instant.");
         }
     }

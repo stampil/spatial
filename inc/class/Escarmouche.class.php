@@ -39,14 +39,20 @@ class Escarmouche {
         }
         $moi = array('nom' => $joueur->nom, 'id_camp' => $joueur->id_camp, 'id_joueur' => $joueur->id);
         $camps = array(Combat::ATTAQUANT => $moi, Combat::DEFENSEUR => $adversaire);
-        $rapport = self::ARMEES[$cleArmee]['lieu'] === self::ESPACE ? self::dansLEspace($camps, $cleArmee) : self::auSol($camps, $cleArmee);
-        $rapport['titre'] = 'Entraînement contre '.$adversaire['nom'];
-        Tools::addRapport($rapport);
+        $lieu = self::ARMEES[$cleArmee]['lieu'];
+        $combat = $lieu === self::ESPACE ? self::dansLEspace($camps, $cleArmee) : self::auSol($camps, $cleArmee);
+        $contexte = array('lieu' => $lieu, 'noms' => array(Combat::ATTAQUANT => $joueur->nom, Combat::DEFENSEUR => $adversaire['nom']));
+        // The other player lends his orders and his heroes, never his time.
+        Affrontement::ouvrir($combat, Affrontement::ENTRAINEMENT, $contexte, null, array(Combat::ATTAQUANT => $joueur->id, Combat::DEFENSEUR => null));
         Mission::reussir($joueur, Mission::ESCARMOUCHE);
         return null;
     }
 
-    private static function dansLEspace(array $camps, string $cleArmee): array {
+    private static function titre(string $adversaire): string {
+        return 'Entraînement contre '.$adversaire;
+    }
+
+    private static function dansLEspace(array $camps, string $cleArmee): CombatSpatial {
         $armees = array();
         foreach($camps as $cote => $camp){
             $armees[$cote] = Combat::armee($camp['nom'], $camp['id_camp'], Combat::flotteIA(self::ARMEES[$cleArmee]['unites'], $camp['id_camp']), 0, self::heros($camp));
@@ -54,15 +60,10 @@ class Escarmouche {
                 $armees[$cote] = Combat::equiper($armees[$cote], new Joueur($camp['id_joueur']));
             }
         }
-        $bataille = Bataille::livrer('', $armees, Combat::ATTAQUANT, null);
-        $rapport = $bataille['rapport'];
-        $rapport['illustration'] = Combat::ILLUSTRATION_SPATIALE;
-        $rapport['combat']['epaves'] = 0;
-        $rapport['bilan'] = self::bilan($bataille['vainqueur'] === null ? null : $camps[$bataille['vainqueur']]['nom']);
-        return $rapport;
+        return CombatSpatial::engager(self::titre($camps[Combat::DEFENSEUR]['nom']), $armees, Combat::ATTAQUANT, null);
     }
 
-    private static function auSol(array $camps, string $cleArmee): array {
+    private static function auSol(array $camps, string $cleArmee): CombatAuSol {
         $bataillons = array();
         foreach($camps as $cote => $camp){
             $unites = array();
@@ -74,23 +75,37 @@ class Escarmouche {
                 $bataillons[$cote] = Combat::equiperBataillon($bataillons[$cote], new Joueur($camp['id_joueur']));
             }
         }
-        $assaut = Assaut::livrer($bataillons, null, Assaut::SANS_BASE, array('raids' => 0, 'capitaux' => 0), false);
+        $appui = array('raids' => 0, 'capitaux' => 0);
+        return CombatAuSol::engager(self::titre($camps[Combat::DEFENSEUR]['nom']), $bataillons, null, Assaut::SANS_BASE, $appui, false);
+    }
+
+    // Nothing was lost: the battle only leaves its report.
+    public static function terminer(array $contexte, array $resultat): array {
+        $rapport = $contexte['lieu'] === self::ESPACE ? self::rapportSpatial($resultat) : self::rapportAuSol($resultat);
+        $rapport['titre'] = self::titre($contexte['noms'][Combat::DEFENSEUR]);
+        $rapport['bilan'] = $resultat['vainqueur'] === null ? 'Aucun vainqueur.' : 'Victoire de '.$contexte['noms'][$resultat['vainqueur']].'.';
+        return array(Combat::ATTAQUANT => $rapport);
+    }
+
+    private static function rapportSpatial(array $resultat): array {
+        $rapport = $resultat['rapport'];
+        $rapport['illustration'] = Combat::ILLUSTRATION_SPATIALE;
+        $rapport['combat']['epaves'] = 0;
+        return $rapport;
+    }
+
+    private static function rapportAuSol(array $resultat): array {
         return array(
             'illustration' => Combat::ILLUSTRATION_TERRESTRE,
             'barres' => array(),
-            'combat' => $assaut['combat'],
-            'etapes' => $assaut['etapes'],
-            'pertes' => $assaut['pertes'],
-            'bilan' => self::bilan($camps[$assaut['conquete'] ? Combat::ATTAQUANT : Combat::DEFENSEUR]['nom']),
+            'combat' => $resultat['combat'],
+            'etapes' => $resultat['etapes'],
+            'pertes' => $resultat['pertes'],
         );
     }
 
     private static function heros(array $camp): array {
         return $camp['id_joueur'] === null ? array() : Heros::duJoueur(new Joueur($camp['id_joueur']));
-    }
-
-    private static function bilan(?string $vainqueur): string {
-        return $vainqueur === null ? 'Aucun vainqueur.' : 'Victoire de '.$vainqueur.'.';
     }
 
 }
