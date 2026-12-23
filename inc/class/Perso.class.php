@@ -1101,11 +1101,17 @@ class Perso {
         if(!$this->embarque){
             return false;
         }
-        return $this->id_vaisseau === null || Vaisseau::ligne($this->id_vaisseau)->arrivee === null;
+        if($this->id_vaisseau !== null && Vaisseau::ligne($this->id_vaisseau)->arrivee !== null){
+            return false;
+        }
+        return !Affrontement::enCoursSur($this->sur_planete->id);
     }
 
     public function canAct(): bool {
-        return $this->fin_mort === null && !$this->isImprisoned() && $this->action_diplomatie === null && !$this->embarque && $this->arrivee === null;
+        if($this->fin_mort !== null || $this->isImprisoned() || $this->action_diplomatie !== null || $this->embarque || $this->arrivee !== null){
+            return false;
+        }
+        return !Affrontement::enCoursSur($this->sur_planete->id);
     }
 
     public static function placesLibres(Joueur $joueur, Planete $planete): int {
@@ -1142,6 +1148,9 @@ class Perso {
     }
 
     public function descendre(): ?string {
+        if(!$this->peutDescendre()){
+            return "Ce perso ne peut pas descendre maintenant.";
+        }
         $query = "UPDATE perso SET embarque=0, id_vaisseau=NULL WHERE id=? AND embarque=1 AND (id_vaisseau IS NULL OR id_vaisseau IN (SELECT id FROM vaisseau WHERE arrivee IS NULL))";
         $this->bdd->query($query,$this->id);
         if($this->bdd->lastRowCount !== 1){
@@ -1277,6 +1286,9 @@ class Perso {
         if($this->sur_planete->detruite){
             return Planete::MESSAGE_DETRUITE;
         }
+        if(Affrontement::enCoursSur($this->sur_planete->id)){
+            return Affrontement::MESSAGE_EN_COURS;
+        }
         if($action === self::ACTION_CONQUETE){
             return $this->raisonPasDeConquete();
         }
@@ -1315,7 +1327,7 @@ class Perso {
         elseif($this->arrivee !== null && Tools::isFinCompteRebours($this->arrivee)){
             $this->arriver();
         }
-        elseif($this->action_diplomatie !== null && Tools::isFinCompteRebours($this->fin_diplomatie)){
+        elseif($this->action_diplomatie !== null && Tools::isFinCompteRebours($this->fin_diplomatie) && !Affrontement::enCoursSur($this->sur_planete->id)){
             $this->finishDiplomatie($joueur);
         }
     }

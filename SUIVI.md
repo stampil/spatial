@@ -4,16 +4,11 @@
 
 ### En cours, au premier plan
 
-« limite attente integre et apres reprend au premier plan les travail des agents » (23/12)
+« limite attente integre et apres reprend au premier plan les travail des agents » (23/12) ; « tu fait
+tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordre, sans rendre la main entre deux étapes.
 
-Le moteur des combats au tour par tour, côté serveur, sans l'écran. Les règles, les tours de 30 s, les tours manqués et la reprise par l'IA
-sont codés ; l'entraînement passe déjà par lui. Il reste :
-
-- à y faire passer les vrais combats : attaque d'une planète, blocus, débarquement, raid, attaques de l'IA ;
-- à bloquer les unités engagées tant que le combat dure (départ, démontage) ;
-- à rejouer tout le tuto dans les trois camps.
-
-Ensuite : les pages hors jeu, le nouveau rendu, l'écran des combats et les rapports en hologramme. L'IA par camp en dernier.
+Ordre : les pages hors jeu, le nouveau rendu, l'écran des combats, les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les
+trois camps. Tant que l'écran des combats n'existe pas, chaque combat se joue d'un coup par l'IA des deux côtés, sur le nouveau moteur.
 
 ### Refonte du rendu : mettre la maquette dans le jeu
 

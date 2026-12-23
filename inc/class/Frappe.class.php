@@ -103,6 +103,9 @@ class Frappe {
         if($raison !== null){
             return $raison;
         }
+        if(Affrontement::enCoursSur($planete->id)){
+            return Affrontement::MESSAGE_EN_COURS;
+        }
         if($planete->bouclier + $planete->canon > 0 || $planete->nombre(Batiment::BOUCLIER_PLANETAIRE) > 0){
             return 'La défense de '.$planete->nom.' tient encore.';
         }

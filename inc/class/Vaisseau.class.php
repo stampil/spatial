@@ -318,9 +318,10 @@ class Vaisseau {
     public static function enregistrerCombat(array $flotte, array $morts): void {
         $db = MyPDO::getInstance();
         $proprietaires = array();
-        foreach($morts as $id){
-            $proprietaires[self::ligne($id)->id_joueur] = true;
-            $db->query("DELETE FROM vaisseau WHERE id=?",$id);
+        if(count($morts) > 0){
+            $marques = MyPDO::marques($morts);
+            $proprietaires = array_column($db->query("SELECT DISTINCT id_joueur FROM vaisseau WHERE id IN ($marques)",...$morts), 'id_joueur');
+            $db->query("DELETE FROM vaisseau WHERE id IN ($marques)",...$morts);
         }
         Perso::debarquerDesEpaves($morts);
         foreach($flotte as $type => $vaisseaux){
@@ -331,8 +332,8 @@ class Vaisseau {
                 }
             }
         }
-        foreach(array_keys($proprietaires) as $joueurId){
-            Flotte::dissoudreVides($joueurId);
+        foreach($proprietaires as $joueurId){
+            Flotte::dissoudreVides((int) $joueurId);
         }
         self::libererOrphelins();
     }
@@ -587,6 +588,9 @@ class Vaisseau {
         if($depart->id === $destination->id){
             return 'Les vaisseaux sont déjà sur cette planète.';
         }
+        if(Affrontement::enCoursSur($depart->id)){
+            return Affrontement::MESSAGE_EN_COURS;
+        }
         if(!$joueur->peutCibler($destination->systeme)){
             return 'Destination inconnue.';
         }
@@ -776,8 +780,9 @@ class Vaisseau {
         return $porteurs;
     }
 
+    // No ship of a planet at war is at rest.
     private static function auRepos(Joueur $joueur, int $vaisseauId): ?object {
-        $query = "SELECT * FROM vaisseau WHERE id=? AND id_joueur=? AND arrivee IS NULL";
+        $query = "SELECT * FROM vaisseau WHERE id=? AND id_joueur=? AND arrivee IS NULL AND id_planete NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ")";
         $lignes = MyPDO::getInstance()->query($query,$vaisseauId,$joueur->id);
         if(count($lignes) === 0){
             return null;

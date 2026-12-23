@@ -82,6 +82,9 @@ class ArmeUltime {
         if($planete->id_camp === $joueur->id_camp){
             return Combat::PLANETE_ALLIEE;
         }
+        if(Affrontement::enCoursSur($planete->id)){
+            return Affrontement::MESSAGE_EN_COURS;
+        }
         if(array_sum(Combat::defenseurs($planete)) > 0){
             return 'La flotte défenseuse tient encore : détruisez-la d\'abord.';
         }
@@ -127,6 +130,9 @@ class ArmeUltime {
     public static function raisonPasDAttaque(Joueur $joueur, Planete $planete): ?string {
         if($joueur->id_camp !== Camp::REBELLION){
             return 'Seul un héros rebelle peut mener cette attaque.';
+        }
+        if(Affrontement::enCoursSur($planete->id)){
+            return Affrontement::MESSAGE_EN_COURS;
         }
         $cible = self::cible($planete);
         if($cible === null){
@@ -201,7 +207,8 @@ class ArmeUltime {
     }
 
     public static function resoudre(): void {
-        foreach(MyPDO::getInstance()->query("SELECT * FROM tir_ultime WHERE issue IS NULL ORDER BY fin") as $tir){
+        $query = "SELECT * FROM tir_ultime WHERE issue IS NULL AND id_cible NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ") ORDER BY fin";
+        foreach(MyPDO::getInstance()->query($query) as $tir){
             $cible = new Planete((int) $tir->id_cible);
             if(!self::tient($tir, $cible)){
                 if(self::clore($tir, self::ISSUE_ARRETE)){

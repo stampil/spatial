@@ -46,6 +46,13 @@ function flotteDuBudget(array $parts, int $idCamp, int $budget): array {
     return $nombres;
 }
 
+function resultatDe(CombatParTours $combat): array {
+    while(!$combat->estFini()){
+        $combat->jouerParIa();
+    }
+    return $combat->resultat();
+}
+
 // The share of the battles the first side wins, a draw counting for half.
 function scoreEnEspace(array $flottes, array $camps, int $batailles): int {
     $points = 0;
@@ -54,7 +61,7 @@ function scoreEnEspace(array $flottes, array $camps, int $batailles): int {
         foreach(array(Combat::ATTAQUANT, Combat::DEFENSEUR) as $rang => $cote){
             $armees[$cote] = Combat::armee($cote, $camps[$rang], Combat::flotteIA($flottes[$rang], $camps[$rang]), 0, array());
         }
-        $vainqueur = Bataille::livrer('', $armees, Combat::ATTAQUANT, null)['vainqueur'];
+        $vainqueur = resultatDe(CombatSpatial::engager('', $armees, Combat::ATTAQUANT, null))['vainqueur'];
         if($vainqueur === Combat::ATTAQUANT){
             $points += 1;
         }
@@ -76,8 +83,8 @@ function scoreAuSol(array $armees, array $camps, int $batailles): int {
             }
             $bataillons[$cote] = Assaut::bataillon($cote, $camps[$rang], $unites, array(), 0, array());
         }
-        $assaut = Assaut::livrer($bataillons, null, Assaut::SANS_BASE, array('raids' => 0, 'capitaux' => 0), false);
-        $victoires += $assaut['conquete'] ? 1 : 0;
+        $combat = CombatAuSol::engager('', $bataillons, null, Assaut::SANS_BASE, array('raids' => 0, 'capitaux' => 0), false);
+        $victoires += resultatDe($combat)['conquete'] ? 1 : 0;
     }
     return (int) round($victoires * POURCENT / $batailles);
 }

@@ -42,12 +42,20 @@ class Ia {
         return MyPDO::getInstance()->query("SELECT * FROM trajet_ia WHERE arrivee>? ORDER BY arrivee",Tools::now());
     }
 
-    public static function briserBlocus(Joueur $joueur, Planete $planete): void {
+    public static function briserBlocus(Joueur $joueur, Planete $planete, array $suivants): void {
         $camp = new Camp((int) $planete->camp_adverse);
-        $bataille = Bataille::livrer('Blocus '.$camp->nom.' sur '.$planete->nom, array(
+        $flotte = Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse), $camp->id);
+        $combat = CombatSpatial::engager('Blocus '.$camp->nom.' sur '.$planete->nom, array(
             Combat::ATTAQUANT => Combat::armeeDuJoueur($joueur, $planete, Combat::bonusDefenseur($planete)),
-            Combat::DEFENSEUR => Combat::armee($camp->nom, $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse), $camp->id), 0, array()),
+            Combat::DEFENSEUR => Combat::armee($camp->nom, $camp->id, $flotte, 0, array()),
         ), Combat::ATTAQUANT, $planete->zone);
+        $contexte = array('joueur' => $joueur->id, 'planete' => $planete->id, 'suivants' => $suivants);
+        Affrontement::ouvrir($combat, Affrontement::BLOCUS_IA, $contexte, $planete->id, array(Combat::ATTAQUANT => $joueur->id, Combat::DEFENSEUR => null));
+    }
+
+    public static function terminerBlocus(array $contexte, array $bataille): array {
+        $joueur = new Joueur($contexte['joueur']);
+        $planete = new Planete($contexte['planete']);
         Vaisseau::enregistrerCombat($bataille['flottes'][Combat::ATTAQUANT], $bataille['morts'][Combat::ATTAQUANT]);
         Station::enregistrerCombat($planete, $bataille['flottes'][Combat::ATTAQUANT][Vaisseau::STATION]);
         $restants = $bataille['survivants'][Combat::DEFENSEUR][Vaisseau::CHASSEUR];
@@ -57,13 +65,14 @@ class Ia {
         }
         if($restants === 0){
             $db->query("UPDATE planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=?",$planete->id);
-            Tools::addMessage('Blocus levé sur '.$planete->nom.'.');
+            Tools::addMessagePour($joueur->id, 'Blocus levé sur '.$planete->nom.'.');
         }
         else{
             $db->query("UPDATE planete SET flotte_adverse=? WHERE id=?",$restants,$planete->id);
         }
-        Tools::addMessage($bataille['bilan']);
-        Tools::addRapport($bataille['rapport']);
+        Tools::addMessagePour($joueur->id, $bataille['bilan']);
+        Combat::chasserLeSuivant($joueur, new Planete($planete->id), $contexte['suivants']);
+        return array(Combat::ATTAQUANT => Combat::rapportSpatial($bataille));
     }
 
     private static function planetesADecider(): array {
@@ -71,6 +80,7 @@ class Ia {
         $query = "SELECT id FROM planete
             WHERE gouverneur=0 AND id_camp IN ($marques) AND (ia_decision IS NULL OR ia_decision<=?)
             AND id_systeme NOT IN (SELECT id_systeme_voisin FROM joueur WHERE etape_tuto<? AND id_systeme_voisin IS NOT NULL)
+            AND id NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ")
             ORDER BY ia_decision, id LIMIT " . self::PLANETES_PAR_PASSAGE;
         return MyPDO::getInstance()->query($query,...array_merge(self::CAMPS, array(self::limiteDeDecision(), Joueur::TUTO_END_STEP)));
     }
@@ -178,7 +188,7 @@ class Ia {
 
     private static function resoudreArrivees(): void {
         $db = MyPDO::getInstance();
-        foreach($db->query("SELECT * FROM trajet_ia WHERE arrivee<=? ORDER BY arrivee",Tools::now()) as $trajet){
+        foreach($db->query("SELECT * FROM trajet_ia WHERE arrivee<=? AND id_destination NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ") ORDER BY arrivee",Tools::now()) as $trajet){
             $db->query("DELETE FROM trajet_ia WHERE id=?",$trajet->id);
             if($db->lastRowCount === 1){
                 self::arriver($trajet);
@@ -188,69 +198,96 @@ class Ia {
 
     private static function arriver(object $trajet): void {
         $cible = new Planete((int) $trajet->id_destination);
-        $camp = new Camp((int) $trajet->id_camp);
-        $chasseurs = (int) $trajet->chasseurs;
-        $troupes = (int) $trajet->troupes;
+        $contexte = array(
+            'camp' => (int) $trajet->id_camp,
+            'depart' => (int) $trajet->id_depart,
+            'planete' => $cible->id,
+            'chasseurs' => (int) $trajet->chasseurs,
+            'troupes' => (int) $trajet->troupes,
+            'heros' => $trajet->heros,
+        );
         if($cible->gouverneur === 0){
-            self::renforcer($cible, $camp, $chasseurs, $troupes);
+            self::renforcer($cible, $contexte);
             return;
         }
-        $defenseur = new Joueur($cible->gouverneur);
-        $heros = Heros::fichesIa($trajet->heros);
-        $raid = $camp->id === Camp::REBELLION && $troupes > 0 && $troupes <= Combat::RAID_UNITES_MAXIMUM;
-        if($raid){
-            if(!Combat::raidIntercepte($cible) && self::reprendre($cible, $camp, $troupes, $chasseurs, $heros)){
-                return;
-            }
-            $troupes = 0;
-            if($chasseurs === 0){
-                $texte = 'Un raid '.$camp->nom.' a été arrêté sur '.$cible->nom.'.';
-                Tools::addInfoPour($defenseur->id, 'Raid repoussé', $texte, Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $defenseur->id_camp);
-                Victoire::siDirigeantIaTombe($heros, $camp->id, $defenseur->id_camp);
-                return;
-            }
-        }
-        $bataille = self::attaquer($cible, $camp, $defenseur, $chasseurs, $heros);
-        $restants = $bataille['survivants'][Combat::ATTAQUANT][Vaisseau::CHASSEUR];
-        if($bataille['vainqueur'] !== Combat::ATTAQUANT || $restants === 0){
-            $defenseur->crediter($bataille['epaves']);
-            Tools::addInfoPour($defenseur->id, 'Attaque repoussée', $bataille['bilan'], Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $defenseur->id_camp);
-            if($restants === 0){
-                Victoire::siDirigeantIaTombe($heros, $camp->id, $defenseur->id_camp);
-            }
+        if($contexte['camp'] !== Camp::REBELLION || $contexte['troupes'] === 0 || $contexte['troupes'] > Combat::RAID_UNITES_MAXIMUM){
+            self::attaquer($cible, $contexte);
             return;
         }
-        $defenseTombee = self::frapperLaDefense($cible, $camp, $restants * self::DEFENSE_PAR_CHASSEUR);
-        if($troupes > 0 && $defenseTombee && self::reprendre($cible, $camp, $troupes, $restants, $heros)){
+        if(Combat::raidIntercepte($cible) || !self::reprendre($cible, $contexte, true)){
+            if($contexte['chasseurs'] === 0){
+                $texte = 'Un raid '.Camp::nomDe($contexte['camp']).' a été arrêté sur '.$cible->nom.'.';
+                Tools::addInfoPour($cible->gouverneur, 'Raid repoussé', $texte, Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $cible->id_camp);
+            }
+            self::continuerSansTroupes($cible, $contexte);
+        }
+    }
+
+    // The raid has failed: the fighters that came along attack the orbit.
+    private static function continuerSansTroupes(Planete $cible, array $contexte): void {
+        $contexte['troupes'] = 0;
+        if($contexte['chasseurs'] === 0){
+            self::pleurerLesHeros($cible, $contexte);
             return;
         }
-        self::poserLeBlocus($cible, $camp, (int) $trajet->id_depart, $restants);
+        self::attaquer($cible, $contexte);
+    }
+
+    // Nobody came back from the attack, its heroes neither.
+    private static function pleurerLesHeros(Planete $cible, array $contexte): void {
+        Victoire::siDirigeantIaTombe(Heros::fichesIa($contexte['heros']), $contexte['camp'], $cible->id_camp);
     }
 
     // The planet has no governor any more: the trip only helps when the camp still holds it.
-    private static function renforcer(Planete $cible, Camp $camp, int $chasseurs, int $troupes): void {
-        if($cible->id_camp === $camp->id){
+    private static function renforcer(Planete $cible, array $contexte): void {
+        if($cible->id_camp === $contexte['camp']){
             $query = "UPDATE planete SET flotte_ia=flotte_ia+?, troupes=troupes+? WHERE id=?";
-            MyPDO::getInstance()->query($query,$chasseurs,$troupes,$cible->id);
+            MyPDO::getInstance()->query($query,$contexte['chasseurs'],$contexte['troupes'],$cible->id);
         }
     }
 
-    private static function attaquer(Planete $cible, Camp $camp, Joueur $defenseur, int $chasseurs, array $heros): array {
+    private static function attaquer(Planete $cible, array $contexte): void {
+        $camp = new Camp($contexte['camp']);
+        $heros = Heros::fichesIa($contexte['heros']);
         $nomAttaquant = $camp->nom;
         if(count($heros) > 0){
             $nomAttaquant .= ' (avec '.$heros[0]['nom'].')';
         }
-        $flotte = Combat::flotteIA(array(Vaisseau::CHASSEUR => $chasseurs), $camp->id);
+        $flotte = Combat::flotteIA(array(Vaisseau::CHASSEUR => $contexte['chasseurs']), $camp->id);
         $armees = array(
             Combat::ATTAQUANT => Combat::armee($nomAttaquant, $camp->id, $flotte, 0, $heros),
-            Combat::DEFENSEUR => Combat::armeeDuJoueur($defenseur, $cible, Combat::bonusDefenseur($cible)),
+            Combat::DEFENSEUR => Combat::armeeDuJoueur(new Joueur($cible->gouverneur), $cible, Combat::bonusDefenseur($cible)),
         );
-        $bataille = Bataille::livrer('Attaque '.$camp->nom.' sur '.$cible->nom, $armees, Combat::DEFENSEUR, $cible->zone);
-        $flotteDefenseur = $bataille['flottes'][Combat::DEFENSEUR];
-        Vaisseau::enregistrerCombat($flotteDefenseur, $bataille['morts'][Combat::DEFENSEUR]);
-        Station::enregistrerCombat($cible, $flotteDefenseur[Vaisseau::STATION]);
-        Journal::ajouter($defenseur->id, $bataille['bilan']);
-        return $bataille;
+        $combat = CombatSpatial::engager('Attaque '.$camp->nom.' sur '.$cible->nom, $armees, Combat::DEFENSEUR, $cible->zone);
+        $joueurs = array(Combat::ATTAQUANT => null, Combat::DEFENSEUR => $cible->gouverneur);
+        Affrontement::ouvrir($combat, Affrontement::ATTAQUE_IA, $contexte, $cible->id, $joueurs);
+    }
+
+    public static function terminerAttaque(array $contexte, array $bataille): array {
+        $cible = new Planete($contexte['planete']);
+        $flotte = $bataille['flottes'][Combat::DEFENSEUR];
+        Vaisseau::enregistrerCombat($flotte, $bataille['morts'][Combat::DEFENSEUR]);
+        Station::enregistrerCombat($cible, $flotte[Vaisseau::STATION]);
+        Journal::ajouter($cible->gouverneur, $bataille['bilan']);
+        $contexte['chasseurs'] = $bataille['survivants'][Combat::ATTAQUANT][Vaisseau::CHASSEUR];
+        if($bataille['vainqueur'] !== Combat::ATTAQUANT || $contexte['chasseurs'] === 0){
+            (new Joueur($cible->gouverneur))->crediter($bataille['epaves']);
+            if($contexte['chasseurs'] === 0){
+                self::pleurerLesHeros($cible, $contexte);
+            }
+        }
+        else{
+            self::exploiterLaVictoire($cible, $contexte);
+        }
+        return array(Combat::DEFENSEUR => Combat::rapportSpatial($bataille));
+    }
+
+    // The orbit is won: the fighters strike the defence, then the troops land, or the fleet stays above the planet.
+    private static function exploiterLaVictoire(Planete $cible, array $contexte): void {
+        $defenseTombee = self::frapperLaDefense($cible, new Camp($contexte['camp']), $contexte['chasseurs'] * self::DEFENSE_PAR_CHASSEUR);
+        if($contexte['troupes'] === 0 || !$defenseTombee || !self::reprendre($cible, $contexte, false)){
+            self::poserLeBlocus($cible, $contexte);
+        }
     }
 
     // Returns true when neither shield nor cannon is left to stop a landing.
@@ -261,41 +298,60 @@ class Ia {
         return $bouclier + $canon === 0;
     }
 
-    private static function poserLeBlocus(Planete $cible, Camp $camp, int $idDepart, int $chasseurs): void {
+    private static function poserLeBlocus(Planete $cible, array $contexte): void {
         $query = "UPDATE planete SET flotte_adverse=flotte_adverse+?, camp_adverse=?, blocus_source=?, blocus_debut=COALESCE(blocus_debut, ?) WHERE id=?";
-        MyPDO::getInstance()->query($query,$chasseurs,$camp->id,$idDepart,Tools::now(),$cible->id);
+        MyPDO::getInstance()->query($query,$contexte['chasseurs'],$contexte['camp'],$contexte['depart'],Tools::now(),$cible->id);
         if($cible->flotte_adverse === 0){
-            $cible->annoncerBlocus($camp->nom, $camp->id);
+            $cible->annoncerBlocus(Camp::nomDe($contexte['camp']), $contexte['camp']);
         }
     }
 
-    private static function reprendre(Planete $cible, Camp $camp, int $troupes, int $chasseurs, array $heros): bool {
-        if($cible->nb_bouclier_planetaire > 0 || $cible->camp_origine !== $camp->id){
+    // Returns false when the troops cannot even land.
+    private static function reprendre(Planete $cible, array $contexte, bool $raid): bool {
+        if($cible->nb_bouclier_planetaire > 0 || $cible->camp_origine !== $contexte['camp']){
             return false;
         }
+        $camp = new Camp($contexte['camp']);
+        $unites = array_merge(
+            Assaut::unites(Vaisseau::TROUPE, $camp->id, $contexte['troupes'], Assaut::SOURCE_GARNISON),
+            Assaut::unites(Vaisseau::CHAR_LOURD, $camp->id, intdiv($contexte['troupes'], self::TROUPES_PAR_CHAR), Assaut::SOURCE_PASSAGERE)
+        );
         $bataillons = array(
-            Combat::ATTAQUANT => Assaut::bataillon($camp->nom, $camp->id, array_merge(
-                Assaut::unites(Vaisseau::TROUPE, $camp->id, $troupes, Assaut::SOURCE_GARNISON),
-                Assaut::unites(Vaisseau::CHAR_LOURD, $camp->id, intdiv($troupes, self::TROUPES_PAR_CHAR), Assaut::SOURCE_PASSAGERE)
-            ), $heros, 0, array()),
+            Combat::ATTAQUANT => Assaut::bataillon($camp->nom, $camp->id, $unites, Heros::fichesIa($contexte['heros']), 0, array()),
             Combat::DEFENSEUR => Combat::bataillonDefenseur($cible),
         );
-        $assaut = Assaut::livrer($bataillons, Assaut::terrain($cible), Assaut::base($cible), array('raids' => 0, 'capitaux' => 0), false);
-        Combat::affaiblirLaDefense($cible, $bataillons[Combat::DEFENSEUR], $assaut);
-        if(!$assaut['conquete']){
-            return false;
-        }
-        $ancienGouverneur = $cible->gouverneur;
-        $cible->reprendreParIa($camp->id, count($assaut['survivants'][Combat::ATTAQUANT]), $chasseurs);
-        $texte = $cible->nom.' a été reprise par '.$camp->nom.'.'.Combat::sortDesMeneurs($bataillons, true);
-        Tools::addInfoPour($ancienGouverneur, 'Planète reprise', $texte, Planete::ILLUSTRATION_REPRISE, $camp->id);
-        Journal::ajouter($ancienGouverneur, $texte);
+        $contexte['raid'] = $raid;
+        $contexte['titre'] = ($raid ? 'Raid ' : 'Débarquement ').$camp->nom.' sur '.$cible->nom;
+        $contexte['bataillons'] = Combat::bataillonsEngages($bataillons);
+        $combat = CombatAuSol::engager($contexte['titre'], $bataillons, Assaut::terrain($cible), Assaut::base($cible), array('raids' => 0, 'capitaux' => 0), false);
+        $joueurs = array(Combat::ATTAQUANT => null, Combat::DEFENSEUR => $cible->gouverneur);
+        Affrontement::ouvrir($combat, Affrontement::REPRISE_IA, $contexte, $cible->id, $joueurs);
         return true;
+    }
+
+    public static function terminerReprise(array $contexte, array $assaut): array {
+        $cible = new Planete($contexte['planete']);
+        $nomDuCamp = Camp::nomDe($contexte['camp']);
+        $bilan = $nomDuCamp.' a échoué à reprendre '.$cible->nom.'.';
+        Combat::affaiblirLaDefense($cible, $contexte['bataillons'][Combat::DEFENSEUR], $assaut);
+        if($assaut['conquete']){
+            $cible->reprendreParIa($contexte['camp'], count($assaut['survivants'][Combat::ATTAQUANT]), $contexte['chasseurs']);
+            $bilan = $cible->nom.' a été reprise par '.$nomDuCamp.'.'.Combat::sortDesMeneurs($contexte['bataillons'], true);
+            Tools::addInfoPour($cible->gouverneur, 'Planète reprise', $bilan, Planete::ILLUSTRATION_REPRISE, $contexte['camp']);
+        }
+        elseif($contexte['raid']){
+            self::continuerSansTroupes($cible, $contexte);
+        }
+        else{
+            self::poserLeBlocus($cible, $contexte);
+        }
+        Journal::ajouter($cible->gouverneur, $bilan);
+        return array(Combat::DEFENSEUR => Combat::rapportAuSol($contexte['titre'], $assaut, $contexte['camp'], $bilan));
     }
 
     private static function leverLesBlocusAnciens(): void {
         $db = MyPDO::getInstance();
-        $query = "SELECT id FROM planete WHERE flotte_adverse>0 AND blocus_debut<=?";
+        $query = "SELECT id FROM planete WHERE flotte_adverse>0 AND blocus_debut<=? AND id NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ")";
         foreach($db->query($query,Tools::formatDate(time() - dureeDuJeu(self::BLOCUS_HEURES * Planete::SECONDS_PER_HOUR))) as $ligne){
             $planete = new Planete((int) $ligne->id);
             $query = "UPDATE planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=? AND flotte_adverse=?";

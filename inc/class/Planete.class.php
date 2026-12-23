@@ -323,7 +323,7 @@ class Planete {
 
     public function refugeIA(): ?Planete{
         $query = "SELECT p.id FROM planete p JOIN systeme s ON s.id=p.id_systeme
-            WHERE p.id<>? AND p.gouverneur=0 AND p.id_camp=?
+            WHERE p.id<>? AND p.gouverneur=0 AND p.id_camp=? AND p.id NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ")
             ORDER BY (s.x-?)*(s.x-?)+(s.y-?)*(s.y-?), p.id LIMIT 1";
         $x = $this->systeme->x;
         $y = $this->systeme->y;
@@ -376,6 +376,7 @@ class Planete {
             . "defense_maj = DATE_ADD(defense_maj, INTERVAL TIMESTAMPDIFF(HOUR, defense_maj, ?) HOUR) "
             . "WHERE defense_maj IS NOT NULL AND defense_maj <= ? "
             . "AND id NOT IN (SELECT id_cible FROM tir_ultime WHERE issue IS NULL) "
+            . "AND id NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ") "
             . "AND id_systeme NOT IN (SELECT id_systeme_voisin FROM joueur WHERE etape_tuto < ? AND id_systeme_voisin IS NOT NULL)";
         $db->query($query,$maintenant,$maintenant,$maintenant,$maintenant,$maintenant,$ilYAUneHeure,Joueur::TUTO_END_STEP);
         $query = "UPDATE planete SET defense_maj=NULL
@@ -425,7 +426,8 @@ class Planete {
 
     public static function terminerReparationsDefense(Joueur $joueur): void{
         $db = MyPDO::getInstance();
-        foreach($db->query("SELECT id FROM planete WHERE gouverneur=? AND reparation_defense_fin<=?",$joueur->id,Tools::now()) as $ligne){
+        $query = "SELECT id FROM planete WHERE gouverneur=? AND reparation_defense_fin<=? AND id NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ")";
+        foreach($db->query($query,$joueur->id,Tools::now()) as $ligne){
             $planete = new Planete((int) $ligne->id);
             $query = "UPDATE planete SET bouclier=GREATEST(bouclier, ?), canon=GREATEST(canon, ?), reparation_defense_fin=NULL WHERE id=? AND reparation_defense_fin IS NOT NULL";
             $db->query($query,$planete->bouclierMax(),$planete->canonMax(),$planete->id);
@@ -1201,8 +1203,9 @@ class Planete {
         return $duree;
     }
 
+    // Nothing changes on a planet at war before the outcome of the battle.
     public function updateRevolte(): void {
-        if($this->gouverneur === 0){
+        if($this->gouverneur === 0 || Affrontement::enCoursSur($this->id)){
             return;
         }
         $garnison = $this->garnison();

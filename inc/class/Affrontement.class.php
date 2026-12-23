@@ -13,6 +13,14 @@ class Affrontement {
 
     // What the end of the battle changes in the game.
     const ENTRAINEMENT = 'entrainement';
+    const ORBITE = 'orbite';
+    const BLOCUS = 'blocus';
+    const BLOCUS_IA = 'blocus_ia';
+    const ASSAUT = 'assaut';
+    const ATTAQUE_IA = 'attaque_ia';
+    const REPRISE_IA = 'reprise_ia';
+
+    const PLANETES_EN_COMBAT = "SELECT id_planete FROM affrontement WHERE fin IS NULL AND id_planete IS NOT NULL";
 
     const SECONDES_POUR_REPONDRE = 30;
     const SECONDES_PAR_ORDRE = 30;
@@ -22,6 +30,7 @@ class Affrontement {
 
     const VERROU = 'spatial_affrontement_';
     const VERROU_SECONDES = 10;
+    const MESSAGE_EN_COURS = 'Combat en cours sur cette planète.';
     const MESSAGE_INCONNU = 'Ce combat est terminé.';
     const MESSAGE_DEJA_JOUE = 'Ce tour est déjà joué.';
     const MESSAGE_OCCUPE = 'Combat occupé, réessayez.';
@@ -242,6 +251,12 @@ class Affrontement {
         $resultat = $this->combat->resultat();
         $rapports = match($this->suite){
             self::ENTRAINEMENT => Escarmouche::terminer($this->contexte, $resultat),
+            self::ORBITE => Combat::terminerOrbite($this->contexte, $resultat),
+            self::BLOCUS => Combat::terminerBlocus($this->contexte, $resultat),
+            self::BLOCUS_IA => Ia::terminerBlocus($this->contexte, $resultat),
+            self::ASSAUT => Combat::terminerAssaut($this->contexte, $resultat),
+            self::ATTAQUE_IA => Ia::terminerAttaque($this->contexte, $resultat),
+            self::REPRISE_IA => Ia::terminerReprise($this->contexte, $resultat),
         };
         foreach($rapports as $cote => $rapport){
             $rapport['combat']['gauche'] = $cote;

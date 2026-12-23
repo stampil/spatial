@@ -45,7 +45,7 @@ class CombatAuSol extends CombatParTours {
     const EFFET_RENFORT = 'renfort';
     const EFFET_REDDITION = 'reddition';
 
-    // The battalions are those of Assaut::bataillon(), the rest what Assaut::livrer() receives.
+    // The battalions are those of Assaut::bataillon(), the base that of Assaut::base().
     public static function engager(string $titre, array $bataillons, ?string $terrain, array $base, array $appui, bool $conqueteAssuree): CombatAuSol {
         $camps = array();
         foreach($bataillons as $cote => $bataillon){
@@ -495,7 +495,7 @@ class CombatAuSol extends CombatParTours {
         return $etat;
     }
 
-    // The same answer as Assaut::livrer().
+    // What the end of the landing changes in the game, and its report.
     public function resultat(): array {
         $survivants = array();
         $pertes = array();

@@ -5,8 +5,9 @@ class Demontage {
 
     const REMBOURSEMENT_POURCENT = 50;
     const PERCENT = 100;
-    // At rest, with nobody aboard and no repair under way.
+    // At rest, away from any battle, with nobody aboard and no repair under way.
     const SQL_VIDE = "arrivee IS NULL
+        AND id_planete NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ")
         AND id NOT IN (SELECT id_hote FROM vaisseau WHERE id_hote IS NOT NULL)
         AND id NOT IN (SELECT id_vaisseau FROM perso WHERE id_vaisseau IS NOT NULL)
         AND id NOT IN (SELECT id_vaisseau FROM production WHERE id_vaisseau IS NOT NULL)";

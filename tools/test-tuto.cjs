@@ -13,6 +13,7 @@ const AVANCES_SANS_FLECHE_MAXIMUM = 3;
 const REPETITIONS_MAXIMUM = 4;
 const ATTENTE_FLECHE_MS = 1500;
 const ATTENTE_STABLE_MS = 400;
+const PAUSE_ENTRE_DEUX_POSITIONS_MS = 100;
 const ATTENTE_DEFILEMENT_MS = 800;
 const CONTEXTE_DETRUIT = 'Execution context was destroyed';
 // The map reloads itself when ships arrive: a navigation started at that moment is aborted.
@@ -147,6 +148,21 @@ function vieillir(idJoueur) {
 async function stabiliser(page) {
     await page.waitForLoadState('networkidle').catch(() => {});
     await page.waitForTimeout(ATTENTE_STABLE_MS);
+    await attendreLaFinDuDefilement(page);
+}
+
+// The arrow brings its target into view with a smooth scroll: it only points at it once the page has stopped.
+async function attendreLaFinDuDefilement(page) {
+    const lirePosition = () => page.evaluate(() => window.scrollY).catch(() => null);
+    let avant = await lirePosition();
+    for (;;) {
+        await page.waitForTimeout(PAUSE_ENTRE_DEUX_POSITIONS_MS);
+        const maintenant = await lirePosition();
+        if (maintenant === avant) {
+            return;
+        }
+        avant = maintenant;
+    }
 }
 
 // A map click sends the order and then reloads the page, which can land in the middle of a read.

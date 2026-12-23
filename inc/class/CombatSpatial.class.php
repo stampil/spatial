@@ -596,7 +596,7 @@ class CombatSpatial extends CombatParTours {
         return $flotte;
     }
 
-    // The same answer as Bataille::livrer().
+    // What the end of the battle changes in the game, and its report.
     public function resultat(): array {
         $flottes = array();
         $survivants = array();
