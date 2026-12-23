@@ -30,6 +30,7 @@ class Page {
     const CONNECTER = 'connecter';
     const CORROMPRE = 'corrompre';
     const CREER_FLOTTE = 'creerFlotte';
+    const DEMONTER = 'demonter';
     const DEPLACER = 'deplacer';
     const DONNER_ORDRES = 'donnerOrdres';
     const EMBARQUER = 'embarquer';
@@ -127,6 +128,7 @@ class Page {
         self::CORROMPRE,
         self::CREER_FLOTTE,
         self::GUERIR,
+        self::DEMONTER,
         self::DEPLACER,
         self::EMBARQUER,
         self::EMBARQUER_PERSO,

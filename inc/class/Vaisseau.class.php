@@ -14,23 +14,32 @@ class Vaisseau {
     const CHASSEUR = 'chasseur';
     const BARGE = 'barge';
     const TROUPE = 'troupe_assaut';
+    const GARDE = 'garde';
+    const ANDROIDE = 'androide';
+    const ELITE = 'elite';
     const ANTICHAR = 'antichar';
     const COMMANDO = 'commando';
     const VEHICULE_LEGER = 'vehicule_leger';
     const ANTIAERIEN = 'antiaerien';
     const CHAR_LOURD = 'char_lourd';
     const ARTILLERIE = 'artillerie';
-    const AU_SOL = array(self::TROUPE, self::ANTICHAR, self::COMMANDO, self::VEHICULE_LEGER, self::ANTIAERIEN, self::CHAR_LOURD, self::ARTILLERIE);
+    const AU_SOL = array(self::TROUPE, self::GARDE, self::ANDROIDE, self::ELITE, self::ANTICHAR, self::COMMANDO, self::VEHICULE_LEGER, self::ANTIAERIEN, self::CHAR_LOURD, self::ARTILLERIE);
     const RESTRICTOR = 'restrictor';
     const CAPITAL = 'capital';
     const BOMBARDIER = 'bombardier';
     const FREGATE = 'fregate';
     const CORVETTE = 'corvette';
     const TORPILLEUR = 'torpilleur';
+    const INTERCEPTEUR = 'intercepteur';
+    const CHASSEUR_LOURD = 'chasseur_lourd';
+    const CROISEUR_LEGER = 'croiseur_leger';
+    const PORTE_CHASSEURS = 'porte_chasseurs';
+    const CROISEUR_LOURD = 'croiseur_lourd';
+    const CUIRASSE = 'cuirasse';
+    const SUPERCUIRASSE = 'supercuirasse';
+    const TRANSPORT_LOURD = 'transport_lourd';
     const STATION = 'station';
     const ARME_ULTIME = 'arme_ultime';
-    const VISE_LES_LEGERS = 'legers';
-    const VISE_LES_LOURDS = 'lourds';
     const DESTINATION_EXPLORATION = 'explorer';
     const EXPLORATION_SECONDES = 900;
     const EXPLORATION_TUTO_SECONDES = 15;
@@ -49,6 +58,9 @@ class Vaisseau {
     // Several types can share the same room on board.
     const CAPACITES_EMBARQUABLES = array(
         self::TROUPE => self::CAPACITE_TROUPES,
+        self::GARDE => self::CAPACITE_TROUPES,
+        self::ANDROIDE => self::CAPACITE_TROUPES,
+        self::ELITE => self::CAPACITE_TROUPES,
         self::ANTICHAR => self::CAPACITE_TROUPES,
         self::COMMANDO => self::CAPACITE_TROUPES,
         self::VEHICULE_LEGER => self::CAPACITE_VEHICULES,
@@ -56,55 +68,83 @@ class Vaisseau {
         self::CHAR_LOURD => self::CAPACITE_VEHICULES,
         self::ARTILLERIE => self::CAPACITE_VEHICULES,
         self::CHASSEUR => self::CAPACITE_CHASSEURS,
+        self::INTERCEPTEUR => self::CAPACITE_CHASSEURS,
+        self::TORPILLEUR => self::CAPACITE_CHASSEURS,
+        self::CHASSEUR_LOURD => self::CAPACITE_CHASSEURS,
     );
+    const TRANSPORTS = array(self::BARGE, self::TRANSPORT_LOURD);
     // What a fleet refit brings back on board by itself.
     const RENFLOUABLES = array(self::TROUPE, self::CHASSEUR);
-    const VIE_PAR_FORCE = 10;
-    const FORCE_MINIMUM_VIE = 1;
+    const VIE_PAR_POINT = 10;
     const REPARATION_DIVISEUR = 2;
     const CLE_REPARATION = 'reparation-';
 
     const CATALOGUE = array(
-        'chasseur' => array('icone' => Icone::CHASSEUR, 'nom' => 'Chasseur', 'usine' => Batiment::USINE_LEGERE, 'prix' => 40, 'duree' => 30, 'vitesse' => 100, 'force' => 5, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'torpilleur' => array('icone' => Icone::TORPILLEUR, 'nom' => 'Torpilleur', 'usine' => Batiment::USINE_LEGERE, 'prix' => 70, 'duree' => 45, 'vitesse' => 120, 'force' => 6, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'reconnaissance' => array('icone' => Icone::RECONNAISSANCE, 'nom' => 'Vaisseau de reconnaissance', 'usine' => Batiment::USINE_LEGERE, 'prix' => 30, 'duree' => 30, 'vitesse' => 50, 'force' => 0, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'transport_perso' => array('icone' => Icone::TRANSPORT, 'nom' => 'Transport personnel', 'usine' => Batiment::USINE_LEGERE, 'prix' => 50, 'duree' => 45, 'vitesse' => 60, 'force' => 0, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'corvette' => array('icone' => Icone::CORVETTE, 'nom' => 'Corvette', 'usine' => Batiment::USINE_MOYENNE, 'prix' => 100, 'duree' => 75, 'vitesse' => 80, 'force' => 10, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0, 'prefixe' => 'Corvette'),
-        'fregate' => array('icone' => Icone::FREGATE, 'nom' => 'Frégate', 'usine' => Batiment::USINE_MOYENNE, 'prix' => 120, 'duree' => 90, 'vitesse' => 100, 'force' => 15, 'troupes' => 10, 'vehicules' => 0, 'chasseurs' => 3, 'prefixe' => 'Frégate'),
-        'bombardier' => array('icone' => Icone::BOMBARDIER, 'nom' => 'Bombardier', 'usine' => Batiment::USINE_MOYENNE, 'prix' => 160, 'duree' => 90, 'vitesse' => 50, 'force' => 5, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0, 'prefixe' => 'Bombardier'),
-        'barge' => array('icone' => Icone::BARGE, 'nom' => 'Barge de débarquement', 'usine' => Batiment::USINE_MOYENNE, 'prix' => 150, 'duree' => 120, 'vitesse' => 200, 'force' => 0, 'troupes' => 10, 'vehicules' => 4, 'chasseurs' => 0, 'prefixe' => 'Barge'),
-        'capital' => array('icone' => Icone::FUSEE, 'nom' => 'Vaisseau capital', 'usine' => Batiment::USINE_LOURDE, 'prix' => 400, 'duree' => 300, 'vitesse' => 150, 'force' => 50, 'troupes' => 20, 'vehicules' => 4, 'chasseurs' => 6, 'prefixe' => 'Capital'),
-        'restrictor' => array('icone' => Icone::RESTRICTOR, 'nom' => 'Restrictor', 'usine' => Batiment::USINE_LOURDE, 'prix' => 500, 'duree' => 300, 'vitesse' => 120, 'force' => 20, 'troupes' => 1, 'vehicules' => 0, 'chasseurs' => 2, 'prefixe' => 'Restrictor'),
-        'arme_ultime' => array('icone' => Icone::ARME_ULTIME, 'nom' => 'Arme ultime', 'usine' => Batiment::USINE_LOURDE, 'prix' => 8000, 'duree' => 10800, 'vitesse' => 400, 'force' => 0, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0, 'prefixe' => 'Arme ultime', 'camps' => array(Camp::EMPIRE), 'maximum' => 1),
-        'troupe_assaut' => array('icone' => Icone::TROUPE, 'nom' => 'Troupe d\'assaut', 'usine' => Batiment::ACADEMIE, 'prix' => 60, 'duree' => 20, 'vitesse' => 200, 'force' => 10, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'antichar' => array('icone' => Icone::ANTICHAR, 'nom' => 'Antichar', 'usine' => Batiment::CASERNE, 'prix' => 80, 'duree' => 25, 'vitesse' => 200, 'force' => 10, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'commando' => array('icone' => Icone::COMMANDO, 'nom' => 'Commando', 'usine' => Batiment::CASERNE, 'prix' => 120, 'duree' => 40, 'vitesse' => 200, 'force' => 8, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'vehicule_leger' => array('icone' => Icone::VEHICULE_LEGER, 'nom' => 'Véhicule léger', 'usine' => Batiment::USINE_VEHICULES, 'prix' => 110, 'duree' => 40, 'vitesse' => 200, 'force' => 15, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'antiaerien' => array('icone' => Icone::ANTIAERIEN, 'nom' => 'Antiaérien', 'usine' => Batiment::USINE_VEHICULES, 'prix' => 110, 'duree' => 40, 'vitesse' => 200, 'force' => 10, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'char_lourd' => array('icone' => Icone::CHAR_LOURD, 'nom' => 'Char lourd', 'usine' => Batiment::USINE_CHARS, 'prix' => 260, 'duree' => 90, 'vitesse' => 200, 'force' => 40, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'artillerie' => array('icone' => Icone::ARTILLERIE, 'nom' => 'Artillerie', 'usine' => Batiment::USINE_CHARS, 'prix' => 220, 'duree' => 75, 'vitesse' => 200, 'force' => 30, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
-        'station' => array('icone' => Icone::STATION, 'nom' => 'Station spatiale', 'usine' => null, 'prix' => 300, 'duree' => 0, 'vitesse' => 0, 'force' => 10, 'troupes' => 0, 'vehicules' => 0, 'chasseurs' => 0),
+        'chasseur' => array('icone' => Icone::CHASSEUR, 'nom' => 'Chasseur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'vitesse' => 100, 'vehicules' => 0),
+        'torpilleur' => array('icone' => Icone::TORPILLEUR, 'nom' => 'Torpilleur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'vitesse' => 120, 'vehicules' => 0),
+        'intercepteur' => array('icone' => Icone::CHASSEUR, 'nom' => 'Intercepteur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'vitesse' => 90, 'vehicules' => 0),
+        'chasseur_lourd' => array('icone' => Icone::CHASSEUR, 'nom' => 'Chasseur lourd', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'vitesse' => 110, 'vehicules' => 0),
+        'reconnaissance' => array('icone' => Icone::RECONNAISSANCE, 'nom' => 'Vaisseau de reconnaissance', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'vitesse' => 50, 'vehicules' => 0),
+        'transport_perso' => array('icone' => Icone::TRANSPORT, 'nom' => 'Transport personnel', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'vitesse' => 60, 'vehicules' => 0),
+        'corvette' => array('icone' => Icone::CORVETTE, 'nom' => 'Corvette', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 75, 'vitesse' => 80, 'vehicules' => 0, 'prefixe' => 'Corvette'),
+        'croiseur_leger' => array('icone' => Icone::CORVETTE, 'nom' => 'Croiseur léger', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'vitesse' => 90, 'vehicules' => 0, 'prefixe' => 'Croiseur'),
+        'fregate' => array('icone' => Icone::FREGATE, 'nom' => 'Frégate', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'vitesse' => 100, 'vehicules' => 0, 'prefixe' => 'Frégate'),
+        'porte_chasseurs' => array('icone' => Icone::FREGATE, 'nom' => 'Porte-chasseurs', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Porte-chasseurs'),
+        'bombardier' => array('icone' => Icone::BOMBARDIER, 'nom' => 'Bombardier', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'vitesse' => 50, 'vehicules' => 0, 'prefixe' => 'Bombardier'),
+        'barge' => array('icone' => Icone::BARGE, 'nom' => 'Barge de débarquement', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Barge'),
+        'transport_lourd' => array('icone' => Icone::BARGE, 'nom' => 'Transport lourd', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Transport'),
+        'croiseur_lourd' => array('icone' => Icone::FREGATE, 'nom' => 'Croiseur lourd', 'usine' => Batiment::USINE_LOURDE, 'duree' => 200, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Croiseur lourd'),
+        'capital' => array('icone' => Icone::FUSEE, 'nom' => 'Vaisseau capital', 'usine' => Batiment::USINE_LOURDE, 'duree' => 300, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Capital'),
+        'cuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Cuirassé', 'usine' => Batiment::USINE_LOURDE, 'duree' => 420, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Cuirassé'),
+        'supercuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Supercuirassé', 'usine' => Batiment::USINE_LOURDE, 'duree' => 900, 'vitesse' => 200, 'vehicules' => 8, 'prefixe' => 'Supercuirassé'),
+        'restrictor' => array('icone' => Icone::RESTRICTOR, 'nom' => 'Restrictor', 'usine' => Batiment::USINE_LOURDE, 'duree' => 300, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Restrictor'),
+        'arme_ultime' => array('icone' => Icone::ARME_ULTIME, 'nom' => 'Arme ultime', 'usine' => Batiment::USINE_LOURDE, 'duree' => 10800, 'vitesse' => 400, 'vehicules' => 0, 'prefixe' => 'Arme ultime', 'camps' => array(Camp::EMPIRE), 'maximum' => 1),
+        'troupe_assaut' => array('icone' => Icone::TROUPE, 'nom' => 'Troupe d\'assaut', 'usine' => Batiment::ACADEMIE, 'duree' => 20, 'vitesse' => 200, 'vehicules' => 0),
+        'garde' => array('icone' => Icone::TROUPE, 'nom' => 'Garde planétaire', 'usine' => Batiment::ACADEMIE, 'duree' => 15, 'vitesse' => 200, 'vehicules' => 0),
+        'androide' => array('icone' => Icone::TROUPE, 'nom' => 'Androïde de guerre', 'usine' => Batiment::CASERNE, 'duree' => 25, 'vitesse' => 200, 'vehicules' => 0),
+        'elite' => array('icone' => Icone::COMMANDO, 'nom' => 'Garde d\'élite', 'usine' => Batiment::CASERNE, 'duree' => 40, 'vitesse' => 200, 'vehicules' => 0),
+        'antichar' => array('icone' => Icone::ANTICHAR, 'nom' => 'Antichar', 'usine' => Batiment::CASERNE, 'duree' => 25, 'vitesse' => 200, 'vehicules' => 0),
+        'commando' => array('icone' => Icone::COMMANDO, 'nom' => 'Commando', 'usine' => Batiment::CASERNE, 'duree' => 40, 'vitesse' => 200, 'vehicules' => 0),
+        'vehicule_leger' => array('icone' => Icone::VEHICULE_LEGER, 'nom' => 'Véhicule léger', 'usine' => Batiment::USINE_VEHICULES, 'duree' => 40, 'vitesse' => 200, 'vehicules' => 0),
+        'antiaerien' => array('icone' => Icone::ANTIAERIEN, 'nom' => 'Antiaérien', 'usine' => Batiment::USINE_VEHICULES, 'duree' => 40, 'vitesse' => 200, 'vehicules' => 0),
+        'char_lourd' => array('icone' => Icone::CHAR_LOURD, 'nom' => 'Char lourd', 'usine' => Batiment::USINE_CHARS, 'duree' => 90, 'vitesse' => 200, 'vehicules' => 0),
+        'artillerie' => array('icone' => Icone::ARTILLERIE, 'nom' => 'Artillerie', 'usine' => Batiment::USINE_CHARS, 'duree' => 75, 'vitesse' => 200, 'vehicules' => 0),
+        'station' => array('icone' => Icone::STATION, 'nom' => 'Station spatiale', 'usine' => null, 'duree' => 0, 'vitesse' => 0, 'vehicules' => 0),
     );
     // Shield points, vital points, room taken in the fight, preferred targets, and the share of its force that bites on light and heavy ones.
-    const COMBAT = array(
-        self::CHASSEUR => array('bouclier' => 0, 'points' => array(), 'places' => 1, 'vise' => self::VISE_LES_LEGERS, 'legers' => 100, 'lourds' => 100),
-        self::TORPILLEUR => array('bouclier' => 0, 'points' => array(), 'places' => 1, 'vise' => self::VISE_LES_LOURDS, 'legers' => 25, 'lourds' => 200),
-        self::CORVETTE => array('bouclier' => 30, 'points' => array(Bataille::ARMES, Bataille::MOTEURS), 'places' => 2, 'vise' => self::VISE_LES_LEGERS, 'legers' => 150, 'lourds' => 75),
-        self::FREGATE => array('bouclier' => 50, 'points' => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS), 'places' => 3, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
-        self::BOMBARDIER => array('bouclier' => 30, 'points' => array(Bataille::ARMES, Bataille::MOTEURS), 'places' => 3, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
-        self::CAPITAL => array('bouclier' => 200, 'points' => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS), 'places' => 6, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
-        self::RESTRICTOR => array('bouclier' => 100, 'points' => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS), 'places' => 4, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
-        self::STATION => array('bouclier' => 0, 'points' => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR), 'places' => 0, 'vise' => self::VISE_LES_LOURDS, 'legers' => 50, 'lourds' => 100),
+    const POINTS_VITAUX = array(
+        self::CORVETTE => array(Bataille::ARMES, Bataille::MOTEURS),
+        self::CROISEUR_LEGER => array(Bataille::ARMES, Bataille::MOTEURS),
+        self::FREGATE => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS),
+        self::PORTE_CHASSEURS => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS),
+        self::BOMBARDIER => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS),
+        self::CROISEUR_LOURD => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::MOTEURS),
+        self::CAPITAL => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS),
+        self::CUIRASSE => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS),
+        self::SUPERCUIRASSE => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR, Bataille::MOTEURS),
+        self::RESTRICTOR => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::MOTEURS),
+        self::STATION => array(Bataille::ARMES, Bataille::BOUCLIERS, Bataille::HANGAR),
     );
     const ATOUTS = array(
-        self::CHASSEUR => 'Chasse les chasseurs, double ses dégâts sur les capitaux',
-        self::TORPILLEUR => 'Double ses dégâts sur les gros vaisseaux',
-        self::CORVETTE => 'Anti-chasseurs, brouille les torpilleurs adverses',
-        self::FREGATE => 'Détruit les canons des planètes, porte 3 chasseurs',
+        self::CHASSEUR => 'Fort contre les autres escadrons',
+        self::INTERCEPTEUR => 'Le plus dur à toucher, chasse les autres escadrons',
+        self::TORPILLEUR => 'Ses torpilles frappent les gros vaisseaux dont le bouclier est tombé',
+        self::CHASSEUR_LOURD => 'Lasers et torpilles : fort contre tout',
+        self::CORVETTE => 'Abat les escadrons, brouille les torpilles adverses',
+        self::CROISEUR_LEGER => 'Abat les escadrons, coque solide',
+        self::FREGATE => 'Frappe les gros vaisseaux et les canons des planètes',
+        self::PORTE_CHASSEURS => 'Transporte 6 escadrons',
         self::BOMBARDIER => 'Détruit les boucliers des planètes',
-        self::CAPITAL => 'Rayon tracteur : bloque un vaisseau moyen par tour',
-        self::RESTRICTOR => 'Empêche la fuite, brouille les torpilleurs adverses',
+        self::CROISEUR_LOURD => 'Gros bouclier, frappe les gros vaisseaux',
+        self::CAPITAL => 'Rayon tracteur : bloque un vaisseau moyen',
+        self::CUIRASSE => 'Rayon tracteur, deux fois plus de tir qu\'un capital',
+        self::SUPERCUIRASSE => 'Rayon tracteur, le plus gros vaisseau de ligne',
+        self::TRANSPORT_LOURD => 'Débarque plus de troupes qu\'une barge',
+        self::RESTRICTOR => 'Empêche la fuite, brouille les torpilles adverses',
         self::ARME_ULTIME => 'Détruit une planète dont l\'orbite est libre',
+        self::GARDE => 'Bon marché, tient la planète',
+        self::ANDROIDE => 'Attaque forte, défense faible',
+        self::ELITE => 'La plus résistante',
         self::ANTICHAR => 'Double ses dégâts sur les véhicules',
         self::COMMANDO => 'Peut couper l\'énergie de la base, double ses dégâts sur les structures',
         self::VEHICULE_LEGER => 'Double ses dégâts sur l\'infanterie',
@@ -144,9 +184,10 @@ class Vaisseau {
     // What the player can fight with: the strength, then the ships and the troops behind it.
     public static function puissanceDe(int $joueurId): array {
         $puissance = array('force' => 0, 'vaisseaux' => 0, 'troupes' => 0);
+        $idCamp = Joueur::campDe($joueurId);
         foreach(self::compositionDuJoueur($joueurId) as $type => $nombre){
-            $puissance['force'] += $nombre * self::CATALOGUE[$type]['force'];
-            $categorie = $type === self::TROUPE ? 'troupes' : 'vaisseaux';
+            $puissance['force'] += $nombre * Modele::force($type, $idCamp);
+            $categorie = in_array($type, self::AU_SOL, true) ? 'troupes' : 'vaisseaux';
             $puissance[$categorie] += $nombre;
         }
         return $puissance;
@@ -200,17 +241,23 @@ class Vaisseau {
         return $nombres;
     }
 
-    public static function vieMax(string $type): int {
-        return max(self::FORCE_MINIMUM_VIE, self::CATALOGUE[$type]['force']) * self::VIE_PAR_FORCE;
+    public static function vieMax(string $type, ?int $idCamp): int {
+        $modele = Modele::de($type, $idCamp);
+        return $modele['coque'] ?? $modele['defense'] * self::VIE_PAR_POINT;
     }
 
     // What the life bar of a ship shows.
     public static function sante(object $vaisseau): array {
-        return array('vie' => self::vie($vaisseau), 'maximum' => self::vieMax($vaisseau->type));
+        return array('vie' => self::vie($vaisseau), 'maximum' => self::vieMaxDe($vaisseau));
     }
 
     public static function vie(object $vaisseau): int {
-        return self::vieMax($vaisseau->type) - (int) $vaisseau->degats;
+        return self::vieMaxDe($vaisseau) - (int) $vaisseau->degats;
+    }
+
+    // The hull of a ship already built follows the camp of its owner.
+    public static function vieMaxDe(object $vaisseau): int {
+        return self::vieMax($vaisseau->type, Joueur::campDe((int) $vaisseau->id_joueur));
     }
 
     public static function flotteDeCombat(int $planeteId, int $joueurId): array {
@@ -236,17 +283,22 @@ class Vaisseau {
         return $flotte;
     }
 
-    public static function uniteNeuve(string $type): array {
+    public static function uniteNeuve(string $type, ?int $idCamp): array {
+        $modele = Modele::de($type, $idCamp);
         return array(
             'id' => null,
             'type' => $type,
             'nom' => self::CATALOGUE[$type]['nom'],
             'niveau' => 0,
-            'vie' => self::vieMax($type),
-            'maximum' => self::vieMax($type),
+            'vie' => $modele['coque'],
+            'maximum' => $modele['coque'],
             'bouclier' => 0,
-            'bouclierMax' => self::COMBAT[$type]['bouclier'],
-            'force' => self::CATALOGUE[$type]['force'],
+            'bouclierMax' => $modele['bouclier'],
+            'recharge' => $modele['recharge'],
+            'tir' => $modele['tir'],
+            'tirEscadrons' => $modele['tirEscadrons'],
+            'torpilles' => $modele['torpilles'],
+            'agilite' => $modele['agilite'],
             'perdus' => array(),
             'hote' => null,
             'lance' => false,
@@ -254,7 +306,7 @@ class Vaisseau {
     }
 
     private static function unite(object $ligne): array {
-        $unite = self::uniteNeuve($ligne->type);
+        $unite = self::uniteNeuve($ligne->type, Joueur::campDe((int) $ligne->id_joueur));
         $unite['id'] = (int) $ligne->id;
         $unite['nom'] = $ligne->nom ?? $unite['nom'];
         $unite['vie'] = self::vie($ligne);
@@ -292,26 +344,27 @@ class Vaisseau {
                 $vies[$vaisseau->type] = array('vie' => 0, 'maximum' => 0);
             }
             $vies[$vaisseau->type]['vie'] += self::vie($vaisseau);
-            $vies[$vaisseau->type]['maximum'] += self::vieMax($vaisseau->type);
+            $vies[$vaisseau->type]['maximum'] += self::vieMaxDe($vaisseau);
         }
         return $vies;
     }
 
-    public static function viesPleines(array $nombres): array {
+    public static function viesPleines(array $nombres, ?int $idCamp): array {
         $vies = array();
         foreach($nombres as $type => $nombre){
-            $vies[$type] = array('vie' => $nombre * self::vieMax($type), 'maximum' => $nombre * self::vieMax($type));
+            $vie = $nombre * self::vieMax($type, $idCamp);
+            $vies[$type] = array('vie' => $vie, 'maximum' => $vie);
         }
         return $vies;
     }
 
     public static function duStock(int $planeteId, int $joueurId): array {
-        $query = "SELECT type, degats FROM vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL";
+        $query = "SELECT id_joueur, type, degats FROM vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL";
         return MyPDO::getInstance()->query($query,$planeteId,$joueurId);
     }
 
     public static function libres(int $planeteId, int $joueurId): array {
-        $query = "SELECT type, degats FROM vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL";
+        $query = "SELECT id_joueur, type, degats FROM vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL";
         return MyPDO::getInstance()->query($query,$planeteId,$joueurId);
     }
 
@@ -469,7 +522,7 @@ class Vaisseau {
         $nombres = array_filter($nombres, fn($nombre) => $nombre > 0);
         $refus = self::refusDeDestination($joueur, $depart, $destination);
         if($refus === null){
-            $refus = self::refusDesTypes($nombres, $depart, $destination);
+            $refus = self::refusDesTypes($nombres, $joueur->id_camp, $depart, $destination);
         }
         if($refus === null){
             $refus = self::refusDesFlottes($joueur, $depart, $flottes);
@@ -516,7 +569,7 @@ class Vaisseau {
         return Tuto::verifierDestination($joueur, $destination);
     }
 
-    private static function refusDesTypes(array $nombres, Planete $depart, Planete $destination): ?string {
+    private static function refusDesTypes(array $nombres, int $idCamp, Planete $depart, Planete $destination): ?string {
         $types = array_keys($nombres);
         foreach($types as $type){
             if(!isset(self::CATALOGUE[$type])){
@@ -529,8 +582,14 @@ class Vaisseau {
         if(count(array_intersect($types, self::AU_SOL)) > 0){
             return 'Les troupes ne voyagent jamais seules : embarquez-les sur une barge, une frégate ou un vaisseau capital.';
         }
-        if(isset($nombres[self::CHASSEUR]) && $depart->id_systeme !== $destination->id_systeme){
-            return 'Les chasseurs ne changent de système qu\'embarqués : embarquez-les sur une frégate ou un vaisseau capital.';
+        if($depart->id_systeme === $destination->id_systeme){
+            return null;
+        }
+        $sansHyperespace = Modele::sansHyperespace($idCamp);
+        foreach($types as $type){
+            if(in_array($type, $sansHyperespace, true)){
+                return self::CATALOGUE[$type]['nom'].' : sans hyperespace, il ne change de système qu\'à bord d\'un vaisseau.';
+            }
         }
         return null;
     }
@@ -561,12 +620,13 @@ class Vaisseau {
 
     public static function enBarge(int $planeteId, int $joueurId): array {
         $marques = MyPDO::marques(self::AU_SOL);
+        $transports = MyPDO::marques(self::TRANSPORTS);
         $query = "SELECT e.id, e.type
             FROM vaisseau e
             JOIN vaisseau h ON h.id=e.id_hote
-            WHERE e.id_joueur=? AND e.id_planete=? AND e.arrivee IS NULL AND h.type=? AND h.arrivee IS NULL AND e.type IN ($marques)
+            WHERE e.id_joueur=? AND e.id_planete=? AND e.arrivee IS NULL AND h.type IN ($transports) AND h.arrivee IS NULL AND e.type IN ($marques)
             ORDER BY e.id";
-        return MyPDO::getInstance()->query($query,$joueurId,$planeteId,self::BARGE,...self::AU_SOL);
+        return MyPDO::getInstance()->query($query,$joueurId,$planeteId,...self::TRANSPORTS,...self::AU_SOL);
     }
 
     // Ground units standing on the planet, out of any ship, ready to defend it.
@@ -598,24 +658,35 @@ class Vaisseau {
     }
 
     // What this ship can carry and is worth showing: type => capacity it fills.
-    public static function embarquablesSur(string $typeHote, array $aBord, array $libres): array {
+    public static function embarquablesSur(string $typeHote, ?int $idCamp, array $aBord, array $libres): array {
         $embarquables = array();
         foreach(self::CAPACITES_EMBARQUABLES as $type => $capacite){
-            if(self::CATALOGUE[$typeHote][$capacite] > 0 && self::aProposerABord($type, $aBord, $libres)){
+            if(self::capacite($typeHote, $capacite, $idCamp) > 0 && self::aProposerABord($type, $aBord, $libres)){
                 $embarquables[$type] = $capacite;
             }
         }
         return $embarquables;
     }
 
-    public static function peutEmbarquer(string $type): bool {
-        $infos = self::CATALOGUE[$type];
-        return $infos[self::CAPACITE_TROUPES] + $infos[self::CAPACITE_VEHICULES] + $infos[self::CAPACITE_CHASSEURS] > 0;
+    public static function capacite(string $typeHote, string $capacite, ?int $idCamp): int {
+        if($capacite === self::CAPACITE_VEHICULES){
+            return self::CATALOGUE[$typeHote][self::CAPACITE_VEHICULES];
+        }
+        return Modele::de($typeHote, $idCamp)[$capacite];
+    }
+
+    public static function peutEmbarquer(string $type, ?int $idCamp): bool {
+        foreach(array_unique(self::CAPACITES_EMBARQUABLES) as $capacite){
+            if(self::capacite($type, $capacite, $idCamp) > 0){
+                return true;
+            }
+        }
+        return false;
     }
 
     // Room left for a capacity once everything on board that shares it is counted.
-    public static function placeLibre(string $typeHote, string $capacite, array $aBord): int {
-        $place = self::CATALOGUE[$typeHote][$capacite];
+    public static function placeLibre(string $typeHote, string $capacite, ?int $idCamp, array $aBord): int {
+        $place = self::capacite($typeHote, $capacite, $idCamp);
         foreach(self::CAPACITES_EMBARQUABLES as $type => $cle){
             if($cle === $capacite){
                 $place -= $aBord[$type] ?? 0;
@@ -728,7 +799,7 @@ class Vaisseau {
         $total = 0;
         foreach(self::CAPACITES_EMBARQUABLES as $type => $cle){
             $nombre = $nombres[$type];
-            $place = min(self::placeLibre($hote->type, $cle, $deja), $libres[$type] ?? 0);
+            $place = min(self::placeLibre($hote->type, $cle, Joueur::campDe((int) $hote->id_joueur), $deja), $libres[$type] ?? 0);
             if($nombre < 0 || $nombre > $place){
                 return $hote->nom.' peut embarquer au plus '.$place.' × '.self::CATALOGUE[$type]['nom'].'.';
             }
@@ -797,7 +868,7 @@ class Vaisseau {
             $deja = self::embarques($hote->id);
             $part = array();
             foreach(self::CAPACITES_EMBARQUABLES as $type => $cle){
-                $part[$type] = min($restants[$type], self::placeLibre($hote->type, $cle, $deja));
+                $part[$type] = min($restants[$type], self::placeLibre($hote->type, $cle, Joueur::campDe((int) $hote->id_joueur), $deja));
                 $deja[$type] = ($deja[$type] ?? 0) + $part[$type];
                 $restants[$type] -= $part[$type];
             }
@@ -929,7 +1000,7 @@ class Vaisseau {
 
     public static function nommesAuRepos(int $joueurId): array {
         $marques = MyPDO::marques(self::typesNommes());
-        $query = "SELECT id, id_planete, type, nom, degats FROM vaisseau WHERE id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND type IN ($marques) ORDER BY id";
+        $query = "SELECT id, id_joueur, id_planete, type, nom, degats FROM vaisseau WHERE id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND type IN ($marques) ORDER BY id";
         $parPlanete = array();
         foreach(MyPDO::getInstance()->query($query,$joueurId,...self::typesNommes()) as $ligne){
             $parPlanete[$ligne->id_planete][] = $ligne;
@@ -1071,7 +1142,7 @@ class Vaisseau {
             return 'Station de niveau '.Station::niveauRequis($joueur, $type).' requise.';
         }
         if(Effectif::limiter($joueur, $type, $nombre) < $nombre){
-            return 'Limite d\'unités atteinte.';
+            return 'Plafond d\'entretien atteint : construisez des fermes.';
         }
         $prix = $planete->prixLocal($joueur, $joueur->prixVaisseau($type));
         if($joueur->credits < $nombre * $prix){
@@ -1127,7 +1198,7 @@ class Vaisseau {
         if($planete->gouverneur !== $joueur->id){
             return array();
         }
-        $query = "SELECT id, type, nom, degats
+        $query = "SELECT id, id_joueur, type, nom, degats
             FROM vaisseau
             WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL AND degats>0 AND id NOT IN (SELECT id_vaisseau FROM production WHERE id_vaisseau IS NOT NULL)
             ORDER BY id";
@@ -1141,7 +1212,7 @@ class Vaisseau {
     }
 
     public static function coutReparation(Joueur $joueur, Planete $planete, object $vaisseau): int {
-        $diviseur = self::REPARATION_DIVISEUR * self::vieMax($vaisseau->type);
+        $diviseur = self::REPARATION_DIVISEUR * self::vieMaxDe($vaisseau);
         $cout = intdiv($joueur->prixVaisseau($vaisseau->type) * (int) $vaisseau->degats + $diviseur - 1, $diviseur);
         return $planete->profiteDe(Bonus::CALE) ? Bonus::reduire(Bonus::CALE, $cout) : $cout;
     }
@@ -1160,7 +1231,7 @@ class Vaisseau {
         }
         foreach($reparables as $vaisseau){
             $usine = self::CATALOGUE[$vaisseau->type]['usine'];
-            $duree = max(1, intdiv($planete->dureeProduction(self::CATALOGUE[$vaisseau->type]['duree']) * (int) $vaisseau->degats, self::REPARATION_DIVISEUR * self::vieMax($vaisseau->type)));
+            $duree = max(1, intdiv($planete->dureeProduction(self::CATALOGUE[$vaisseau->type]['duree']) * (int) $vaisseau->degats, self::REPARATION_DIVISEUR * self::vieMaxDe($vaisseau)));
             if(Tuto::reparationDeDemo($joueur)){
                 $duree = max(1, Tuto::accelerer($duree));
             }
@@ -1185,7 +1256,7 @@ class Vaisseau {
         $barges = array();
         $autres = array();
         foreach($flotte->vaisseaux() as $hote){
-            if($hote->type === self::BARGE){
+            if(in_array($hote->type, self::TRANSPORTS, true)){
                 $barges[] = $hote;
             }
             else{
@@ -1197,7 +1268,7 @@ class Vaisseau {
                 continue;
             }
             foreach(array_merge($barges, $autres) as $hote){
-                $manque = self::placeLibre($hote->type, self::CAPACITES_EMBARQUABLES[$type], self::embarques((int) $hote->id)) - (self::commandesPour((int) $hote->id)[$type] ?? 0);
+                $manque = self::placeLibre($hote->type, self::CAPACITES_EMBARQUABLES[$type], Joueur::campDe((int) $hote->id_joueur), self::embarques((int) $hote->id)) - (self::commandesPour((int) $hote->id)[$type] ?? 0);
                 for($i = 0; $i < $manque; $i++){
                     $besoins[$type][] = (int) $hote->id;
                 }
@@ -1221,10 +1292,10 @@ class Vaisseau {
         }
         $poids = 0;
         foreach($besoins as $type => $hotes){
-            $poids += count($hotes) * Effectif::poids($type);
+            $poids += count($hotes) * Effectif::poids($joueur, $type);
         }
         if($poids > Effectif::libre($joueur)){
-            return 'Limite d\'unités atteinte.';
+            return 'Plafond d\'entretien atteint : construisez des fermes.';
         }
         $cout = self::coutRenflouement($joueur, $besoins);
         if(!$joueur->payer($cout)){
@@ -1345,7 +1416,7 @@ class Vaisseau {
         if($hote === null){
             return null;
         }
-        return self::placeLibre($hote->type, self::CAPACITES_EMBARQUABLES[$type], self::embarques($hoteId)) > 0 ? $hoteId : null;
+        return self::placeLibre($hote->type, self::CAPACITES_EMBARQUABLES[$type], $joueur->id_camp, self::embarques($hoteId)) > 0 ? $hoteId : null;
     }
 
     public static function resolveProduction(Joueur $joueur): void {
@@ -1378,12 +1449,12 @@ class Vaisseau {
         self::annoncerLivraisons($prets);
     }
 
-    // A ship is paid when it leaves the factory; a repair was paid when ordered. A blockade stops the factories.
+    // A ship is paid when it leaves the factory; a repair was paid when ordered. A blockade or the upkeep ceiling stops the factories.
     private static function payerALaSortie(Joueur $joueur, object $ligne): bool {
         if($ligne->id_vaisseau !== null){
             return true;
         }
-        if((new Planete((int) $ligne->id_planete))->sousBlocus()){
+        if((new Planete((int) $ligne->id_planete))->sousBlocus() || !Effectif::accueille($joueur, $ligne->type)){
             return false;
         }
         return (int) $ligne->cout === 0 || $joueur->payer((int) $ligne->cout);

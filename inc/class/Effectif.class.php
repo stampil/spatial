@@ -1,47 +1,60 @@
 <?php
 
-// How many units a player can keep: heavier ones weigh more, planets and outposts raise the limit.
+// The upkeep a player can carry: every unit weighs its own, planets, farms and outposts raise the ceiling.
 class Effectif {
 
-    const DE_BASE = 40;
-    const PAR_PLANETE = 20;
-    const PAR_AVANT_POSTE = 20;
-    const POIDS_SANS_COMBAT = 1;
+    const PAR_PLANETE = 50;
+    const PAR_FERME = 50;
+    const PAR_AVANT_POSTE = 100;
 
-    public static function poids(string $type): int {
-        return Vaisseau::COMBAT[$type]['places'] ?? Assaut::UNITES[$type]['places'] ?? self::POIDS_SANS_COMBAT;
+    public static function poids(Joueur $joueur, string $type): int {
+        return Modele::de($type, $joueur->id_camp)['entretien'];
     }
 
     // Every unit of the player by type, built or on the way.
     private static function compter(Joueur $joueur): array {
-        $db = MyPDO::getInstance();
-        $lignes = array_merge(
-            $db->query("SELECT type, COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? GROUP BY type",$joueur->id),
-            $db->query("SELECT type, COUNT(*) AS nombre FROM production WHERE id_joueur=? AND id_vaisseau IS NULL GROUP BY type",$joueur->id)
-        );
-        $nombres = array();
-        foreach($lignes as $ligne){
+        $nombres = Vaisseau::compositionDuJoueur($joueur->id);
+        $query = "SELECT type, COUNT(*) AS nombre FROM production WHERE id_joueur=? AND id_vaisseau IS NULL GROUP BY type";
+        foreach(MyPDO::getInstance()->query($query,$joueur->id) as $ligne){
             $nombres[$ligne->type] = ($nombres[$ligne->type] ?? 0) + (int) $ligne->nombre;
         }
         return $nombres;
     }
 
-    public static function occupe(Joueur $joueur): int {
+    private static function peser(Joueur $joueur, array $nombres): int {
         $total = 0;
-        foreach(self::compter($joueur) as $type => $nombre){
-            $total += $nombre * self::poids($type);
+        foreach($nombres as $type => $nombre){
+            $total += $nombre * self::poids($joueur, $type);
         }
         return $total;
     }
 
+    public static function occupe(Joueur $joueur): int {
+        return self::peser($joueur, self::compter($joueur));
+    }
+
+    private static function enService(Joueur $joueur): int {
+        return self::peser($joueur, Vaisseau::compositionDuJoueur($joueur->id));
+    }
+
+    public static function depasse(Joueur $joueur): bool {
+        return self::enService($joueur) > self::maximum($joueur);
+    }
+
+    // Whether a unit can leave the factory: a planet lost since the order lowers the ceiling.
+    public static function accueille(Joueur $joueur, string $type): bool {
+        return $joueur->enTuto() || self::enService($joueur) + self::poids($joueur, $type) <= self::maximum($joueur);
+    }
+
     public static function maximum(Joueur $joueur): int {
-        $query = "SELECT COUNT(*) AS planetes, COALESCE(SUM(" . Batiment::AVANT_POSTE . "),0) AS postes,
+        $query = "SELECT COUNT(*) AS planetes, COALESCE(SUM(" . Batiment::FERME . "),0) AS fermes,
+            COALESCE(SUM(" . Batiment::AVANT_POSTE . "),0) AS postes,
             COALESCE(SUM(bonus=? AND " . Corruption::sqlSans(Corruption::INTIMIDATION) . "),0) AS metropoles
             FROM planete
             WHERE gouverneur=?";
         $ligne = MyPDO::getInstance()->query($query,Bonus::METROPOLE,$joueur->id)[0];
-        return self::DE_BASE
-            + (int) $ligne->planetes * self::PAR_PLANETE
+        return (int) $ligne->planetes * self::PAR_PLANETE
+            + (int) $ligne->fermes * self::PAR_FERME
             + (int) $ligne->postes * self::PAR_AVANT_POSTE
             + (int) $ligne->metropoles * Bonus::valeur(Bonus::METROPOLE);
     }
@@ -52,7 +65,7 @@ class Effectif {
     }
 
     public static function limiter(Joueur $joueur, string $type, int $nombre): int {
-        return min($nombre, intdiv(self::libre($joueur), self::poids($type)), self::restants($joueur, $type));
+        return min($nombre, intdiv(self::libre($joueur), self::poids($joueur, $type)), self::restants($joueur, $type));
     }
 
     // Some ships are limited to a few per player, whatever room is left.

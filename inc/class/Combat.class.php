@@ -5,12 +5,12 @@ class Combat {
     const PERCENT = 100;
     const ALEA_POURCENT = 20;
     const BONUS_PHASE_POURCENT = 25;
-    const HEROS_BONUS_PAR_ETOILE_POURCENT = 5;
+    const HEROS_BONUS_PAR_ETOILE_POURCENT = 1;
     const EPAVE_CREDITS_PAR_POINT = 10;
     const EPAVE_VAISSEAU_POURCENT = 50;
-    const LEGERS = array(Vaisseau::CHASSEUR, Vaisseau::TORPILLEUR);
-    const LOURDS = array(Vaisseau::CORVETTE, Vaisseau::FREGATE, Vaisseau::BOMBARDIER, Vaisseau::CAPITAL, Vaisseau::RESTRICTOR, Vaisseau::STATION);
-    // Also the order in which the types fire.
+    const LEGERS = array(Vaisseau::CHASSEUR, Vaisseau::INTERCEPTEUR, Vaisseau::TORPILLEUR, Vaisseau::CHASSEUR_LOURD);
+    const LOURDS = array(Vaisseau::CORVETTE, Vaisseau::CROISEUR_LEGER, Vaisseau::FREGATE, Vaisseau::PORTE_CHASSEURS, Vaisseau::BOMBARDIER, Vaisseau::CROISEUR_LOURD,
+        Vaisseau::CAPITAL, Vaisseau::CUIRASSE, Vaisseau::SUPERCUIRASSE, Vaisseau::RESTRICTOR, Vaisseau::ARME_ULTIME, Vaisseau::STATION);
     const ESCADRE = array(...self::LEGERS, ...self::LOURDS);
     const ACTION_ENGAGER = 'engager';
     const LIBELLE_ENGAGER = 'Attaquer l\'orbite';
@@ -39,13 +39,20 @@ class Combat {
     const BOUCLIER = 'bouclier';
     const CANON = 'canon';
     const BOMBARDEMENT = array(
+        Vaisseau::CORVETTE => self::CANON,
+        Vaisseau::CROISEUR_LEGER => self::CANON,
         Vaisseau::FREGATE => self::CANON,
+        Vaisseau::CROISEUR_LOURD => self::CANON,
         Vaisseau::CAPITAL => self::CANON,
+        Vaisseau::CUIRASSE => self::CANON,
+        Vaisseau::SUPERCUIRASSE => self::CANON,
         Vaisseau::RESTRICTOR => self::CANON,
+        Vaisseau::ARME_ULTIME => self::CANON,
         Vaisseau::BOMBARDIER => self::BOUCLIER,
     );
-    const BOMBARDIER_DEGATS_BOUCLIER = 20;
-    const RIPOSTE_CANON_MULTIPLICATEUR = 3;
+    // What one point of bombardment takes off a defence, and what one point of cannon takes off a hull in return.
+    const DEFENSE_PAR_POINT = 10;
+    const RIPOSTE_PAR_POINT = 150;
     const VIE_MINIMUM = 1;
 
     // One side of a battle: its ships, and what its heroes and officers bring to them.
@@ -192,18 +199,28 @@ class Combat {
         if(array_sum(self::defenseurs(new Planete($planete->id))) > 0){
             $suite = ' L\'ennemi tient encore l\'orbite.';
         }
-        elseif(self::bombardiersUtiles(self::compter($flotte), $planete->bouclier, $planete->canon) > 0){
+        elseif(self::bombardiersUtiles($joueur->id_camp, self::compter($flotte), $planete->bouclier, $planete->canon) > 0){
             $suite = ' Espace aérien dominé : bombardez la défense de '.$planete->nom.' depuis sa fiche (Opérations).';
         }
         Tools::addMessage($bataille['bilan'].$suite);
     }
 
-    private static function bombardiersUtiles(array $nombres, int $bouclier, int $canon): int {
+    // The bombardment strength of each type of ship of a camp.
+    private static function frappes(?int $idCamp): array {
+        $frappes = array();
+        foreach(array_keys(self::BOMBARDEMENT) as $type){
+            $frappes[$type] = Modele::de($type, $idCamp)['bombardement'];
+        }
+        return $frappes;
+    }
+
+    private static function bombardiersUtiles(?int $idCamp, array $nombres, int $bouclier, int $canon): int {
+        $frappes = self::frappes($idCamp);
         $utiles = 0;
         foreach(self::BOMBARDEMENT as $type => $cible){
             $visee = $cible === self::BOUCLIER ? $bouclier : $canon;
             if($visee > 0){
-                $utiles += $nombres[$type];
+                $utiles += $nombres[$type] * $frappes[$type];
             }
         }
         return $utiles;
@@ -223,7 +240,7 @@ class Combat {
         if(array_sum(self::defenseurs($planete)) > 0){
             return 'Des vaisseaux ennemis tiennent encore l\'orbite de '.$planete->nom.' : remportez d\'abord le combat aérien.';
         }
-        if(self::bombardiersUtiles(self::compter(Vaisseau::flotteDeCombat($planete->id, $joueur->id)), $planete->bouclier, $planete->canon) === 0){
+        if(self::bombardiersUtiles($joueur->id_camp, self::compter(Vaisseau::flotteDeCombat($planete->id, $joueur->id)), $planete->bouclier, $planete->canon) === 0){
             return 'Aucun vaisseau capable de bombarder sur '.$planete->nom.' : frégate, capital ou Restrictor pour le canon, Bombardier pour le bouclier.';
         }
         return null;
@@ -274,6 +291,7 @@ class Combat {
             + Heros::bonusDeFlotte($heros);
         return array(
             'heros' => $bonusHeros,
+            'frappes' => self::frappes($joueur->id_camp),
             'puissance' => $bonusHeros + self::puissanceDuJoueur($joueur),
             'vie' => Perso::vieDeFlotte($joueur, $planete) + Amelioration::pourcent($joueur, Amelioration::BLINDAGE),
             'resistance' => $planete->profiteDe(Bonus::CITADELLE) ? Bonus::valeur(Bonus::CITADELLE) : 0,
@@ -291,16 +309,16 @@ class Combat {
         $etapes = array();
         $bonusDePhase = 0;
         foreach(self::BOMBARDEMENT as $type => $cible){
-            if($nombres[$type] === 0 || $defense[$cible] === 0){
+            if($nombres[$type] === 0 || $forces['frappes'][$type] === 0 || $defense[$cible] === 0){
                 continue;
             }
-            $riposte = self::amortir($defense[self::CANON] * self::RIPOSTE_CANON_MULTIPLICATEUR, $forces['vie']);
-            $frappe = self::puissanceDeFrappe($nombres[$type], $type, $bonusDePhase + $forces['puissance'], $forces['resistance']);
+            $riposte = self::amortir($defense[self::CANON] * self::RIPOSTE_PAR_POINT, $forces['vie']);
+            $frappe = self::puissanceDeFrappe($nombres[$type] * $forces['frappes'][$type], $bonusDePhase + $forces['puissance'], $forces['resistance']);
             $degats = self::garantirDegats($frappe, $nombres[$type], $scripte, $planete);
             $defense[$cible] = max(0, $defense[$cible] - $degats);
 
             $protection = $scripte ? 0 : self::boucliersLeves($flotte[$type]);
-            $degatsRecus = max(0, $riposte * Vaisseau::VIE_PAR_FORCE - $protection);
+            $degatsRecus = max(0, $riposte - $protection);
             $coup = self::encaisserType($flotte[$type], $degatsRecus, !$scripte);
             $detruits = count($coup['morts']);
             $morts = array_merge($morts, $coup['morts']);
@@ -371,7 +389,7 @@ class Combat {
     private static function bataillePlanete(Joueur $joueur, Planete $planete, array $defenseurs, bool $scripte): array {
         $attaque = self::armeeEnCampagne($joueur, $planete);
         if($planete->gouverneur === 0){
-            $flotteIa = self::flotteIA(array(Vaisseau::CHASSEUR => $defenseurs[Vaisseau::CHASSEUR]));
+            $flotteIa = self::flotteIA(array(Vaisseau::CHASSEUR => $defenseurs[Vaisseau::CHASSEUR]), self::campDefenseur($planete));
             $flotteIa[Vaisseau::STATION] = Station::unites($planete);
             $armeeIa = self::armee(self::nomDefenseur($planete), self::campDefenseur($planete), $flotteIa, self::bonusDefenseur($planete), array());
             $defense = self::appuyer($armeeIa, $planete);
@@ -388,7 +406,7 @@ class Combat {
             self::faireFuirIA($planete);
         }
         $survivants = $bataille['survivants'];
-        $flotteAneantie = self::forceTotale($defenseurs) > 0 && self::forceTotale($survivants[self::DEFENSEUR]) === 0;
+        $flotteAneantie = array_sum($defenseurs) > 0 && array_sum($survivants[self::DEFENSEUR]) === 0;
         if($planete->gouverneur === 0 && $flotteAneantie && $survivants[self::ATTAQUANT][Vaisseau::RESTRICTOR] > 0){
             MyPDO::getInstance()->query("UPDATE joueur SET tuto_aneantie=1 WHERE id=?",$joueur->id);
         }
@@ -745,7 +763,7 @@ class Combat {
         if(!$rallies){
             return array();
         }
-        return Assaut::unites(Assaut::HABITANTS, $planete->habitants, Assaut::SOURCE_PASSAGERE);
+        return Assaut::unites(Assaut::HABITANTS, $idCamp, $planete->habitants, Assaut::SOURCE_PASSAGERE);
     }
 
     private static function bataillonDuJoueur(Joueur $joueur, Planete $planete, array $unites): array {
@@ -767,7 +785,7 @@ class Combat {
         $unites = array();
         foreach(Vaisseau::enBarge($planete->id, $joueur->id) as $ligne){
             if($terrain !== Assaut::TERRAIN_ETROIT || Assaut::UNITES[$ligne->type]['famille'] === Assaut::INFANTERIE){
-                $unites[] = Assaut::unite($ligne->type, (int) $ligne->id, Assaut::SOURCE_ARMEE);
+                $unites[] = Assaut::unite($ligne->type, $joueur->id_camp, (int) $ligne->id, Assaut::SOURCE_ARMEE);
             }
         }
         return $unites;
@@ -779,22 +797,22 @@ class Combat {
             // Between two players of one camp the people stay with their governor.
             $campRallie = $planete->id_camp === $joueur->id_camp ? null : $joueur->id_camp;
             $esclaves = Corruption::nombre($joueur, Corruption::ESCLAVAGE) * Corruption::ESCLAVES_PAR_PLANETE;
-            $unites = array_merge($unites, self::habitantsPour($planete, $campRallie, $joueur->id), Assaut::unites(Assaut::HABITANTS, $esclaves, Assaut::SOURCE_PASSAGERE));
+            $unites = array_merge($unites, self::habitantsPour($planete, $campRallie, $joueur->id), Assaut::unites(Assaut::HABITANTS, $joueur->id_camp, $esclaves, Assaut::SOURCE_PASSAGERE));
         }
         return self::bataillonDuJoueur($joueur, $planete, $unites);
     }
 
     public static function bataillonDefenseur(Planete $planete): array {
-        $unites = Assaut::unites(Vaisseau::TROUPE, $planete->troupes, Assaut::SOURCE_GARNISON);
+        $unites = Assaut::unites(Vaisseau::TROUPE, $planete->id_camp, $planete->troupes, Assaut::SOURCE_GARNISON);
         $garnisons = $planete->corruption === Corruption::POT_DE_VIN ? array() : Assaut::GARNISONS;
         foreach($garnisons as $batiment => $garnison){
             foreach($garnison as $type => $nombre){
-                $unites = array_merge($unites, Assaut::unites($type, $nombre * $planete->nombre($batiment), Assaut::SOURCE_PASSAGERE));
+                $unites = array_merge($unites, Assaut::unites($type, $planete->id_camp, $nombre * $planete->nombre($batiment), Assaut::SOURCE_PASSAGERE));
             }
         }
         foreach(Assaut::LOCAUX as $type => $infos){
             if($infos['batiment'] !== null){
-                $unites = array_merge($unites, Assaut::unites($type, $planete->nombre($infos['batiment']), Assaut::SOURCE_PASSAGERE));
+                $unites = array_merge($unites, Assaut::unites($type, $planete->id_camp, $planete->nombre($infos['batiment']), Assaut::SOURCE_PASSAGERE));
             }
         }
         $unites = array_merge($unites, self::habitantsPour($planete, $planete->id_camp, $planete->gouverneur === 0 ? null : $planete->gouverneur));
@@ -802,7 +820,7 @@ class Combat {
             return Assaut::bataillon(self::nomDefenseur($planete), $planete->id_camp, $unites, array(), 0, array());
         }
         foreach(Vaisseau::auSol($planete) as $ligne){
-            $unites[] = Assaut::unite($ligne->type, (int) $ligne->id, Assaut::SOURCE_ARMEE);
+            $unites[] = Assaut::unite($ligne->type, (int) $ligne->id_camp, (int) $ligne->id, Assaut::SOURCE_ARMEE);
         }
         return self::bataillonDuJoueur(new Joueur($planete->gouverneur), $planete, $unites);
     }
@@ -832,14 +850,6 @@ class Combat {
     // More life is the same as weaker blows, which leaves the life written on each ship untouched.
     public static function amortir(int $degats, int $viePourcent): int {
         return intdiv($degats * self::PERCENT, self::PERCENT + $viePourcent);
-    }
-
-    public static function forceTotale(array $nombres): int {
-        $force = 0;
-        foreach(self::ESCADRE as $type){
-            $force += $nombres[$type] * Vaisseau::CATALOGUE[$type]['force'];
-        }
-        return $force;
     }
 
     private static function boucliersLeves(array $vaisseaux): int {
@@ -874,11 +884,11 @@ class Combat {
         return array('morts' => $morts, 'reste' => $reste);
     }
 
-    public static function flotteIA(array $nombres): array {
+    public static function flotteIA(array $nombres, ?int $idCamp): array {
         $flotte = array_fill_keys(self::ESCADRE, array());
         foreach($nombres as $type => $nombre){
             for($i = 0; $i < $nombre; $i++){
-                $flotte[$type][] = Vaisseau::uniteNeuve($type);
+                $flotte[$type][] = Vaisseau::uniteNeuve($type, $idCamp);
             }
         }
         return $flotte;
@@ -898,9 +908,9 @@ class Combat {
             }
             $etat[$type] = array(
                 'nombre' => count($flotte[$type]),
-                'vie' => $faible['vie'],
+                'vie' => (int) ceil($faible['vie']),
                 'maximum' => $faible['maximum'],
-                'bouclier' => $faible['bouclier'],
+                'bouclier' => (int) $faible['bouclier'],
                 'bouclierMaximum' => $faible['bouclierMax'],
             );
         }
@@ -945,18 +955,9 @@ class Combat {
         return max($degats, $planete->bouclier + $planete->canon);
     }
 
-    private static function puissanceDeFrappe(int $nombre, string $type, int $bonusPourcent, int $resistancePourcent): int {
-        if($type !== Vaisseau::BOMBARDIER){
-            return self::puissance($nombre, $type, $bonusPourcent, $resistancePourcent);
-        }
-        $frappe = intdiv(self::alea($nombre * self::BOMBARDIER_DEGATS_BOUCLIER) * (self::PERCENT + $bonusPourcent), self::PERCENT);
+    private static function puissanceDeFrappe(int $points, int $bonusPourcent, int $resistancePourcent): int {
+        $frappe = intdiv(self::alea($points * self::DEFENSE_PAR_POINT) * (self::PERCENT + $bonusPourcent), self::PERCENT);
         return intdiv($frappe * self::PERCENT, self::PERCENT + $resistancePourcent);
-    }
-
-    private static function puissance(int $nombre, string $type, int $bonusPourcent, int $resistancePourcent): int {
-        $force = $nombre * Vaisseau::CATALOGUE[$type]['force'];
-        $puissance = intdiv(self::alea($force) * (self::PERCENT + $bonusPourcent), self::PERCENT);
-        return intdiv($puissance * self::PERCENT, self::PERCENT + $resistancePourcent);
     }
 
     private static function seulementLourds(array $flotte): array {

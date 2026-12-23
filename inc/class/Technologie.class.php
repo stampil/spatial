@@ -8,7 +8,19 @@ class Technologie {
     const PRIX_PALIERS = array(2 => 1000, 3 => 2000, 4 => 4000, 5 => 7000);
     // Plans kept on an AI planet of a buying camp, by smallest size.
     const PALIERS_IA = array(14 => 5, 12 => 4, 10 => 3, 6 => 2);
-    const PALIERS_REQUIS = array(Vaisseau::CAPITAL => 2, Vaisseau::RESTRICTOR => 3, Vaisseau::ARME_ULTIME => 5);
+    const PALIERS_REQUIS = array(
+        Vaisseau::INTERCEPTEUR => 2,
+        Vaisseau::ANDROIDE => 2,
+        Vaisseau::TRANSPORT_LOURD => 2,
+        Vaisseau::CAPITAL => 2,
+        Vaisseau::CHASSEUR_LOURD => 3,
+        Vaisseau::CROISEUR_LOURD => 3,
+        Vaisseau::ELITE => 3,
+        Vaisseau::RESTRICTOR => 3,
+        Vaisseau::CUIRASSE => 4,
+        Vaisseau::SUPERCUIRASSE => 5,
+        Vaisseau::ARME_ULTIME => 5,
+    );
     const CAMPS_ACHETEURS = array(Camp::EMPIRE);
     const CAMPS_VOLEURS = array(Camp::REBELLION, Camp::PIRATES);
     const ILLUSTRATION_PALIER = 'evenement-palier';

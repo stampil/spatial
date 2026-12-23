@@ -64,7 +64,7 @@ class Batiment {
     );
     const DESCRIPTIONS = array(
         self::CENTRE_RECHERCHE => 'Paliers '.Technologie::PALIER_DU_CENTRE.' et plus, améliorations des unités.',
-        self::AVANT_POSTE => 'Limite d\'unités à +'.Effectif::PAR_AVANT_POSTE.'.',
+        self::AVANT_POSTE => 'Plafond d\'entretien à +'.Effectif::PAR_AVANT_POSTE.'.',
         self::POSTE_ECOUTE => 'Fiches de défense et flottes du système et des systèmes reliés par une route.',
         self::CANTINA => 'Recrute des contrebandiers.',
         self::PALAIS => 'Recrute des chasseurs de primes.',

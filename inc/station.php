@@ -24,7 +24,7 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
     </div>
     <?= Vue::jauge('Coque', $vieStation - $planete->station_degats, $vieStation, Icone::STATION, 'bouclier') ?>
     <?php
-    foreach(array_intersect(Vaisseau::COMBAT[Vaisseau::STATION]['points'], $pointsPerdus) as $point){
+    foreach(array_intersect(Vaisseau::POINTS_VITAUX[Vaisseau::STATION], $pointsPerdus) as $point){
         $reparation = Commande::enCours($Joueur, Commande::REPARATION, $point, $planete);
         if($reparation !== null){
             echo Commande::progression($reparation, 'Réparation : '.Station::nomDePartie($point));

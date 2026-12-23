@@ -1,13 +1,13 @@
 <?php
-$infos = Vaisseau::CATALOGUE[$vaisseau->type];
 $aBord = Vaisseau::embarques((int) $vaisseau->id);
-$embarquables = Vaisseau::embarquablesSur($vaisseau->type, $aBord, $libres);
+$embarquables = Vaisseau::embarquablesSur($vaisseau->type, $Joueur->id_camp, $aBord, $libres);
 $capacites = array();
 foreach($embarquables as $typeEmbarque => $capacite){
-    $capacites[$typeEmbarque] = $infos[$capacite];
+    $capacites[$typeEmbarque] = Vaisseau::capacite($vaisseau->type, $capacite, $Joueur->id_camp);
 }
 $aUnHeros = isset($herosABord[(int) $vaisseau->id]);
 $balise = $avecCase ? 'label' : 'div';
+$demontable = $avecVoyage && !$aUnHeros && count($aBord) === 0 && !$Joueur->enTuto();
 $lienDuVoyage = Page::lien(Page::CARTE, array('ordre' => $vaisseau->id_planete, 'vaisseau' => $vaisseau->id));
 $cibleDuVoyage = Tuto::cible(Tuto::CLE_VOYAGER.$vaisseau->type, Tuto::CLE_VOYAGER_VAISSEAU.$vaisseau->id);
 $cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VALIDER.$vaisseau->type, Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id);
@@ -28,20 +28,23 @@ $cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VA
             </span>
         </<?= $balise ?>>
         <div class="actions-icones hors-creation">
+            <?php if($demontable){ ?>
+            <?= Vue::basculeDemonter() ?>
+            <?php } ?>
             <?php if($avecVoyage){ ?>
             <?= Vue::lienIcone($lienDuVoyage, Icone::VOYAGER, 'Voyager', false, '', $cibleDuVoyage) ?>
             <?php } ?>
             <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer', false, Vue::BOUTON_TONAL) ?>
         </div>
     </div>
-    <?php if(Vaisseau::peutEmbarquer($vaisseau->type)){ ?>
+    <?php if(Vaisseau::peutEmbarquer($vaisseau->type, $Joueur->id_camp)){ ?>
     <?= Vue::formulaire(Page::EMBARQUER, array('vaisseau' => $vaisseau->id), 'chargement hors-creation', 'data-curseurs-modifies') ?>
         <div class="chargement__lignes">
             <?php
             foreach($embarquables as $typeEmbarque => $capacite){
                 $infosEmbarque = Vaisseau::CATALOGUE[$typeEmbarque];
                 $dejaABord = $aBord[$typeEmbarque] ?? 0;
-                $ajoutables = min(Vaisseau::placeLibre($vaisseau->type, $capacite, $aBord), $libres[$typeEmbarque] ?? 0);
+                $ajoutables = min(Vaisseau::placeLibre($vaisseau->type, $capacite, $Joueur->id_camp, $aBord), $libres[$typeEmbarque] ?? 0);
                 $cibleDuCurseur = Tuto::cible(
                     Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER.$vaisseau->type.'-'.$typeEmbarque,
                     Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'-'.$typeEmbarque
@@ -59,4 +62,9 @@ $cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VA
     <div class="panneau-action hors-creation" data-panneau="<?= Vue::PANNEAU_RENOMMER ?>" hidden>
         <?= Vue::formulaireRenommer(Page::RENOMMER_VAISSEAU, array('vaisseau' => $vaisseau->id), $vaisseau->nom, Vaisseau::NOM_LONGUEUR_MAX, 'Nom du vaisseau', 'Renommer') ?>
     </div>
+    <?php
+    if($demontable){
+        echo Vue::panneauDemonter(array('vaisseau' => $vaisseau->id), 1, $vaisseau->nom, Demontage::remboursement($Joueur, $vaisseau->type));
+    }
+    ?>
 </div>

@@ -40,7 +40,7 @@ class Tuto {
     const FLOTTE_REDUITE = 2;
     const GOUVERNEUR_ETOILES = 1;
     const ORBITE_CHASSEURS = 1;
-    const CHASSEURS_REQUIS = 3;
+    const CHASSEURS_REQUIS = 1;
     const TROUPES_REQUISES = 3;
     const FREGATES_REQUISES = 1;
     const BARGES_REQUISES = 1;
@@ -355,7 +355,7 @@ class Tuto {
             }
             $role = self::suffixe($cle, self::CLE_RECRUTER);
             if(isset(Perso::ROLES[$role])){
-                return $joueur->prixUnite(Perso::ROLES[$role]['prix']);
+                return Perso::ROLES[$role]['prix'];
             }
             if($cle === self::CLE_REPARER || $cle === self::CLE_RENFLOUER){
                 return self::coutDeRemiseEnEtat($joueur);
@@ -826,7 +826,7 @@ class Tuto {
             $cout += Vaisseau::coutReparation($joueur, new Planete((int) $vaisseau->id_planete), $vaisseau);
             $embarques = Vaisseau::embarques((int) $vaisseau->id);
             foreach(Vaisseau::RENFLOUABLES as $type){
-                $cout += Vaisseau::placeLibre($vaisseau->type, Vaisseau::CAPACITES_EMBARQUABLES[$type], $embarques) * $joueur->prixVaisseau($type);
+                $cout += Vaisseau::placeLibre($vaisseau->type, Vaisseau::CAPACITES_EMBARQUABLES[$type], $joueur->id_camp, $embarques) * $joueur->prixVaisseau($type);
             }
         }
         return $cout;
@@ -851,7 +851,7 @@ class Tuto {
         if(!self::restrictorSur($joueur, $deux)){
             return self::routeDEnvoiVers($deux, self::cleVoyager(Vaisseau::RESTRICTOR), 'Envoyer le Restrictor sur '.$deux->nom);
         }
-        $capacite = Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_CHASSEURS];
+        $capacite = Vaisseau::capacite(Vaisseau::RESTRICTOR, Vaisseau::CAPACITE_CHASSEURS, $joueur->id_camp);
         $chasseurs = $capacite - self::embarquesSur($joueur, Vaisseau::CHASSEUR, Vaisseau::RESTRICTOR);
         if($chasseurs > 0){
             return array(self::niveau(Page::FLOTTES, self::cleChargement(Vaisseau::RESTRICTOR, Vaisseau::CHASSEUR), self::consigneEmbarquer(Vaisseau::CHASSEUR, $chasseurs), $capacite));
@@ -1090,7 +1090,7 @@ class Tuto {
             return;
         }
         $presents = (Vaisseau::stockLibre($deux->id, $joueur->id)[Vaisseau::CHASSEUR] ?? 0) + self::embarquesSur($joueur, Vaisseau::CHASSEUR, Vaisseau::RESTRICTOR);
-        for($i = $presents; $i < Vaisseau::CATALOGUE[Vaisseau::RESTRICTOR][Vaisseau::CAPACITE_CHASSEURS]; $i++){
+        for($i = $presents; $i < Vaisseau::capacite(Vaisseau::RESTRICTOR, Vaisseau::CAPACITE_CHASSEURS, $joueur->id_camp); $i++){
             MyPDO::getInstance()->query("INSERT INTO vaisseau (id_joueur,id_planete,type,creato) VALUES (?,?,?,?)",$joueur->id,$deux->id,Vaisseau::CHASSEUR,Tools::now());
         }
     }
@@ -1192,7 +1192,7 @@ class Tuto {
             case self::ETAPE_RESTRICTOR:
                 return self::PRIME_RESTRICTOR;
             case self::ETAPE_CONQUETE:
-                return self::primeDe(Vaisseau::CATALOGUE[Vaisseau::BARGE]['prix'] + Vaisseau::CATALOGUE[Vaisseau::TROUPE]['prix']);
+                return self::primeDe($joueur->prixVaisseau(Vaisseau::BARGE) + $joueur->prixVaisseau(Vaisseau::TROUPE));
             case self::ETAPE_FERMES:
                 return self::primeDe(self::fermesManquantes($joueur) * Batiment::CATALOGUE[Batiment::FERME]['prix']);
         }

@@ -24,7 +24,7 @@ foreach($colonies as $colonie){
     </div>
     <?php if(!$Joueur->enTuto()){ ?>
     <div class="panneau">
-        <span class="chiffres-cles__titre">Unités</span>
+        <span class="chiffres-cles__titre">Entretien</span>
         <span class="chiffres-cles__valeur"><?= Effectif::occupe($Joueur) ?>&nbsp;/&nbsp;<?= Effectif::maximum($Joueur) ?></span>
     </div>
     <?php } ?>

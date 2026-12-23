@@ -41,8 +41,7 @@
     const CLASSE_CACHEE = 'carte__monde--cache';
     const CLASSE_VOYAGE = 'carte--voyage';
     const CLASSE_SYSTEME_INTERDIT = 'carte__systeme--interdit';
-    const TYPE_CHASSEUR = 'chasseur';
-    const MESSAGE_CHASSEURS_LOCAUX = 'Les chasseurs ne quittent pas leur système : embarquez-les sur une frégate ou un vaisseau capital.';
+    const MESSAGE_ESCADRONS_LOCAUX = 'Sans hyperespace : ces escadrons ne changent de système qu\'à bord d\'un vaisseau.';
     const CLASSE_BANDEAU_ERREUR = 'carte__bandeau--erreur';
     const PREFIXE_TUTO_SYSTEME = 'systeme-';
     const ECHELLE_SYSTEME_MAX = 3;
@@ -536,7 +535,7 @@
     }
 
     function ordreLimiteAuSysteme() {
-        return ordre !== null && (ordre.nombres[TYPE_CHASSEUR] || 0) > 0;
+        return ordre !== null && DONNEES.sansHyperespace.some((type) => (ordre.nombres[type] || 0) > 0);
     }
 
     function marquerSystemesInterdits() {
@@ -545,7 +544,7 @@
             const interdit = limite && Number(identifiant) !== ordre.systeme;
             noeuds[identifiant].classList.toggle(CLASSE_SYSTEME_INTERDIT, interdit);
             if (interdit) {
-                noeuds[identifiant].setAttribute('data-infobulle', MESSAGE_CHASSEURS_LOCAUX);
+                noeuds[identifiant].setAttribute('data-infobulle', MESSAGE_ESCADRONS_LOCAUX);
             } else {
                 noeuds[identifiant].removeAttribute('data-infobulle');
             }

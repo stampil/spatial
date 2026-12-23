@@ -11,6 +11,7 @@ class Ia {
     const BLOCUS_HEURES = 6;
     const RAID_MENE_PAR_UN_HEROS_POURCENT = 25;
     const TROUPES_PAR_CHAR = 4;
+    const DEFENSE_PAR_CHASSEUR = 5;
     const CORRUPTION_POURCENT = 10;
     const PERCENT = 100;
 
@@ -45,7 +46,7 @@ class Ia {
         $camp = new Camp((int) $planete->camp_adverse);
         $bataille = Bataille::livrer('Blocus '.$camp->nom.' sur '.$planete->nom, array(
             Combat::ATTAQUANT => Combat::armeeDuJoueur($joueur, $planete, Combat::bonusDefenseur($planete)),
-            Combat::DEFENSEUR => Combat::armee($camp->nom, $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse)), 0, array()),
+            Combat::DEFENSEUR => Combat::armee($camp->nom, $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse), $camp->id), 0, array()),
         ), Combat::ATTAQUANT, $planete->zone);
         Vaisseau::enregistrerCombat($bataille['flottes'][Combat::ATTAQUANT], $bataille['morts'][Combat::ATTAQUANT]);
         Station::enregistrerCombat($planete, $bataille['flottes'][Combat::ATTAQUANT][Vaisseau::STATION]);
@@ -210,8 +211,7 @@ class Ia {
             }
         }
         $bataille = self::attaquer($cible, $camp, $defenseur, $chasseurs, $heros);
-        $survivants = $bataille['survivants'][Combat::ATTAQUANT];
-        $restants = $survivants[Vaisseau::CHASSEUR];
+        $restants = $bataille['survivants'][Combat::ATTAQUANT][Vaisseau::CHASSEUR];
         if($bataille['vainqueur'] !== Combat::ATTAQUANT || $restants === 0){
             $defenseur->crediter($bataille['epaves']);
             Tools::addInfoPour($defenseur->id, 'Attaque repoussée', $bataille['bilan'], Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $defenseur->id_camp);
@@ -220,7 +220,7 @@ class Ia {
             }
             return;
         }
-        $defenseTombee = self::frapperLaDefense($cible, $camp, Combat::forceTotale($survivants));
+        $defenseTombee = self::frapperLaDefense($cible, $camp, $restants * self::DEFENSE_PAR_CHASSEUR);
         if($troupes > 0 && $defenseTombee && self::reprendre($cible, $camp, $troupes, $restants, $heros)){
             return;
         }
@@ -240,7 +240,7 @@ class Ia {
         if(count($heros) > 0){
             $nomAttaquant .= ' (avec '.$heros[0]['nom'].')';
         }
-        $flotte = Combat::flotteIA(array(Vaisseau::CHASSEUR => $chasseurs));
+        $flotte = Combat::flotteIA(array(Vaisseau::CHASSEUR => $chasseurs), $camp->id);
         $armees = array(
             Combat::ATTAQUANT => Combat::armee($nomAttaquant, $camp->id, $flotte, 0, $heros),
             Combat::DEFENSEUR => Combat::armeeDuJoueur($defenseur, $cible, Combat::bonusDefenseur($cible)),
@@ -275,8 +275,8 @@ class Ia {
         }
         $bataillons = array(
             Combat::ATTAQUANT => Assaut::bataillon($camp->nom, $camp->id, array_merge(
-                Assaut::unites(Vaisseau::TROUPE, $troupes, Assaut::SOURCE_GARNISON),
-                Assaut::unites(Vaisseau::CHAR_LOURD, intdiv($troupes, self::TROUPES_PAR_CHAR), Assaut::SOURCE_PASSAGERE)
+                Assaut::unites(Vaisseau::TROUPE, $camp->id, $troupes, Assaut::SOURCE_GARNISON),
+                Assaut::unites(Vaisseau::CHAR_LOURD, $camp->id, intdiv($troupes, self::TROUPES_PAR_CHAR), Assaut::SOURCE_PASSAGERE)
             ), $heros, 0, array()),
             Combat::DEFENSEUR => Combat::bataillonDefenseur($cible),
         );

@@ -19,9 +19,9 @@ class Assaut {
     const BOUCLIER_POURCENT = 40;
     const SABOTAGE_PAR_COMMANDO_POURCENT = 30;
     const SABOTAGE_MAXIMUM_POURCENT = 90;
-    const DEGATS_PAR_RAID = 50;
+    const DEGATS_PAR_RAID = 30;
     const RAIDS_ARRETES_PAR_ANTIAERIEN = 2;
-    const DEGATS_TIR_ORBITAL = 100;
+    const DEGATS_TIR_ORBITAL = 60;
     const TIR_ORBITAL_TOUS_LES = 2;
     const SOIN_POURCENT = 20;
     const CAPTEUR_POURCENT = 25;
@@ -47,6 +47,9 @@ class Assaut {
     // Family, room taken in the fight, and the share of its force that bites on each family.
     const UNITES = array(
         Vaisseau::TROUPE => array('famille' => self::INFANTERIE, 'places' => 1, self::INFANTERIE => 100, self::VEHICULES => 50, self::STRUCTURES => 50),
+        Vaisseau::GARDE => array('famille' => self::INFANTERIE, 'places' => 1, self::INFANTERIE => 100, self::VEHICULES => 50, self::STRUCTURES => 50),
+        Vaisseau::ANDROIDE => array('famille' => self::INFANTERIE, 'places' => 1, self::INFANTERIE => 100, self::VEHICULES => 50, self::STRUCTURES => 50),
+        Vaisseau::ELITE => array('famille' => self::INFANTERIE, 'places' => 1, self::INFANTERIE => 100, self::VEHICULES => 50, self::STRUCTURES => 50),
         Vaisseau::ANTICHAR => array('famille' => self::INFANTERIE, 'places' => 1, self::INFANTERIE => 50, self::VEHICULES => 200, self::STRUCTURES => 100),
         Vaisseau::COMMANDO => array('famille' => self::INFANTERIE, 'places' => 1, self::INFANTERIE => 150, self::VEHICULES => 50, self::STRUCTURES => 200),
         Vaisseau::VEHICULE_LEGER => array('famille' => self::VEHICULES, 'places' => 2, self::INFANTERIE => 200, self::VEHICULES => 50, self::STRUCTURES => 50),
@@ -60,10 +63,10 @@ class Assaut {
     );
     // Fighters that belong to the planet itself, and the building each structure stands for.
     const LOCAUX = array(
-        self::HABITANTS => array('nom' => 'Habitants', 'icone' => Icone::PERSOS, 'force' => 8, 'batiment' => null),
-        self::TOUR => array('nom' => 'Tour laser', 'icone' => Icone::TOUR_LASER, 'force' => 25, 'batiment' => Batiment::TOUR_LASER),
-        self::TOURELLE_INFANTERIE => array('nom' => 'Tourelle anti-infanterie', 'icone' => Icone::TOURELLE_INFANTERIE, 'force' => 15, 'batiment' => Batiment::TOURELLE_INFANTERIE),
-        self::TOURELLE_CHAR => array('nom' => 'Tourelle antichar', 'icone' => Icone::TOURELLE_CHAR, 'force' => 15, 'batiment' => Batiment::TOURELLE_CHAR),
+        self::HABITANTS => array('nom' => 'Habitants', 'icone' => Icone::PERSOS, 'attaque' => 5, 'defense' => 5, 'batiment' => null),
+        self::TOUR => array('nom' => 'Tour laser', 'icone' => Icone::TOUR_LASER, 'attaque' => 15, 'defense' => 15, 'batiment' => Batiment::TOUR_LASER),
+        self::TOURELLE_INFANTERIE => array('nom' => 'Tourelle anti-infanterie', 'icone' => Icone::TOURELLE_INFANTERIE, 'attaque' => 9, 'defense' => 9, 'batiment' => Batiment::TOURELLE_INFANTERIE),
+        self::TOURELLE_CHAR => array('nom' => 'Tourelle antichar', 'icone' => Icone::TOURELLE_CHAR, 'attaque' => 9, 'defense' => 9, 'batiment' => Batiment::TOURELLE_CHAR),
     );
     // What each military building throws into the defence of its planet, at every assault.
     const GARNISONS = array(
@@ -87,16 +90,17 @@ class Assaut {
         return self::TERRAIN_PAR_MILIEU[DescriptionPlanete::milieu($planete)] ?? null;
     }
 
-    public static function unite(string $type, ?int $id, string $source): array {
-        $force = isset(self::LOCAUX[$type]) ? self::LOCAUX[$type]['force'] : Vaisseau::CATALOGUE[$type]['force'];
-        $vie = $force * Vaisseau::VIE_PAR_FORCE;
-        return array('id' => $id, 'type' => $type, 'force' => $force, 'vie' => $vie, 'maximum' => $vie, 'source' => $source);
+    // Its attack is what it deals, its defence is what it can take.
+    public static function unite(string $type, ?int $idCamp, ?int $id, string $source): array {
+        $valeurs = self::LOCAUX[$type] ?? Modele::de($type, $idCamp);
+        $vie = $valeurs['defense'] * Vaisseau::VIE_PAR_POINT;
+        return array('id' => $id, 'type' => $type, 'force' => $valeurs['attaque'], 'vie' => $vie, 'maximum' => $vie, 'source' => $source);
     }
 
-    public static function unites(string $type, int $nombre, string $source): array {
+    public static function unites(string $type, ?int $idCamp, int $nombre, string $source): array {
         $unites = array();
         for($i = 0; $i < $nombre; $i++){
-            $unites[] = self::unite($type, null, $source);
+            $unites[] = self::unite($type, $idCamp, null, $source);
         }
         return $unites;
     }
@@ -118,9 +122,9 @@ class Assaut {
         return array(
             'nom' => $nom,
             'id_camp' => $idCamp,
-            'unites' => $unites,
+            'unites' => Heros::encadrer($unites, $heros),
             'heros' => $heros,
-            'bonus' => Heros::bonusDeTroupes($heros) + $vie,
+            'bonus' => $vie,
             'ameliorations' => array(self::INFANTERIE => 0, self::VEHICULES => 0, self::STRUCTURES => 0),
             'meneurs' => $meneurs,
             'ordres' => Ordres::parDefautAuSol(),
@@ -266,7 +270,7 @@ class Assaut {
             $pouvoirs = Heros::pouvoirs($this->bataillons[$camp]['heros']);
             if(isset($pouvoirs[Heros::DIRIGEANT])){
                 $ralliees = $this->retirerDeLInfanterie($adversaire, Heros::TROUPES_RALLIEES);
-                $this->lignes[$camp] = array_merge($this->lignes[$camp], self::unites(Vaisseau::TROUPE, $ralliees, self::SOURCE_GARNISON));
+                $this->lignes[$camp] = array_merge($this->lignes[$camp], self::unites(Vaisseau::TROUPE, $this->bataillons[$camp]['id_camp'], $ralliees, self::SOURCE_GARNISON));
                 $this->noterEtape(Heros::ARCHETYPES[Heros::DIRIGEANT]['pouvoir'].' : '.$pouvoirs[Heros::DIRIGEANT]);
             }
             if(isset($pouvoirs[Heros::GENERAL])){
@@ -369,7 +373,7 @@ class Assaut {
         $infliges = array(Combat::ATTAQUANT => 0, Combat::DEFENSEUR => 0);
         foreach(Combat::ADVERSAIRE as $camp => $adversaire){
             foreach($forces[$camp] as $type => $force){
-                $degats = $force * Vaisseau::VIE_PAR_FORCE;
+                $degats = $force * Vaisseau::VIE_PAR_POINT;
                 if($camp === Combat::ATTAQUANT && $this->bouclierLeve()){
                     $degats = intdiv($degats * (self::PERCENT - self::BOUCLIER_POURCENT), self::PERCENT);
                 }
@@ -436,7 +440,7 @@ class Assaut {
     // The tutorial promises the planet: whatever is left of its garrison gives up.
     private function assurerLaConquete(): void {
         if(count($this->lignes[Combat::ATTAQUANT]) + count($this->reserves[Combat::ATTAQUANT]) === 0){
-            $this->lignes[Combat::ATTAQUANT] = self::unites(Vaisseau::TROUPE, 1, self::SOURCE_GARNISON);
+            $this->lignes[Combat::ATTAQUANT] = self::unites(Vaisseau::TROUPE, $this->bataillons[Combat::ATTAQUANT]['id_camp'], 1, self::SOURCE_GARNISON);
             $this->pertes[Combat::ATTAQUANT][Vaisseau::TROUPE] = max(0, $this->pertes[Combat::ATTAQUANT][Vaisseau::TROUPE] - 1);
         }
         if(count($this->lignes[Combat::DEFENSEUR]) + count($this->reserves[Combat::DEFENSEUR]) === 0){

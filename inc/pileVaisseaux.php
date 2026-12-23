@@ -1,8 +1,9 @@
 <?php
 // Ships without a name, piled up by type: they travel by number.
 $infos = Vaisseau::CATALOGUE[$type];
-$vieMaximale = Vaisseau::vieMax($type);
+$vieMaximale = Vaisseau::vieMax($type, $Joueur->id_camp);
 $santeDeLaPile = array('vie' => $vieMaximale - $degatsMaximaux[$planete->id][$type], 'maximum' => $vieMaximale);
+$demontable = !$Joueur->enTuto();
 $visuelPile = Vue::visuelVaisseau($type, $Joueur->id_camp, $santeDeLaPile, $nombre);
 ?>
 <div class="hors-creation" data-bloc>
@@ -18,6 +19,9 @@ if($type === Vaisseau::RECONNAISSANCE){
 <div class="ligne-jeu">
     <span class="ligne-jeu__info"><?= $visuelPile ?><?= $infos['nom'] ?></span>
     <div class="actions-icones">
+        <?php if($demontable){ ?>
+        <?= Vue::basculeDemonter() ?>
+        <?php } ?>
         <?= Vue::formulaire(Page::DEPLACER, $champsDeLExpedition, '') ?>
             <?= Vue::boutonIcone(Icone::CHERCHER, 'Chercher', false, Vue::BOUTON_TONAL, Tuto::cible(Tuto::CLE_CHERCHER)) ?>
         </form>
@@ -40,8 +44,16 @@ else{
     <input type="hidden" name="nombre" value="<?= $nombre ?>" />
     <?php } ?>
     <div class="actions-icones">
+        <?php if($demontable){ ?>
+        <?= Vue::basculeDemonter() ?>
+        <?php } ?>
         <?= Vue::boutonIcone(Icone::VOYAGER, 'Voyager', false, '', Tuto::cible(Tuto::CLE_VOYAGER_VALIDER.$type, Tuto::CLE_VOYAGER.$type)) ?>
     </div>
 </form>
-<?php } ?>
+<?php
+}
+if($demontable){
+    echo Vue::panneauDemonter(array('planete' => $planete->id, 'type' => $type), $nombre, $infos['nom'], Demontage::remboursement($Joueur, $type));
+}
+?>
 </div>

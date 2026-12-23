@@ -14,6 +14,12 @@ class Ordres {
         self::REMPART => array('nom' => 'Toute puissance aux boucliers', 'effet' => 'Boucliers +50 %, dégâts −20 %', 'degats' => -20, 'boucliers' => 50, 'esquive' => 0),
         self::ESQUIVE => array('nom' => 'Toute puissance aux moteurs', 'effet' => 'Coups reçus −20 %, dégâts −20 %', 'degats' => -20, 'boucliers' => 0, 'esquive' => 25),
     );
+    const ENCERCLER = 'encercler';
+    const A_DISTANCE = 'distance';
+    const FORMATIONS = array(
+        self::A_DISTANCE => 'À distance : chaque groupe choisit sa cible',
+        self::ENCERCLER => 'Encercler : tous sur une seule cible',
+    );
     const CIBLES = array(
         Bataille::ARMES => 'Armes : ses tirs perdent la moitié de leur force',
         Bataille::BOUCLIERS => 'Boucliers : ils ne se rechargent plus',
@@ -40,11 +46,11 @@ class Ordres {
     );
 
     public static function parDefaut(): array {
-        return array('posture' => self::EQUILIBREE, 'cible' => Bataille::ARMES, 'retraite' => self::RETRAITE_PAR_DEFAUT);
+        return array('posture' => self::EQUILIBREE, 'formation' => self::A_DISTANCE, 'cible' => Bataille::ARMES, 'retraite' => self::RETRAITE_PAR_DEFAUT);
     }
 
     public static function du(Joueur $joueur): array {
-        return array('posture' => $joueur->ordre_posture, 'cible' => $joueur->ordre_cible, 'retraite' => $joueur->ordre_retraite);
+        return array('posture' => $joueur->ordre_posture, 'formation' => $joueur->ordre_formation, 'cible' => $joueur->ordre_cible, 'retraite' => $joueur->ordre_retraite);
     }
 
     public static function parDefautAuSol(): array {
@@ -60,6 +66,7 @@ class Ordres {
         return array(
             'Espace' => array(
                 'posture' => array('nom' => 'Énergie', 'choix' => self::libelles(self::POSTURES)),
+                'formation' => array('nom' => 'Formation', 'choix' => self::FORMATIONS),
                 'cible' => array('nom' => 'Cible', 'choix' => self::CIBLES),
                 'retraite' => array('nom' => 'Retraite', 'choix' => self::RETRAITES),
             ),
@@ -87,8 +94,8 @@ class Ordres {
                 }
             }
         }
-        $query = "UPDATE joueur SET ordre_posture=?, ordre_cible=?, ordre_retraite=?, ordre_sol_posture=?, ordre_sol_cible=?, ordre_sol_repli=? WHERE id=?";
-        MyPDO::getInstance()->query($query,$ordres['posture'],$ordres['cible'],$ordres['retraite'],$ordres['sol_posture'],$ordres['sol_cible'],$ordres['sol_repli'],$joueur->id);
+        $query = "UPDATE joueur SET ordre_posture=?, ordre_formation=?, ordre_cible=?, ordre_retraite=?, ordre_sol_posture=?, ordre_sol_cible=?, ordre_sol_repli=? WHERE id=?";
+        MyPDO::getInstance()->query($query,$ordres['posture'],$ordres['formation'],$ordres['cible'],$ordres['retraite'],$ordres['sol_posture'],$ordres['sol_cible'],$ordres['sol_repli'],$joueur->id);
         Mission::reussir($joueur, Mission::ORDRES);
         return null;
     }

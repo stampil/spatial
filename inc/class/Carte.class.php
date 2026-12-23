@@ -26,6 +26,7 @@ class Carte {
             'systemes' => array(),
             'routes' => self::routes($joueur, $systemes),
             'stocks' => self::stocks($joueur, $systemes, $systemes),
+            'sansHyperespace' => Modele::sansHyperespace($joueur->id_camp),
             'flottes' => self::flottes($joueur, $systemes, $systemes),
             'enRoute' => $enRoute,
             'autresTrajets' => self::autresTrajets($joueur, $systemes),

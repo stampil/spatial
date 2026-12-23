@@ -11,7 +11,7 @@ class Classement {
         $forces = array();
         $query = "SELECT id_joueur, type, COUNT(*) AS nombre FROM vaisseau GROUP BY id_joueur, type";
         foreach(MyPDO::getInstance()->query($query) as $ligne){
-            $forces[$ligne->id_joueur] = ($forces[$ligne->id_joueur] ?? 0) + $ligne->nombre * Vaisseau::CATALOGUE[$ligne->type]['force'];
+            $forces[$ligne->id_joueur] = ($forces[$ligne->id_joueur] ?? 0) + $ligne->nombre * Modele::force($ligne->type, Joueur::campDe((int) $ligne->id_joueur));
         }
         $classement = array();
         foreach(Joueur::liste() as $ligne){

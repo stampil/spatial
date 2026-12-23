@@ -21,6 +21,7 @@ class Vue {
     const BOUTON_PLUS = 'md3-button--plus';
     const BOUTON_MOINS = 'md3-button--moins';
     const PANNEAU_RENOMMER = 'renommer';
+    const PANNEAU_DEMONTER = 'demonter';
     const PASTILLE_OK = 'ok';
     const PASTILLE_ALERTE = 'alerte';
     const EXTENSION_OBJET = 'webp';
@@ -107,7 +108,10 @@ class Vue {
     private static function imageVaisseau(string $type, ?int $idCamp): string {
         if($idCamp !== null && isset(Camp::VISUELS[$idCamp])){
             $chemin = self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp].'/'.$type.'.'.self::EXTENSION_OBJET;
-            return '<span class="visuel visuel--image" style="background-image:url('.$chemin.')" aria-hidden="true"></span>';
+            // The pictures of the newest units are still to come: their icon stands in until then.
+            if(is_file($chemin)){
+                return '<span class="visuel visuel--image" style="background-image:url('.$chemin.')" aria-hidden="true"></span>';
+            }
         }
         return self::visuel('vaisseau', $type, Vaisseau::CATALOGUE[$type]['icone']);
     }
@@ -467,6 +471,22 @@ class Vue {
         return '<div class="panneau-action" data-panneau="'.self::PANNEAU_RENOMMER.'" hidden>'
             .self::formulaireRenommer($page, $champs, $nom, $longueurMaximale, $libelleDuChamp, $libelleDuBouton, $cible)
             .'</div>';
+    }
+
+    // The hidden panel that a "Démonter" button opens.
+    public static function panneauDemonter(array $champs, int $nombre, string $nom, int $creditsParUnite): string {
+        $curseur = $nombre > 1 ? self::curseur('nombre', 1, $nombre, 1, 'Nombre à démonter : '.$nom) : '<input type="hidden" name="nombre" value="1" />';
+        $valeur = '+'.self::prix($creditsParUnite).($nombre > 1 ? ' l\'unité' : '');
+        return '<div class="panneau-action hors-creation" data-panneau="'.self::PANNEAU_DEMONTER.'" hidden>'
+            .self::formulaire(Page::DEMONTER, $champs)
+            .$curseur
+            .self::boutonIcone(Icone::DEMOLIR, 'Démonter', false, self::BOUTON_TONAL)
+            .'<span class="md3-secondary action__valeur">'.$valeur.'</span>'
+            .'</form></div>';
+    }
+
+    public static function basculeDemonter(): string {
+        return self::basculeIcone(self::PANNEAU_DEMONTER, Icone::DEMOLIR, 'Démonter', false, self::BOUTON_TONAL);
     }
 
     public static function formulaireRenommer(string $page, array $champs, string $nom, int $longueurMaximale, string $libelleDuChamp, string $libelleDuBouton, string $cible = ''): string {

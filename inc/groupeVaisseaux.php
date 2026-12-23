@@ -1,7 +1,8 @@
 <?php
 // Several ships of the same type in a fleet: one line for all, their list on demand.
 $infos = Vaisseau::CATALOGUE[$type];
-$vieMinimum = Vaisseau::vieMax($type);
+$vieMaximale = Vaisseau::vieMax($type, $Joueur->id_camp);
+$vieMinimum = $vieMaximale;
 $aUnHeros = false;
 $places = array();
 $capacites = array();
@@ -11,15 +12,15 @@ foreach($membres as $membre){
     $vieMinimum = min($vieMinimum, Vaisseau::vie($membre));
     $embarquesDuMembre = Vaisseau::embarques((int) $membre->id);
     foreach(array_unique(Vaisseau::CAPACITES_EMBARQUABLES) as $capacite){
-        $places[$capacite] = ($places[$capacite] ?? 0) + Vaisseau::placeLibre($type, $capacite, $embarquesDuMembre);
+        $places[$capacite] = ($places[$capacite] ?? 0) + Vaisseau::placeLibre($type, $capacite, $Joueur->id_camp, $embarquesDuMembre);
     }
     foreach(Vaisseau::CAPACITES_EMBARQUABLES as $typeEmbarque => $capacite){
-        $capacites[$typeEmbarque] = ($capacites[$typeEmbarque] ?? 0) + $infos[$capacite];
+        $capacites[$typeEmbarque] = ($capacites[$typeEmbarque] ?? 0) + Vaisseau::capacite($type, $capacite, $Joueur->id_camp);
         $aBord[$typeEmbarque] = ($aBord[$typeEmbarque] ?? 0) + ($embarquesDuMembre[$typeEmbarque] ?? 0);
     }
 }
-$embarquables = Vaisseau::embarquablesSur($type, $aBord, $libres);
-$santeDuGroupe = array('vie' => $vieMinimum, 'maximum' => Vaisseau::vieMax($type));
+$embarquables = Vaisseau::embarquablesSur($type, $Joueur->id_camp, $aBord, $libres);
+$santeDuGroupe = array('vie' => $vieMinimum, 'maximum' => $vieMaximale);
 ?>
 <div class="vaisseau-nomme" data-bloc>
     <div class="ligne-jeu">
@@ -34,7 +35,7 @@ $santeDuGroupe = array('vie' => $vieMinimum, 'maximum' => Vaisseau::vieMax($type
             <?= Vue::basculeIcone('liste', Icone::CHERCHER, 'Voir les '.count($membres).' vaisseaux', false, Vue::BOUTON_TONAL) ?>
         </div>
     </div>
-    <?php if(Vaisseau::peutEmbarquer($type)){ ?>
+    <?php if(Vaisseau::peutEmbarquer($type, $Joueur->id_camp)){ ?>
     <?= Vue::formulaire(Page::EMBARQUER, array(), 'chargement', 'data-curseurs-modifies') ?>
         <?php foreach($membres as $membre){ ?>
         <input type="hidden" name="vaisseaux[]" value="<?= $membre->id ?>" />

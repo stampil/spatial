@@ -8,15 +8,17 @@ class Station {
     const ACTION_REPARER = 'reparer';
 
     const NIVEAU_MAX = 5;
-    const VIE_PAR_NIVEAU = 300;
-    const BOUCLIER_PAR_NIVEAU = 100;
-    const FORCE_PAR_NIVEAU = 10;
+    const VIE_PAR_NIVEAU = 1000;
+    const BOUCLIER_PAR_NIVEAU = 300;
+    const RECHARGE_PAR_NIVEAU = 15;
+    const TIR_PAR_NIVEAU = 10;
+    const TIR_ESCADRONS_PAR_NIVEAU = 5;
     const MAINTENANCE_PAR_NIVEAU = 5;
-    const PRIX_REPARATION_PAR_NIVEAU = 50;
+    const PRIX_REPARATION_PAR_NIVEAU = 25;
     const SECONDES_PAR_NIVEAU = 240;
     // The station level of an AI planet by its size, the biggest first.
     const IA_NIVEAU_DES_SLOT = array(12 => 2, 8 => 1);
-    const PRIX = array(1 => 300, 2 => 500, 3 => 800, 4 => 1200, 5 => 2000);
+    const PRIX = array(1 => 150, 2 => 250, 3 => 400, 4 => 600, 5 => 1000);
     const COQUE = 'coque';
     const PUITS = 'station_puits';
     const SCANNER = 'station_scanner';
@@ -24,7 +26,19 @@ class Station {
         self::SCANNER => array('nom' => 'Scanner longue portée', 'icone' => Icone::CHERCHER, 'prix' => 400, 'niveau' => 2, 'effet' => 'Identifie les flottes en route sur la carte'),
         self::PUITS => array('nom' => 'Puits de gravité', 'icone' => Icone::RESTRICTOR, 'prix' => 800, 'niveau' => 3, 'effet' => 'Les flottes ennemies ne peuvent plus fuir'),
     );
-    const NIVEAUX_REQUIS = array(Vaisseau::CORVETTE => 1, Vaisseau::FREGATE => 1, Vaisseau::BOMBARDIER => 2, Vaisseau::CAPITAL => 3, Vaisseau::RESTRICTOR => 4, Vaisseau::ARME_ULTIME => 5);
+    const NIVEAUX_REQUIS = array(
+        Vaisseau::CORVETTE => 1,
+        Vaisseau::CROISEUR_LEGER => 1,
+        Vaisseau::FREGATE => 1,
+        Vaisseau::PORTE_CHASSEURS => 1,
+        Vaisseau::BOMBARDIER => 2,
+        Vaisseau::CROISEUR_LOURD => 3,
+        Vaisseau::CAPITAL => 3,
+        Vaisseau::CUIRASSE => 4,
+        Vaisseau::RESTRICTOR => 4,
+        Vaisseau::SUPERCUIRASSE => 5,
+        Vaisseau::ARME_ULTIME => 5,
+    );
     const SQL_RASEE = "station_niveau=0, station_degats=0, station_points='', station_puits=0, station_scanner=0, station_fin=NULL";
 
     // The tutorial builds its fleet without a station.
@@ -49,6 +63,11 @@ class Station {
         return $niveau * self::VIE_PAR_NIVEAU;
     }
 
+    // Its strength follows what its levels cost, like every ship.
+    public static function force(int $niveau): int {
+        return intdiv(array_sum(array_slice(self::PRIX, 0, $niveau)), Modele::CREDITS_PAR_POINT);
+    }
+
     public static function pointsPerdus(Planete $planete): array {
         return $planete->station_points === '' ? array() : explode(',', $planete->station_points);
     }
@@ -67,7 +86,11 @@ class Station {
             'maximum' => $maximum,
             'bouclier' => 0,
             'bouclierMax' => $planete->station_niveau * self::BOUCLIER_PAR_NIVEAU,
-            'force' => $planete->station_niveau * self::FORCE_PAR_NIVEAU,
+            'recharge' => $planete->station_niveau * self::RECHARGE_PAR_NIVEAU,
+            'tir' => $planete->station_niveau * self::TIR_PAR_NIVEAU,
+            'tirEscadrons' => $planete->station_niveau * self::TIR_ESCADRONS_PAR_NIVEAU,
+            'torpilles' => 0,
+            'agilite' => 1,
             'perdus' => self::pointsPerdus($planete),
             'hote' => null,
             'lance' => false,
@@ -215,7 +238,7 @@ class Station {
     // The damage is read again at the end: a battle may have hit the station during the work.
     public static function terminerReparation(Joueur $joueur, Planete $planete, string $partie): void {
         $restants = array_values(array_diff(self::pointsPerdus($planete), array($partie)));
-        $parts = count(Vaisseau::COMBAT[Vaisseau::STATION]['points']) + 1;
+        $parts = count(Vaisseau::POINTS_VITAUX[Vaisseau::STATION]) + 1;
         $degats = intdiv(self::vieMax($planete->station_niveau) * count($restants), $parts);
         $db = MyPDO::getInstance();
         $query = "UPDATE planete SET station_degats=LEAST(station_degats, ?), station_points=? WHERE id=? AND gouverneur=? AND station_niveau>0";

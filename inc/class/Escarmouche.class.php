@@ -49,7 +49,7 @@ class Escarmouche {
     private static function dansLEspace(array $camps, string $cleArmee): array {
         $armees = array();
         foreach($camps as $cote => $camp){
-            $armees[$cote] = Combat::armee($camp['nom'], $camp['id_camp'], Combat::flotteIA(self::ARMEES[$cleArmee]['unites']), 0, self::heros($camp));
+            $armees[$cote] = Combat::armee($camp['nom'], $camp['id_camp'], Combat::flotteIA(self::ARMEES[$cleArmee]['unites'], $camp['id_camp']), 0, self::heros($camp));
             if($camp['id_joueur'] !== null){
                 $armees[$cote] = Combat::equiper($armees[$cote], new Joueur($camp['id_joueur']));
             }
@@ -67,7 +67,7 @@ class Escarmouche {
         foreach($camps as $cote => $camp){
             $unites = array();
             foreach(self::ARMEES[$cleArmee]['unites'] as $type => $nombre){
-                $unites = array_merge($unites, Assaut::unites($type, $nombre, Assaut::SOURCE_PASSAGERE));
+                $unites = array_merge($unites, Assaut::unites($type, $camp['id_camp'], $nombre, Assaut::SOURCE_PASSAGERE));
             }
             $bataillons[$cote] = Assaut::bataillon($camp['nom'], $camp['id_camp'], $unites, self::heros($camp), 0, array());
             if($camp['id_joueur'] !== null){

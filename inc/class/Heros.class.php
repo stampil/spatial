@@ -10,14 +10,14 @@ class Heros {
     const VOYANT = 'voyant';
     const PERCENT = 100;
     const REMISE_DIRIGEANT_POURCENT = 25;
-    const PUISSANCE_AMIRAL_POURCENT = 15;
-    const TROUPES_GENERAL_POURCENT = 25;
+    const PUISSANCE_AMIRAL_POURCENT = 10;
+    const POINTS_DU_GENERAL = 3;
     const CHASSEURS_AS_POURCENT = 25;
     const CONTREBANDE_POURCENT = 25;
     const COUP_AU_BUT_POURCENT = 50;
     const TROUPES_DU_BARRAGE = 2;
     const TROUPES_RALLIEES = 1;
-    const FORCE_AU_SOL_PAR_ETOILE = 4;
+    const FORCE_AU_SOL_PAR_ETOILE = 2;
     const DOSSIER_PORTRAITS = 'role';
     // The half-stars of an archetype always total Perso::POINTS_REPARTIS stars, like any other perso.
     const ARCHETYPES = array(
@@ -26,9 +26,9 @@ class Heros {
         self::AMIRAL => array('nom' => 'Amiral', 'etoiles' => array('PV' => 6, 'FO' => 10, 'diplomatie' => 4),
             'effet' => 'Sa flotte frappe '.self::PUISSANCE_AMIRAL_POURCENT.ESPACE_INSECABLE.'% plus fort', 'pouvoir' => 'Brouillage', 'action' => 'annule les bonus et pouvoirs adverses dans l\'espace'),
         self::GENERAL => array('nom' => 'Général', 'etoiles' => array('PV' => 8, 'FO' => 10, 'diplomatie' => 2),
-            'effet' => 'Ses troupes sont '.self::TROUPES_GENERAL_POURCENT.ESPACE_INSECABLE.'% plus fortes', 'pouvoir' => 'Tir de barrage', 'action' => 'abat '.self::TROUPES_DU_BARRAGE.' troupes avant l\'assaut'),
+            'effet' => 'Ses troupes ont +'.self::POINTS_DU_GENERAL.' en attaque et en défense', 'pouvoir' => 'Tir de barrage', 'action' => 'abat '.self::TROUPES_DU_BARRAGE.' troupes avant l\'assaut'),
         self::AS_PILOTE => array('nom' => 'As', 'etoiles' => array('PV' => 8, 'FO' => 8, 'diplomatie' => 4),
-            'effet' => 'Ses chasseurs frappent '.self::CHASSEURS_AS_POURCENT.ESPACE_INSECABLE.'% plus fort', 'pouvoir' => 'Coup au but', 'action' => 'retire la moitié de sa vie au plus gros vaisseau adverse'),
+            'effet' => 'Ses escadrons frappent '.self::CHASSEURS_AS_POURCENT.ESPACE_INSECABLE.'% plus fort', 'pouvoir' => 'Coup au but', 'action' => 'retire la moitié de sa vie au plus gros vaisseau adverse'),
         self::CONTREBANDIER => array('nom' => 'Contrebandier', 'etoiles' => array('PV' => 6, 'FO' => 6, 'diplomatie' => 8),
             'effet' => 'Détourne '.self::CONTREBANDE_POURCENT.ESPACE_INSECABLE.'% du revenu de la planète ennemie où il se trouve', 'pouvoir' => 'Échappée', 'action' => 'sa flotte peut fuir malgré un Restrictor'),
         self::VOYANT => array('nom' => 'Voyant', 'etoiles' => array('PV' => 6, 'FO' => 4, 'diplomatie' => 10),
@@ -130,8 +130,17 @@ class Heros {
         return isset(self::pouvoirs($fiches)[self::AMIRAL]) ? self::PUISSANCE_AMIRAL_POURCENT : 0;
     }
 
-    public static function bonusDeTroupes(array $fiches): int {
-        return isset(self::pouvoirs($fiches)[self::GENERAL]) ? self::TROUPES_GENERAL_POURCENT : 0;
+    // A general adds the same points to the attack and to the defence of every unit he leads.
+    public static function encadrer(array $unites, array $fiches): array {
+        if(!isset(self::pouvoirs($fiches)[self::GENERAL])){
+            return $unites;
+        }
+        foreach($unites as $rang => $unite){
+            $unites[$rang]['force'] += self::POINTS_DU_GENERAL;
+            $unites[$rang]['vie'] += self::POINTS_DU_GENERAL * Vaisseau::VIE_PAR_POINT;
+            $unites[$rang]['maximum'] += self::POINTS_DU_GENERAL * Vaisseau::VIE_PAR_POINT;
+        }
+        return $unites;
     }
 
     public static function archetypeSurPlanete(Joueur $joueur, Planete $planete, string $archetype): bool {

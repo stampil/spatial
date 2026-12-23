@@ -56,7 +56,19 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
     foreach(Vaisseau::AU_SOL as $type){
         if(($libres[$type] ?? 0) > 0){
     ?>
-    <p class="md3-secondary hors-creation"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?> × <?= $libres[$type] ?></p>
+    <div class="hors-creation" data-bloc>
+        <div class="ligne-jeu">
+            <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?> × <?= $libres[$type] ?></span>
+            <?php if(!$Joueur->enTuto()){ ?>
+            <div class="actions-icones"><?= Vue::basculeDemonter() ?></div>
+            <?php } ?>
+        </div>
+        <?php
+        if(!$Joueur->enTuto()){
+            echo Vue::panneauDemonter(array('planete' => $planete->id, 'type' => $type), $libres[$type], Vaisseau::CATALOGUE[$type]['nom'], Demontage::remboursement($Joueur, $type));
+        }
+        ?>
+    </div>
     <?php
         }
     }

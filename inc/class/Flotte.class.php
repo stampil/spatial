@@ -113,15 +113,16 @@ class Flotte {
     public function forces(): array {
         $query = "SELECT v.type, COUNT(*) AS nombre FROM vaisseau v LEFT JOIN vaisseau h ON h.id=v.id_hote WHERE v.id_flotte=? OR h.id_flotte=? GROUP BY v.type";
         $forces = array('espace' => 0, 'sol' => 0);
+        $idCamp = Joueur::campDe((int) $this->id_joueur);
         foreach($this->bdd->query($query,$this->id,$this->id) as $ligne){
             $theatre = in_array($ligne->type, Vaisseau::AU_SOL, true) ? 'sol' : 'espace';
-            $forces[$theatre] += (int) $ligne->nombre * Vaisseau::CATALOGUE[$ligne->type]['force'];
+            $forces[$theatre] += (int) $ligne->nombre * Modele::force($ligne->type, $idCamp);
         }
         return $forces;
     }
 
     public function vaisseaux(): array {
-        return $this->bdd->query("SELECT id, id_planete, type, nom, degats FROM vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
+        return $this->bdd->query("SELECT id, id_joueur, id_planete, type, nom, degats FROM vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
     }
 
     public function planeteAuRepos(): ?int {

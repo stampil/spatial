@@ -366,7 +366,7 @@ class Perso {
 
     // Those who fight a landing: already on the planet, or waiting in a landing barge.
     public static function auSol(Joueur $joueur, Planete $planete, string $role): array {
-        return array_values(array_filter(self::presents($joueur, $planete, $role), fn($ligne) => $ligne->porteur === null || $ligne->porteur === Vaisseau::BARGE));
+        return array_values(array_filter(self::presents($joueur, $planete, $role), fn($ligne) => $ligne->porteur === null || in_array($ligne->porteur, Vaisseau::TRANSPORTS, true)));
     }
 
     // A fleet commander only leads the fleet he travels with.

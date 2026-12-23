@@ -14,6 +14,8 @@ class Joueur {
     public string $nom;
     public int $credits;
     public ?string $credits_maj;
+    // Since when the upkeep is past its ceiling, moved forward at each unit lost.
+    public ?string $surcharge_maj;
     public int $credits_reste;
     public int $etape_tuto;
     public int $id_camp;
@@ -24,6 +26,7 @@ class Joueur {
     public int $tuto_explication_lue;
     public int $palier;
     public string $ordre_posture;
+    public string $ordre_formation;
     public string $ordre_cible;
     public int $ordre_retraite;
     public string $ordre_sol_posture;
@@ -43,6 +46,7 @@ class Joueur {
 
     const CREDITS_DEPART = 500;
     private static ?Joueur $observateur = null;
+    private static array $campsLus = array();
     
 
     
@@ -85,7 +89,7 @@ class Joueur {
 
     private static function remettreAuDepart(int $id): void{
         $query = "UPDATE joueur
-            SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, credits_reste=0, tuto_explication_lue=0,
+            SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, surcharge_maj=NULL, credits_reste=0, tuto_explication_lue=0,
             tuto_aneantie=0, palier=?, tuto_agent=NULL
             WHERE id=?";
         MyPDO::getInstance()->query($query,self::CREDITS_DEPART,Technologie::PALIER_DEPART,$id);
@@ -150,6 +154,7 @@ class Joueur {
 
         $this->credits = $ligne->credits;
         $this->credits_maj = $ligne->credits_maj;
+        $this->surcharge_maj = $ligne->surcharge_maj;
         $this->credits_reste = $ligne->credits_reste;
         $this->mdp = $ligne->mdp;
         $this->etape_tuto= $ligne->etape_tuto;
@@ -161,6 +166,7 @@ class Joueur {
         $this->tuto_explication_lue = (int) $ligne->tuto_explication_lue;
         $this->palier = (int) $ligne->palier;
         $this->ordre_posture = $ligne->ordre_posture;
+        $this->ordre_formation = $ligne->ordre_formation;
         $this->ordre_cible = $ligne->ordre_cible;
         $this->ordre_retraite = (int) $ligne->ordre_retraite;
         $this->ordre_sol_posture = $ligne->ordre_sol_posture;
@@ -248,6 +254,14 @@ class Joueur {
         $this->credits += $montant;
     }
 
+    // False when another page of the player moved it first.
+    public function daterLaSurcharge(?string $date): bool {
+        $query = "UPDATE joueur SET surcharge_maj=? WHERE id=? AND surcharge_maj <=> ?";
+        $this->bdd->query($query,$date,$this->id,$this->surcharge_maj);
+        $this->surcharge_maj = $date;
+        return $this->bdd->lastRowCount === 1;
+    }
+
     public function updateCredits(): void {
         if($this->credits_maj === null){
             $query = "UPDATE joueur SET credits_maj=? WHERE id=? AND credits_maj IS NULL";
@@ -295,6 +309,9 @@ class Joueur {
         Vaisseau::resolveProduction($this);
         Vaisseau::resolveArrivees($this);
         Vaisseau::resoudreExpeditions($this);
+        if(!$this->enTuto()){
+            Demontage::appliquerLePlafond($this);
+        }
         Analyse::ecouter($this);
         Ia::jouer();
         ArmeUltime::resoudre();
@@ -344,15 +361,8 @@ class Joueur {
         return $adversaire->estProtege() ? self::PROTEGE : null;
     }
 
-    public function prixUnite(int $prix): int {
-        if($this->id_camp === Camp::EMPIRE){
-            return intdiv($prix * (Camp::PERCENT - Camp::EMPIRE_REMISE_POURCENT), Camp::PERCENT);
-        }
-        return $prix;
-    }
-
     public function prixVaisseau(string $type): int {
-        $prix = $this->prixUnite(Vaisseau::CATALOGUE[$type]['prix']);
+        $prix = Modele::de($type, $this->id_camp)['prix'];
         foreach(Bonus::REMISES_VAISSEAU as $bonus => $typesRemises){
             if(in_array($type, $typesRemises, true) && $this->aBonus($bonus)){
                 $prix = Bonus::reduire($bonus, $prix);
@@ -362,8 +372,17 @@ class Joueur {
     }
 
     public function prixRole(string $role): int {
-        $prix = $this->prixUnite(Perso::ROLES[$role]['prix']);
+        $prix = Perso::ROLES[$role]['prix'];
         return $this->aBonus(Bonus::RESEAU) ? Bonus::reduire(Bonus::RESEAU, $prix) : $prix;
+    }
+
+    // The camp of any player, read once per page.
+    public static function campDe(int $joueurId): ?int {
+        if(!array_key_exists($joueurId, self::$campsLus)){
+            $lignes = MyPDO::getInstance()->query("SELECT id_camp FROM joueur WHERE id=?",$joueurId);
+            self::$campsLus[$joueurId] = empty($lignes) ? null : (int) $lignes[0]->id_camp;
+        }
+        return self::$campsLus[$joueurId];
     }
 
     public function peutCibler(Systeme $systeme): bool {

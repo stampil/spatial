@@ -6,13 +6,12 @@ class Camp {
     const EMPIRE = 2;
     const REBELLION = 3;
     const DISCRETS = array(self::PIRATES, self::REBELLION);
-    const EMPIRE_REMISE_POURCENT = 20;
     const BONUS_INSCRIPTION = 250;
     const PERCENT = 100;
     const AVANTAGES = array(
         self::PIRATES => 'Détourne les ressources des planètes sans les conquérir. '.Bataille::PERCEE_POURCENT.ESPACE_INSECABLE.'% de ses dégâts dans l\'espace percent les boucliers.',
-        self::EMPIRE => 'Unités à -'.self::EMPIRE_REMISE_POURCENT.ESPACE_INSECABLE.'%, toujours visible sur la carte. Chaque vaisseau capital lance '.Bataille::CHASSEURS_PAR_CAPITAL.' chasseurs par tour de combat.',
-        self::REBELLION => 'Invisible sur la carte tant qu\'on ne l\'a pas découverte. Ses chasseurs et torpilleurs ont un bouclier.',
+        self::EMPIRE => 'Toujours visible sur la carte. Chaque vaisseau capital lance '.Bataille::CHASSEURS_PAR_CAPITAL.' chasseurs au début du combat.',
+        self::REBELLION => 'Invisible sur la carte tant qu\'on ne l\'a pas découverte. Ses escadrons ont un bouclier et voyagent seuls.',
     );
     const VISUELS = array(self::PIRATES => 'pirates', self::EMPIRE => 'empire', self::REBELLION => 'rebellion');
     const SANS_CAMP_NOM = 'Neutre';

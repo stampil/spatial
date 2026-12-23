@@ -38,7 +38,7 @@ $terrain = Assaut::terrain($planete);
     <?php } ?>
     <?php
     if($analyse !== null && !$Joueur->enTuto() && $planete->raisonInattaquable($Joueur) === null){
-        $forces = Analyse::forces($analyse);
+        $forces = Analyse::forces($analyse, $planete->id_camp);
         require 'inc/forces.php';
     }
     ?>

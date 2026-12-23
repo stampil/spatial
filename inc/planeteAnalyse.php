@@ -7,7 +7,7 @@ if(($analyse['station'] ?? 0) > 0){
     $structures[] = 'station de niveau '.$analyse['station'];
 }
 $orbite = array_filter($analyse['flotte']);
-$vies = $planete->gouverneur === 0 ? Vaisseau::viesPleines($orbite) : array();
+$vies = $planete->gouverneur === 0 ? Vaisseau::viesPleines($orbite, $planete->id_camp) : array();
 $gouverneur = 'aucun';
 if($analyse['gouverneur'] !== null){
     $gouverneur = 'en place ('.quantite('etoile', 'etoiles', $analyse['gouverneur']).')';
