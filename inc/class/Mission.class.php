@@ -40,6 +40,10 @@ class Mission {
         return array_column(MyPDO::getInstance()->query("SELECT cle FROM mission_reussie WHERE id_joueur=?",$joueur->id), 'cle');
     }
 
+    public static function estReussie(Joueur $joueur, string $cle): bool {
+        return in_array($cle, self::reussies($joueur), true);
+    }
+
     private static function duCamp(Joueur $joueur): array {
         return array_keys(array_filter(self::CATALOGUE, fn($mission) => !isset($mission['camp']) || $mission['camp'] === $joueur->id_camp));
     }

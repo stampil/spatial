@@ -110,6 +110,8 @@ class Icone {
     const VALIDER = 'valider';
     const PRECEDENT = 'precedent';
     const SUIVANT = 'suivant';
+    const ELAN = 'elan';
+    const COUVERT = 'couvert';
 
     const DESSINS = array(
         self::CREDITS => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
@@ -216,6 +218,8 @@ class Icone {
         self::VALIDER => '<path d="M5 12l5 5 9-10"/>',
         self::PRECEDENT => '<path d="M15 5l-7 7 7 7"/>',
         self::SUIVANT => '<path d="M9 5l7 7-7 7"/>',
+        self::ELAN => '<path d="M4 5l7 7-7 7M12 5l7 7-7 7"/>',
+        self::COUVERT => '<path d="M3 20h18M4 20v-8h5v4h6v-4h5v8M12 4v6M9.5 7.5L12 10l2.5-2.5"/>',
     );
 
     public static function html(string $nom, ?int $taille = null): string {

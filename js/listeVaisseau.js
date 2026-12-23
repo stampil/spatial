@@ -56,3 +56,43 @@
         (recit) => recit.dataset.recitExploration !== ISSUE_PERDU
     );
 })();
+
+// The orders already given have nothing to send. Until the first ones are given, the button stays lit.
+(function () {
+    'use strict';
+
+    const SELECTEUR_ORDRES = '#ordres form';
+    const LIBELLE_A_DONNER = 'Donner ces ordres';
+    const LIBELLE_DONNES = 'Ordres donnés';
+    const choisis = new Map();
+
+    function majBouton() {
+        const formulaire = document.querySelector(SELECTEUR_ORDRES);
+        if (!formulaire) {
+            return;
+        }
+        const touches = Array.from(formulaire.querySelectorAll('[type="radio"]'));
+        const modifies = touches.some((touche) => touche.checked !== touche.defaultChecked);
+        const dejaDonnes = formulaire.hasAttribute('data-donnes') && !modifies;
+        const bouton = formulaire.querySelector('[type="submit"]');
+        bouton.disabled = dejaDonnes;
+        bouton.textContent = dejaDonnes ? LIBELLE_DONNES : LIBELLE_A_DONNER;
+    }
+
+    // A refresh brings back the orders of the server: the choices not sent yet are put back over them.
+    function remettreLesChoix() {
+        choisis.forEach((valeur, champ) => {
+            document.querySelector(SELECTEUR_ORDRES + ' [name="' + champ + '"][value="' + valeur + '"]').checked = true;
+        });
+        majBouton();
+    }
+
+    document.addEventListener('change', (evenement) => {
+        if (evenement.target.closest(SELECTEUR_ORDRES)) {
+            choisis.set(evenement.target.name, evenement.target.value);
+            majBouton();
+        }
+    });
+    document.addEventListener('page-rafraichie', remettreLesChoix);
+    majBouton();
+})();

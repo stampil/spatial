@@ -10,19 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Panneau « Ordres de bataille » de la page Flottes
-
-« /design rework les ordre de batailles » (23/12, capture du panneau)
-
-Compris : sur PC, les sept listes montrent des textes coupés (« Équilibrée · Aucun char… ») et flottent loin les unes des autres. Refaire le panneau
-en maquette d'abord : tous les choix visibles avec leur effet, l'espace et le sol côte à côte, PC et téléphone, sans perdre un seul ordre.
-Rien n'est codé avant ton accord.
-
-Maquette PC et téléphone : https://claude.ai/artifact/Rsz5wwepUjMn2GrrVMLMGz. L'énergie, la posture et la formation sont des touches avec leur effet
-en clair ; la cible se désigne sur le vaisseau ennemi ou sur le terrain ; la retraite et le repli sont quatre crans. Reste, à ton accord : le coder.
-
-« les tuiles tjrs de la taille de celle qui prnd le plus, homognense » (23/12) : règle pour toutes les tuiles d'un même groupe, à suivre ici aussi.
-
 ### Images encore à générer : 3 prompts
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » ; « avant recupere le .tar téléchargé c toutes
@@ -68,7 +55,8 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-Aucune.
+- Les tuiles de la frise de l'accueil passent-elles de 214 à 280 px de large ? Toutes ont la hauteur du texte le plus long (480 px) ; plus larges, elles
+  descendent à 384 px et laissent moins de vide.
 
 ## Choix retenus
 
@@ -116,6 +104,13 @@ pub, aux formats standard de Google : 728 × 90, 468 × 60 sous 1100 px de large
 « quel ia de son gratuite me conseille tu » ; « prend la commande sur navigateur et genere les son » ; « Oui, garde » (23/12) : les combats et le
 bombardement ont 17 sons, dans `audio/combat/`. Le tir de laser vient de Stable Audio 3, les 16 autres sont faits par moi. Le bouton de la musique
 les coupe aussi.
+
+« rework les ordre de batailles » ; « Go » (23/12) : le panneau « Ordres de bataille » montre tous les choix d'un coup, avec leur effet. L'énergie, la
+posture et la formation sont des touches ; la cible se désigne sur un vaisseau ennemi ou sur le terrain ; la retraite et le repli sont quatre crans.
+Un seul bouton : « Donner ces ordres », éteint en « Ordres donnés » quand rien n'a changé. Le vaisseau montré est rebelle pour l'Empire et les
+Pirates, impérial pour la Rébellion.
+
+« les tuiles tjrs de la taille de celle qui prnd le plus, homognense » (23/12) : dans un même groupe, toutes les tuiles ont la taille de la plus grande.
 
 « dans rebellion et empire at war on voit nos flottes en icone sur les planetes, on vois aussi si y a des usine, toi tu as mit que les hero, reprend
 les disposition de ce jeu, » (23/12) : chaque planète porte ses icônes aux places de Rebellion : usines en haut à gauche, flottes en haut à droite,

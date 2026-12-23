@@ -87,3 +87,527 @@
     gap: 12px;
     margin-top: 12px;
 }
+
+/* The orders of battle: every choice is a metal key, the chosen one is lit. The layout follows the width of the panel. */
+.panneau--ordres {
+    --ordre-gain: color-mix(in srgb, var(--cabine-signal) 70%, white);
+    --ordre-perte: #ffb9ad;
+    --ordre-blason: var(--cabine-signal);
+    position: relative;
+    container-type: inline-size;
+}
+
+.cabine--pirates .panneau--ordres {
+    --ordre-gain: var(--cabine-clair);
+}
+
+.panneau--ordres .panneau__titre {
+    min-height: 44px;
+}
+
+.panneau .bataille {
+    display: grid;
+    gap: 22px;
+    margin: 0;
+}
+
+.theatre {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.theatre__nom {
+    margin: 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--cabine-filet);
+    color: var(--cabine-signal);
+    font: 700 22px/26px var(--cabine-titre);
+}
+
+.theatre__paire {
+    display: grid;
+    grid-template-columns: minmax(0, 342fr) minmax(0, 208fr);
+    gap: 16px;
+}
+
+.ordre {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* A floated legend is laid out like any other block. */
+.ordre__nom {
+    float: left;
+    width: 100%;
+    margin: 0 0 2px;
+    padding: 0;
+    color: var(--cabine-lettre-douce);
+    font: 600 17px/22px var(--cabine-titre);
+}
+
+.ordre__touches,
+.ordre__crans,
+.vise,
+.terrain {
+    clear: both;
+}
+
+.ordre__touches {
+    display: grid;
+    gap: 8px;
+}
+
+.ordre__touches--quatre {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ordre__touches--trois {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ordre__touches--deux {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choix {
+    display: grid;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.choix__case {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.touche {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    box-sizing: border-box;
+    min-height: 76px;
+    padding: 6px 6px 6px 16px;
+    border: 1px solid transparent;
+    border-image: var(--cabine-plaque) 48 fill / 13px stretch;
+    color: var(--cabine-clair);
+    font: 600 15px/17px var(--cabine-titre);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.choix:has(:checked) .touche {
+    border-image-source: var(--cabine-plaque-forte);
+    color: var(--cabine-encre);
+}
+
+.cabine--rebellion .choix:has(:checked) .touche {
+    --ordre-gain: var(--cabine-encre);
+    --ordre-perte: var(--cabine-encre);
+    --ordre-blason: var(--cabine-encre);
+    text-shadow: none;
+}
+
+.choix:hover .touche,
+.choix:hover .cran {
+    filter: brightness(1.18);
+}
+
+.choix:has(:focus-visible) .touche,
+.choix:has(:focus-visible) .cran {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+}
+
+.touche__nom {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+.touche__nom .icone {
+    flex: none;
+    color: var(--ordre-blason);
+}
+
+.touche__effets {
+    display: flex;
+    flex-direction: column;
+}
+
+.touche__effet {
+    font-weight: 500;
+    line-height: 16px;
+}
+
+.touche__gain {
+    color: var(--ordre-gain);
+}
+
+.touche__perte {
+    color: var(--ordre-perte);
+}
+
+.touche--formation {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 72px;
+    padding: 6px 10px 6px 14px;
+}
+
+.touche--formation .touche__effet {
+    display: block;
+    font-size: 14px;
+    line-height: 15px;
+}
+
+.touche--nom {
+    min-height: 40px;
+    padding: 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.formation {
+    flex: none;
+    width: 48px;
+    height: 38px;
+}
+
+.formation__tirs {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-dasharray: 3 3;
+}
+
+.formation__allies {
+    fill: var(--ordre-blason);
+}
+
+.formation__ennemis {
+    fill: var(--cabine-alerte);
+}
+
+/* The enemy ship in the middle, a key in each corner, a line from each key to the point it aims at. */
+.vise {
+    position: relative;
+    height: 160px;
+    overflow: hidden;
+    background: url('../img/combat/espace.jpg') center / cover;
+}
+
+.vise__vaisseau,
+.repere {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 204px;
+    height: 204px;
+    transform: translate(-50%, -50%);
+}
+
+.repere {
+    overflow: visible;
+    pointer-events: none;
+}
+
+.repere__trait {
+    fill: none;
+    stroke: color-mix(in srgb, var(--cabine-signal) 55%, transparent);
+    stroke-width: 0.75;
+}
+
+.repere__prise {
+    fill: transparent;
+    pointer-events: all;
+}
+
+.repere__point {
+    fill: color-mix(in srgb, var(--cabine-signal) 55%, transparent);
+}
+
+.repere__viseur {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1;
+    opacity: 0;
+}
+
+.choix:has(:checked) .repere__trait {
+    stroke: #fff;
+}
+
+.choix:has(:checked) .repere__point {
+    fill: #fff;
+}
+
+.choix:has(:checked) .repere__viseur,
+.choix:has(:checked) .proie__viseur {
+    opacity: 1;
+}
+
+.vise .touche {
+    position: absolute;
+    width: 158px;
+    height: 76px;
+    padding-right: 10px;
+}
+
+.touche--armes,
+.touche--boucliers {
+    top: 2px;
+}
+
+.touche--hangar,
+.touche--moteurs {
+    bottom: 2px;
+}
+
+.touche--armes,
+.touche--hangar {
+    left: -2px;
+}
+
+.touche--boucliers,
+.touche--moteurs {
+    right: -2px;
+}
+
+.terrain {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    background: linear-gradient(rgba(5, 6, 7, 0.28), rgba(5, 6, 7, 0.62)), url('../img/combat/sol-desert.jpg') center 34% / cover;
+}
+
+.proie {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 120px;
+    overflow: hidden;
+}
+
+.proie__phrase {
+    padding: 0 10px;
+    color: #fff;
+    font: 600 17px/20px var(--cabine-titre);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.proie__engin,
+.proie__soldat {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 118px;
+    height: 118px;
+    transform: translateX(-50%);
+}
+
+.proie__soldat {
+    width: 104px;
+    height: 104px;
+}
+
+.proie__soldat:nth-of-type(1) {
+    bottom: 8px;
+    margin-left: -28px;
+}
+
+.proie__soldat:nth-of-type(2) {
+    bottom: 8px;
+    margin-left: 28px;
+}
+
+.proie__viseur {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.5;
+    opacity: 0;
+}
+
+/* The steps fill up to the chosen one, and its sentence shows beside the name of the order. */
+.ordre__crans {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.cran {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    height: 72px;
+    border-right: 1px solid color-mix(in srgb, var(--cabine-signal) 35%, transparent);
+    background: color-mix(in srgb, var(--cabine-signal) 10%, transparent);
+    color: var(--cabine-lettre-douce);
+    font: 700 17px/22px var(--cabine-titre);
+}
+
+.choix:has(~ .choix :checked) .cran,
+.choix:has(:checked) .cran {
+    background: color-mix(in srgb, var(--cabine-alerte) 34%, transparent);
+}
+
+.choix:has(:checked) .cran {
+    border-right: 3px solid #fff;
+    color: #fff;
+}
+
+.cran__phrase {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--ordre-gain);
+    font: 600 17px/22px var(--cabine-titre);
+    visibility: hidden;
+}
+
+.choix:has(:checked) .cran__phrase {
+    visibility: visible;
+}
+
+.panneau--ordres .bataille__donner {
+    position: absolute;
+    top: 16px;
+    right: 72px;
+    width: 220px;
+    height: 44px;
+    padding: 0;
+    font-size: 19px;
+    line-height: 44px;
+}
+
+.panneau--ordres .bataille__donner:disabled {
+    background-image: var(--cabine-plaque);
+    color: var(--cabine-clair);
+    cursor: default;
+    filter: none;
+    opacity: 0.7;
+}
+
+@container (min-width: 1080px) {
+    .panneau .bataille {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px;
+    }
+}
+
+@container (max-width: 599px) {
+    .theatre {
+        gap: 14px;
+    }
+
+    .theatre__paire {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .ordre__touches--quatre {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ordre__touches--trois {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ordre__touches--trois .touche {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: center;
+        min-height: 60px;
+    }
+
+    .touche {
+        min-height: 80px;
+    }
+
+    .vise {
+        height: auto;
+        overflow: visible;
+        background: none;
+    }
+
+    .vise__espace {
+        position: relative;
+        height: 150px;
+        overflow: hidden;
+        background: url('../img/combat/espace.jpg') center / cover;
+    }
+
+    .repere {
+        top: 75px;
+    }
+
+    .repere__trait {
+        display: none;
+    }
+
+    .vise__touches {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .vise .touche {
+        position: static;
+        width: auto;
+        height: auto;
+        min-height: 76px;
+    }
+
+    .terrain {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .proie {
+        height: 108px;
+    }
+
+    .proie__engin {
+        width: 106px;
+        height: 106px;
+    }
+
+    .proie__soldat {
+        width: 96px;
+        height: 96px;
+    }
+
+    .touche--nom {
+        min-height: 40px;
+        font-size: 18px;
+    }
+
+    .cran {
+        height: 52px;
+    }
+
+    .panneau--ordres .bataille__donner {
+        position: static;
+        width: 100%;
+        height: 56px;
+        line-height: 56px;
+    }
+}

@@ -1,10 +1,8 @@
 <?php
 Page::exigerJeton();
 $ordres = array();
-foreach(Ordres::champs() as $champs){
-    foreach(array_keys($champs) as $cle){
-        $ordres[$cle] = Page::texteRecu($cle);
-    }
+foreach(array_keys(Ordres::champs()) as $cle){
+    $ordres[$cle] = Page::texteRecu($cle);
 }
 $erreur = Ordres::donner($Joueur, $ordres);
 Tools::addMessage($erreur ?? 'Ordres transmis à vos flottes et à vos troupes.');

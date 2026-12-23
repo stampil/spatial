@@ -115,6 +115,10 @@ class Vue {
         return self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp].'/'.$type.'.'.self::EXTENSION_OBJET;
     }
 
+    public static function cheminBatiment(string $icone): string {
+        return self::DOSSIER_IMAGES.'/batiment/'.$icone.'.'.self::EXTENSION_OBJET;
+    }
+
     public static function cheminSoleil(string $nom): string {
         return self::DOSSIER_IMAGES.'/soleil/'.$nom.'.'.self::EXTENSION_OBJET;
     }
