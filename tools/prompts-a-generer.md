@@ -1,6 +1,6 @@
-# 15 images à générer
+# Images à générer
 
-Un bloc = une image : colle-le seul dans n'importe quel générateur. Les images sortent sur fond magenta uni.
+Un bloc = une image : colle-le seul dans n'importe quel générateur. Les unités et les bâtiments sortent sur fond magenta uni.
 
 Tous les personnages sont des hommes. Une image intégrée sort de cette liste, les autres gardent leur numéro.
 
@@ -8,6 +8,218 @@ Images rangées dans un même dossier, sous le nom donné :
 
 ```bash
 python3 /home/sgd/PERSONNEL/spatial/tools/detourer-magenta.py <dossier des images>
+```
+
+## Combats
+
+Images à joindre : dossier `/home/sgd/Téléchargements/references-combat/`. Les planches sortent sur fond noir uni : le feu et la lumière s'y détourent mieux que sur le magenta.
+
+### 116. `combat-sol-desert` : Sol désert
+
+Image à joindre : `sol-desert.jpg`
+
+```
+A battlefield on an alien desert planet: hard cracked ochre and rust earth, ripples of drifted sand, a few small stones, shallow old impact craters far away.
+Use the attached picture only for the composition: same camera height, same straight horizon. Redo everything else in far higher quality.
+Seen from the eyes of a standing soldier. The horizon is one perfectly straight horizontal line at 40% of the height from the top. Above it: the sky and a low, distant, hazy relief that never rises higher than a quarter of the sky. Below it: one wide, flat, empty battlefield that comes right up to the viewer, with detail that grows larger towards the bottom edge.
+The middle of the ground stays open and quite even: soldiers, vehicles and buildings are added on top later. No building, no ruin, no road, no person, no vehicle, no spacecraft, no animal, no large rock or tree in the foreground.
+Low warm sun from the right, long soft shadows, fine dust hanging over the horizon, a deep blue to orange sky with a pale moon in the upper left.
+Photorealistic, highly detailed, cinematic but realistic light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo, no watermark, no frame.
+Wide 16:9 picture, highest resolution available.
+```
+
+### 117. `combat-sol-glace` : Sol glacé
+
+Image à joindre : `sol-glace.jpg`
+
+```
+A battlefield on a frozen alien planet: a wide sheet of old blue ice with deep natural cracks, patches of wind-packed snow, a thin layer of powder snow blown by the wind.
+Use the attached picture only for the composition: same camera height, same straight horizon. Redo everything else in far higher quality.
+Seen from the eyes of a standing soldier. The horizon is one perfectly straight horizontal line at 40% of the height from the top. Above it: the sky and a low, distant, hazy relief that never rises higher than a quarter of the sky. Below it: one wide, flat, empty battlefield that comes right up to the viewer, with detail that grows larger towards the bottom edge.
+The middle of the ground stays open and quite even: soldiers, vehicles and buildings are added on top later. No building, no ruin, no road, no person, no vehicle, no spacecraft, no animal, no large rock or tree in the foreground.
+Cold low sun from the right, blue shadows, a clear dark blue sky with a pale moon in the upper left and a light icy haze over the horizon.
+Photorealistic, highly detailed, cinematic but realistic light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo, no watermark, no frame.
+Wide 16:9 picture, highest resolution available.
+```
+
+### 118. `combat-sol-volcan` : Sol volcanique
+
+Image à joindre : `sol-volcan.jpg`
+
+```
+A battlefield on a volcanic alien planet: a wide plain of black cooled lava slabs, thin glowing orange cracks between them, grey ash, a few embers in the air. The glowing cracks stay thin and scattered, never a river of lava.
+Use the attached picture only for the composition: same camera height, same straight horizon. Redo everything else in far higher quality.
+Seen from the eyes of a standing soldier. The horizon is one perfectly straight horizontal line at 40% of the height from the top. Above it: the sky and a low, distant, hazy relief that never rises higher than a quarter of the sky. Below it: one wide, flat, empty battlefield that comes right up to the viewer, with detail that grows larger towards the bottom edge.
+The middle of the ground stays open and quite even: soldiers, vehicles and buildings are added on top later. No building, no ruin, no road, no person, no vehicle, no spacecraft, no animal, no large rock or tree in the foreground.
+Dark red sky with heavy ash clouds, a dim moon in the upper left, the ground lit from below by the cracks and from the right by a weak red sun.
+Photorealistic, highly detailed, cinematic but realistic light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo, no watermark, no frame.
+Wide 16:9 picture, highest resolution available.
+```
+
+### 119. `combat-sol-prairie` : Sol de prairie
+
+Image à joindre : `sol-prairie.jpg`
+
+```
+A battlefield on a temperate alien planet: a wide plain of short wild grass and moss, patches of bare trampled earth, a few small stones, low hills far away.
+Use the attached picture only for the composition: same camera height, same straight horizon. Redo everything else in far higher quality.
+Seen from the eyes of a standing soldier. The horizon is one perfectly straight horizontal line at 40% of the height from the top. Above it: the sky and a low, distant, hazy relief that never rises higher than a quarter of the sky. Below it: one wide, flat, empty battlefield that comes right up to the viewer, with detail that grows larger towards the bottom edge.
+The middle of the ground stays open and quite even: soldiers, vehicles and buildings are added on top later. No building, no ruin, no road, no person, no vehicle, no spacecraft, no animal, no large rock or tree in the foreground.
+Soft morning sun from the right, light mist over the horizon, a deep blue sky with a pale blue moon in the upper left.
+Photorealistic, highly detailed, cinematic but realistic light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo, no watermark, no frame.
+Wide 16:9 picture, highest resolution available.
+```
+
+### 120. `combat-espace` : Espace
+
+Image à joindre : `espace.jpg`
+
+```
+Deep space with a faint, very dark blue and grey dust cloud crossing the upper part of the picture.
+Use the attached picture only for its overall darkness: redo everything in far higher quality.
+A very dark, deep space background for a battle: ships, laser fire and a large planet at the bottom centre are added on top later. The middle and the lower half stay dark and calm; the brighter areas stay in the upper corners. Fine natural stars of uneven size and brightness, no star with spikes or lens flare.
+No planet, no moon, no sun, no spacecraft, no station, no debris made by people.
+Photorealistic, highly detailed, cinematic but realistic light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo, no watermark, no frame.
+Wide 16:9 picture, highest resolution available.
+```
+
+### 121. `combat-espace-asteroides` : Espace, champ d'astéroïdes
+
+Image à joindre : `espace.jpg`
+
+```
+Deep space inside an asteroid field: dozens of dark, irregular, cratered rocks of very different sizes, the largest ones cut by the left, right and upper edges, the smaller ones far away and slightly hazy, thin dust between them. The middle of the picture stays free of any large rock.
+Use the attached picture only for its overall darkness: redo everything in far higher quality.
+A very dark, deep space background for a battle: ships, laser fire and a large planet at the bottom centre are added on top later. The middle and the lower half stay dark and calm; the brighter areas stay in the upper corners. Fine natural stars of uneven size and brightness, no star with spikes or lens flare.
+No planet, no moon, no sun, no spacecraft, no station, no debris made by people.
+Photorealistic, highly detailed, cinematic but realistic light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo, no watermark, no frame.
+Wide 16:9 picture, highest resolution available.
+```
+
+### 122. `combat-espace-nebuleuse` : Espace, nébuleuse
+
+Image à joindre : `espace.jpg`
+
+```
+Deep space inside a thick nebula: heavy layers of teal, deep blue and dull amber gas with dark dust lanes, faint natural lightning glowing inside the clouds in the upper corners. Dense and mysterious, but still dark enough for bright laser fire to stand out.
+Use the attached picture only for its overall darkness: redo everything in far higher quality.
+A very dark, deep space background for a battle: ships, laser fire and a large planet at the bottom centre are added on top later. The middle and the lower half stay dark and calm; the brighter areas stay in the upper corners. Fine natural stars of uneven size and brightness, no star with spikes or lens flare.
+No planet, no moon, no sun, no spacecraft, no station, no debris made by people.
+Photorealistic, highly detailed, cinematic but realistic light, sharp focus. Fully original design, not taken from any film, series, game or comic. No text, no logo, no watermark, no frame.
+Wide 16:9 picture, highest resolution available.
+```
+
+### 123. `planche-bouclier` : Bouclier touché
+
+Image à joindre : `planche-bouclier.png`
+
+```
+A sprite sheet for a video game: a spherical energy shield hit from the right side.
+Layout: a strict grid of 4 columns and 4 rows, 16 equal square cells, no line between the cells, no number, no text. Read from left to right, then top to bottom, the 16 cells are 16 successive moments of one single animation: a white flash where the shot lands on the right edge, then a pale blue hexagonal energy pattern spreads from that point across the transparent sphere, ripples, and fades away; the last cell is almost empty. The sphere fills 85% of the cell, always the same size, and stays transparent inside.
+The attached picture gives the exact grid and timing to follow: keep the same grid and the same progression, redo the effect in far higher quality.
+Every cell has the same camera, the same scale and the same centre point. The effect stays entirely inside its own cell, with an empty margin all around, and never touches the next cell.
+Background: pure black #000000 everywhere, the same in every cell. No floor, no horizon, no stars, no scenery, no object hit, no vehicle, no person.
+Photorealistic visual effect, crisp detail, natural fire and light. Fully original. Square 1:1 picture, highest resolution available.
+```
+
+### 124. `planche-coque` : Coque touchée
+
+Image à joindre : `planche-coque.png`
+
+```
+A sprite sheet for a video game: a laser shot hitting a metal hull, shown alone without the hull.
+Layout: a strict grid of 4 columns and 4 rows, 16 equal square cells, no line between the cells, no number, no text. Read from left to right, then top to bottom, the 16 cells are 16 successive moments of one single animation: a small white-hot flash, a burst of yellow and orange sparks, a brief compact fireball, then torn metal fragments and glowing droplets flying outwards, cooling and fading; the last cell is almost empty.
+The attached picture gives the exact grid and timing to follow: keep the same grid and the same progression, redo the effect in far higher quality.
+Every cell has the same camera, the same scale and the same centre point. The effect stays entirely inside its own cell, with an empty margin all around, and never touches the next cell.
+Background: pure black #000000 everywhere, the same in every cell. No floor, no horizon, no stars, no scenery, no object hit, no vehicle, no person.
+Photorealistic visual effect, crisp detail, natural fire and light. Fully original. Square 1:1 picture, highest resolution available.
+```
+
+### 125. `planche-destruction` : Vaisseau détruit
+
+Image à joindre : `planche-destruction.png`
+
+```
+A sprite sheet for a video game: a large spacecraft exploding in space, shown alone without the ship.
+Layout: a strict grid of 4 columns and 4 rows, 16 equal square cells, no line between the cells, no number, no text. Read from left to right, then top to bottom, the 16 cells are 16 successive moments of one single animation: an intense white core, a round expanding fireball with a thin shock wave ring, orange fire breaking into dark smoke, then many tumbling hull fragments spreading in every direction and going dark; the last cells keep only a few fading fragments. In space the explosion is round, with no ground and no mushroom shape.
+The attached picture gives the exact grid and timing to follow: keep the same grid and the same progression, redo the effect in far higher quality.
+Every cell has the same camera, the same scale and the same centre point. The effect stays entirely inside its own cell, with an empty margin all around, and never touches the next cell.
+Background: pure black #000000 everywhere, the same in every cell. No floor, no horizon, no stars, no scenery, no object hit, no vehicle, no person.
+Photorealistic visual effect, crisp detail, natural fire and light. Fully original. Square 1:1 picture, highest resolution available.
+```
+
+### 126. `planche-impact-sol` : Tir au sol
+
+Image à joindre : `planche-coque.png`
+
+```
+A sprite sheet for a video game: a laser shot hitting bare ground, shown alone, seen from the side at soldier height.
+Layout: a strict grid of 4 columns and 4 rows, 16 equal square cells, no line between the cells, no number, no text. Read from left to right, then top to bottom, the 16 cells are 16 successive moments of one single animation: a white-hot flash low in the cell, sparks and a fan of earth, dust and small stones thrown upwards, then the stones falling back while a light brown dust cloud spreads and fades; the last cell is almost empty. The impact point stays at the bottom centre of every cell.
+The attached picture gives the exact grid and timing to follow: keep the same grid and the same progression, redo the effect in far higher quality.
+Every cell has the same camera, the same scale and the same centre point. The effect stays entirely inside its own cell, with an empty margin all around, and never touches the next cell.
+Background: pure black #000000 everywhere, the same in every cell. No floor, no horizon, no stars, no scenery, no object hit, no vehicle, no person.
+Photorealistic visual effect, crisp detail, natural fire and light. Fully original. Square 1:1 picture, highest resolution available.
+```
+
+### 127. `planche-destruction-sol` : Véhicule ou bâtiment détruit
+
+Image à joindre : `planche-destruction.png`
+
+```
+A sprite sheet for a video game: a heavy armored vehicle exploding on the ground, shown alone without the vehicle, seen from the side at soldier height.
+Layout: a strict grid of 4 columns and 4 rows, 16 equal square cells, no line between the cells, no number, no text. Read from left to right, then top to bottom, the 16 cells are 16 successive moments of one single animation: a white flash low in the cell, a fast rising ball of orange fire, a column of thick light grey smoke, burning metal pieces thrown in arcs and falling back, then the fire going out and the smoke thinning; the last cell is almost empty. The base of the explosion stays at the bottom centre of every cell.
+The attached picture gives the exact grid and timing to follow: keep the same grid and the same progression, redo the effect in far higher quality.
+Every cell has the same camera, the same scale and the same centre point. The effect stays entirely inside its own cell, with an empty margin all around, and never touches the next cell.
+Background: pure black #000000 everywhere, the same in every cell. No floor, no horizon, no stars, no scenery, no object hit, no vehicle, no person.
+Photorealistic visual effect, crisp detail, natural fire and light. Fully original. Square 1:1 picture, highest resolution available.
+```
+
+### 128. `planche-fumee` : Fumée et feu
+
+Image à joindre : `planche-fumee.png`
+
+```
+A sprite sheet for a video game: smoke and small flames coming out of a damaged machine, shown alone without the machine.
+Layout: a strict grid of 4 columns and 4 rows, 16 equal square cells, no line between the cells, no number, no text. Read from left to right, then top to bottom, the 16 cells are 16 successive moments of one single animation: a steady loop, the last cell leads naturally back to the first. Two small orange flames at the bottom centre, a column of light grey smoke rising above them, turning and thinning towards the top. The smoke is light grey, never black, so that it shows clearly on the black background.
+The attached picture gives the exact grid and timing to follow: keep the same grid and the same progression, redo the effect in far higher quality.
+Every cell has the same camera, the same scale and the same centre point. The effect stays entirely inside its own cell, with an empty margin all around, and never touches the next cell.
+Background: pure black #000000 everywhere, the same in every cell. No floor, no horizon, no stars, no scenery, no object hit, no vehicle, no person.
+Photorealistic visual effect, crisp detail, natural fire and light. Fully original. Square 1:1 picture, highest resolution available.
+```
+
+### 129. `planche-soin` : Réparation et soin
+
+Image à joindre : `planche-soin.png`
+
+```
+A sprite sheet for a video game: a repair and healing field rising around a unit, shown alone without the unit.
+Layout: a strict grid of 4 columns and 4 rows, 16 equal square cells, no line between the cells, no number, no text. Read from left to right, then top to bottom, the 16 cells are 16 successive moments of one single animation: a thin bright green ring of light appears at the bottom of the cell, seen in perspective, rises slowly to the top with a soft transparent veil of green light and small bright particles below it, then fades; the last cell is almost empty. The ring keeps the same width in every cell.
+The attached picture gives the exact grid and timing to follow: keep the same grid and the same progression, redo the effect in far higher quality.
+Every cell has the same camera, the same scale and the same centre point. The effect stays entirely inside its own cell, with an empty margin all around, and never touches the next cell.
+Background: pure black #000000 everywhere, the same in every cell. No floor, no horizon, no stars, no scenery, no object hit, no vehicle, no person.
+Photorealistic visual effect, crisp detail, natural fire and light. Fully original. Square 1:1 picture, highest resolution available.
+```
+
+### 130. `batiment-abime-<nom>` : Bâtiment abîmé
+
+Image à joindre : `batiments/<nom>.png`
+
+```
+Edit the attached picture of a futuristic building. Keep exactly the same building, the same camera angle, the same size and the same position in the frame, so that both pictures can be swapped without anything moving.
+The building has just been hit once: one large blackened impact hole in its front, torn and bent metal around it, cracked panels, scorch marks, a few exposed cables, a few embers. It still stands and its outline barely changes.
+Same photorealistic rendering and same light as the attached picture. No person, no vehicle, no text, no logo. No smoke and no large flames: they are added later.
+Background: one single flat uniform color, pure magenta #FF00FF, exactly the same in every corner and right up to the edges of the building. No gradient, no shadow on the background, no magenta reflection on the building. Clean sharp edges. Square 1:1.
+```
+
+### 131. `batiment-ruine-<nom>` : Bâtiment en ruine
+
+Image à joindre : `batiments/<nom>.png`
+
+```
+Edit the attached picture of a futuristic building. Keep exactly the same building, the same camera angle, the same size and the same position in the frame, so that both pictures can be swapped without anything moving.
+The building has been destroyed: its upper half has collapsed, broken walls and twisted beams stand around a heap of rubble, everything is burnt and dark, all its lights are off, a few embers glow in the rubble. The width of the base stays exactly the same and it can still be recognised.
+Same photorealistic rendering and same light as the attached picture. No person, no vehicle, no text, no logo. No smoke and no large flames: they are added later.
+Background: one single flat uniform color, pure magenta #FF00FF, exactly the same in every corner and right up to the edges of the building. No gradient, no shadow on the background, no magenta reflection on the building. Clean sharp edges. Square 1:1.
 ```
 
 ## Rébellion

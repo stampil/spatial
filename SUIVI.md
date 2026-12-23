@@ -10,15 +10,24 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-Ordre : l'IA par camp, puis tout le tuto rejoué dans les trois camps.
+Ordre : les prompts des terrains et sprites de combat, l'IA par camp dès que la génération s'arrête, puis tout le tuto rejoué dans les trois camps.
 
-### Images de référence avec chaque prompt de sprite
+### Terrains et sprites des combats : les prompts d'abord
 
-« il faudra dans les prompt de sprite donner les image de reference en meme temps que le prompt » ; « pour l'instant c toi qui fait pour pas etre
-bloqué » (23/12)
+« fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » (23/12) ; « il faudra dans les prompt de
+sprite donner les image de reference en meme temps que le prompt » ; « pour l'instant c toi qui fait pour pas etre bloqué » (23/12)
 
-Compris : quand les prompts reprennent, chaque prompt de sprite arrive avec la ou les images de référence à joindre, prêtes à glisser dans le
-générateur. D'ici là, je fais les images moi-même.
+Compris : 16 prompts, 116 à 131 (`tools/prompts-a-generer.md`), donnés un par un à chaque « k », avant ceux des unités, chacun avec son image à
+joindre (`/home/sgd/Téléchargements/references-combat/`). Mes images restent dans le jeu jusqu'à l'arrivée des tiennes.
+
+- terrains au sol : désert, glace, volcan, prairie (116 à 119) ;
+- terrains dans l'espace : espace, champ d'astéroïdes, nébuleuse (120 à 122). Les deux derniers sont nouveaux : ces zones changent déjà le combat,
+  mais l'écran ne les montre pas ;
+- planches d'animation, 16 poses sur fond noir : bouclier touché, coque touchée, vaisseau détruit, tir au sol, véhicule ou bâtiment détruit, fumée,
+  réparation (123 à 129). Le tir au sol et la destruction au sol sont nouveaux : aujourd'hui le sol reprend les effets de l'espace ;
+- bâtiment abîmé et bâtiment en ruine (130 et 131) : un même prompt à passer sur chacun des 26 bâtiments.
+
+Puis j'intègre les images reçues à l'écran de combat.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -55,6 +64,9 @@ Garde-fous, validés le 23/12 (« Go en recommandé ») :
 - l'IA paie et attend comme un joueur, sans bonus caché ;
 - joueur absent : au plus une planète perdue par absence, et jamais la dernière.
 
+QUESTION EN SUSPENS : pendant ton absence, tes crédits montent, à la minute. Ceux de l'IA aussi ? Recommandé : oui, comme toi, mais elle ne rejoue
+aucun tour manqué. Sinon, avec 10 crédits par heure et par planète, elle resterait trop pauvre pour s'opposer à toi.
+
 ### Images à reprendre plus tard en haute qualité
 
 « je suis limité en génération d'image donc tu fait toi et tu note les asset a reprendre et on les rempacera a ma demande » (23/12)
@@ -64,9 +76,6 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 - passerelle, boîtier mobile (plaques, molette), touches, fenêtres, boutons : un jeu par camp ;
 - volets blindés et holoprojecteur, un par camp ;
 - ciel étoilé, vitre, traînées du saut, 9 planètes réalistes ;
-- 4 champs de bataille (désert, glace, volcan, prairie), sans bâtiments peints, et leurs 4 textures de sol ;
-- les 26 bâtiments abîmés et leurs 26 ruines (`tools/generer-ruines.py`) ;
-- 5 planches d'animation : coque touchée, destruction, bouclier, soin, fumée ;
 - escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut coupée aux tibias ;
 - pages hors jeu : pupitre, tasse, vapeur.
 
@@ -77,7 +86,7 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 coller, gere le plutot mais e ntache prio » ; « limite attente integre et apres reprend au premier plan les travail des agents » (23/12)
 
 Compris : je donne moi-même un prompt à la fois, à chaque « k », fond magenta uni #FF00FF. Limite de génération atteinte : la suite reprend à la 102
-(`tools/prompts-a-generer.md`, 102 à 115). Les unités sans image montrent leur icône.
+après les terrains et sprites (`tools/prompts-a-generer.md`, 94 et 102 à 115). Les unités sans image montrent leur icône.
 
 ### Sons des combats
 
