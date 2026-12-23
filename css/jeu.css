@@ -1547,18 +1547,28 @@
     display: none;
 }
 
+.sante__texte {
+    text-box: trim-both cap alphabetic;
+}
+
+/* A lamp of the dashboard: a lit lens in its dark metal ring. */
 .sante__point {
+    --lampe: var(--couleur-inconnu);
+    flex: none;
     width: 10px;
     height: 10px;
-    background: var(--md-sys-color-outline);
+    margin: 3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--lampe) 45%, color-mix(in srgb, var(--lampe) 55%, #000));
+    box-shadow: 0 0 0 2px #0a0e14, 0 0 0 3px rgba(255, 255, 255, 0.28), 0 0 9px 3px color-mix(in srgb, var(--lampe) 60%, transparent);
 }
 
 .sante[data-etat="ok"] .sante__point {
-    background: var(--md-sys-color-primary);
+    --lampe: var(--couleur-vie-pleine);
 }
 
 .sante[data-etat="lent"] .sante__point {
-    background: var(--md-sys-color-tertiary);
+    --lampe: var(--couleur-lent);
 }
 
 .sante[data-etat="injoignable"] {
@@ -1566,7 +1576,20 @@
 }
 
 .sante[data-etat="injoignable"] .sante__point {
-    background: var(--md-sys-color-error);
+    --lampe: var(--couleur-panne);
+    animation: sante-alerte 1s ease-in-out infinite alternate;
+}
+
+@keyframes sante-alerte {
+    to {
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sante[data-etat="injoignable"] .sante__point {
+        animation: none;
+    }
 }
 
 .sante-bandeau {

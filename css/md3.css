@@ -1,5 +1,8 @@
 :root {
     --couleur-vie-pleine: #6DD58C;
+    --couleur-lent: #FFB74D;
+    --couleur-panne: #FF5449;
+    --couleur-inconnu: #9A9CA3;
     --zone-messages: 96px;
     --marque-police: "Literata", Georgia, serif;
     --md-sys-color-primary: #D0BCFF;

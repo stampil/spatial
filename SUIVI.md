@@ -10,33 +10,12 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Vérifications qui restent de mon côté
+### Officier du tuto sur ordinateur
 
-« t'arrette pas » (23/12)
+« en mode laptop tu me refous le mec dans sa case, et tu continue a le faire parler dans la case juste a coté » (23/12)
 
-Compris : vérifier ce que je n'avais pas encore contrôlé, et corriger ce que j'y trouve.
-
-- le tuto jusqu'à la fin avec la nouvelle carte et le combat au sol ; l'officier à 1000 px de large ;
-- les combats : « Égalité », « Auto », réparer, soigner, « Combat en cours », bâtiments en ruine dans le rapport ;
-- les écrans de 800 à 1300 px : compteurs du haut, bandeau de panne, fenêtre de transfert ;
-- l'équilibre des unités avec un tir raté sur dix.
-
-« ai un oeil critique sur l'integration du design, sa doit pas avoir de text mal centré o autre horreur de design » (23/12)
-
-Compris : passer toutes les pages en revue, sur PC et téléphone, mesurer le centrage des textes dans leurs boutons et leurs plaques, et corriger tout ce
-qui est décalé, coupé, collé, inégal ou illisible.
-
-« pour le tuto mobile deja tu nous appel amiral et la personne qui parle tu la met dans un cadre avec des ondes bleu style radio diffusion d'un
-ecran » (23/12)
-
-Compris : l'officier dit « amiral » au lieu de « capitaine », partout où il parle. Sur téléphone et tablette, son portrait est dans un petit écran
-encadré, avec des ondes bleues qui partent de lui et des lignes de balayage, comme une transmission radio. Bleu dans les trois camps. Sur ordinateur,
-il reste debout derrière la vitre.
-
-« pour le bombardement ne fait pasl pagination 1/2 2/2 en haut il faut faire la fleche et voir la resolution » (23/12)
-
-Compris : un bombardement n'ouvre qu'une fenêtre, sans « 1/2, 2/2 ». Le bombardement se joue toujours à l'écran, puis le rapport montre l'issue
-(« Canon détruit », « Bouclier détruit ») avec son image. Dans le tuto, la flèche montre le bouton de cette fenêtre.
+Compris : sur ordinateur, plus d'officier debout derrière la vitre ni de bulle. Pendant le tuto, il est dans sa case, au-dessus de « QG », et ses
+consignes s'écrivent dans la case juste à côté. Sur téléphone, où ces cases n'existent pas, il garde son écran radio bleu.
 
 ### Images encore à générer : 3 prompts
 
@@ -83,9 +62,25 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-Aucune.
+Deux déséquilibres trouvés en mesurant les combats à armées égales, sans rapport avec les tirs ratés. Je corrige les deux ?
+
+- Entraînement « Colonne blindée » : le joueur débarque par vagues de 10 places contre 40 en face, il perd ses 60 combats sur 60. Recommandé : les mêmes
+  vagues pour les deux côtés, à l'entraînement seulement ; il en gagne alors 53 % (Empire) et 65 % (Rébellion).
+- Pirates : un quart de leurs dégâts traverse les boucliers, ils gagnent 97 à 100 % des combats de petits vaisseaux. Recommandé : retirer ce bonus,
+  comme ceux des deux autres camps ; tout revient à 50/50.
 
 ## Choix retenus
+
+« pour le tuto mobile deja tu nous appel amiral et la personne qui parle tu la met dans un cadre avec des ondes bleu style radio diffusion d'un
+ecran » (23/12) : l'officier dit « amiral » partout. Sur téléphone et tablette, son portrait est dans un petit écran à ondes bleues, dans les trois
+camps. Sur ordinateur, il reste debout derrière la vitre.
+
+« pour le bombardement ne fait pasl pagination 1/2 2/2 en haut il faut faire la fleche et voir la resolution » (23/12) : un bombardement n'ouvre qu'une
+fenêtre, sans pagination. Il se joue toujours à l'écran, même quand l'appareil réduit les animations, puis le rapport marque « Détruit » en face du
+bouclier ou du canon tombé. Dans le tuto, la flèche montre le bouton de cette fenêtre. Le joueur bombardé garde ses avis.
+
+« le carré d'etat serveur est moche design le mieux et le code couleur c vert qd c en ligne hein » (23/12) : l'état du serveur est un voyant de tableau
+de bord : vert en ligne, orange quand il est lent, rouge clignotant hors ligne, gris si l'état est inconnu.
 
 « fait de l'IA pour chaque camps commesa un joueur d'un camps aura tjrs de l'opposition » ; « Go en recommandé » (23/12) : chaque camp a son IA, un
 compte « <camp> (IA) » qui paie et attend comme un joueur, sans bonus caché. Elle s'étend, se défend et attaque partout, y compris les deux autres IA ;
