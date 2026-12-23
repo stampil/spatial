@@ -104,8 +104,10 @@ les coupe aussi.
 
 « dans rebellion et empire at war on voit nos flottes en icone sur les planetes, on vois aussi si y a des usine, toi tu as mit que les hero, reprend
 les disposition de ce jeu, » (23/12) : chaque planète porte ses icônes aux places de Rebellion : usines en haut à gauche, flottes en haut à droite,
-défenses en bas à gauche, héros en bas à droite, à la couleur du camp, avec nos propres dessins. La carte de la galaxie les réunit autour du soleil ;
-de loin, seuls flottes et héros restent. Chez les autres, elles viennent de ta dernière analyse ; une planète jamais analysée n'en porte pas.
+défenses en bas à gauche, héros en bas à droite, à la couleur du camp, avec nos propres dessins. « me fait pas d'icone d'avion bordel ! et pour les
+hero, fait des icone hero de couleur la c trop petit pour profiter de la tronche et ces detail c pas sur les etoile ici on affiche pas sa, c sur les
+planetes ! » ; « ta les jeu de reference bordel ! » (23/12) : rien autour des étoiles ; la flotte est la fusée de la touche « Flottes », le héros un
+buste en couleur, aussi dans les listes et les combats. Chez les autres, elles viennent de ta dernière analyse ; une planète jamais analysée n'en porte pas.
 
 « je comprend pas ce detour d'étoiles » ; « Au survol seulement » (23/12) : sur la carte de la galaxie, le cercle clair des systèmes où tu as une
 planète n'apparaît qu'au survol, à la sélection ou au clavier. L'arc du bas, couleur du camp, reste.

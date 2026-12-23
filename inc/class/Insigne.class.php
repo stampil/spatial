@@ -9,13 +9,14 @@ class Insigne {
     const HEROS = 'heros';
     const VOTRE_HEROS = 'Votre héros';
     const VUE = 24;
-    // Solid shapes, readable at 16 px: a factory with two chimneys, a ship and a gun on its base.
+    // Solid shapes, readable at 16 px: a factory with two chimneys, the rocket of the fleets' key, a gun on its base and a bust.
     const FORMES = array(
         self::USINES => 'M2 21V11l6 4v-4l6 4V3h3v8h2V3h3v18z',
-        self::FLOTTES => 'M2 9l3 1.5h4L7 3h3l6 7.5 6 1.5-6 1.5L10 21H7l2-7.5H5L2 15l1-3z',
+        self::FLOTTES => 'M22 2c-6 0-10 2-13 6L4 9l-2 4h5l4 4v5l4-2 1-5c4-3 6-7 6-13zM5 16l-3 6 6-3z',
         self::DEFENSES => 'M3 21v-4h3a6 6 0 0 1 5-6.6L18.5 3l3 3-6.5 6.5A6 6 0 0 1 18 17h3v4z',
+        self::HEROS => 'M12 1.5c3.5 0 5.5 2.5 5.5 5.5 0 3.5-2.3 6-5.5 6s-5.5-2.5-5.5-6c0-3 2-5.5 5.5-5.5zM2.5 22.5c0-5 2.5-7.5 6-8.5l3.5 3 3.5-3c3.5 1 6 3.5 6 8.5z',
     );
-    const LEGENDES = array(self::USINES => 'Usines', self::FLOTTES => 'Flottes', self::DEFENSES => 'Défenses');
+    const LEGENDES = array(self::USINES => 'Usines', self::FLOTTES => 'Flottes', self::DEFENSES => 'Défenses', self::HEROS => 'Héros');
 
     private Joueur $joueur;
     private array $analyses;
@@ -49,8 +50,12 @@ class Insigne {
     }
 
     public static function legende(string $place): string {
+        return self::dessin($place, 'carte__legende-insigne').self::LEGENDES[$place];
+    }
+
+    public static function dessin(string $place, string $classe): string {
         $cadre = '0 0 '.self::VUE.' '.self::VUE;
-        return '<svg class="carte__legende-insigne" viewBox="'.$cadre.'"><path d="'.self::FORMES[$place].'"/></svg>'.self::LEGENDES[$place];
+        return '<svg class="'.$classe.'" viewBox="'.$cadre.'" aria-hidden="true"><path d="'.self::FORMES[$place].'"/></svg>';
     }
 
     private function flottesConnues(object $planete): array {

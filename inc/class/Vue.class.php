@@ -85,24 +85,20 @@ class Vue {
             return $image;
         }
         $compteur = $nombre >= self::PILE_MINIMUM ? '<span class="combat__compteur">'.$nombre.'</span>' : '';
-        $tete = $heros ? self::teteHeros() : '';
-        return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).$image.$compteur.$tete.'</span>';
+        $insigne = $heros ? self::insigneHeros() : '';
+        return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).$image.$compteur.$insigne.'</span>';
     }
 
     public static function avatarPlanete(Planete $planete, bool $heros, string $taille = ''): string {
         $classes = self::classes('avatar avatar--planete', $taille);
-        $tete = $heros ? self::teteHeros() : '';
-        return '<span'.$classes.self::imageDeFond($planete->cheminTexture()).'>'.$tete.'</span>';
+        $insigne = $heros ? self::insigneHeros() : '';
+        return '<span'.$classes.self::imageDeFond($planete->cheminTexture()).'>'.$insigne.'</span>';
     }
 
-    public static function cheminPortraitHeros(): string {
-        return self::DOSSIER_IMAGES.'/'.Heros::DOSSIER_PORTRAITS.'/'.Perso::ROLE_HEROS.'.'.self::EXTENSION_OBJET;
-    }
-
-    // One head however many heroes: it only tells that a hero is there.
-    private static function teteHeros(): string {
+    // One icon however many heroes: it only tells that a hero is there.
+    private static function insigneHeros(): string {
         $nom = Perso::ROLES[Perso::ROLE_HEROS]['nom'];
-        return '<span class="tete-heros"'.self::imageDeFond(self::cheminPortraitHeros()).' role="img" aria-label="'.$nom.'"></span>';
+        return '<span class="insigne-heros" role="img" aria-label="'.$nom.'">'.Insigne::dessin(Insigne::HEROS, 'insigne-heros__dessin').'</span>';
     }
 
     // The ships seen through the glass, the heaviest first.

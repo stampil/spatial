@@ -45,6 +45,7 @@
     const CLE_RECHARGE = 'carteRecharge';
     const SYSTEME_INCONNU = 'un secteur inconnu';
     const CLASSE_CACHEE = 'carte__monde--cache';
+    const CLASSE_SYSTEME_OUVERT = 'carte--systeme';
     const CLASSE_VOYAGE = 'carte--voyage';
     const CLASSE_SYSTEME_INTERDIT = 'carte__systeme--interdit';
     const MESSAGE_ESCADRONS_LOCAUX = 'Sans hyperespace : ces escadrons ne changent de système qu\'à bord d\'un vaisseau.';
@@ -64,28 +65,23 @@
     const FORME_VAISSEAU = '0,-7 6,6 -6,6';
     const PREFIXE_DECOUPE = 'carte-decoupe-';
     const DEGRADE_OMBRE = 'carte-ombre';
-    const TAILLE_TETE_HEROS = 16;
-    const ECART_TETE_HEROS = 4;
-    // Around a planet or a sun, each kind of icon always keeps its corner.
-    const PLACE_FLOTTES = 'flottes';
+    const TAILLE_HEROS_EN_ROUTE = 18;
+    const ECART_HEROS_EN_ROUTE = 4;
+    const COULEUR_DU_JOUEUR = 'var(--cabine-signal)';
+    // Around a planet, each kind of icon always keeps its corner.
     const PLACE_HEROS = 'heros';
     const PLACES = {
         usines: {cote: -1, hauteur: -1},
-        [PLACE_FLOTTES]: {cote: 1, hauteur: -1},
+        flottes: {cote: 1, hauteur: -1},
         defenses: {cote: -1, hauteur: 1},
         [PLACE_HEROS]: {cote: 1, hauteur: 1}
     };
     const FORMES = DONNEES.formes;
     const ANGLE_INSIGNE = Math.PI / 6;
     const VUE_INSIGNE = 24;
-    const TAILLE_INSIGNE_MIN = 14;
-    const TAILLE_INSIGNE_MAX = 20;
+    const TAILLE_INSIGNE_MIN = 16;
+    const TAILLE_INSIGNE_MAX = 26;
     const ECART_INSIGNE = 2;
-    // Where the head sits in the 512 px hero portrait, as in .tete-heros.
-    const PORTRAIT_COTE = 512;
-    const TETE_X = 236;
-    const TETE_Y = 102;
-    const TETE_RAYON = 80;
     const DEGRADE_LUMIERE = 'carte-lumiere';
     const COULEUR_OMBRE = '#000000';
     const OMBRE_CENTRE_X = 0.68;
@@ -333,34 +329,16 @@
         }
     }
 
-    function creerTeteHeros() {
-        const tete = creerSvg('svg', {
-            'class': 'carte__heros',
-            viewBox: [TETE_X - TETE_RAYON, TETE_Y - TETE_RAYON, 2 * TETE_RAYON, 2 * TETE_RAYON].join(' ')
-        });
-        tete.append(creerSvg('circle', {'class': 'carte__heros-fond', cx: TETE_X, cy: TETE_Y, r: TETE_RAYON}));
-        tete.append(creerSvg('image', {
-            href: DONNEES.portraitHeros,
-            width: PORTRAIT_COTE,
-            height: PORTRAIT_COTE,
-            style: 'clip-path: circle(' + TETE_RAYON + 'px at ' + TETE_X + 'px ' + TETE_Y + 'px)'
-        }));
-        return tete;
-    }
-
-    function placerTeteHeros(tete, droite, bas, echelle) {
-        const cote = TAILLE_TETE_HEROS / echelle;
-        tete.setAttribute('width', cote);
-        tete.setAttribute('height', cote);
-        tete.setAttribute('x', droite - cote);
-        tete.setAttribute('y', bas - cote);
+    function placerHerosEnRoute(heros, droite, bas, echelle) {
+        const cote = TAILLE_HEROS_EN_ROUTE / echelle;
+        heros.setAttribute('width', cote);
+        heros.setAttribute('height', cote);
+        heros.setAttribute('x', droite - cote);
+        heros.setAttribute('y', bas - cote);
     }
 
     function creerInsigne(insigne) {
-        if (insigne.place === PLACE_HEROS) {
-            return creerTeteHeros();
-        }
-        const dessin = creerSvg('svg', {viewBox: [0, 0, VUE_INSIGNE, VUE_INSIGNE].join(' ')});
+        const dessin = creerSvg('svg', {'class': 'carte__insigne', viewBox: [0, 0, VUE_INSIGNE, VUE_INSIGNE].join(' ')});
         dessin.append(creerSvg('path', {d: FORMES[insigne.place], style: '--camp:' + insigne.couleur}));
         return dessin;
     }
@@ -372,7 +350,6 @@
             const rang = nombres[insigne.place] || 0;
             nombres[insigne.place] = rang + 1;
             const noeud = creerInsigne(insigne);
-            noeud.classList.add('carte__insigne');
             noeud.setAttribute('data-infobulle', insigne.libelle);
             return {noeud: noeud, place: insigne.place, rang: rang};
         });
@@ -389,27 +366,6 @@
         insigne.noeud.setAttribute('height', taille / echelle);
         insigne.noeud.setAttribute('x', centre.x + (x - taille / 2) / echelle);
         insigne.noeud.setAttribute('y', centre.y + (y - taille / 2) / echelle);
-    }
-
-    // One icon per corner and per camp for the whole system: it tells what each planet has.
-    function insignesDuSysteme(systeme) {
-        const reunis = new Map();
-        systeme.planetes.forEach((planete) => {
-            planete.insignes.forEach((insigne) => {
-                const cle = insigne.place + insigne.couleur;
-                const libelle = planete.nom + ' : ' + insigne.libelle;
-                if (reunis.has(cle)) {
-                    reunis.get(cle).libelle += ' · ' + libelle;
-                } else {
-                    reunis.set(cle, {place: insigne.place, couleur: insigne.couleur, libelle: libelle});
-                }
-            });
-        });
-        return [...reunis.values()];
-    }
-
-    function restentVisiblesDeLoin(place) {
-        return place === PLACE_FLOTTES || place === PLACE_HEROS;
     }
 
     // Zoomed out, the suns shrink with the map so that neighbours never cover each other.
@@ -459,8 +415,6 @@
         nom.textContent = systeme.nom;
         groupe.append(astre, nom, zone);
         groupe.classList.toggle('carte__systeme--moi', Boolean(systeme.moi));
-        const insignes = creerInsignes(insignesDuSysteme(systeme));
-        groupe.append(...insignes.map((insigne) => insigne.noeud));
         surValidation(groupe, () => toucherSysteme(systeme.id));
         calqueSystemes.append(groupe);
         noeuds[systeme.id] = groupe;
@@ -471,10 +425,6 @@
             nom.setAttribute('y', systeme.y + (RAYON_FLAMMES * reduction + DECALAGE_NOM) / echelle);
             nom.style.display = systeme.moi || echelle >= ECHELLE_NOMS ? '' : 'none';
             dimensionnerNom(nom, echelle);
-            insignes.forEach((insigne) => {
-                insigne.noeud.style.display = echelle >= ECHELLE_NOMS || restentVisiblesDeLoin(insigne.place) ? '' : 'none';
-                placerInsigne(insigne, systeme, RAYON_FLAMMES * reduction, echelle);
-            });
         });
     }
 
@@ -491,12 +441,13 @@
         const fleche = creerSvg('polygon', {'class': 'carte__vaisseau', points: FORME_VAISSEAU, 'data-infobulle': trajet.libelle});
         const compte = creerSvg('text', {'class': 'carte__nom', 'text-anchor': 'middle'});
         calqueVaisseaux.append(fleche, compte);
-        let tete = null;
+        let heros = null;
         if (trajet.heros) {
-            tete = creerTeteHeros();
-            calqueVaisseaux.append(tete);
+            heros = creerInsigne({place: PLACE_HEROS, couleur: COULEUR_DU_JOUEUR});
+            heros.classList.add('carte__insigne--en-route');
+            calqueVaisseaux.append(heros);
         }
-        liste.push({trajet: trajet, fleche: fleche, compte: compte, tete: tete, depart: depart, arrivee: arrivee});
+        liste.push({trajet: trajet, fleche: fleche, compte: compte, heros: heros, depart: depart, arrivee: arrivee});
     }
 
     function dessinerTrajet(trajet) {
@@ -547,8 +498,8 @@
         marqueur.compte.setAttribute('x', x);
         marqueur.compte.setAttribute('y', y + DECALAGE_NOM / vue.echelle);
         dimensionnerNom(marqueur.compte, vue.echelle);
-        if (marqueur.tete !== null) {
-            placerTeteHeros(marqueur.tete, x - ECART_TETE_HEROS / vue.echelle, y, vue.echelle);
+        if (marqueur.heros !== null) {
+            placerHerosEnRoute(marqueur.heros, x - ECART_HEROS_EN_ROUTE / vue.echelle, y, vue.echelle);
         }
     }
 
@@ -1001,6 +952,7 @@
         dessinerSystemeOuvert(systemes[systemeId]);
         monde.classList.add(CLASSE_CACHEE);
         calquePlanetes.classList.remove(CLASSE_CACHEE);
+        racine.classList.add(CLASSE_SYSTEME_OUVERT);
         boutonRetour.hidden = false;
         boutonRetour.dataset.infobulle = systemes[systemeId].nom;
         ajuster(Object.values(positionsPlanetes), ECHELLE_SYSTEME_MAX);
@@ -1011,6 +963,7 @@
         systemeOuvert = null;
         calquePlanetes.classList.add(CLASSE_CACHEE);
         monde.classList.remove(CLASSE_CACHEE);
+        racine.classList.remove(CLASSE_SYSTEME_OUVERT);
         boutonRetour.hidden = true;
         vue = vueGalaxie;
         appliquerVue();

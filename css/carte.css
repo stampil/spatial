@@ -54,7 +54,8 @@
     border-radius: var(--md-sys-shape-corner-full);
 }
 
-.carte--voyage .carte__legende {
+.carte--voyage .carte__legende,
+.carte:not(.carte--systeme) .carte__legende-planete {
     display: none;
 }
 
@@ -203,13 +204,14 @@
     opacity: 0.25;
 }
 
-.carte__heros {
-    pointer-events: none;
-}
-
 .carte__insigne {
     overflow: visible;
     pointer-events: auto;
+}
+
+/* A ship under way never hides the sun or the planet it passes. */
+.carte__insigne--en-route {
+    pointer-events: none;
 }
 
 /* The colours of the camps are too dark for a shape this small on the night of space. */
@@ -230,10 +232,6 @@
     height: 16px;
     overflow: visible;
     fill: currentColor;
-}
-
-.carte__heros-fond {
-    fill: var(--md-sys-color-surface-container-high);
 }
 
 .carte__arme {

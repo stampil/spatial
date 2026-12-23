@@ -35,7 +35,6 @@ class Carte {
             'armes' => self::armesUltimes($systemes),
             'enRouteLibelle' => quantite('deplacement', 'deplacements', count($enRoute)),
             'suivreLesVoyages' => $joueur->enTuto(),
-            'portraitHeros' => Vue::cheminPortraitHeros(),
             'formes' => Insigne::FORMES,
             'portraitArme' => Vue::cheminVaisseau(Vaisseau::ARME_ULTIME, Camp::EMPIRE),
         );

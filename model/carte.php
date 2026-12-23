@@ -14,7 +14,7 @@ $donnees['ordre'] = Carte::ordreDeLaRequete($Joueur, $_GET);
         <span><span class="carte__legende-trajet"></span><?= CARTE_LEGENDE_TRAJET ?></span>
         <span><span class="carte__legende-trajet carte__legende-trajet--commerce"></span><?= CARTE_LEGENDE_ROUTE ?></span>
         <?php foreach(array_keys(Insigne::LEGENDES) as $place){ ?>
-        <span><?= Insigne::legende($place) ?></span>
+        <span class="carte__legende-planete"><?= Insigne::legende($place) ?></span>
         <?php } ?>
         <?php if(count($donnees['armes']) > 0){ ?>
         <span><span class="carte__legende-arme"></span><?= CARTE_LEGENDE_ARME ?></span>
