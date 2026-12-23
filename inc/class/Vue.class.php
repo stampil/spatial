@@ -28,14 +28,6 @@ class Vue {
     const REPLI_REDUIRE = 'Réduire';
     const EN_PAUSE = 'En pause';
     const CADRE_BANDEAU = 'cadre-datapad';
-    // Shown until the picture of the event itself is drawn.
-    const ILLUSTRATIONS_D_ATTENTE = array(
-        ArmeUltime::ILLUSTRATION_ALERTE => Planete::ILLUSTRATION_BLOCUS,
-        ArmeUltime::ILLUSTRATION_TIR => Combat::ILLUSTRATION_BOUCLIER_DETRUIT,
-        ArmeUltime::ILLUSTRATION_DETRUITE => Combat::ILLUSTRATION_CANON_DETRUIT,
-        Corruption::ILLUSTRATION => Perso::ILLUSTRATION_CAPTURE,
-        Victoire::ILLUSTRATION => Vaisseau::ILLUSTRATION_ARRIVEE,
-    );
     const PERTES_DE_REVENU = array('blocus' => 'blocus', 'vol' => 'contrebande et corruption ennemies');
     const GAINS_DE_REVENU = array(
         'contrebande' => 'contrebande',
@@ -97,7 +89,7 @@ class Vue {
     }
 
     public static function avatarPlanete(Planete $planete, bool $heros, string $taille = ''): string {
-        $classes = self::classes('avatar avatar--planete', $planete->detruite ? 'avatar--detruite' : '', $taille);
+        $classes = self::classes('avatar avatar--planete', $taille);
         $tete = $heros ? self::teteHeros() : '';
         return '<span'.$classes.self::imageDeFond($planete->cheminTexture()).'>'.$tete.'</span>';
     }
@@ -115,9 +107,7 @@ class Vue {
     private static function imageVaisseau(string $type, ?int $idCamp): string {
         if($idCamp !== null && isset(Camp::VISUELS[$idCamp])){
             $chemin = self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp].'/'.$type.'.'.self::EXTENSION_OBJET;
-            if(is_file($chemin)){
-                return '<span class="visuel visuel--image" style="background-image:url('.$chemin.')" aria-hidden="true"></span>';
-            }
+            return '<span class="visuel visuel--image" style="background-image:url('.$chemin.')" aria-hidden="true"></span>';
         }
         return self::visuel('vaisseau', $type, Vaisseau::CATALOGUE[$type]['icone']);
     }
@@ -144,9 +134,6 @@ class Vue {
         $chemin = self::DOSSIER_IMAGES.'/'.$nom.'.'.self::EXTENSION_FOND;
         if(is_file($chemin)){
             return $chemin;
-        }
-        if(isset(self::ILLUSTRATIONS_D_ATTENTE[$nom])){
-            return self::fichierFond(self::ILLUSTRATIONS_D_ATTENTE[$nom]);
         }
         return null;
     }

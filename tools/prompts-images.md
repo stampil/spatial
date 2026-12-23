@@ -1,6 +1,6 @@
 # Prompts d'images photo-réalistes (Gemini)
 
-Prompts des images déjà intégrées, et textures en pause. Les images à générer sont dans `prompts-a-generer.md`.
+Prompts des images déjà intégrées, et textures en pause.
 Les icônes de l'interface ont leur propre section « Icônes de l'interface » (glyphes duotones sobres : elles s'affichent à 24 px). Seuls les pictogrammes fonctionnels (menu, son, muet, ajouter, info) restent en SVG.
 
 Les designs sont volontairement originaux : aucune silhouette, aucun nom ni aucun style reconnaissable d'une franchise existante. Aucune garantie juridique n'est possible, mais ne garde pas une image qui rappelle clairement une œuvre connue : régénère-la.

@@ -347,10 +347,6 @@
     box-shadow: inset 24px 0 56px 10px rgb(0, 0, 0), inset -4px 0 10px 2px rgba(255, 255, 255, 0.2), 0 0 32px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
-.avatar--detruite {
-    filter: grayscale(1);
-}
-
 @keyframes planete-rotation {
     to {
         background-position-x: calc(var(--taille) * -2);

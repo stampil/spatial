@@ -1066,7 +1066,7 @@ class Planete {
     }
 
     public static function cheminTextureDe(int $id, bool $detruite): string {
-        if($detruite && is_file(self::TEXTURE_DETRUITE)){
+        if($detruite){
             return self::TEXTURE_DETRUITE;
         }
         return self::DOSSIER_TEXTURES.'/'.self::numeroTextureDe($id).'.jpg';

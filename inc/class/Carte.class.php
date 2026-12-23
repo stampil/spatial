@@ -137,7 +137,6 @@ class Carte {
             'moi' => $moi,
             'diametre' => Planete::diametreAffiche($planete->slot),
             'texture' => Planete::cheminTextureDe($planete->id, (bool) $planete->detruite),
-            'detruite' => (bool) $planete->detruite,
             'exploree' => $moi || isset($analysees[$planete->id]),
             'heros' => isset($heros[$planete->id]),
         );

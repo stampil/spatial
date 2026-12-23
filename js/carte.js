@@ -680,7 +680,6 @@
         groupe.append(halo, anneau, creerSphere(planete, definitions), voile, nom, zone);
         groupe.classList.toggle('carte__planete--moi', Boolean(planete.moi));
         groupe.classList.toggle('carte__planete--inexploree', !planete.exploree);
-        groupe.classList.toggle('carte__planete--detruite', Boolean(planete.detruite));
         if (planete.heros) {
             const tete = creerTeteHeros();
             groupe.append(tete);

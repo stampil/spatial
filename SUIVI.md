@@ -2,30 +2,6 @@
 
 ## À faire
 
-### Images à faire générer
-
-« refait les prompt atomic et tu me les donne 1 par 1, gemini gere la transparence fait lui faire direct en fond transparent quand c
-pertinent » (22/12) : un bloc court et complet par image, donné dans la conversation, le suivant dès que tu dis « k ». Fond transparent
-pour les objets et les portraits, plein cadre pour les scènes. Que des hommes (« arrete avec tes gonzesse », 08/12).
-
-« les vehicule leger et lourd sont trop comptemporain, pas sc fi ultra futur » (22/12) : véhicules des trois camps refaits en engins à
-antigravité, armes à énergie, sans roues ni chenilles.
-
-« k ( reprend prio prompt generation img ) » puis « enchaine les prompt 1 par 1 et tu integre apres » (22/12) : à chaque « k »,
-le prompt suivant tout de suite ; les images s'intègrent ensuite, en lot, dans l'ordre des téléchargements.
-
-« verifie mais pas assez futuriste a mon gout » (22/12) : les soldats qui restent (31, 39, 40) sont décrits en tenue de 3046.
-
-« limite atteinte, integre les images et pour les manquante met des placeholder, le jeu doitetre jouable entierement, juste on mettra les
-images des qu'on les a » (22/12) : reçues et intégrées jusqu'à la 30. Reprise au commando de l'Empire (31) quand la limite Gemini est levée.
-
-« je te confirme c pourri on refera avec gemini quand j'ai recup des tokens » (22/12) : mon commando sculpté en 3D est retiré, le 31 reste
-à faire avec Gemini.
-
-52 images dans tools/prompts-a-generer.md : 14 vaisseaux et troupes de l'Empire et de la Rébellion, 21 bâtiments, 11 bonus, 5 événements,
-la planète détruite. En attendant : le même engin en gris pour les vaisseaux et les troupes, l'icône pour les bâtiments et les bonus, une
-scène voisine pour les événements, la planète assombrie pour la planète détruite.
-
 ## Choix retenus
 
 « Oui, on garde » (22/12) : les combats se jouent seuls, d'après les ordres donnés avant. Pas de batailles pilotées en direct.

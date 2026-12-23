@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Usage: detourer-magenta.py <folder of generated images> [game img folder].
-Names and prompts: tools/prompts-a-generer.md. Objects come on a transparent background, or on plain magenta. An icone- image is turned into a white mask whose grey tone becomes partial transparency. A name like vaisseau-pirates-chasseur goes to img/vaisseau/pirates/chasseur.webp."""
+Names and prompts: tools/prompts-images.md. Objects come on a transparent background, or on plain magenta. An icone- image is turned into a white mask whose grey tone becomes partial transparency. A name like vaisseau-pirates-chasseur goes to img/vaisseau/pirates/chasseur.webp."""
 import importlib.util
 import os
 import sys
