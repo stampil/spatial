@@ -108,11 +108,14 @@
     }
 }
 
-/* He calls by video: a blue screen, and now and then the picture slips. */
+/* He calls by video: a blue screen ruled in squares, and now and then the picture slips. */
 .onde-radio {
     --onde-couleur: rgb(143, 212, 255);
     overflow: hidden;
-    background: radial-gradient(circle at 50% 38%, #1a62a6, #0b335f 55%, #041226);
+    background:
+        linear-gradient(rgba(143, 212, 255, 0.16) 1px, transparent 1px) 0 0 / 100% 14px,
+        linear-gradient(90deg, rgba(143, 212, 255, 0.16) 1px, transparent 1px) 0 0 / 14px 100%,
+        linear-gradient(#041226, #0c3a69 45%, #041226);
 }
 
 .onde-radio::after {

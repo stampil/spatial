@@ -70,8 +70,8 @@ Aucune.
 « en mode laptop tu me refous le mec dans sa case, et tu continue a le faire parler dans la case juste a coté » ; « la case aura aussi en fond les onde
 d'emission » ; « les ondes d'emmision on jamais été circulaire inspire toi de reception video futurist de jeux video » (23/12) : sur ordinateur, l'officier
 est dans sa case, au-dessus de « QG », et ses consignes du tuto s'écrivent dans la case juste à côté. « retire les trait horizontal et les voix en
-osciloscope » (23/12) : partout, il apparaît en appel vidéo, sur un écran bleu uni avec un halo et un décrochage rouge et bleu de temps en temps. Ni
-traits, ni oscilloscope, ni cercles.
+osciloscope » ; « non le fond en carré etait bien les trait horizontaux ct le balayage qu'il falait retiré » (23/12) : partout, il apparaît en appel
+vidéo, sur un écran bleu quadrillé avec un halo et un décrochage rouge et bleu de temps en temps. Ni balayage, ni oscilloscope, ni cercles.
 
 « go pour tout en reco, publie avant test » (23/12) : à l'entraînement au sol, les deux camps débarquent par les mêmes vagues. Les Pirates n'ont plus de
 tirs qui traversent les boucliers.
