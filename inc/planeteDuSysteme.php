@@ -18,7 +18,7 @@ $flottes = $flottesAuRepos[$planete->id] ?? array();
     <div class="pastilles">
         <?php
         if($planete->detruite){
-            echo Vue::pastille(Carte::STATUT_DETRUITE, Vue::PASTILLE_ALERTE);
+            echo Vue::pastille(ArmeUltime::mentionDe($planete), Vue::PASTILLE_ALERTE);
         }
         else{
             echo Vue::pastille(quantite('emplacement', 'emplacements', $planete->slot));

@@ -1,3 +1,8 @@
+<?php
+$donnees = Carte::donnees($Joueur);
+$donnees['focus'] = isset($_GET['systeme']) ? (int) $_GET['systeme'] : null;
+$donnees['ordre'] = Carte::ordreDeLaRequete($Joueur, $_GET);
+?>
 <div class="carte" id="carte" data-jeton="<?= htmlspecialchars($_SESSION[CSRF_KEY]) ?>">
     <?= Vue::fond('carte') ?>
     <svg class="carte__svg" role="group" aria-label="<?= CARTE_TITRE ?>"></svg>
@@ -8,6 +13,9 @@
         <span><?= Camp::point(Camp::SANS_CAMP_COULEUR).Camp::SANS_CAMP_NOM ?></span>
         <span><span class="carte__legende-trajet"></span><?= CARTE_LEGENDE_TRAJET ?></span>
         <span><span class="carte__legende-trajet carte__legende-trajet--commerce"></span><?= CARTE_LEGENDE_ROUTE ?></span>
+        <?php if(count($donnees['armes']) > 0){ ?>
+        <span><span class="carte__legende-arme"></span><?= CARTE_LEGENDE_ARME ?></span>
+        <?php } ?>
     </div>
     <div class="carte__commandes">
         <button type="button" class="carte__commande" id="carte-retour"<?= Tuto::cible(Tuto::CLE_GALAXIE) ?> hidden>Galaxie</button>
@@ -34,9 +42,4 @@
         <div class="carte__feuille-corps" id="carte-feuille-corps"></div>
     </aside>
 </div>
-<?php
-$donnees = Carte::donnees($Joueur);
-$donnees['focus'] = isset($_GET['systeme']) ? (int) $_GET['systeme'] : null;
-$donnees['ordre'] = Carte::ordreDeLaRequete($Joueur, $_GET);
-?>
 <script type="application/json" id="carte-donnees"><?= Tools::jsonDePage($donnees) ?></script>

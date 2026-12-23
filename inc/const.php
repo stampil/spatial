@@ -27,6 +27,7 @@ const PASSERELLE_JOURNAL_LIGNES = 3;
 const CARTE_LEGENDE_VOUS = ' (vous)';
 const CARTE_LEGENDE_TRAJET = 'Trajet';
 const CARTE_LEGENDE_ROUTE = 'Route commerciale';
+const CARTE_LEGENDE_ARME = 'Arme ultime';
 const MENU_ICON_LABEL = 'Menu';
 const HTTP_NON_AUTORISE = 401;
 const RESET_NUMERO = 4;

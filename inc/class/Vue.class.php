@@ -115,9 +115,13 @@ class Vue {
         return '<div class="vitre" aria-hidden="true">'.$images.'</div>';
     }
 
+    public static function cheminVaisseau(string $type, int $idCamp): string {
+        return self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp].'/'.$type.'.'.self::EXTENSION_OBJET;
+    }
+
     private static function imageVaisseau(string $type, ?int $idCamp): string {
         if($idCamp !== null && isset(Camp::VISUELS[$idCamp])){
-            $chemin = self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp].'/'.$type.'.'.self::EXTENSION_OBJET;
+            $chemin = self::cheminVaisseau($type, $idCamp);
             // The pictures of the newest units are still to come: their icon stands in until then.
             if(is_file($chemin)){
                 return '<span class="visuel visuel--image" style="background-image:url('.$chemin.')" aria-hidden="true"></span>';

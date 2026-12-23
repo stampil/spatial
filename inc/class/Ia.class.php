@@ -107,7 +107,6 @@ class Ia {
 
     private static function decider(Planete $source): void {
         self::corrompre($source);
-        ArmeUltime::armerParLIa($source);
         if(self::trajetEnCoursDepuis($source)){
             return;
         }

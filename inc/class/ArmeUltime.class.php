@@ -1,14 +1,11 @@
 <?php
 
-// The Empire's mobile station: slow, costly, and able to wipe a planet off the map. A shot without a player is the machine's.
+// The Empire's mobile station: slow, costly, and able to wipe a planet off the map. Only a player can build it and fire it.
 class ArmeUltime {
 
     const ACTION_TIRER = 'tirer';
     const ACTION_ATTAQUER = 'attaquer_arme';
     const CHARGE_SECONDES = 8 * Planete::SECONDS_PER_HOUR;
-    const CHARGE_IA_SECONDES = 48 * Planete::SECONDS_PER_HOUR;
-    const TREVE_IA_SECONDES = 672 * Planete::SECONDS_PER_HOUR;
-    const IA_SLOT_MINIMUM = 10;
     const PLANETES_MINIMUM = 2;
     const ESCADRILLE_MINIMUM = 4;
     const CHANCE_DE_BASE = 20;
@@ -31,6 +28,22 @@ class ArmeUltime {
         return MyPDO::getInstance()->query($query,Vaisseau::ARME_ULTIME,$planete->id);
     }
 
+    // A weapon at rest is its own destination.
+    public static function toutes(): array {
+        $query = "SELECT v.id, v.id_planete, COALESCE(v.id_destination, v.id_planete) AS id_destination, v.depart, v.arrivee, j.nom, MIN(t.fin) AS fin_du_tir
+            FROM vaisseau v
+            JOIN joueur j ON j.id=v.id_joueur
+            LEFT JOIN tir_ultime t ON t.id_joueur=v.id_joueur AND t.id_depart=v.id_planete AND t.issue IS NULL AND v.arrivee IS NULL
+            WHERE v.type=?
+            GROUP BY v.id, v.id_planete, v.id_destination, v.depart, v.arrivee, j.nom
+            ORDER BY v.id";
+        return MyPDO::getInstance()->query($query,Vaisseau::ARME_ULTIME);
+    }
+
+    public static function dureeDeCharge(): int {
+        return dureeDuJeu(self::CHARGE_SECONDES);
+    }
+
     private static function estPosteeParJoueur(int $idJoueur, Planete $planete): bool {
         foreach(self::enOrbite($planete) as $ligne){
             if((int) $ligne->id_joueur === $idJoueur){
@@ -46,8 +59,8 @@ class ArmeUltime {
         return MyPDO::getInstance()->query($query,$planete->id,$planete->id);
     }
 
-    private static function tirsDepuis(Planete $planete, ?int $idJoueur): array {
-        $query = "SELECT * FROM tir_ultime WHERE issue IS NULL AND id_depart=? AND id_joueur <=> ?";
+    private static function tirsDepuis(Planete $planete, int $idJoueur): array {
+        $query = "SELECT * FROM tir_ultime WHERE issue IS NULL AND id_depart=? AND id_joueur=?";
         return MyPDO::getInstance()->query($query,$planete->id,$idJoueur);
     }
 
@@ -99,32 +112,29 @@ class ArmeUltime {
         if($raison !== null){
             return $raison;
         }
-        self::charger($joueur->id, $planete, $planete, dureeDuJeu(self::CHARGE_SECONDES));
-        Tools::addMessage('Tir sur '.$planete->nom.' dans '.Tools::dureeLisible(dureeDuJeu(self::CHARGE_SECONDES)).'.');
+        self::charger($joueur->id, $planete);
+        Tools::addMessage('Tir sur '.$planete->nom.' dans '.Tools::dureeLisible(self::dureeDeCharge()).'.');
         return null;
     }
 
     // The governor under threat and the Rebels, the only ones able to destroy the weapon, are told at once.
-    private static function charger(?int $idJoueur, Planete $depart, Planete $cible, int $secondes): void {
+    private static function charger(int $idJoueur, Planete $cible): void {
         $db = MyPDO::getInstance();
-        $db->query("INSERT INTO tir_ultime (id_joueur,id_depart,id_cible,fin) VALUES (?,?,?,?)",$idJoueur,$depart->id,$cible->id,Tools::nowPlus($secondes));
-        $texte = 'Position : '.$depart->nom.', système '.$depart->systeme->nom.'. Cible : '.$cible->nom.'. Tir dans '.Tools::dureeLisible($secondes).'.';
+        $db->query("INSERT INTO tir_ultime (id_joueur,id_depart,id_cible,fin) VALUES (?,?,?,?)",$idJoueur,$cible->id,$cible->id,Tools::nowPlus(self::dureeDeCharge()));
+        $texte = 'Cible : '.$cible->nom.', système '.$cible->systeme->nom.'. Tir dans '.Tools::dureeLisible(self::dureeDeCharge()).'.';
         foreach($db->query("SELECT id FROM joueur WHERE id=? OR (id_camp=? AND etape_tuto>=?)",$cible->gouverneur,Camp::REBELLION,Joueur::TUTO_END_STEP) as $ligne){
             Tools::addInfoPour((int) $ligne->id, 'Arme ultime', $texte, self::ILLUSTRATION_ALERTE, Camp::EMPIRE);
         }
     }
 
-    // What a squadron can attack above a planet: the ship of a player, or the weapon the machine keeps there.
+    // What a squadron can attack above a planet.
     private static function cible(Planete $planete): ?array {
         $vaisseaux = self::enOrbite($planete);
-        if(count($vaisseaux) > 0){
-            $idProprietaire = (int) $vaisseaux[0]->id_joueur;
-            return array('vaisseau' => (int) $vaisseaux[0]->id, 'joueur' => $idProprietaire, 'escorte' => array_sum(Vaisseau::escadre($planete->id, $idProprietaire)));
+        if(count($vaisseaux) === 0){
+            return null;
         }
-        if(count(self::tirsDepuis($planete, null)) > 0){
-            return array('vaisseau' => null, 'joueur' => null, 'escorte' => array_sum(Combat::defenseurs($planete)));
-        }
-        return null;
+        $idProprietaire = (int) $vaisseaux[0]->id_joueur;
+        return array('vaisseau' => (int) $vaisseaux[0]->id, 'joueur' => $idProprietaire, 'escorte' => array_sum(Vaisseau::escadre($planete->id, $idProprietaire)));
     }
 
     public static function raisonPasDAttaque(Joueur $joueur, Planete $planete): ?string {
@@ -138,7 +148,7 @@ class ArmeUltime {
         if($cible === null){
             return 'Aucune arme ultime en orbite.';
         }
-        $raison = $cible['joueur'] === null ? null : $joueur->raisonDEpargner(new Joueur($cible['joueur']));
+        $raison = $joueur->raisonDEpargner(new Joueur($cible['joueur']));
         if($raison !== null){
             return $raison;
         }
@@ -182,10 +192,8 @@ class ArmeUltime {
     }
 
     private static function perdre(array $cible, Planete $planete, string $texte): void {
-        if($cible['vaisseau'] !== null){
-            Vaisseau::enregistrerCombat(array(), array($cible['vaisseau']));
-            Tools::addInfoPour($cible['joueur'], 'Arme ultime détruite', $texte, self::ILLUSTRATION_DETRUITE, Camp::REBELLION);
-        }
+        Vaisseau::enregistrerCombat(array(), array($cible['vaisseau']));
+        Tools::addInfoPour($cible['joueur'], 'Arme ultime détruite', $texte, self::ILLUSTRATION_DETRUITE, Camp::REBELLION);
         foreach(self::tirsDepuis($planete, $cible['joueur']) as $tir){
             if(self::clore($tir, self::ISSUE_DETRUITE)){
                 self::prevenirLeGouverneur(new Planete((int) $tir->id_cible), 'Arme ultime détruite', $texte, self::ILLUSTRATION_DETRUITE);
@@ -226,17 +234,13 @@ class ArmeUltime {
         if(self::raisonIntouchable($cible) !== null || $cible->id_camp === Camp::EMPIRE){
             return false;
         }
-        if($tir->id_joueur === null){
-            $depart = new Planete((int) $tir->id_depart);
-            return $depart->gouverneur === 0 && $depart->id_camp === Camp::EMPIRE && $cible->gouverneur !== 0;
-        }
         return self::estPosteeParJoueur((int) $tir->id_joueur, $cible) && array_sum(Combat::defenseurs($cible)) === 0;
     }
 
     private static function annoncerLArret(object $tir, Planete $cible): void {
         $texte = 'Le tir de l\'arme ultime sur '.$cible->nom.' est interrompu.';
         self::prevenirLeGouverneur($cible, 'Tir interrompu', $texte, null);
-        if($tir->id_joueur !== null && (int) $tir->id_joueur !== $cible->gouverneur){
+        if((int) $tir->id_joueur !== $cible->gouverneur){
             Tools::addInfoPour((int) $tir->id_joueur, 'Tir interrompu', $texte, null, Camp::EMPIRE);
         }
     }
@@ -244,9 +248,7 @@ class ArmeUltime {
     private static function faireFeu(object $tir, Planete $cible): void {
         $texte = $cible->nom.' a été détruite par l\'arme ultime.';
         self::prevenirLeGouverneur($cible, 'Planète détruite', $texte, self::ILLUSTRATION_TIR);
-        if($tir->id_joueur !== null){
-            Tools::addInfoPour((int) $tir->id_joueur, 'Planète détruite', $texte, self::ILLUSTRATION_TIR, Camp::EMPIRE);
-        }
+        Tools::addInfoPour((int) $tir->id_joueur, 'Planète détruite', $texte, self::ILLUSTRATION_TIR, Camp::EMPIRE);
         Perso::perirSur($cible);
         Vaisseau::perirAuSol($cible);
         $cible->detruire();
@@ -257,31 +259,11 @@ class ArmeUltime {
         }
     }
 
-    // The machine arms one weapon at a time, against the player who holds the most planets, then leaves a truce.
-    public static function armerParLIa(Planete $source): void {
-        if($source->id_camp !== Camp::EMPIRE || $source->slot < self::IA_SLOT_MINIMUM){
-            return;
-        }
-        $db = MyPDO::getInstance();
-        $finDeTreve = Tools::formatDate(time() - dureeDuJeu(self::TREVE_IA_SECONDES));
-        if(!empty($db->query("SELECT id FROM tir_ultime WHERE id_joueur IS NULL AND (issue IS NULL OR fin>?) LIMIT 1",$finDeTreve))){
-            return;
-        }
-        $query = "SELECT p.id FROM planete p JOIN joueur j ON j.id=p.gouverneur JOIN systeme s ON s.id=p.id_systeme
-            JOIN (SELECT gouverneur, COUNT(*) AS nombre FROM planete WHERE gouverneur<>0 GROUP BY gouverneur) e ON e.gouverneur=p.gouverneur
-            WHERE j.id_camp<>? AND j.fin_tuto<=? AND e.nombre>=?
-            ORDER BY e.nombre DESC, (s.x-?)*(s.x-?)+(s.y-?)*(s.y-?), p.id LIMIT 1";
-        $x = $source->systeme->x;
-        $y = $source->systeme->y;
-        $finDeProtection = Tools::formatDate(time() - Joueur::PROTECTION_APRES_TUTO_SECONDES);
-        $lignes = $db->query($query,Camp::EMPIRE,$finDeProtection,self::PLANETES_MINIMUM,$x,$x,$y,$y);
-        if(count($lignes) === 0){
-            return;
-        }
-        $cible = new Planete((int) $lignes[0]->id);
-        if(self::raisonIntouchable($cible) === null){
-            self::charger(null, $source, $cible, dureeDuJeu(self::CHARGE_IA_SECONDES));
-        }
+    // The planets wiped out when the machine still had the weapon carry the name of its camp.
+    public static function mentionDe(Planete $planete): string {
+        $query = "SELECT id_joueur FROM tir_ultime WHERE id_cible=? AND issue=?";
+        $idJoueur = MyPDO::getInstance()->query($query,$planete->id,self::ISSUE_TIR)[0]->id_joueur;
+        return 'Détruite par '.($idJoueur === null ? Camp::nomDe(Camp::EMPIRE) : (new Joueur((int) $idJoueur))->nom);
     }
 
 }

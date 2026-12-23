@@ -30,9 +30,11 @@ class Carte {
             'flottes' => self::flottes($joueur, $systemes, $systemes),
             'enRoute' => $enRoute,
             'autresTrajets' => self::autresTrajets($joueur, $systemes),
+            'armes' => self::armesUltimes($systemes),
             'enRouteLibelle' => quantite('deplacement', 'deplacements', count($enRoute)),
             'suivreLesVoyages' => $joueur->enTuto(),
             'portraitHeros' => Vue::cheminPortraitHeros(),
+            'portraitArme' => Vue::cheminVaisseau(Vaisseau::ARME_ULTIME, Camp::EMPIRE),
         );
         $heros = Perso::herosSurLaCarte($joueur);
         foreach($systemes as $systeme){
@@ -300,6 +302,25 @@ class Carte {
         return $trajets;
     }
 
+    // Nobody can hide an ultimate weapon: every player sees where it is, even in a system he has not explored.
+    private static function armesUltimes(array $systemes): array {
+        $armes = array();
+        $rangs = array();
+        foreach(ArmeUltime::toutes() as $ligne){
+            $arme = self::trajet($systemes, 'Arme ultime de '.$ligne->nom, $ligne);
+            $arme['joueur'] = $ligne->nom;
+            $arme['tir'] = $ligne->fin_du_tir === null ? null : array(
+                'debut' => strtotime($ligne->fin_du_tir) - ArmeUltime::dureeDeCharge(),
+                'fin' => strtotime($ligne->fin_du_tir),
+            );
+            $lieu = $ligne->arrivee === null ? $arme['deX'].'|'.$arme['deY'] : $ligne->id;
+            $arme['rang'] = $rangs[$lieu] ?? 0;
+            $rangs[$lieu] = $arme['rang'] + 1;
+            $armes[] = $arme;
+        }
+        return $armes;
+    }
+
     private static function libelleDeFlotte(bool $identifiee, int $nombre, string $proprietaire): string {
         if(!$identifiee){
             return self::FLOTTE_INCONNUE;
@@ -328,7 +349,7 @@ class Carte {
             'dePlanete' => (int) $ligne->id_planete,
             'versPlanete' => (int) $ligne->id_destination,
             'depart' => $ligne->depart === null ? null : strtotime($ligne->depart),
-            'arrivee' => strtotime($ligne->arrivee),
+            'arrivee' => $ligne->arrivee === null ? null : strtotime($ligne->arrivee),
         );
     }
 

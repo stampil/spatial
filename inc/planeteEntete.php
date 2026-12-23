@@ -11,7 +11,7 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
                 <p class="md3-secondary">Système <?= $planete->systeme->getNom() ?></p>
             </div>
             <?php if($planete->detruite){ ?>
-            <div class="pastilles"><?= Vue::pastille(Carte::STATUT_DETRUITE, Vue::PASTILLE_ALERTE) ?></div>
+            <div class="pastilles"><?= Vue::pastille(ArmeUltime::mentionDe($planete), Vue::PASTILLE_ALERTE) ?></div>
             <?php } else { ?>
             <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($planete)) ?></p>
             <div class="pastilles">

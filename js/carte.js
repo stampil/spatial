@@ -77,6 +77,17 @@
     const CONTOUR_NOM = 3;
     const DECALAGE_NOM = 17;
     const ECART_HALO = 6;
+    const RAYON_ARME = 20;
+    const COTE_IMAGE_ARME = 60;
+    const HAUTEUR_TEXTE_ARME = 27;
+    const ECART_ARME = 28;
+    const PAS_ENTRE_ARMES = 46;
+    const MARGE_ARME = 42;
+    const POINTE_ARME = '0,-34 8,-24 -8,-24';
+    const JAUGE_PLEINE = 100;
+    const ECART_MIRE = 9;
+    const DECOUPE_ARME = 'carte-decoupe-arme';
+    const CLASSE_ARME_HORS_CHAMP = 'carte__arme--hors-champ';
     const RAYON_ETOILE_MIN = 0.6;
     const RAYON_ETOILE_VARIATION = 1.2;
 
@@ -102,6 +113,7 @@
     const compteurs = [];
     const marqueurs = [];
     const marqueursSysteme = [];
+    const armes = [];
     let vue = {x: 0, y: 0, echelle: 1};
     let vueGalaxie = null;
     let systemeOuvert = null;
@@ -273,7 +285,9 @@
     const calqueMarqueurs = creerSvg('g');
     monde.append(calqueEtoiles, calqueLignes, calqueSystemes, calqueMarqueurs);
     const calquePlanetes = creerSvg('g', {'class': CLASSE_CACHEE});
-    svgRacine.append(monde, calquePlanetes);
+    // Drawn in screen pixels, above everything: the weapons keep their size and never leave the frame.
+    const calqueArmes = creerSvg('g');
+    svgRacine.append(monde, calquePlanetes, calqueArmes);
 
     function dessinerEtoiles() {
         const cadre = cadreDe(Object.values(positions));
@@ -341,11 +355,7 @@
                 placerTeteHeros(tete, systeme.x - rayon / echelle, systeme.y + rayon / echelle, echelle);
             });
         }
-        surValidation(groupe, () => {
-            if (!groupe.classList.contains(CLASSE_SYSTEME_INTERDIT)) {
-                ouvrirSysteme(systeme.id);
-            }
-        });
+        surValidation(groupe, () => toucherSysteme(systeme.id));
         calqueSystemes.append(groupe);
         noeuds[systeme.id] = groupe;
         adapter((echelle) => {
@@ -403,19 +413,27 @@
         });
     }
 
+    // From 0 to 1 between two moments.
+    function part(debut, fin) {
+        return Math.min(1, Math.max(0, (maintenant() - debut) / (fin - debut)));
+    }
+
+    function avancementDuTrajet(trajet) {
+        return trajet.arrivee === null ? 0 : part(trajet.depart, trajet.arrivee);
+    }
+
     // Puts a ship where its trip has brought it, nose towards its destination, with the time left below.
     function placerMarqueur(marqueur) {
         const trajet = marqueur.trajet;
         const largeur = marqueur.arrivee.x - marqueur.depart.x;
         const hauteur = marqueur.arrivee.y - marqueur.depart.y;
-        const present = maintenant();
-        const avancement = Math.min(1, Math.max(0, (present - trajet.depart) / (trajet.arrivee - trajet.depart)));
+        const avancement = avancementDuTrajet(trajet);
         const x = marqueur.depart.x + largeur * avancement;
         const y = marqueur.depart.y + hauteur * avancement;
         const angle = Math.atan2(hauteur, largeur) * DEGRES_DEMI_TOUR / Math.PI + DECALAGE_ANGLE_FLECHE;
         const taille = 1 / vue.echelle;
         marqueur.fleche.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + taille + ')');
-        marqueur.compte.textContent = window.Duree.formater(trajet.arrivee - present);
+        marqueur.compte.textContent = window.Duree.formater(trajet.arrivee - maintenant());
         marqueur.compte.setAttribute('x', x);
         marqueur.compte.setAttribute('y', y + DECALAGE_NOM / vue.echelle);
         dimensionnerNom(marqueur.compte, vue.echelle);
@@ -426,6 +444,128 @@
 
     function placerMarqueurs() {
         marqueurs.concat(marqueursSysteme).forEach(placerMarqueur);
+        armes.forEach(placerArme);
+    }
+
+    // ---- The ultimate weapons, that every player sees wherever he looks
+
+    function dessinerArmes() {
+        const definitions = creerSvg('defs');
+        const decoupe = creerSvg('clipPath', {id: DECOUPE_ARME});
+        decoupe.append(creerSvg('circle', {r: RAYON_ARME}));
+        definitions.append(decoupe);
+        calqueArmes.append(definitions);
+        DONNEES.armes.forEach(dessinerArme);
+    }
+
+    function dessinerArme(arme, rang) {
+        const groupe = creerSvg('g', {
+            'class': 'carte__arme',
+            'data-arme': rang,
+            'data-infobulle': arme.libelle,
+            role: 'button',
+            tabindex: '0',
+            'aria-label': arme.libelle
+        });
+        const pointe = creerSvg('polygon', {'class': 'carte__arme-pointe', points: POINTE_ARME});
+        const image = creerSvg('image', {
+            href: DONNEES.portraitArme,
+            x: -COTE_IMAGE_ARME / 2,
+            y: -COTE_IMAGE_ARME / 2,
+            width: COTE_IMAGE_ARME,
+            height: COTE_IMAGE_ARME,
+            'clip-path': 'url(#' + DECOUPE_ARME + ')'
+        });
+        const jauge = creerSvg('circle', {'class': 'carte__arme-jauge', r: RAYON_ARME, pathLength: JAUGE_PLEINE, transform: 'rotate(-90)'});
+        const texte = creerSvg('text', {'class': 'carte__nom', y: -HAUTEUR_TEXTE_ARME, 'text-anchor': 'middle'});
+        dimensionnerNom(texte, 1);
+        groupe.append(pointe, creerSvg('circle', {'class': 'carte__arme-fond', r: RAYON_ARME}), image, jauge, texte);
+        groupe.classList.toggle('carte__arme--en-charge', arme.tir !== null);
+        calqueArmes.append(groupe);
+        const marque = {arme: arme, groupe: groupe, pointe: pointe, jauge: jauge, texte: texte, point: null};
+        surValidation(groupe, () => toucherArme(marque));
+        armes.push(marque);
+    }
+
+    // Where the weapon is on the map shown now, or null when it has no place there.
+    function pointDeLArme(arme) {
+        const depart = systemeOuvert === null ? {x: arme.deX, y: arme.deY} : positionsPlanetes[arme.dePlanete];
+        const arrivee = systemeOuvert === null ? {x: arme.versX, y: arme.versY} : positionsPlanetes[arme.versPlanete];
+        if (!depart || !arrivee) {
+            return null;
+        }
+        const avancement = avancementDuTrajet(arme);
+        return {x: depart.x + (arrivee.x - depart.x) * avancement, y: depart.y + (arrivee.y - depart.y) * avancement};
+    }
+
+    // At rest it stands beside its system or its planet, so as not to hide it.
+    function decalageDeLArme(arme) {
+        if (arme.arrivee !== null) {
+            return {x: 0, y: 0};
+        }
+        let ecart = ECART_ARME;
+        if (systemeOuvert !== null) {
+            const planete = systemes[systemeOuvert].planetes.find((candidate) => candidate.id === arme.versPlanete);
+            ecart += planete.diametre / 2 * vue.echelle * Math.SQRT1_2;
+        }
+        return {x: ecart + arme.rang * PAS_ENTRE_ARMES, y: -ecart};
+    }
+
+    function borner(valeur, longueur) {
+        return Math.min(longueur - MARGE_ARME, Math.max(MARGE_ARME, valeur));
+    }
+
+    // Out of the frame, it holds to the edge and points to where it really is.
+    function placerArme(marque) {
+        marque.point = pointDeLArme(marque.arme);
+        marque.groupe.classList.toggle(CLASSE_CACHEE, marque.point === null);
+        if (marque.point === null) {
+            return;
+        }
+        const ecart = decalageDeLArme(marque.arme);
+        const dimensions = taille();
+        const vraiX = marque.point.x * vue.echelle + vue.x + ecart.x;
+        const vraiY = marque.point.y * vue.echelle + vue.y + ecart.y;
+        const x = borner(vraiX, dimensions.largeur);
+        const y = borner(vraiY, dimensions.hauteur);
+        const angle = Math.atan2(vraiY - y, vraiX - x) * DEGRES_DEMI_TOUR / Math.PI + DECALAGE_ANGLE_FLECHE;
+        marque.groupe.classList.toggle(CLASSE_ARME_HORS_CHAMP, vraiX !== x || vraiY !== y);
+        marque.groupe.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+        marque.pointe.setAttribute('transform', 'rotate(' + angle + ')');
+        ecrireLeTir(marque);
+    }
+
+    // While it charges, its ring closes and the time left replaces the name of its owner.
+    function ecrireLeTir(marque) {
+        const tir = marque.arme.tir;
+        if (tir === null) {
+            marque.texte.textContent = marque.arme.joueur;
+            return;
+        }
+        marque.texte.textContent = window.Duree.formater(Math.max(0, tir.fin - maintenant()));
+        marque.jauge.setAttribute('stroke-dasharray', part(tir.debut, tir.fin) * JAUGE_PLEINE + ' ' + JAUGE_PLEINE);
+    }
+
+    function toucherArme(marque) {
+        const systemeId = marque.arme.vers;
+        if (marque.groupe.classList.contains(CLASSE_ARME_HORS_CHAMP)) {
+            centrerSur(marque.point, Math.max(vue.echelle, ECHELLE_LISIBLE));
+        } else if (systemeOuvert !== null) {
+            toucherPlanete(marque.arme.versPlanete);
+        } else if (systemeId !== null) {
+            toucherSysteme(systemeId);
+        }
+    }
+
+    function viserLesPlanetesMenacees() {
+        DONNEES.armes.filter((arme) => arme.tir !== null && arme.vers === systemeOuvert).forEach((arme) => {
+            const planete = systemes[systemeOuvert].planetes.find((candidate) => candidate.id === arme.versPlanete);
+            const mire = creerCercle('carte__mire', planete);
+            calquePlanetes.append(mire);
+            adapter((echelle) => {
+                mire.setAttribute('r', planete.diametre / 2 + ECART_MIRE / echelle);
+            }, adaptablesPlanetes);
+        });
     }
 
     function stockDePlanete(planeteId) {
@@ -752,6 +892,7 @@
         systeme.planetes.forEach((planete) => {
             dessinerPlanete(planete, systeme, definitions);
         });
+        viserLesPlanetesMenacees();
         calquePlanetes.append(vaisseaux);
         dessinerTrajetsDuSysteme(systeme.id, routes, vaisseaux);
     }
@@ -776,6 +917,12 @@
         boutonRetour.hidden = true;
         vue = vueGalaxie;
         appliquerVue();
+    }
+
+    function toucherSysteme(systemeId) {
+        if (!noeuds[systemeId].classList.contains(CLASSE_SYSTEME_INTERDIT)) {
+            ouvrirSysteme(systemeId);
+        }
     }
 
     function toucherPlanete(planeteId) {
@@ -912,10 +1059,11 @@
     function toucherLaCarte(cible) {
         const noeudSysteme = cible ? cible.closest('[data-systeme]') : null;
         const noeudPlanete = cible ? cible.closest('[data-planete]') : null;
-        if (noeudSysteme !== null) {
-            if (!noeudSysteme.classList.contains(CLASSE_SYSTEME_INTERDIT)) {
-                ouvrirSysteme(Number(noeudSysteme.dataset.systeme));
-            }
+        const noeudArme = cible ? cible.closest('[data-arme]') : null;
+        if (noeudArme !== null) {
+            toucherArme(armes[Number(noeudArme.dataset.arme)]);
+        } else if (noeudSysteme !== null) {
+            toucherSysteme(Number(noeudSysteme.dataset.systeme));
         } else if (noeudPlanete !== null) {
             toucherPlanete(Number(noeudPlanete.dataset.planete));
         } else {
@@ -1007,6 +1155,7 @@
         DONNEES.routes.forEach(dessinerRouteCommerciale);
         DONNEES.enRoute.concat(DONNEES.autresTrajets).forEach(dessinerTrajet);
         DONNEES.systemes.forEach(dessinerSysteme);
+        dessinerArmes();
     }
 
     // The tutorial watches every trip: a trip inside one system is only drawn in that system's view.

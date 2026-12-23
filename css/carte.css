@@ -54,6 +54,14 @@
     border-top-color: var(--md-sys-color-tertiary);
 }
 
+/* The gauge of the weapon, empty at rest and closing while it charges. */
+.carte__legende-arme {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--cabine-alerte);
+    border-radius: var(--md-sys-shape-corner-full);
+}
+
 .carte--voyage .carte__legende {
     display: none;
 }
@@ -191,6 +199,58 @@
 
 .carte__heros-fond {
     fill: var(--md-sys-color-surface-container-high);
+}
+
+.carte__arme {
+    cursor: pointer;
+    outline: none;
+}
+
+.carte__arme-fond {
+    fill: #000000;
+    stroke: color-mix(in srgb, var(--cabine-alerte) 45%, transparent);
+    stroke-width: 3;
+}
+
+.carte__arme:focus-visible .carte__arme-fond {
+    stroke: #FFFFFF;
+}
+
+.carte__arme-jauge {
+    display: none;
+    fill: none;
+    stroke: var(--cabine-alerte);
+    stroke-width: 4;
+}
+
+.carte__arme--en-charge .carte__arme-jauge {
+    display: inline;
+}
+
+.carte__arme--en-charge .carte__nom {
+    fill: var(--cabine-alerte);
+}
+
+.carte__arme-pointe {
+    display: none;
+    fill: var(--cabine-alerte);
+}
+
+.carte__arme--hors-champ .carte__arme-pointe {
+    display: inline;
+}
+
+.carte__arme--hors-champ .carte__nom {
+    display: none;
+}
+
+.carte__mire {
+    fill: none;
+    stroke: var(--cabine-alerte);
+    stroke-width: 3;
+    stroke-dasharray: 14 8;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
 }
 
 .carte__anneau {
