@@ -208,19 +208,26 @@
     flex: none;
     height: 196px;
     overflow-x: clip;
-    background: url('../img/cabine/console.webp') center / 100% 100% no-repeat;
+    background: url('../img/cabine/console-nue.webp') center / 100% 100% no-repeat;
 }
 
+/* The opening of the screen has the exact size of a standard advertisement: the metal frame is added around it. */
 .pupitre__ecran {
     position: absolute;
-    top: 30.6%;
-    right: 24.7%;
-    bottom: 23.5%;
-    left: 24.7%;
+    top: 36px;
+    left: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-sizing: content-box;
+    width: 728px;
+    height: 90px;
+    border: solid transparent;
+    border-width: 20px 14px;
+    border-image: url('../img/cabine/cadre-ecran.webp') 48 / 24px stretch;
+    background: #000 padding-box;
     text-align: center;
+    transform: translateX(-50%);
 }
 
 .pupitre .sante {
@@ -304,6 +311,21 @@
 @media (max-width: 1100px) {
     .guichet--large {
         margin: 12px auto 0;
+    }
+
+    .pupitre__ecran {
+        top: 50px;
+        width: 468px;
+        height: 60px;
+    }
+
+    .pupitre__ecran.devise {
+        font-size: 16px;
+        line-height: 24px;
+    }
+
+    .pupitre .sante {
+        left: 2%;
     }
 }
 

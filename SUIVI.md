@@ -106,6 +106,8 @@ soldats aux proportions humaines (tête casquée 1/7 du corps, entrejambe 48 %, 
 « fait une banniere place holder, pub de mon jeu » ; « fait aussi une bannier pour l'autre jeu eckume et tu fait defiler les pub » ; « fait une
 banniere pour centurion.gamer.free et ww2.game.free egalement » (23/12) : quatre pubs défilent toutes les 6 secondes dans l'écran du pupitre de
 l'accueil (ECKUME 3046, ECKUME 2099, Centurion, French Touch) ; elles s'arrêtent sous la souris. La devise passe sous le titre.
+« faut que le contenant et le contenu soit de la meme taille format standard pub google adsense » (23/12) : le cadre fait exactement la taille de la
+pub, aux formats standard de Google : 728 × 90, 468 × 60 sous 1100 px de large, 320 × 50 sur téléphone.
 
 « c toi qui me la fait faire tu te demerde » (23/12) : la molette porte les commandes de la carte sur téléphone, en bas à droite, sous le pouce :
 « Galaxie » en haut, « − » à gauche, « + » à droite, « Base » en bas. Le bouton du son passe en haut à droite. Pendant le tuto et sur un
