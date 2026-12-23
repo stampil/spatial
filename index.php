@@ -157,8 +157,8 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
     if(!isset($Joueur)){
         require 'inc/pupitre.php';
     }
-    // A battle being played keeps the glass: its report and the others wait for the next page.
-    elseif($pageAffichee !== Page::COMBAT){
+    // A battle being played keeps the glass, and an order has no page of its own: the reports wait for the next page.
+    elseif($pageAffichee !== Page::COMBAT && !Page::estUnOrdre()){
         require 'inc/projection.php';
     }
     ?>

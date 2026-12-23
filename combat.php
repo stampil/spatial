@@ -29,7 +29,7 @@ if($id === 0){
     exit();
 }
 $erreur = null;
-if($_SERVER['REQUEST_METHOD'] === 'POST'){
+if(Page::estUnOrdre()){
     Page::exigerJeton();
     $cible = Page::texteRecu('cible');
     $erreur = match(Page::texteRecu('action')){

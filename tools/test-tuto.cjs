@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: NODE_PATH=<dir holding playwright-core> node tools/test-tuto.cjs <base url> "<mysql command prefix>" [mobile] [vecu]
+// Usage: NODE_PATH=<dir holding playwright-core> node tools/test-tuto.cjs <base url> "<mysql command prefix>" [mobile] [vecu] [camp=<id>] [arret=<step>]
 // Example: node tools/test-tuto.cjs http://127.0.0.1:19873/ "mysql -h127.0.0.1 -P19872 -uroot systeme" mobile vecu camp=2
 // Signs up a new player and plays the whole tutorial by following the arrow only, in a muted headless browser.
 'use strict';
@@ -21,6 +21,8 @@ const NAVIGATION_INTERROMPUE = 'ERR_ABORTED';
 const ERREUR_DELAI = 'TimeoutError';
 const DUREE_MESSAGE_MS = 8000;
 const ADRESSE_COMBAT = /p=combat/;
+const CLE_BOMBARDER = 'bombarder';
+const RAPPORT_DE_BOMBARDEMENT = '.rapport[aria-label^="Bombardement"]:not([hidden])';
 const ORDRES_DONNES = 2;
 const ATTENTE_COMBAT_MS = 40000;
 const MOT_DE_PASSE = 'secret1';
@@ -28,6 +30,7 @@ const NOM_RENOMMAGE = 'Robotia';
 const FORMAT_MOBILE = 'mobile';
 const MODE_VECU = 'vecu';
 const OPTION_CAMP = 'camp=';
+const OPTION_ARRET = 'arret=';
 const HEURES_VECUES = 6;
 const ECRAN_BUREAU = {width: 1400, height: 900};
 const ECRAN_MOBILE = {width: 390, height: 844};
@@ -52,8 +55,9 @@ const TYPES_PAR_ETAPE = {
 };
 
 const [base, commandeSql, ...options] = process.argv.slice(2);
+const arret = Number((options.find((option) => option.startsWith(OPTION_ARRET)) || OPTION_ARRET + ETAPE_FIN).slice(OPTION_ARRET.length));
 if (!base || !commandeSql) {
-    console.error('Usage: node tools/test-tuto.cjs <base url> "<mysql command prefix>" [' + FORMAT_MOBILE + '] [' + MODE_VECU + ']');
+    console.error('Usage: node tools/test-tuto.cjs <base url> "<mysql command prefix>" [' + FORMAT_MOBILE + '] [' + MODE_VECU + '] [camp=<id>] [arret=<step>]');
     process.exit(2);
 }
 
@@ -415,8 +419,8 @@ async function main() {
     const repetitions = new Map();
     for (let action = 0; action < ACTIONS_MAXIMUM; action++) {
         const etape = Number(sql('SELECT etape_tuto FROM joueur WHERE id=' + idJoueur));
-        if (etape >= ETAPE_FIN) {
-            noter(etape, 'fin', 'tutoriel terminé', 'ok');
+        if (etape >= arret) {
+            noter(etape, 'fin', arret === ETAPE_FIN ? 'tutoriel terminé' : 'arrêt demandé', 'ok');
             break;
         }
         if (options.includes(MODE_VECU) && !actionLocale) {
@@ -492,6 +496,9 @@ async function main() {
         const avant = trajetsEnCours(idJoueur);
         const empreinteAvant = empreinte(idJoueur);
         await agir(page, fleche);
+        if (fleche.description.includes(CLE_BOMBARDER) && !await page.locator(RAPPORT_DE_BOMBARDEMENT).isVisible()) {
+            noter(etape, nomPage, 'bombardement', 'FAIL : aucun rapport affiché');
+        }
         actionLocale = fleche.locale;
         verifierNouveauxTrajets(etape, avant, trajetsEnCours(idJoueur), planetes);
         if (empreinte(idJoueur) !== empreinteAvant) {
@@ -499,7 +506,7 @@ async function main() {
         }
     }
     const etapeFinale = Number(sql('SELECT etape_tuto FROM joueur WHERE id=' + idJoueur));
-    if (etapeFinale < ETAPE_FIN) {
+    if (etapeFinale < arret) {
         noter(etapeFinale, '-', 'parcours interrompu', 'FAIL : tutoriel non terminé');
     }
     await navigateur.close();

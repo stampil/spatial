@@ -186,6 +186,11 @@ class Page {
     }
 
     // Every action page starts here: the form must come from the game itself.
+    // Every order is posted, and the page that answers it is never looked at.
+    public static function estUnOrdre(): bool {
+        return $_SERVER['REQUEST_METHOD'] === 'POST';
+    }
+
     public static function exigerJeton(): void {
         if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
             exit('Jeton invalide');
