@@ -440,6 +440,11 @@ abstract class CombatParTours {
         return array();
     }
 
+    // What the battle is fought in, among Bataille::ZONES: nothing on the ground.
+    public function zone(): ?string {
+        return null;
+    }
+
     // The building a missed shot ends on, if any.
     protected function perdreLeTir(): ?array {
         return null;

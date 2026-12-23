@@ -20,6 +20,7 @@
 
     const CLASSE_SOL = 'combat--sol';
     const CLASSE_CHEZ_MOI = 'combat--chez-moi';
+    const AU_SOL = racine.classList.contains(CLASSE_SOL);
     const DEFENSEUR = 'defenseur';
     const GENRE_ORDRE = 'ordre';
     const GENRE_RENFORT = 'renfort';
@@ -32,14 +33,15 @@
     const COMMANDE_JOUEUR = 'joueur';
     const EFFET_BOUCLIER = 'bouclier';
     const EFFET_COQUE = 'coque';
-    const EFFET_DESTRUCTION = 'destruction';
+    const EFFET_DESTRUCTION = AU_SOL ? 'destruction-sol' : 'destruction';
+    const EFFET_IMPACT_SOL = 'impact-sol';
     const EFFET_SOIN = 'soin';
     const TITRES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite', egalite: 'Égalité'};
     const ICONES = {
         attaque: 'M12 2v5M12 17v5M2 12h5M17 12h5M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10',
         special: 'M12 1.5l2.4 6.3L20.5 5l-2.8 6 4.8 3-5.8 1L17 21l-5-4-5 4 .3-6-5.8-1 4.8-3-2.8-6 6.1 2.8z',
         defense: 'M12 2.5l8 3v6c0 5-3.4 8.4-8 10c-4.6-1.6-8-5-8-10v-6z',
-        reparation: racine.classList.contains(CLASSE_SOL)
+        reparation: AU_SOL
             ? 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'
             : 'M20.5 7.5a5 5 0 0 1-6.6 5L6.8 19.6a2.2 2.2 0 0 1-3.1-3.1l7.1-7.1a5 5 0 0 1 6.3-6.3l-3 3 .7 2.7 2.7.7z'
     };
@@ -64,7 +66,7 @@
     const LIGNES_EN_LARGEUR = 4;
     const LIGNES_EN_HAUTEUR = 5;
     const ECART_DES_NOMBRES = 30;
-    const DEPASSEMENT_DU_RATE = 1.7;
+    const DEPASSEMENT_DU_RATE = AU_SOL ? 1.1 : 1.7;
     const TAILLE_MINIMUM = 0.45;
     const PART_CRITIQUE = 0.35;
     const PERCENT = 100;
@@ -185,7 +187,7 @@
         return milieu(unites.get(id).corps);
     }
 
-    // A missed shot goes on to the building it ends on, or flies past its target.
+    // A missed shot goes on to the building it ends on, lands behind its target, or is lost in space.
     function arriveeDuTir(depart, coup, batiment) {
         const cible = centre(coup.cible);
         if (!coup.manque) {
@@ -196,7 +198,7 @@
         }
         return {
             x: depart.x + (cible.x - depart.x) * DEPASSEMENT_DU_RATE,
-            y: depart.y + (cible.y - depart.y) * DEPASSEMENT_DU_RATE
+            y: AU_SOL ? cible.y : depart.y + (cible.y - depart.y) * DEPASSEMENT_DU_RATE
         };
     }
 
@@ -242,12 +244,16 @@
         }
     }
 
-    function montrerLeCoup(coup, acteur) {
+    function montrerLeCoup(coup, acteur, batiment) {
         const lieu = centre(coup.cible);
         const corps = unites.get(coup.cible).corps;
         const haut = lieu.y - lieu.largeur / 4;
         if (coup.manque) {
             poserNombre('Raté', 'degats--manque', lieu.x, haut);
+            if (AU_SOL && batiment === null) {
+                const chute = arriveeDuTir(centre(acteur), coup, batiment);
+                poserEffet(EFFET_IMPACT_SOL, chute.x, chute.y, lieu.largeur * 1.2);
+            }
             return;
         }
         if (coup.bouclier > 0 || coup.rendu > 0) {
@@ -343,7 +349,7 @@
                 await pause(DUREE_VOL);
             }
             if (!passe) {
-                montrerLeCoup(coup, acteur);
+                montrerLeCoup(coup, acteur, evenement.batiment);
             }
             appliquerLeCoup(coup);
             noter(raconter(coup));

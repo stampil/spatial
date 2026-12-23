@@ -3,10 +3,16 @@ $idAffrontement = (int) ($_GET['id'] ?? 0);
 $decor = Affrontement::decor($idAffrontement);
 $planete = $decor['planete'];
 $sortie = $planete === null ? Page::lien(Page::FLOTTES) : Page::planete($planete->id);
-$sol = $planete === null ? Planete::SOL_DESERT : $planete->sol();
+$classes = 'combat combat--'.$decor['lieu'];
+if($decor['lieu'] === Affrontement::SOL){
+    $classes .= ' combat--'.($planete === null ? Planete::SOL_DESERT : $planete->sol());
+}
+if($decor['zone'] !== null){
+    $classes .= ' combat--'.$decor['zone'];
+}
 $nombreDeBatiments = count($decor['batiments']);
 ?>
-<div class="combat combat--<?= $decor['lieu'] ?> combat--<?= $sol ?>" id="combat" data-adresse="combat.php" data-id="<?= $idAffrontement ?>" data-sortie="<?= $sortie ?>"
+<div class="<?= $classes ?>" id="combat" data-adresse="combat.php" data-id="<?= $idAffrontement ?>" data-sortie="<?= $sortie ?>"
     data-cle-jeton="<?= CSRF_KEY ?>" data-jeton="<?= htmlspecialchars($_SESSION[CSRF_KEY]) ?>">
     <?php if($planete !== null && $decor['lieu'] === Affrontement::ESPACE){ ?>
     <div class="combat__monde"<?= Vue::imageDeFond($planete->cheminTexture()) ?>></div>

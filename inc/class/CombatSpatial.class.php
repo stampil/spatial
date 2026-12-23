@@ -332,6 +332,10 @@ class CombatSpatial extends CombatParTours {
         return $this->coup($id, array('coque' => $avant - $unites[0]['vie']) + $this->compterLesPertes($id, $unites));
     }
 
+    public function zone(): ?string {
+        return $this->etat['zone'];
+    }
+
     // Big ships are aimed at one vital point after another, a pirate shot partly slips through the shields.
     protected function encaisser(string $id, int $degats): array {
         $adversaire = Combat::ADVERSAIRE[$this->combattant($id)['cote']];

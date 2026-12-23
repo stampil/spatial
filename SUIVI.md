@@ -10,7 +10,10 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-Ordre : les prompts des terrains et sprites de combat, l'IA par camp dès que la génération s'arrête, puis tout le tuto rejoué dans les trois camps.
+« ha non reinit a 16h42, redonne le moi a ce moment la , poursuit le reste avec tes propre génération » (23/12) : la limite de génération revient à
+16h42, le prompt 116 est redonné à ce moment-là. D'ici là, je fais moi-même les images qui manquent et je continue la liste.
+
+Ordre : l'IA par camp, puis tout le tuto rejoué dans les trois camps.
 
 ### Terrains et sprites des combats : les prompts d'abord
 
@@ -18,16 +21,14 @@ Ordre : les prompts des terrains et sprites de combat, l'IA par camp dès que la
 sprite donner les image de reference en meme temps que le prompt » ; « pour l'instant c toi qui fait pour pas etre bloqué » (23/12)
 
 Compris : 16 prompts, 116 à 131 (`tools/prompts-a-generer.md`), donnés un par un à chaque « k », avant ceux des unités, chacun avec son image à
-joindre (`/home/sgd/Téléchargements/references-combat/`). Mes images restent dans le jeu jusqu'à l'arrivée des tiennes.
-
+joindre (`/home/sgd/Téléchargements/references-combat/`). 
 - terrains au sol : désert, glace, volcan, prairie (116 à 119) ;
-- terrains dans l'espace : espace, champ d'astéroïdes, nébuleuse (120 à 122). Les deux derniers sont nouveaux : ces zones changent déjà le combat,
-  mais l'écran ne les montre pas ;
+- terrains dans l'espace : espace, champ d'astéroïdes, nébuleuse (120 à 122) ;
 - planches d'animation, 16 poses sur fond noir : bouclier touché, coque touchée, vaisseau détruit, tir au sol, véhicule ou bâtiment détruit, fumée,
-  réparation (123 à 129). Le tir au sol et la destruction au sol sont nouveaux : aujourd'hui le sol reprend les effets de l'espace ;
+  réparation (123 à 129) ;
 - bâtiment abîmé et bâtiment en ruine (130 et 131) : un même prompt à passer sur chacun des 26 bâtiments.
 
-Puis j'intègre les images reçues à l'écran de combat.
+Mes propres images sont déjà en place pour toute la liste, tirs au sol, astéroïdes et nébuleuse compris. Les tiennes les remplacent à l'arrivée.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -64,8 +65,8 @@ Garde-fous, validés le 23/12 (« Go en recommandé ») :
 - l'IA paie et attend comme un joueur, sans bonus caché ;
 - joueur absent : au plus une planète perdue par absence, et jamais la dernière.
 
-QUESTION EN SUSPENS : pendant ton absence, tes crédits montent, à la minute. Ceux de l'IA aussi ? Recommandé : oui, comme toi, mais elle ne rejoue
-aucun tour manqué. Sinon, avec 10 crédits par heure et par planète, elle resterait trop pauvre pour s'opposer à toi.
+« les revenus de l'IA pendant ton absence. Tes crédits montent même quand tu n'es pas là. Je recommande la même chose pour l'IA, sans qu'elle rejoue
+les tours manqués. [...] => oui » (23/12) : les crédits de l'IA montent aussi pendant ton absence. Elle ne rejoue aucun tour manqué.
 
 ### Images à reprendre plus tard en haute qualité
 

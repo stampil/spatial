@@ -137,13 +137,15 @@ class Affrontement {
     public static function decor(int $id): array {
         $lignes = MyPDO::getInstance()->query("SELECT lieu, id_planete FROM affrontement WHERE id=?",$id);
         if(count($lignes) === 0){
-            return array('lieu' => self::ESPACE, 'planete' => null, 'batiments' => array());
+            return array('lieu' => self::ESPACE, 'planete' => null, 'zone' => null, 'batiments' => array());
         }
         $idPlanete = $lignes[0]->id_planete;
+        $combat = self::lire($id, true)->combat;
         return array(
             'lieu' => $lignes[0]->lieu,
             'planete' => $idPlanete === null ? null : new Planete((int) $idPlanete),
-            'batiments' => array_column(self::lire($id, true)->combat->batiments(), 'type'),
+            'zone' => $combat->zone(),
+            'batiments' => array_column($combat->batiments(), 'type'),
         );
     }
 
