@@ -410,9 +410,7 @@ class StrategieIa {
         $souhaits = array();
         foreach($this->colonies as $colonie){
             array_push($souhaits, ...$this->batir($colonie, Batiment::ACADEMIE, 1));
-            if($colonie->garnison() + Vaisseau::nombreEnProduction($colonie->id, Batiment::ACADEMIE) < $this->garnisonVoulue($colonie)){
-                $souhaits[] = self::souhait(self::UNITE, $colonie, Vaisseau::TROUPE);
-            }
+            array_push($souhaits, ...$this->entrainer($colonie, $this->garnisonVoulue($colonie)));
         }
         return $souhaits;
     }
@@ -422,10 +420,9 @@ class StrategieIa {
         if($this->capitale->station_niveau < min(Station::NIVEAU_MAX, $niveauDeStation)){
             $souhaits[] = self::souhait(self::STATION, $this->capitale);
         }
-        $garnisons = array_sum(array_map(fn($colonie) => $colonie->garnison(), $this->colonies));
         $troupes = $barges * Vaisseau::capacite(Vaisseau::BARGE, Vaisseau::CAPACITE_TROUPES, $this->ia->id_camp);
         array_push($souhaits, ...$this->armer(Vaisseau::BARGE, $barges));
-        array_push($souhaits, ...$this->armer(Vaisseau::TROUPE, $troupes + $this->garnisonVoulue($this->capitale)));
+        array_push($souhaits, ...$this->entrainer($this->capitale, $troupes + $this->garnisonVoulue($this->capitale)));
         $navire = $this->navireManquant($navires);
         if($navire !== null){
             $souhaits[] = self::souhait(self::UNITE, $this->capitale, $navire);
@@ -452,6 +449,12 @@ class StrategieIa {
 
     private function armer(string $type, int $voulus): array {
         return $this->nombreDe($type) < $voulus ? array(self::souhait(self::UNITE, $this->capitale, $type)) : array();
+    }
+
+    // The troops of the other colonies hold them: they never count for the next landing.
+    private function entrainer(Planete $planete, int $voulues): array {
+        $prevues = $planete->garnison() + Vaisseau::nombreEnProduction($planete->id, Batiment::ACADEMIE);
+        return $prevues < $voulues ? array(self::souhait(self::UNITE, $planete, Vaisseau::TROUPE)) : array();
     }
 
     private function engager(string $role, int $voulus): array {
