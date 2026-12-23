@@ -1,11 +1,11 @@
 /* The bridge on a computer: the metal is one picture stretched over the screen, every place is a share of it. */
 .jeu {
-    --bord-haut: 5.1vh;
-    --bord-cote: 2.4vw;
-    --bord-bas: 23.2vh;
-    --fenetre-haut: 8.4vh;
+    --bord-haut: 6.2vh;
+    --bord-cote: 3.3vw;
+    --bord-bas: 23.9vh;
+    --fenetre-haut: 9.4vh;
     --fenetre-cote: 6.1vw;
-    --fenetre-bas: 24.8vh;
+    --fenetre-bas: 25.4vh;
     --titre-hauteur: 52px;
     height: 100vh;
     height: 100dvh;

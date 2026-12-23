@@ -23,10 +23,11 @@
     margin: 0;
 }
 
+/* The legend stays above the raised centre of the console, 3.3 vh higher than the edge of the glass. */
 .carte__legende {
     position: absolute;
     right: 16px;
-    bottom: 16px;
+    bottom: calc(3.3vh + 6px);
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
@@ -333,10 +334,11 @@
     stroke-linejoin: round;
 }
 
+/* Clear of the cut corner of the glass, which grows with the screen. */
 .carte__commandes {
     position: absolute;
     top: 12px;
-    right: 12px;
+    right: max(12px, 2.8vw);
     display: flex;
     gap: 8px;
 }

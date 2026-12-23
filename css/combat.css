@@ -16,7 +16,7 @@
     position: relative;
     flex: 1 !important;
     overflow: hidden;
-    background: url('../img/cabine/espace.jpg') center / cover;
+    background: url('../img/combat/espace.jpg') center / cover;
     container-type: size;
 }
 

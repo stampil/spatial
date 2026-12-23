@@ -10,48 +10,40 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Images de l'interface : les prompts en premier
+### Prompts d'images restants : dans ton fichier
 
-« donne moi les prompt on est bon là » ; « commence par ceux de l'interface » (23/12)
+« plus de token, traite les images deja recu » ; « donne moi le reste des prompt generation img dans un fichier xt separé par 3 retour ligne a chaque
+prompt, met le dans me documents prompts.txt » (23/12)
 
-Compris : 12 prompts, 132 à 143 (`tools/prompts-a-generer.md`), donnés un par un à chaque « k », avant tous les autres, chacun avec son image à
-joindre (`/home/sgd/Téléchargements/references-interface/`). Un jeu par camp, dans l'ordre Empire, Rébellion, Pirates :
-
-- passerelle de l'écran d'ordinateur (132 à 134) ;
-- boîtier mobile : plaques et molette (135 à 137) ;
-- fenêtre, touches, boutons, projecteur (138 à 140) ;
-- volets blindés (141 à 143).
-
-À chaque image reçue, je la découpe et je remplace la mienne.
+Les 26 prompts restants sont dans `/home/sgd/Documents/prompts.txt`, dans l'ordre : combats (121 à 129), unités (102 à 104, 94, 105 à 115), bâtiments
+(130 et 131). Reste de mon côté : intégrer les images à leur arrivée.
 
 ### IA de l'Empire : crédits qui s'entassent
 
 Vu dans ma simulation de 32 h (23/12) : l'IA de l'Empire garde 22 planètes, reste au palier 1 et laisse dormir plus de 10 000 cr sans rien acheter.
 Cause pas encore trouvée. Je refais la simulation longue en affichant ce qu'elle veut acheter et ce qui l'en empêche, puis je corrige.
 
-### Question en suspens : l'animation du bombardement
+### Scène du bombardement
 
-« tuto bobmardé j'ai pas cru voir le rapport, ni l'animatio de bombardement, verifie » (23/12)
+« tuto bobmardé j'ai pas cru voir le rapport, ni l'animatio de bombardement, verifie » ; « Oui, la scène » (23/12)
 
-Le rapport est revenu, avec son animation : les vaisseaux frappent l'un après l'autre, les barres du bouclier et du canon descendent. Est-ce que
-ça suffit, ou est-ce que je fais une vraie scène, la planète derrière la vitre, les tirs de chaque vaisseau, le bouclier qui s'illumine et les
-impacts, avec les effets des combats au tour par tour ? Recommandé : la vraie scène.
+Codée et vue sur ordinateur et mobile : la planète derrière la vitre, les tirs de chaque vaisseau, le bouclier, les ripostes du canon, puis le bilan.
+Reste : vérifier un combat dans l'espace et un au sol (leur dessin est maintenant partagé avec la scène),
+rejouer le tuto jusqu'aux bombardements, relire et commiter.
 
 ### Terrains et sprites des combats
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » (23/12) ; « il faudra dans les prompt de
 sprite donner les image de reference en meme temps que le prompt » ; « pour l'instant c toi qui fait pour pas etre bloqué » (23/12)
 
-Compris : 16 prompts, 116 à 131 (`tools/prompts-a-generer.md`), donnés un par un à chaque « k », après l'interface et avant les unités, chacun avec
-son image à joindre (`/home/sgd/Téléchargements/references-combat/`).
+Compris : reste les images des prompts 121 à 131, chacun avec son image à joindre (`/home/sgd/Téléchargements/references-combat/`).
 
-- terrains au sol : désert, glace, volcan, prairie (116 à 119) ;
-- terrains dans l'espace : espace, champ d'astéroïdes, nébuleuse (120 à 122) ;
+- terrains dans l'espace : champ d'astéroïdes, nébuleuse (121 et 122) ;
 - planches d'animation, 16 poses sur fond noir : bouclier touché, coque touchée, vaisseau détruit, tir au sol, véhicule ou bâtiment détruit, fumée,
   réparation (123 à 129) ;
 - bâtiment abîmé et bâtiment en ruine (130 et 131) : un même prompt à passer sur chacun des 26 bâtiments.
 
-Mes propres images sont déjà en place pour toute la liste, tirs au sol, astéroïdes et nébuleuse compris. Les tiennes les remplacent à l'arrivée.
+Mes propres images sont en place en attendant, tirs au sol, astéroïdes et nébuleuse compris. Les tiennes les remplacent à l'arrivée.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -86,8 +78,7 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 « prompt 1 par 1 en priorité, dedie un agent pour cela » ; « l'agent prompt c peut etre pas une bonne idée, je les vois pas ses prompt a copier
 coller, gere le plutot mais e ntache prio » ; « limite attente integre et apres reprend au premier plan les travail des agents » (23/12)
 
-Compris : je donne moi-même un prompt à la fois, à chaque « k », fond magenta uni #FF00FF. Limite de génération atteinte : la suite reprend à la 102
-après les terrains et sprites (`tools/prompts-a-generer.md`, 94 et 102 à 115). Les unités sans image montrent leur icône.
+Compris : fond magenta uni #FF00FF. Reste les images 94 et 102 à 115. Les unités sans image montrent leur icône.
 
 ### Sons des combats
 
@@ -101,6 +92,10 @@ dans l'espace et au sol. Puis j'intègre les sons reçus aux combats.
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
 Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le manuel (archive.org).
+
+## Questions en suspens
+
+- La molette du boîtier mobile est dans tes images reçues, mais aucun écran du jeu ne l'affiche. Je la pose (où ?) ou je la retire ?
 
 ## Choix retenus
 
