@@ -26,14 +26,6 @@ Les prompts restants sont dans `/home/sgd/Documents/prompts.txt` et `tools/promp
 Vu dans ma simulation de 32 h (23/12) : l'IA de l'Empire garde 22 planètes, reste au palier 1 et laisse dormir plus de 10 000 cr sans rien acheter.
 Cause pas encore trouvée. Je refais la simulation longue en affichant ce qu'elle veut acheter et ce qui l'en empêche, puis je corrige.
 
-### Scène du bombardement
-
-« tuto bobmardé j'ai pas cru voir le rapport, ni l'animatio de bombardement, verifie » ; « Oui, la scène » (23/12)
-
-Codée et vue sur ordinateur et mobile : la planète derrière la vitre, les tirs de chaque vaisseau, le bouclier, les ripostes du canon, puis le bilan.
-Reste : vérifier un combat dans l'espace et un au sol (leur dessin est maintenant partagé avec la scène),
-rejouer le tuto jusqu'aux bombardements, relire et commiter.
-
 ### Pages hors jeu : tasse de café et publicité
 
 « prévoi au design l'ajout d'une baniere pub au format google adsense, sa sera un free to play mas je doit recup qq sous pour maintenir le

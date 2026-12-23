@@ -11,22 +11,11 @@
 }
 
 .combat {
-    --moi: #a5dc84;
-    --ennemi: #ff8a66;
     position: relative;
     flex: 1 !important;
     overflow: hidden;
     background: url('../img/combat/espace.jpg') center / cover;
     container-type: size;
-}
-
-.cabine--empire .combat,
-.cabine--empire .combat-equipe {
-    --moi: #7db8ff;
-}
-
-.cabine--pirates .combat {
-    --moi: #ffc46f;
 }
 
 .combat--sol.combat--desert {
@@ -118,6 +107,11 @@
     display: block;
 }
 
+.batiment[data-touches='1'] .fumee,
+.batiment[data-touches='2'] .fumee {
+    display: block;
+}
+
 .combat__scene,
 .combat__effets {
     position: absolute;
@@ -136,78 +130,8 @@
     pointer-events: none;
 }
 
-/* Each side holds its half: columns from the back to the front, every other line shifted. */
-.unite {
-    --cote-largeur: 47%;
-    --case: calc(var(--cote-largeur) / var(--colonnes));
-    position: absolute;
-    top: calc(100% / var(--lignes) * var(--ligne));
-    width: var(--case);
-    height: calc(100% / var(--lignes));
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #fff;
-    opacity: 1;
-    transition: opacity 0.6s, left 0.5s, right 0.5s, top 0.5s, height 0.5s;
-}
-
-.unite--moi {
-    right: calc(var(--case) * var(--colonne) + var(--decalage) * 3%);
-}
-
-.unite--adverse {
-    left: calc(var(--case) * var(--colonne) + var(--decalage) * 3%);
-}
-
-.unite--absente {
-    opacity: 0;
-    pointer-events: none;
-}
-
-.unite__corps {
-    position: absolute;
-    inset: 0 0 46px;
-    z-index: var(--profondeur);
-    transition: transform 0.26s cubic-bezier(0.3, 0, 0.2, 1);
-}
-
-.unite__corps .visuel {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: calc(var(--taille) * 135%);
-    height: calc(var(--taille) * 190%);
-    margin: 0;
-    border: 0;
-    background-color: transparent;
-    background-position: center;
-    background-size: contain;
-    background-repeat: no-repeat;
-    filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.6));
-    translate: -50% -50%;
-}
-
 .combat--sol .unite__corps .visuel {
     height: calc(var(--taille) * 155%);
-}
-
-/* The pictures look to the left: the enemy is turned round. */
-.unite--adverse .visuel,
-.combat__place--adverse .visuel {
-    scale: -1 1;
-}
-
-.unite--moi.unite--avance .unite__corps {
-    transform: translateX(-34px);
-}
-
-.unite--adverse.unite--avance .unite__corps {
-    transform: translateX(34px);
-}
-
-.unite__corps--touche .visuel {
-    animation: encaisser 0.35s linear;
 }
 
 .unite--active::before {
@@ -254,225 +178,6 @@
     filter: brightness(1.35);
 }
 
-.unite__fumee,
-.batiment__fumee {
-    display: none;
-    position: absolute;
-    bottom: 45%;
-    left: 50%;
-    width: 42%;
-    aspect-ratio: 1;
-    background: url('../img/combat/fumee.webp') 0 0 / 1400% 100% no-repeat;
-    transform: translateX(-50%);
-    animation: planche 1.3s steps(14, jump-none) infinite;
-}
-
-.unite--abimee .unite__fumee,
-.batiment[data-touches='1'] .batiment__fumee,
-.batiment[data-touches='2'] .batiment__fumee {
-    display: block;
-}
-
-.unite__etiquette {
-    position: absolute;
-    z-index: 9;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    height: 44px;
-    text-shadow: 0 0 6px #000, 0 0 3px #000;
-}
-
-.unite__nom {
-    max-width: 100%;
-    overflow: hidden;
-    font: 600 17px/20px var(--cabine-titre);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.unite__jauge {
-    display: block;
-    width: min(120px, 90%);
-    height: 5px;
-    background: rgba(0, 0, 0, 0.75);
-}
-
-.unite__niveau {
-    display: block;
-    height: 100%;
-    background: var(--ennemi);
-    transition: width 0.4s;
-}
-
-.unite--moi .unite__niveau {
-    background: var(--moi);
-}
-
-.unite .unite__jauge--bouclier .unite__niveau,
-.combat-equipe .unite__niveau {
-    background: #bfe6ff;
-}
-
-/* ---- Shots, hits and figures */
-.trait {
-    position: absolute;
-    width: 0;
-    height: 0;
-    transform-origin: 0 0;
-}
-
-.trait::before {
-    position: absolute;
-    top: -2px;
-    right: 0;
-    width: 70px;
-    height: 4px;
-    border-radius: 4px;
-    background: #fff;
-    box-shadow: 0 0 6px 2px #ffc83d, 0 0 20px 6px #ffc83d;
-    content: '';
-}
-
-.trait--adverse::before {
-    box-shadow: 0 0 6px 2px #ff4a30, 0 0 20px 6px #ff4a30;
-}
-
-.trait--special::before {
-    top: -8px;
-    width: 44px;
-    height: 16px;
-    border-radius: 16px;
-    background: linear-gradient(90deg, transparent, #fff 60%);
-    box-shadow: 0 0 6px 2px #58c8ff, 0 0 20px 6px #58c8ff;
-}
-
-.effet {
-    position: absolute;
-    background-repeat: no-repeat;
-    translate: -50% -50%;
-    animation: planche 0.9s both;
-}
-
-.effet--bouclier {
-    background-image: url('../img/combat/bouclier.webp');
-    background-size: 1200% 100%;
-    animation-timing-function: steps(12, jump-none);
-}
-
-.effet--coque {
-    background-image: url('../img/combat/coque.webp');
-    background-size: 1400% 100%;
-    animation-timing-function: steps(14, jump-none);
-}
-
-.effet--destruction {
-    background-image: url('../img/combat/destruction.webp');
-    background-size: 1600% 100%;
-    animation-duration: 1.1s;
-    animation-timing-function: steps(16, jump-none);
-}
-
-.effet--impact-sol {
-    background-image: url('../img/combat/impact-sol.webp');
-    background-size: 1400% 100%;
-    animation-timing-function: steps(14, jump-none);
-}
-
-/* It bursts from the ground, at 77 % of the picture. */
-.effet--destruction-sol {
-    background-image: url('../img/combat/destruction-sol.webp');
-    background-size: 1600% 100%;
-    animation-duration: 1.1s;
-    animation-timing-function: steps(16, jump-none);
-    translate: -50% -68%;
-}
-
-.effet--soin {
-    background-image: url('../img/combat/soin.webp');
-    background-size: 1200% 100%;
-    animation-timing-function: steps(12, jump-none);
-}
-
-.degats {
-    position: absolute;
-    z-index: 11;
-    color: #fff;
-    font: 700 44px/1 var(--cabine-titre);
-    text-shadow: 0 0 2px #000, 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000;
-    translate: -50% -50%;
-    animation: chiffrer 1s ease-out both;
-}
-
-.degats--bouclier {
-    color: #8fd4ff;
-}
-
-.degats--critique {
-    color: #ffd23d;
-    font-size: 58px;
-}
-
-.degats--soin {
-    color: #8dff9e;
-}
-
-.degats--manque {
-    color: #c9c4b8;
-    font-size: 32px;
-}
-
-@keyframes planche {
-    from {
-        background-position: 0 0;
-    }
-
-    to {
-        background-position: 100% 0;
-    }
-}
-
-@keyframes chiffrer {
-    0% {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-
-    12% {
-        opacity: 1;
-        transform: translateY(-34px);
-    }
-
-    34%,
-    88% {
-        opacity: 1;
-        transform: none;
-    }
-
-    100% {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-}
-
-@keyframes encaisser {
-    20% {
-        transform: translate(6px, -3px);
-    }
-
-    45% {
-        transform: translate(-5px, 3px);
-    }
-
-    70% {
-        transform: translate(3px, 1px);
-    }
-}
-
 @keyframes pointer {
     50% {
         transform: translateY(7px);
@@ -517,6 +222,10 @@
     box-shadow: inset 0 -3px 0 var(--moi), 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
+.combat__place--adverse .visuel {
+    scale: -1 1;
+}
+
 .combat__place .visuel {
     display: block;
     width: 100%;
@@ -527,28 +236,15 @@
     background-size: contain;
 }
 
-.combat__annonce,
+.combat__annonce {
+    top: 15%;
+}
+
 .combat__viseur {
     position: absolute;
     top: 15%;
     left: 50%;
     z-index: 12;
-    margin: 0;
-    transform: translateX(-50%);
-}
-
-.combat__annonce {
-    min-width: 260px;
-    padding: 0 24px;
-    background: rgba(4, 8, 14, 0.7);
-    box-shadow: 0 0 0 1.5px var(--cabine-signal);
-    color: var(--cabine-signal);
-    font: 700 22px/44px var(--cabine-titre);
-    text-align: center;
-    white-space: nowrap;
-}
-
-.combat__viseur {
     display: flex;
     align-items: center;
     gap: 16px;
@@ -745,6 +441,10 @@
     white-space: nowrap;
 }
 
+.combat-equipe .unite__niveau {
+    background: #bfe6ff;
+}
+
 .combat-equipe__energie {
     color: #ffe27a;
     font-weight: 700;
@@ -805,51 +505,6 @@
     .combat__annonce,
     .combat__viseur {
         top: 48px;
-    }
-
-    .combat__annonce {
-        min-width: 180px;
-        font-size: 19px;
-        line-height: 38px;
-    }
-
-    .unite__nom {
-        font-size: 13px;
-        line-height: 16px;
-    }
-
-    .unite__etiquette {
-        height: 32px;
-    }
-
-    .unite__corps {
-        inset: 0 0 32px;
-    }
-
-    .unite--moi.unite--avance .unite__corps {
-        transform: translateX(-16px);
-    }
-
-    .unite--adverse.unite--avance .unite__corps {
-        transform: translateX(16px);
-    }
-
-    .trait::before {
-        width: 38px;
-    }
-
-    .trait--special::before {
-        top: -5px;
-        width: 26px;
-        height: 10px;
-    }
-
-    .degats {
-        font-size: 28px;
-    }
-
-    .degats--critique {
-        font-size: 36px;
     }
 
     .combat-commandes {
@@ -919,16 +574,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .unite__corps,
-    .unite,
-    .unite__niveau {
-        transition: none;
-    }
-
     .unite--active::before,
-    .unite--visee .unite__corps::before,
-    .unite__corps--touche .visuel,
-    .unite__fumee {
+    .unite--visee .unite__corps::before {
         animation: none;
     }
 }

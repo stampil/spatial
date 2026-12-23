@@ -17,6 +17,7 @@
     const SELECTEUR_ILLUSTRATION = '.hologramme__vue';
     const CLASSE_PROJECTION_OUVERTE = 'projection-ouverte';
     const CLASSE_SUITE = 'hologramme--suite';
+    const CLASSE_EN_SCENE = 'rapport--en-scene';
     const CLASSE_SANS_TRANSITION = 'vie__remplissage--immediat';
     const CLASSE_GROUPE = 'visuel-vaisseau combat__groupe';
     const CLASSE_PERTE = CLASSE_GROUPE + ' combat__groupe--perdu';
@@ -191,6 +192,7 @@
             this.camps = {};
             this.minuteurs = [];
             this.pertesEnDirect = null;
+            this.scene = null;
             this.etapesMontrees = 0;
             this.demarre = false;
             this.termine = false;
@@ -282,7 +284,7 @@
         ouvrir() {
             document.addEventListener('keydown', this.surTouche);
             this.dialogue.hidden = false;
-            if (this.donnees.vu) {
+            if (!this.demarre && (this.donnees.vu || this.donnees.scene)) {
                 this.demarrer();
                 return;
             }
@@ -292,6 +294,7 @@
         cacher() {
             document.removeEventListener('keydown', this.surTouche);
             this.dialogue.hidden = true;
+            this.quitterLaScene();
         }
 
         surTouche(evenement) {
@@ -319,11 +322,32 @@
                 this.conclure();
                 return;
             }
+            if (this.donnees.scene) {
+                this.jouerLaScene();
+                return;
+            }
             if (this.combat) {
                 this.pertesEnDirect = new Pertes(this.combat);
                 this.bilan.before(this.pertesEnDirect.noeud);
             }
             this.derouler();
+        }
+
+        // A bombardment is played behind the glass before the report shows its outcome.
+        async jouerLaScene() {
+            this.scene = new window.Bombardement(this.donnees);
+            this.dialogue.classList.add(CLASSE_EN_SCENE);
+            await this.scene.jouer();
+            this.conclure();
+        }
+
+        quitterLaScene() {
+            if (this.scene === null) {
+                return;
+            }
+            this.scene.arreter();
+            this.scene = null;
+            this.dialogue.classList.remove(CLASSE_EN_SCENE);
         }
 
         attendre(duree) {
@@ -392,6 +416,7 @@
                 return;
             }
             this.termine = true;
+            this.quitterLaScene();
             this.minuteurs.forEach(clearTimeout);
             this.donnees.etapes.slice(this.etapesMontrees).forEach((etape) => this.raconter(etape));
             if (this.combat) {

@@ -356,6 +356,7 @@ class Combat {
                 array('cle' => self::CANON, 'nom' => 'Canon', 'maximum' => $planete->canon),
             ),
             'combat' => $vue,
+            'scene' => array('nom' => $planete->nom, 'texture' => $planete->cheminTexture()),
             'etapes' => $passe['etapes'],
             'pertes' => array(self::ATTAQUANT => $passe['pertes']),
             'bilan' => $message,
@@ -396,16 +397,26 @@ class Combat {
             $riposte = self::amortir($defense[self::CANON] * self::RIPOSTE_PAR_POINT, $forces['vie']);
             $frappe = self::puissanceDeFrappe($nombres[$type] * $forces['frappes'][$type], $bonusDePhase + $forces['puissance'], $forces['resistance']);
             $degats = self::garantirDegats($frappe, $nombres[$type], $scripte, $planete);
-            $defense[$cible] = max(0, $defense[$cible] - $degats);
+            $defenseAvant = $defense[$cible];
+            $defense[$cible] = max(0, $defenseAvant - $degats);
 
             $protection = $scripte ? 0 : self::boucliersLeves($flotte[$type]);
             $degatsRecus = max(0, $riposte - $protection);
+            $vieAvant = array_sum(array_column($flotte[$type], 'vie'));
             $coup = self::encaisserType($flotte[$type], $degatsRecus, !$scripte);
             $detruits = count($coup['morts']);
             $morts = array_merge($morts, $coup['morts']);
             $pertes[$type] += $detruits;
             $etat = self::etat(self::seulementLourds($flotte));
-            $etapes[] = self::etapeDeFrappe($nombres[$type], $type, $degats, $defense, $riposte, $detruits, $scripte, $etat, $pertes);
+            $etape = self::etapeDeFrappe($nombres[$type], $type, $degats, $defense, $riposte, $detruits, $scripte, $etat, $pertes);
+            $etape['frappe'] = array(
+                'type' => $type,
+                'cible' => $cible,
+                'degats' => $defenseAvant - $defense[$cible],
+                'bouclier' => min($riposte, $protection),
+                'coque' => (int) round($vieAvant - array_sum(array_column($flotte[$type], 'vie'))),
+            );
+            $etapes[] = $etape;
             $bonusDePhase = $defense[$cible] === 0 ? self::BONUS_PHASE_POURCENT : 0;
         }
         return array('flotte' => $flotte, 'defense' => $defense, 'pertes' => $pertes, 'morts' => $morts, 'etapes' => $etapes);

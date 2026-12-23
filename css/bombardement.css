@@ -1,0 +1,244 @@
+/* The bombardment is played behind the glass, before the shutters close on its report. */
+.bombardement {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: url('../img/combat/espace.jpg') center / cover;
+    color: #fff;
+    container-type: size;
+    animation: bombardement-ouverture 0.4s both;
+}
+
+.bombardement-en-cours .projection__volet--haut {
+    transform: translateY(-101%);
+}
+
+.bombardement-en-cours .projection__volet--bas {
+    transform: translateY(101%);
+}
+
+.bombardement-en-cours .projection__penombre,
+.bombardement-en-cours .projection__faisceau,
+.bombardement-en-cours .projection__projecteur {
+    opacity: 0;
+    animation: none;
+}
+
+/* The report waits behind the scene: only its button to skip shows. */
+.rapport--en-scene {
+    top: var(--bord-haut);
+    right: var(--bord-cote);
+    bottom: var(--bord-bas);
+    left: var(--bord-cote);
+    display: block;
+    width: auto;
+    height: auto;
+    max-height: none;
+    background: none;
+    animation: none;
+}
+
+.rapport--en-scene .hologramme__gauche,
+.rapport--en-scene .hologramme__recit,
+.rapport--en-scene .lumiere {
+    visibility: hidden;
+}
+
+.rapport--en-scene .rapport__passer {
+    position: absolute;
+    right: 2.5%;
+    bottom: 5%;
+    background: rgba(4, 8, 14, 0.7);
+}
+
+.bombardement__monde {
+    --diametre: min(94cqh, 60cqw);
+    position: absolute;
+    top: calc(54% - var(--diametre) / 2);
+    left: calc(25% - var(--diametre) / 2);
+    width: var(--diametre);
+    aspect-ratio: 1;
+}
+
+.bombardement__sol {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background-size: 200% 100%;
+    box-shadow: inset -30px 24px 70px -20px rgba(255, 255, 255, 0.35), inset 90px -50px 140px 20px #000, 0 0 60px rgba(150, 190, 255, 0.25);
+}
+
+.bombardement__bouclier {
+    position: absolute;
+    inset: -4%;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, transparent 72%, rgba(88, 200, 255, 0.12) 88%, rgba(150, 222, 255, 0.6) 98%, transparent 100%);
+    box-shadow: 0 0 40px rgba(88, 200, 255, 0.35);
+    opacity: 0.7;
+}
+
+.bombardement__bouclier--touche {
+    animation: bombardement-choc 0.7s ease-out;
+}
+
+.bombardement__bouclier--tombe {
+    animation: bombardement-chute 0.8s ease-in both;
+}
+
+.bombardement__canon {
+    position: absolute;
+    top: 38%;
+    left: 80%;
+    width: 3.4%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 18%, #ff8a66 40%, rgba(255, 74, 48, 0.35) 62%, transparent 72%);
+    transform: translate(-50%, -50%);
+}
+
+.bombardement__canon--feu {
+    animation: bombardement-feu 0.5s ease-out;
+}
+
+.bombardement__canon--detruit {
+    background: radial-gradient(circle, #1a0d08 0 40%, transparent 72%);
+}
+
+.bombardement__canon .fumee {
+    bottom: 30%;
+    width: 440%;
+}
+
+.bombardement__canon--detruit .fumee {
+    display: block;
+}
+
+.bombardement__bouclier[hidden],
+.bombardement__canon[hidden] {
+    display: none;
+}
+
+.bombardement__defense {
+    position: absolute;
+    bottom: 5%;
+    left: 2.5%;
+    display: grid;
+    grid-template-columns: auto 120px 3ch;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 8px 14px;
+    background: rgba(4, 8, 14, 0.7);
+    font-size: 15px;
+}
+
+.bombardement__defense .unite__nom {
+    grid-column: 1 / -1;
+}
+
+.bombardement__defense .unite__jauge {
+    width: 100%;
+}
+
+.bombardement__jauge--bouclier .unite__niveau {
+    background: #bfe6ff;
+}
+
+.bombardement__plateau,
+.bombardement__effets {
+    position: absolute;
+    top: 14%;
+    right: 2.5%;
+    bottom: 12%;
+    left: 2.5%;
+}
+
+.bombardement__plateau {
+    animation: bombardement-arrivee 0.9s cubic-bezier(0.1, 0.7, 0.2, 1) both;
+}
+
+.bombardement__effets {
+    z-index: 1;
+}
+
+.bombardement__annonce {
+    top: 7%;
+}
+
+@keyframes bombardement-ouverture {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes bombardement-arrivee {
+    from {
+        transform: translateX(45%);
+    }
+}
+
+@keyframes bombardement-choc {
+    15% {
+        opacity: 1;
+        filter: brightness(1.9);
+    }
+}
+
+@keyframes bombardement-chute {
+    20% {
+        opacity: 1;
+        filter: brightness(2.2);
+    }
+
+    45% {
+        opacity: 0.3;
+    }
+
+    60% {
+        opacity: 0.8;
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.08);
+    }
+}
+
+@keyframes bombardement-feu {
+    25% {
+        filter: brightness(1.6);
+        scale: 2.4;
+    }
+}
+
+@media (max-width: 799px) {
+    .rapport--en-scene {
+        top: var(--fenetre-haut);
+        bottom: var(--fenetre-bas);
+    }
+
+    .rapport--en-scene .rapport__passer {
+        right: 10px;
+        bottom: 12px;
+    }
+
+    .bombardement__monde {
+        --diametre: 82cqw;
+        top: calc(44% - var(--diametre) / 2);
+        left: calc(17% - var(--diametre) / 2);
+    }
+
+    .bombardement__plateau,
+    .bombardement__effets {
+        top: 12%;
+        right: 6px;
+        bottom: 24%;
+        left: 6px;
+    }
+
+    .bombardement__defense {
+        bottom: 12px;
+        left: 10px;
+        grid-template-columns: auto 84px 3ch;
+        font-size: 14px;
+    }
+}

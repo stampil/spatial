@@ -26,7 +26,7 @@ $nombreDeBatiments = count($decor['batiments']);
             <?= Vue::visuel('batiment', $icone, $icone) ?>
             <?= Vue::visuel('batiment/abime', $icone, $icone) ?>
             <?= Vue::visuel('batiment/ruine', $icone, $icone) ?>
-            <span class="batiment__fumee"></span>
+            <span class="fumee"></span>
         </span>
         <?php } ?>
     </div>
@@ -34,7 +34,7 @@ $nombreDeBatiments = count($decor['batiments']);
     <div class="combat__scene"></div>
     <div class="combat__effets" aria-hidden="true"></div>
     <div class="combat__file" role="img" aria-label="Ordre des tours"></div>
-    <p class="combat__annonce" role="status" aria-live="polite" hidden></p>
+    <p class="annonce combat__annonce" role="status" aria-live="polite" hidden></p>
     <div class="combat__viseur" hidden>
         <strong>Choisir la cible</strong>
         <button type="button" class="plaque combat__annuler">Annuler</button>

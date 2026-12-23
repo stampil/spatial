@@ -78,6 +78,8 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
         <link rel="stylesheet" href="<?= Vue::ressource(isset($Joueur) ? 'css/passerelle.css' : 'css/dehors.css') ?>" type="text/css">
         <?php if(isset($Joueur)){ ?>
         <link rel="stylesheet" href="<?= Vue::ressource('css/hologramme.css') ?>" type="text/css">
+        <link rel="stylesheet" href="<?= Vue::ressource('css/scene.css') ?>" type="text/css">
+        <link rel="stylesheet" href="<?= Vue::ressource('css/bombardement.css') ?>" type="text/css">
         <?php } ?>
         <?php if(is_file($feuilleDeLaPage)){ ?>
         <link rel="stylesheet" href="<?= Vue::ressource($feuilleDeLaPage) ?>" type="text/css">
@@ -87,6 +89,10 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
         <script src="<?= Vue::ressource('js/outils.js') ?>"></script>
         <script src="<?= Vue::ressource('js/main.js') ?>"></script>
         <script src="<?= Vue::ressource('js/sante.js') ?>" data-adresse="<?= SANTE_ADRESSE ?>" defer></script>
+        <?php if(isset($Joueur)){ ?>
+        <script src="<?= Vue::ressource('js/scene.js') ?>" defer></script>
+        <script src="<?= Vue::ressource('js/bombardement.js') ?>" defer></script>
+        <?php } ?>
         <script src="<?= Vue::ressource('js/rapport.js') ?>" defer></script>
         <script src="<?= Vue::ressource('js/infobulle.js') ?>" defer></script>
         <?php if(isset($Joueur)){ ?>
