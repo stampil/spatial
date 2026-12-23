@@ -60,13 +60,17 @@
     --largeur: min(210px, 30cqh, 330% / (var(--nombre) + 1));
     position: absolute;
     top: calc(50cqh - var(--cadre-haut) * 0.11);
-    left: 1%;
+    right: 1%;
     width: 56%;
 }
 
 .combat--chez-moi .combat__batiments {
-    right: 1%;
-    left: auto;
+    right: auto;
+    left: 1%;
+}
+
+.combat--chez-moi .batiment .visuel {
+    scale: -1 1;
 }
 
 .batiment {
@@ -222,7 +226,7 @@
     box-shadow: inset 0 -3px 0 var(--moi), 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
-.combat__place--adverse .visuel {
+.combat__place--moi .visuel {
     scale: -1 1;
 }
 

@@ -21,12 +21,20 @@ Les prompts restants sont dans `/home/sgd/Documents/prompts.txt` et `tools/promp
 - bâtiment abîmé et bâtiment en ruine (130 et 131) : un même prompt à passer sur chacun des 26 bâtiments
   (`/home/sgd/Téléchargements/references-combat/batiments/`).
 
-### Combat spatial : face à face
+### Troupes coupées aux tibias dans les combats au sol
 
-« dans l'attaque spacial , le joueur est tjrs a gauche et l'adversaire a droite, les vaisseau doivent etre positionné dans le bon sens donc flip les
-images pour quelle se fasse face » (23/12)
+« pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12)
 
-Compris : dans l'espace, tes vaisseaux sont toujours à gauche et regardent à droite ; l'adversaire est à droite et regarde à gauche.
+Compris : dans un combat au sol, aucun personnage ne se termine en l'air. Seules les troupes d'assaut des trois camps sont coupées : elles se
+tiennent derrière un abri qui cache la coupe.
+
+### Tuto : un personnage parle
+
+« bulle passer les fregate a zero => pour debarquer les troupe. fait plutot parler un perso sur la gauche un tuto ou un perso te parle.. il te dit
+quoi faire, les fleches apparaisse apres 30 sec d'inactivitée » (23/12)
+
+Compris : la bulle collée aux boutons disparaît. Ton officier, à gauche, dit quoi faire et pourquoi (les frégates restent en orbite, seules les
+barges débarquent). La flèche ne vient montrer le bouton qu'après 30 secondes sans action.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -92,6 +100,10 @@ le soleil.
 
 « dans la carte systeme ne fait le détour bleu de la planaete qu'au survol souris » (23/12) : dans la vue système, le contour d'une planète (couleur du
 camp, cercle clair des tiennes) n'apparaît qu'au survol, à la sélection ou au clavier.
+
+« dans l'attaque spacial , le joueur est tjrs a gauche et l'adversaire a droite, les vaisseau doivent etre positionné dans le bon sens donc flip les
+images pour quelle se fasse face » (23/12) : toi à gauche, l'adversaire à droite, face à face, dans l'espace, au sol et au bombardement. Toute image
+d'unité regarde à gauche ; le jeu retourne les tiennes.
 
 « je comprend pas ce detour d'étoiles » ; « Au survol seulement » (23/12) : sur la carte de la galaxie, le cercle clair des systèmes où tu as une
 planète n'apparaît qu'au survol, à la sélection ou au clavier. L'arc du bas, couleur du camp, reste.

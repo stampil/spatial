@@ -12,7 +12,7 @@
     --moi: #ffc46f;
 }
 
-/* Each side holds its half: columns from the back to the front, every other line shifted. */
+/* The player holds the left half, the enemy the right one: columns from the back to the front, every other line shifted. */
 .unite {
     --cote-largeur: 47%;
     --case: calc(var(--cote-largeur) / var(--colonnes));
@@ -29,11 +29,11 @@
 }
 
 .unite--moi {
-    right: calc(var(--case) * var(--colonne) + var(--decalage) * 3%);
+    left: calc(var(--case) * var(--colonne) + var(--decalage) * 3%);
 }
 
 .unite--adverse {
-    left: calc(var(--case) * var(--colonne) + var(--decalage) * 3%);
+    right: calc(var(--case) * var(--colonne) + var(--decalage) * 3%);
 }
 
 .unite--absente {
@@ -64,17 +64,17 @@
     translate: -50% -50%;
 }
 
-/* The pictures look to the left: the enemy is turned round. */
-.unite--adverse .visuel {
+/* Every picture looks to the left: the ships of the player are turned round to face the enemy. */
+.unite--moi .visuel {
     scale: -1 1;
 }
 
 .unite--moi.unite--avance .unite__corps {
-    transform: translateX(-34px);
+    transform: translateX(34px);
 }
 
 .unite--adverse.unite--avance .unite__corps {
-    transform: translateX(34px);
+    transform: translateX(-34px);
 }
 
 .unite__corps--touche .visuel {
@@ -334,11 +334,11 @@
     }
 
     .unite--moi.unite--avance .unite__corps {
-        transform: translateX(-16px);
+        transform: translateX(16px);
     }
 
     .unite--adverse.unite--avance .unite__corps {
-        transform: translateX(16px);
+        transform: translateX(-16px);
     }
 
     .trait::before {

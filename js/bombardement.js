@@ -224,7 +224,7 @@ window.Bombardement = (function () {
             const centre = this.scene.milieu(this.bouclier);
             const rayon = centre.largeur / 2;
             const angle = ANGLES_DES_SALVES[salve];
-            return {x: centre.x + rayon * Math.cos(angle), y: centre.y + rayon * Math.sin(angle), largeur: 0};
+            return {x: centre.x - rayon * Math.cos(angle), y: centre.y + rayon * Math.sin(angle), largeur: 0};
         }
 
         pointDuCanon(salve) {
