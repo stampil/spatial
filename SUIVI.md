@@ -13,7 +13,18 @@ arrêtés dès que l'essai est fini.
 « ha non reinit a 16h42, redonne le moi a ce moment la , poursuit le reste avec tes propre génération » (23/12) : la limite de génération revient à
 16h42, le prompt 116 est redonné à ce moment-là. D'ici là, je fais moi-même les images qui manquent et je continue la liste.
 
-Reste : tout le tuto rejoué dans les trois camps.
+### Carte galaxie : des soleils à la place des pastilles
+
+« la vue carte galaxye je n'aime pas la representation des ssyteme en pastille bleu, represente putot les soleil avec leur couleur et des halo de
+lave, avec 3 type de taille » ; « repercue ses etoiles dans la vue systeme solaire celle avec les planete qui sont autour » (23/12)
+
+Compris : sur la carte galaxie, chaque système devient son soleil, dans la couleur d'étoile qu'il a déjà en vue système, avec une couronne de lave
+animée autour, en trois tailles. Dans la vue système, le même soleil brûle au centre, les planètes autour. Maquette d'abord, rien dans le jeu
+avant ton « go ».
+
+Questions :
+- les trois tailles suivent-elles le nombre de planètes du système (petit, moyen, grand) ?
+- la pastille disait aussi le camp qui tient le système : je propose un arc à la couleur du camp sous le soleil, et un cercle clair autour du tien.
 
 ### Terrains et sprites des combats : les prompts d'abord
 
