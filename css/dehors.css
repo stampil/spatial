@@ -97,6 +97,11 @@
     gap: 16px;
 }
 
+.guichet__portes .plaque {
+    flex: 0 1 200px;
+    min-width: 0;
+}
+
 .guichet .md3-alert {
     margin: 0 0 16px;
 }
@@ -228,7 +233,7 @@
 .tasse {
     position: absolute;
     top: -135px;
-    left: 86%;
+    left: min(86%, 100% - 144px);
     width: 128px;
     height: 148px;
     pointer-events: none;
@@ -335,6 +340,10 @@
         flex-direction: column-reverse;
         align-items: stretch;
         gap: 10px;
+    }
+
+    .guichet__portes .plaque {
+        flex: none;
     }
 
     .camps {
