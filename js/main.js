@@ -100,6 +100,13 @@ $(function () {
 
     // ---- Refreshing the page without reloading it
 
+    // Counted from the opening of the page: the planet keeps turning, and does not come closer again.
+    function poursuivreLesAnimations() {
+        document.querySelector(SELECTEUR_PAGE).getAnimations({subtree: true}).forEach((animation) => {
+            animation.startTime = 0;
+        });
+    }
+
     function appliquerPage(html) {
         // The map draws itself once from its data: swapping its page in would leave it blank.
         if (document.getElementById(ID_CARTE)) {
@@ -117,6 +124,7 @@ $(function () {
         });
         initialiserPage();
         document.querySelector(SELECTEUR_PAGE).scrollTop = defilement;
+        poursuivreLesAnimations();
         document.dispatchEvent(new Event('page-rafraichie'));
     }
 

@@ -381,7 +381,7 @@ body {
 
 .md3-menu summary:hover,
 .md3-menu summary:focus-visible {
-    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    filter: brightness(1.18);
 }
 
 .md3-menu__liste {

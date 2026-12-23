@@ -10,13 +10,16 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Prompts d'images restants : dans ton fichier
+### Images encore à générer : 3 prompts
 
-« plus de token, traite les images deja recu » ; « donne moi le reste des prompt generation img dans un fichier xt separé par 3 retour ligne a chaque
-prompt, met le dans me documents prompts.txt » (23/12)
+« fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » ; « avant recupere le .tar téléchargé c toutes
+les image des prompt sauf les 2 dernier où il fallait des img de ref » (23/12)
 
-Les 26 prompts restants sont dans `/home/sgd/Documents/prompts.txt`, dans l'ordre : combats (121 à 129), unités (102 à 104, 94, 105 à 115), bâtiments
-(130 et 131). Reste de mon côté : intégrer les images à leur arrivée.
+Les prompts restants sont dans `/home/sgd/Documents/prompts.txt` et `tools/prompts-a-generer.md`. Reste de mon côté : intégrer les images à leur arrivée.
+
+- garde planétaire de la Rébellion (102) : absent de l'archive, l'unité montre son icône ;
+- bâtiment abîmé et bâtiment en ruine (130 et 131) : un même prompt à passer sur chacun des 26 bâtiments
+  (`/home/sgd/Téléchargements/references-combat/batiments/`).
 
 ### IA de l'Empire : crédits qui s'entassent
 
@@ -30,20 +33,6 @@ Cause pas encore trouvée. Je refais la simulation longue en affichant ce qu'ell
 Codée et vue sur ordinateur et mobile : la planète derrière la vitre, les tirs de chaque vaisseau, le bouclier, les ripostes du canon, puis le bilan.
 Reste : vérifier un combat dans l'espace et un au sol (leur dessin est maintenant partagé avec la scène),
 rejouer le tuto jusqu'aux bombardements, relire et commiter.
-
-### Terrains et sprites des combats
-
-« fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » (23/12) ; « il faudra dans les prompt de
-sprite donner les image de reference en meme temps que le prompt » ; « pour l'instant c toi qui fait pour pas etre bloqué » (23/12)
-
-Compris : reste les images des prompts 121 à 131, chacun avec son image à joindre (`/home/sgd/Téléchargements/references-combat/`).
-
-- terrains dans l'espace : champ d'astéroïdes, nébuleuse (121 et 122) ;
-- planches d'animation, 16 poses sur fond noir : bouclier touché, coque touchée, vaisseau détruit, tir au sol, véhicule ou bâtiment détruit, fumée,
-  réparation (123 à 129) ;
-- bâtiment abîmé et bâtiment en ruine (130 et 131) : un même prompt à passer sur chacun des 26 bâtiments.
-
-Mes propres images sont en place en attendant, tirs au sol, astéroïdes et nébuleuse compris. Les tiennes les remplacent à l'arrivée.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -72,14 +61,6 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 - pages hors jeu : pupitre, tasse, vapeur ;
 - six soleils et leurs couronnes de lave.
 
-### Images des 11 unités : il en reste 14
-
-« en parallee fait moi faire les prompt, refait avec le magenta uni sans degradé, car j'utilise plusieurs générateur pour avoir plus de limite » ;
-« prompt 1 par 1 en priorité, dedie un agent pour cela » ; « l'agent prompt c peut etre pas une bonne idée, je les vois pas ses prompt a copier
-coller, gere le plutot mais e ntache prio » ; « limite attente integre et apres reprend au premier plan les travail des agents » (23/12)
-
-Compris : fond magenta uni #FF00FF. Reste les images 94 et 102 à 115. Les unités sans image montrent leur icône.
-
 ### Sons des combats
 
 « a faire apres : generer des prompt pour des son ( laser impact etc ) pour les partie rpg » (23/12)
@@ -95,6 +76,8 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
+- « je comprend pas ce detour d'étoiles » (23/12) : le cercle clair marque les systèmes où tu as une planète, l'arc du bas la couleur du camp.
+  Je le garde, ou seulement au survol comme sur les planètes ?
 - La molette du boîtier mobile est dans tes images reçues, mais aucun écran du jeu ne l'affiche. Je la pose (où ?) ou je la retire ?
 
 ## Choix retenus

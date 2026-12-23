@@ -1,6 +1,6 @@
 /* The planets of the system, seen through the glass as the ship comes near. */
 .jeu--afficheSysteme > .md3-page {
-    background: color-mix(in srgb, var(--cabine-ecran) 35%, transparent);
+    background: color-mix(in srgb, var(--cabine-ecran) 35%, transparent) padding-box;
 }
 
 .jeu--afficheSysteme .fiches > .panneau {

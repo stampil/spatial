@@ -39,6 +39,7 @@
     z-index: var(--plan-tuto-bulle);
     width: max-content;
     max-width: min(312px, calc(100% - 16px));
+    height: max-content;
     margin: 0;
     pointer-events: none;
 }
@@ -47,7 +48,7 @@
     pointer-events: auto;
 }
 
-.tuto-bulle__consigne {
+.tuto-bulle .tuto-bulle__consigne {
     margin: 0;
     font-size: var(--md-sys-typescale-title-small-size);
     font-weight: 500;
@@ -111,7 +112,7 @@
 
 .onglets-fiche {
     position: sticky;
-    top: 64px;
+    top: 0;
     z-index: var(--plan-onglets);
     display: flex;
     flex-wrap: wrap;
@@ -1080,7 +1081,7 @@
 
 .mes-colonies {
     position: sticky;
-    top: 80px;
+    top: 28px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -1171,7 +1172,7 @@
 }
 
 [id] {
-    scroll-margin-top: 124px;
+    scroll-margin-top: 72px;
 }
 
 .fil ol {

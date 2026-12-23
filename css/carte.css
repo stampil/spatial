@@ -348,42 +348,38 @@
     box-sizing: border-box;
     height: 48px;
     border: 0;
-    background: var(--md-sys-color-surface-container);
-    color: var(--md-sys-color-on-surface);
-    font-family: inherit;
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: 500;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+    font: 700 18px/1 var(--cabine-titre);
     cursor: pointer;
 }
 
 .carte__commande {
-    width: 56px;
-    font-size: 1.25rem;
+    min-width: 64px;
+    padding: 0 16px;
 }
 
 .carte__commande:hover,
 .carte__trajets:hover {
-    background-image: linear-gradient(color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent));
+    filter: brightness(1.18);
 }
 
 .carte__trajets {
     position: absolute;
     top: 12px;
-    left: 12px;
-    padding: 0 16px;
-    border-radius: 0;
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    left: max(12px, 2.8vw);
+    padding: 0 20px;
 }
 
 .carte__bandeau {
     position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
+    bottom: 64px;
+    left: 12px;
     display: flex;
     align-items: center;
     gap: 8px;
+    box-sizing: border-box;
+    max-width: calc(100% - 24px);
     min-height: 48px;
     padding: 0 16px;
     background: var(--md-sys-color-surface-container-high);
@@ -494,7 +490,9 @@
     }
 
     .carte__bandeau {
+        bottom: calc(3.3vh + 6px);
         left: 80px;
+        max-width: calc(100% - 160px);
     }
 }
 

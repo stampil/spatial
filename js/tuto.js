@@ -35,6 +35,9 @@
     const MARGE_BULLE = 8;
     const CLASSE_BULLE = 'tuto-bulle';
     const CLASSE_BULLE_FLOTTANTE = 'tuto-bulle--flottante';
+    // Inside the window of the page, the bubble would slide under the console: a popover stands above everything.
+    const ATTRIBUT_PREMIER_PLAN = 'popover';
+    const PREMIER_PLAN_MANUEL = 'manual';
     const LIBELLE_SUIVANT = 'Suivant';
     const LIBELLE_COMPRIS = 'Compris';
     const SELECTEUR_FORMULAIRES_ACTION = 'main.md3-page form[method="POST"]:not([data-navigation])';
@@ -195,6 +198,7 @@
             return;
         }
         bulle.classList.remove(CLASSE_BULLE_FLOTTANTE);
+        bulle.removeAttribute(ATTRIBUT_PREMIER_PLAN);
         bulle.style.left = '';
         bulle.style.top = '';
     }
@@ -226,8 +230,10 @@
         if (!fleche || !cible) {
             return;
         }
-        if (bulleFlottante()) {
+        if (bulleFlottante() && !bulle.hasAttribute(ATTRIBUT_PREMIER_PLAN)) {
             bulle.classList.add(CLASSE_BULLE_FLOTTANTE);
+            bulle.setAttribute(ATTRIBUT_PREMIER_PLAN, PREMIER_PLAN_MANUEL);
+            bulle.showPopover();
         }
         const rectangle = cible.getBoundingClientRect();
         const hauteurFleche = fleche.offsetHeight;
