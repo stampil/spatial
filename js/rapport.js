@@ -282,6 +282,10 @@
         ouvrir() {
             document.addEventListener('keydown', this.surTouche);
             this.dialogue.hidden = false;
+            if (this.donnees.vu) {
+                this.demarrer();
+                return;
+            }
             [this.boutonResoudre, this.boutonPasser, this.boutonFermer].find((bouton) => !bouton.hidden).focus();
         }
 
@@ -311,7 +315,7 @@
             this.boutonResoudre.hidden = true;
             this.boutonPasser.hidden = false;
             this.boutonPasser.focus();
-            if (mouvementReduit) {
+            if (mouvementReduit || this.donnees.vu) {
                 this.conclure();
                 return;
             }

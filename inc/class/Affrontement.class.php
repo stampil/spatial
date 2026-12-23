@@ -30,6 +30,8 @@ class Affrontement {
 
     const VERROU = 'spatial_affrontement_';
     const VERROU_SECONDES = 10;
+    // Carried by the link that leaves a battle the player has seen to its end.
+    const PARAMETRE_VU = 'combat_vu';
     const MESSAGE_EN_COURS = 'Combat en cours sur cette planète.';
     const MESSAGE_INCONNU = 'Ce combat est terminé.';
     const MESSAGE_DEJA_JOUE = 'Ce tour est déjà joué.';
@@ -348,10 +350,13 @@ class Affrontement {
         $db = MyPDO::getInstance();
         $query = "SELECT id_affrontement, cote, rapport FROM affrontement_camp WHERE id_joueur=? AND rapport IS NOT NULL ORDER BY id_affrontement";
         $lignes = $db->query($query,$joueur->id);
+        $idVu = (int) ($_GET[self::PARAMETRE_VU] ?? 0);
         foreach($lignes as $ligne){
             $db->query("UPDATE affrontement_camp SET rapport=NULL WHERE id_affrontement=? AND cote=? AND rapport IS NOT NULL",$ligne->id_affrontement,$ligne->cote);
             if($db->lastRowCount === 1){
-                Tools::addRapport(json_decode($ligne->rapport, true));
+                $rapport = json_decode($ligne->rapport, true);
+                $rapport['vu'] = (int) $ligne->id_affrontement === $idVu;
+                Tools::addRapport($rapport);
             }
         }
         if(count($lignes) > 0){

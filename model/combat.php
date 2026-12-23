@@ -43,7 +43,7 @@ $nombreDeBatiments = count($decor['batiments']);
         <h2 class="fenetre__titre"></h2>
         <div class="fenetre__ecran">
             <dl class="combat__bilan"></dl>
-            <a class="plaque plaque--forte" href="<?= $sortie ?>">Rapport</a>
+            <a class="plaque plaque--forte" href="<?= $sortie.'&'.Affrontement::PARAMETRE_VU.'='.$idAffrontement ?>">Rapport</a>
         </div>
     </section>
 </div>

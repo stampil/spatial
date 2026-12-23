@@ -29,10 +29,13 @@ joindre (`/home/sgd/Téléchargements/references-interface/`). Un jeu par camp, 
 Vu dans ma simulation de 32 h (23/12) : l'IA de l'Empire garde 22 planètes, reste au palier 1 et laisse dormir plus de 10 000 cr sans rien acheter.
 Cause pas encore trouvée. Je refais la simulation longue en affichant ce qu'elle veut acheter et ce qui l'en empêche, puis je corrige.
 
-### Question en suspens : rapport après un combat joué
+### Question en suspens : l'animation du bombardement
 
-Après un combat joué au tour par tour, le bouton « Rapport » ouvre un rapport qui propose encore « Résoudre » pour le revoir. Je l'ouvre directement sur
-le bilan quand tu as joué le combat toi-même ?
+« tuto bobmardé j'ai pas cru voir le rapport, ni l'animatio de bombardement, verifie » (23/12)
+
+Le rapport est revenu, avec son animation : les vaisseaux frappent l'un après l'autre, les barres du bouclier et du canon descendent. Est-ce que
+ça suffit, ou est-ce que je fais une vraie scène, la planète derrière la vitre, les tirs de chaque vaisseau, le bouclier qui s'illumine et les
+impacts, avec les effets des combats au tour par tour ? Recommandé : la vraie scène.
 
 ### Terrains et sprites des combats
 
@@ -123,6 +126,9 @@ camp, cercle clair des tiennes) n'apparaît qu'au survol, à la sélection ou au
 « dans le tuto débarquement sur planete j'ai eu le choix que de résoudre c expres tuto ? il faut avoir le combat jrpg » (23/12) : les combats du tuto
 se jouent au tour par tour comme les autres, dans l'espace et au sol, avec « Résolution auto » au choix. Chaque planète à prendre garde un
 défenseur, et la victoire y reste garantie.
+
+« ben oui » (23/12) : après un combat joué, le bouton « Rapport » ouvre le rapport directement sur le bilan. « Résoudre » reste pour un combat réglé
+sans toi, en résolution auto ou pendant ton absence.
 
 « tout le monde peut voir les armes ultimes sur les cartes, trouve un moyen intelligent de l'afficher » (23/12) : un marqueur rouge à son image, vu
 de tous, même dans un système inconnu, dont rien d'autre n'est révélé. Il glisse sur sa route ; hors du cadre, il reste collé au bord et pointe
