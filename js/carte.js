@@ -66,6 +66,21 @@
     const DEGRADE_OMBRE = 'carte-ombre';
     const TAILLE_TETE_HEROS = 16;
     const ECART_TETE_HEROS = 4;
+    // Around a planet or a sun, each kind of icon always keeps its corner.
+    const PLACE_FLOTTES = 'flottes';
+    const PLACE_HEROS = 'heros';
+    const PLACES = {
+        usines: {cote: -1, hauteur: -1},
+        [PLACE_FLOTTES]: {cote: 1, hauteur: -1},
+        defenses: {cote: -1, hauteur: 1},
+        [PLACE_HEROS]: {cote: 1, hauteur: 1}
+    };
+    const FORMES = DONNEES.formes;
+    const ANGLE_INSIGNE = Math.PI / 6;
+    const VUE_INSIGNE = 24;
+    const TAILLE_INSIGNE_MIN = 14;
+    const TAILLE_INSIGNE_MAX = 20;
+    const ECART_INSIGNE = 2;
     // Where the head sits in the 512 px hero portrait, as in .tete-heros.
     const PORTRAIT_COTE = 512;
     const TETE_X = 236;
@@ -341,6 +356,62 @@
         tete.setAttribute('y', bas - cote);
     }
 
+    function creerInsigne(insigne) {
+        if (insigne.place === PLACE_HEROS) {
+            return creerTeteHeros();
+        }
+        const dessin = creerSvg('svg', {viewBox: [0, 0, VUE_INSIGNE, VUE_INSIGNE].join(' ')});
+        dessin.append(creerSvg('path', {d: FORMES[insigne.place], style: '--camp:' + insigne.couleur}));
+        return dessin;
+    }
+
+    // Two icons of the same corner stand side by side, the second one further out.
+    function creerInsignes(insignes) {
+        const nombres = {};
+        return insignes.map((insigne) => {
+            const rang = nombres[insigne.place] || 0;
+            nombres[insigne.place] = rang + 1;
+            const noeud = creerInsigne(insigne);
+            noeud.classList.add('carte__insigne');
+            noeud.setAttribute('data-infobulle', insigne.libelle);
+            return {noeud: noeud, place: insigne.place, rang: rang};
+        });
+    }
+
+    // The radius is in screen pixels. An icon is never larger than it, or it would cover the name.
+    function placerInsigne(insigne, centre, rayon, echelle) {
+        const taille = Math.min(TAILLE_INSIGNE_MAX, Math.max(TAILLE_INSIGNE_MIN, rayon));
+        const coin = PLACES[insigne.place];
+        const distance = rayon + ECART_INSIGNE + taille / 2;
+        const x = coin.cote * (distance * Math.cos(ANGLE_INSIGNE) + insigne.rang * taille);
+        const y = coin.hauteur * distance * Math.sin(ANGLE_INSIGNE);
+        insigne.noeud.setAttribute('width', taille / echelle);
+        insigne.noeud.setAttribute('height', taille / echelle);
+        insigne.noeud.setAttribute('x', centre.x + (x - taille / 2) / echelle);
+        insigne.noeud.setAttribute('y', centre.y + (y - taille / 2) / echelle);
+    }
+
+    // One icon per corner and per camp for the whole system: it tells what each planet has.
+    function insignesDuSysteme(systeme) {
+        const reunis = new Map();
+        systeme.planetes.forEach((planete) => {
+            planete.insignes.forEach((insigne) => {
+                const cle = insigne.place + insigne.couleur;
+                const libelle = planete.nom + ' : ' + insigne.libelle;
+                if (reunis.has(cle)) {
+                    reunis.get(cle).libelle += ' · ' + libelle;
+                } else {
+                    reunis.set(cle, {place: insigne.place, couleur: insigne.couleur, libelle: libelle});
+                }
+            });
+        });
+        return [...reunis.values()];
+    }
+
+    function restentVisiblesDeLoin(place) {
+        return place === PLACE_FLOTTES || place === PLACE_HEROS;
+    }
+
     // Zoomed out, the suns shrink with the map so that neighbours never cover each other.
     function reductionDesSoleils(echelle) {
         return Math.min(1, Math.max(ECHELLE_SOLEIL_MIN, echelle));
@@ -388,14 +459,8 @@
         nom.textContent = systeme.nom;
         groupe.append(astre, nom, zone);
         groupe.classList.toggle('carte__systeme--moi', Boolean(systeme.moi));
-        if (systeme.planetes.some((planete) => planete.heros)) {
-            const tete = creerTeteHeros();
-            groupe.append(tete);
-            adapter((echelle) => {
-                const ecart = RAYON_FLAMMES * reductionDesSoleils(echelle) * Math.SQRT1_2 / echelle;
-                placerTeteHeros(tete, systeme.x - ecart, systeme.y + ecart, echelle);
-            });
-        }
+        const insignes = creerInsignes(insignesDuSysteme(systeme));
+        groupe.append(...insignes.map((insigne) => insigne.noeud));
         surValidation(groupe, () => toucherSysteme(systeme.id));
         calqueSystemes.append(groupe);
         noeuds[systeme.id] = groupe;
@@ -406,6 +471,10 @@
             nom.setAttribute('y', systeme.y + (RAYON_FLAMMES * reduction + DECALAGE_NOM) / echelle);
             nom.style.display = systeme.moi || echelle >= ECHELLE_NOMS ? '' : 'none';
             dimensionnerNom(nom, echelle);
+            insignes.forEach((insigne) => {
+                insigne.noeud.style.display = echelle >= ECHELLE_NOMS || restentVisiblesDeLoin(insigne.place) ? '' : 'none';
+                placerInsigne(insigne, systeme, RAYON_FLAMMES * reduction, echelle);
+            });
         });
     }
 
@@ -851,7 +920,7 @@
             'data-planete': planete.id,
             role: 'button',
             tabindex: '0',
-            'aria-label': planete.nom + ', ' + planete.statut
+            'aria-label': [planete.nom, planete.statut, ...planete.insignes.map((insigne) => insigne.libelle)].join(', ')
         });
         const halo = creerCercle('carte__halo', planete);
         const anneau = creerCercle('carte__anneau', planete, {stroke: planete.couleur});
@@ -862,13 +931,8 @@
         groupe.append(halo, anneau, creerSphere(planete, definitions), voile, nom, zone);
         groupe.classList.toggle('carte__planete--moi', Boolean(planete.moi));
         groupe.classList.toggle('carte__planete--inexploree', !planete.exploree);
-        if (planete.heros) {
-            const tete = creerTeteHeros();
-            groupe.append(tete);
-            adapter((echelle) => {
-                placerTeteHeros(tete, planete.x - rayon * Math.SQRT1_2, planete.y + rayon, echelle);
-            }, adaptablesPlanetes);
-        }
+        const insignes = creerInsignes(planete.insignes);
+        groupe.append(...insignes.map((insigne) => insigne.noeud));
         surValidation(groupe, () => choisirPlanete(planete));
         groupe.addEventListener('pointerenter', () => montrerTrajet(planete, systeme));
         groupe.addEventListener('focus', () => montrerTrajet(planete, systeme));
@@ -882,6 +946,7 @@
             zone.setAttribute('r', Math.max(rayon, RAYON_TOUCHER_PLANETE / echelle));
             nom.setAttribute('y', planete.y + rayon + DECALAGE_NOM / echelle);
             dimensionnerNom(nom, echelle);
+            insignes.forEach((insigne) => placerInsigne(insigne, planete, rayon * echelle, echelle));
         }, adaptablesPlanetes);
     }
 

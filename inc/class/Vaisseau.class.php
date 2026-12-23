@@ -396,6 +396,24 @@ class Vaisseau {
         return $posees;
     }
 
+    // Above the planets: every ship of the player, and the warships of the others over his colonies.
+    public static function enOrbitePour(Joueur $joueur): array {
+        $marquesAuSol = MyPDO::marques(self::AU_SOL);
+        $marquesDeGuerre = MyPDO::marques(Combat::ESCADRE);
+        $query = "SELECT v.id_planete, v.id_joueur, j.nom, j.id_camp, COUNT(*) AS nombre
+            FROM vaisseau v JOIN joueur j ON j.id=v.id_joueur JOIN planete p ON p.id=v.id_planete
+            WHERE v.arrivee IS NULL AND v.id_hote IS NULL
+            AND ((v.id_joueur=? AND v.type NOT IN ($marquesAuSol)) OR (v.id_joueur<>? AND p.gouverneur=? AND v.type IN ($marquesDeGuerre)))
+            GROUP BY v.id_planete, v.id_joueur, j.nom, j.id_camp
+            ORDER BY v.id_joueur<>?";
+        $parametres = array($joueur->id, ...self::AU_SOL, $joueur->id, $joueur->id, ...Combat::ESCADRE, $joueur->id);
+        $orbites = array();
+        foreach(MyPDO::getInstance()->query($query,...$parametres) as $ligne){
+            $orbites[$ligne->id_planete][] = $ligne;
+        }
+        return $orbites;
+    }
+
     public static function enRoute(int $joueurId): array {
         // Each scout keeps its own line: its story follows its own outcome.
         $query = "SELECT id_planete, id_destination, type, depart, arrivee, exploration, MAX(issue_exploration) AS issue_exploration, COUNT(*) AS nombre

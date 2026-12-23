@@ -670,12 +670,16 @@ class Planete {
         return $this->$batiment;
     }
 
-    public function batimentsTotal(bool $terrain = false): int {
+    public function nombreDe(array $batiments): int {
         $total = 0;
-        foreach(Batiment::surLeTerrain($terrain) as $batiment){
+        foreach($batiments as $batiment){
             $total += $this->nombre($batiment);
         }
         return $total;
+    }
+
+    public function batimentsTotal(bool $terrain = false): int {
+        return $this->nombreDe(Batiment::surLeTerrain($terrain));
     }
 
     public function revenuNet(): int {

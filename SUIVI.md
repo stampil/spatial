@@ -21,13 +21,6 @@ Les prompts restants sont dans `/home/sgd/Documents/prompts.txt` et `tools/promp
 - bâtiment abîmé et bâtiment en ruine (130 et 131) : un même prompt à passer sur chacun des 26 bâtiments
   (`/home/sgd/Téléchargements/references-combat/batiments/`).
 
-### Carte : flottes et usines en icônes sur les planètes
-
-« dans rebellion et empire at war on voit nos flottes en icone sur les planetes, on vois aussi si y a des usine, toi tu as mit que les hero, reprend
-les disposition de ce jeu, » (23/12)
-
-Compris : sur la carte, chaque planète porte autour d'elle de petites icônes, toujours à la même place : flotte en orbite, usines, défense, héros.
-
 ### Pages hors jeu : tasse de café et publicité
 
 « prévoi au design l'ajout d'une baniere pub au format google adsense, sa sera un free to play mas je doit recup qq sous pour maintenir le
@@ -51,7 +44,7 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 
 - fenêtre et boutons neutres, hors jeu ;
 - ciel étoilé, vitre, traînées du saut, 9 planètes réalistes ;
-- escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut coupée aux tibias ;
+- escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut, jambes ajoutées sous le genou ;
 - pages hors jeu : pupitre, tasse, vapeur ;
 - six soleils et leurs couronnes de lave.
 
@@ -70,6 +63,8 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
+- « fait moi valider mais j'ai peut que tu ai pas respecter l'anatomie humaine en rajoutant des pied on dirais des nains » (23/12) : jambes refaites
+  sous le genou, à la proportion des gardes. Je garde ces trois troupes d'assaut ?
 - La molette du boîtier mobile est dans tes images reçues, mais aucun écran du jeu ne l'affiche. Je la pose (où ?) ou je la retire ?
 
 ## Choix retenus
@@ -102,7 +97,12 @@ d'unité regarde à gauche ; le jeu retourne les tiennes.
 qu'après 30 secondes sans clic ni frappe.
 
 « pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12) :
-les troupes ont leurs bottes, et au sol chaque unité se tient debout sur son nom, sans rien devant ses pieds.
+au sol, chaque unité se tient debout sur son nom, sans rien devant ses pieds.
+
+« dans rebellion et empire at war on voit nos flottes en icone sur les planetes, on vois aussi si y a des usine, toi tu as mit que les hero, reprend
+les disposition de ce jeu, » (23/12) : chaque planète porte ses icônes aux places de Rebellion : usines en haut à gauche, flottes en haut à droite,
+défenses en bas à gauche, héros en bas à droite, à la couleur du camp, avec nos propres dessins. La carte de la galaxie les réunit autour du soleil ;
+de loin, seuls flottes et héros restent. Chez les autres, elles viennent de ta dernière analyse ; une planète jamais analysée n'en porte pas.
 
 « je comprend pas ce detour d'étoiles » ; « Au survol seulement » (23/12) : sur la carte de la galaxie, le cercle clair des systèmes où tu as une
 planète n'apparaît qu'au survol, à la sélection ou au clavier. L'arc du bas, couleur du camp, reste.

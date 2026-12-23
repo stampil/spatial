@@ -28,6 +28,9 @@ class Batiment {
     const POSTE_ECOUTE = 'nb_poste_ecoute';
     const CANTINA = 'nb_cantina';
     const PALAIS = 'nb_palais';
+    const USINES = array(self::USINE_LEGERE, self::USINE_MOYENNE, self::USINE_LOURDE, self::USINE_VEHICULES, self::USINE_CHARS);
+    const DEFENSES = array(self::BOUCLIER_PLANETAIRE, self::CANON_ORBITAL, self::CANON_IONS, self::CANON_HYPERVITESSE, self::GENERATEUR_BOUCLIER,
+        self::TOUR_LASER, self::TOURELLE_INFANTERIE, self::TOURELLE_CHAR, self::TOURELLE_AIR);
     // Ground defences stand on their own sites, apart from the slots of the planet.
     const EMPLACEMENTS_TERRAIN = 6;
     const BASE_INCOME = 10;

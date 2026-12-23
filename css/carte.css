@@ -207,6 +207,31 @@
     pointer-events: none;
 }
 
+.carte__insigne {
+    overflow: visible;
+    pointer-events: auto;
+}
+
+/* The colours of the camps are too dark for a shape this small on the night of space. */
+.carte__insigne path {
+    fill: color-mix(in srgb, var(--camp) 60%, white);
+}
+
+.carte__insigne path,
+.carte__legende-insigne path {
+    stroke: var(--md-sys-color-surface);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    paint-order: stroke;
+}
+
+.carte__legende-insigne {
+    width: 16px;
+    height: 16px;
+    overflow: visible;
+    fill: currentColor;
+}
+
 .carte__heros-fond {
     fill: var(--md-sys-color-surface-container-high);
 }

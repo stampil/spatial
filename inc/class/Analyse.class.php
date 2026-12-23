@@ -13,6 +13,8 @@ class Analyse {
             'canon' => $planete->canon,
             'flotte' => Combat::defenseurs($planete),
             'batiments' => $planete->batimentsTotal(),
+            'usines' => $planete->nombreDe(Batiment::USINES),
+            'defenses' => $planete->nombreDe(Batiment::DEFENSES),
             'boucliers' => $planete->nb_bouclier_planetaire,
             'canons' => $planete->nb_canon_orbital,
             'gouverneur' => $planete->pnj_endurance,
@@ -60,9 +62,10 @@ class Analyse {
     public static function derniere(int $joueurId, int $planeteId): ?array {
         $query = "SELECT donnees, analyse_le FROM analyse_planete WHERE id_joueur=? AND id_planete=?";
         $ligne = MyPDO::getInstance()->query($query,$joueurId,$planeteId)[0] ?? null;
-        if($ligne === null){
-            return null;
-        }
+        return $ligne === null ? null : self::lire($ligne);
+    }
+
+    private static function lire(object $ligne): array {
         $analyse = json_decode($ligne->donnees, true);
         $analyse['le'] = $ligne->analyse_le;
         return $analyse;
@@ -86,12 +89,13 @@ class Analyse {
         return array('espace' => $espace, 'sol' => $sol);
     }
 
-    public static function planetesAnalysees(int $joueurId): array {
-        $analysees = array();
-        foreach(MyPDO::getInstance()->query("SELECT id_planete FROM analyse_planete WHERE id_joueur=?",$joueurId) as $ligne){
-            $analysees[$ligne->id_planete] = true;
+    // The last report on each planet the player has analysed.
+    public static function toutes(int $joueurId): array {
+        $analyses = array();
+        foreach(MyPDO::getInstance()->query("SELECT id_planete, donnees, analyse_le FROM analyse_planete WHERE id_joueur=?",$joueurId) as $ligne){
+            $analyses[$ligne->id_planete] = self::lire($ligne);
         }
-        return $analysees;
+        return $analyses;
     }
 
     public static function releve(Joueur $joueur, Planete $planete): ?array {
