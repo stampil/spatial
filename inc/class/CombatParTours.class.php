@@ -288,6 +288,7 @@ abstract class CombatParTours {
         return match($ordre){
             self::SPECIAL => $arme['nom'],
             self::REPARATION => $this->nomDeLaReparation(),
+            self::ATTENTE => 'Attente',
             default => self::ORDRES[$ordre]['nom'],
         };
     }
