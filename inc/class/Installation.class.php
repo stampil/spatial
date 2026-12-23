@@ -35,11 +35,14 @@ class Installation {
     public static function reinitialiser(): void {
         $bdd = MyPDO::getInstance();
         self::verrouiller();
+        $dernierJoueur = (int) $bdd->query("SELECT MAX(id) AS id FROM joueur")[0]->id;
         foreach(self::TABLES_A_VIDER as $table){
             if($bdd->query("TRUNCATE TABLE " . $table) === MyPDO::QUERY_FAILED){
                 exit("La réinitialisation a échoué en vidant la table " . $table . " : voir le journal d'erreurs du serveur.");
             }
         }
+        // A player still logged in would enter the account of a newcomer given the same id.
+        $bdd->query("ALTER TABLE joueur AUTO_INCREMENT = " . ($dernierJoueur + 1));
         Univers::peupler();
         $bdd->query("SELECT RELEASE_LOCK(?)", self::LOCK_NAME);
     }
