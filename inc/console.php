@@ -1,5 +1,5 @@
 <?php
-$officier = Officier::message($Joueur);
+$interlocuteur = Officier::interlocuteur($Joueur);
 $recents = array_slice(Journal::page($Joueur->id, 1)['evenements'], 0, PASSERELLE_JOURNAL_LIGNES);
 ?>
 <nav class="rail" aria-label="Navigation principale">
@@ -10,10 +10,15 @@ $recents = array_slice(Journal::page($Joueur->id, 1)['evenements'], 0, PASSERELL
     ?>
 </nav>
 <aside class="officier">
-    <strong class="officier__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
-    <span><?= htmlspecialchars($officier['texte']) ?></span>
-    <?php if($officier['action'] !== null){ ?>
-    <a class="officier__action" href="<?= $officier['adresse'] ?>"><?= htmlspecialchars($officier['action']) ?></a>
+    <strong class="officier__nom"><?= htmlspecialchars($interlocuteur['nom']) ?></strong>
+    <span class="officier__texte"><?= htmlspecialchars($interlocuteur['texte']) ?></span>
+    <?php if($interlocuteur['action'] !== null){ ?>
+    <div class="officier__pied">
+        <a class="officier__action" href="<?= $interlocuteur['adresse'] ?>"><?= htmlspecialchars($interlocuteur['action']) ?></a>
+        <?php if($interlocuteur['fin'] !== null){ ?>
+        <span class="officier__compte"><?= Vue::decompte($interlocuteur['fin']) ?></span>
+        <?php } ?>
+    </div>
     <?php } ?>
 </aside>
 <aside class="depeches" aria-label="<?= Page::MENU_JOUEUR[Page::JOURNAL] ?>">

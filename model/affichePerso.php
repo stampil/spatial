@@ -11,7 +11,7 @@ $etat = Perso::ETATS[$perso->etat()];
     <div class="fiche__tete">
         <div class="avatar" style="--accent:<?= htmlspecialchars($couleur) ?>"><?= $perso->visuel() ?></div>
         <div>
-            <h1 class="fiche__nom"><?= htmlspecialchars($perso->nom) ?></h1>
+            <h1 class="fiche__nom"><?= htmlspecialchars($perso->nom) ?><?php require 'inc/titrePerso.php'; ?></h1>
             <div class="pastilles">
                 <?= Vue::pastille($perso->getRole()) ?>
                 <?= Vue::pastille($etat['libelle'], $etat['variante']) ?>

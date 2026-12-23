@@ -5,9 +5,16 @@ class Journal {
     const LONGUEUR_MAX = 500;
     const PAR_PAGE = 100;
 
-    public static function ajouter(int $joueurId, string $message): void {
-        $query = "INSERT INTO journal (id_joueur,message,creato) VALUES (?,?,?)";
-        MyPDO::getInstance()->query($query,$joueurId,mb_substr(elider($message), 0, self::LONGUEUR_MAX),Tools::now());
+    // The perso is the one who acts or reports, if any.
+    public static function ajouter(int $joueurId, string $message, ?int $idPerso = null): void {
+        $query = "INSERT INTO journal (id_joueur,id_perso,message,creato) VALUES (?,?,?,?)";
+        MyPDO::getInstance()->query($query,$joueurId,$idPerso,mb_substr(elider($message), 0, self::LONGUEUR_MAX),Tools::now());
+    }
+
+    // A traitor may have left the game with his new master.
+    public static function dernierCompteRendu(int $joueurId): ?object {
+        $query = "SELECT j.id_perso, j.message, j.creato FROM journal j JOIN perso p ON p.id=j.id_perso WHERE j.id_joueur=? ORDER BY j.id DESC LIMIT 1";
+        return MyPDO::getInstance()->query($query,$joueurId)[0] ?? null;
     }
 
     public static function depuisHier(int $joueurId): array {

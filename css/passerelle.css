@@ -217,6 +217,15 @@
     height: 16vh;
 }
 
+/* The portraits of the persos go down to the waist: only the bust shows on the screen. */
+.onglet__portrait--perso {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 19vh);
+    width: 38vh;
+    height: 38vh;
+}
+
 .onglet--tableauBord .onglet__indicateur {
     visibility: hidden;
 }
@@ -354,9 +363,29 @@
     }
 }
 
-.officier__action {
-    align-self: flex-start;
+/* A long report is whole in the journal, two boxes away. */
+.officier__texte {
+    display: -webkit-box;
+    min-height: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
+
+.officier__pied {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    justify-content: space-between;
     margin-top: auto;
+}
+
+.officier__compte {
+    color: var(--cabine-clair);
+    font-variant-numeric: tabular-nums;
+}
+
+.officier__action {
     border-bottom: 1px solid;
     color: var(--cabine-signal);
     font: 700 clamp(13px, 2vh, 18px) / 1.3 var(--cabine-titre);

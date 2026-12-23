@@ -69,8 +69,12 @@ class Vue {
         return $valeur.ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$maximum;
     }
 
+    public static function cheminVisuel(string $dossier, string $cle): string {
+        return self::DOSSIER_IMAGES.'/'.$dossier.'/'.$cle.'.'.self::EXTENSION_OBJET;
+    }
+
     public static function visuel(string $dossier, string $cle, ?string $iconeSecours = null): string {
-        $chemin = self::DOSSIER_IMAGES.'/'.$dossier.'/'.$cle.'.'.self::EXTENSION_OBJET;
+        $chemin = self::cheminVisuel($dossier, $cle);
         if(is_file($chemin)){
             return '<span class="visuel visuel--image" style="background-image:url('.$chemin.')" aria-hidden="true"></span>';
         }

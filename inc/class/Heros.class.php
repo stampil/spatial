@@ -117,6 +117,11 @@ class Heros {
         return $fiches;
     }
 
+    // Who reports the battle: nobody when no hero of the player fought it.
+    public static function rapporteur(array $fiches): ?int {
+        return $fiches[0]['id'] ?? null;
+    }
+
     // The archetypes on a side, each with the name of the hero who holds its power.
     public static function pouvoirs(array $fiches): array {
         $pouvoirs = array();

@@ -381,6 +381,13 @@
     font-style: normal;
 }
 
+.fiche__titre {
+    margin-left: 10px;
+    color: var(--cabine-signal);
+    font-size: 0.8em;
+    white-space: nowrap;
+}
+
 .avatar {
     display: flex;
     flex: none;

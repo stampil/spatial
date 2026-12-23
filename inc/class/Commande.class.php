@@ -62,12 +62,12 @@ class Commande {
     private static function livrer(Joueur $joueur, Planete $planete, string $genre, string $cle): void {
         switch($genre){
             case self::PERSO:
-                Perso::recruter($joueur, $planete, $cle);
-                Tools::addMessage(Perso::ROLES[$cle]['nom'].' recruté sur '.$planete->nom.'.');
+                $idPerso = Perso::recruter($joueur, $planete, $cle);
+                Tools::addMessage(Perso::ROLES[$cle]['nom'].' recruté sur '.$planete->nom.'.', $idPerso);
                 break;
             case self::HEROS:
-                Perso::recruterHeros($joueur, $planete, $cle);
-                Tools::addMessage(Heros::CATALOGUE[$cle]['nom'].' vous rejoint sur '.$planete->nom.'.');
+                $idPerso = Perso::recruterHeros($joueur, $planete, $cle);
+                Tools::addMessage(Heros::CATALOGUE[$cle]['nom'].' vous rejoint sur '.$planete->nom.'.', $idPerso);
                 break;
             case self::AMELIORATION:
                 Amelioration::terminer($joueur, $cle);

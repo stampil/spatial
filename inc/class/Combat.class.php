@@ -190,8 +190,9 @@ class Combat {
         if($bataille['fuite'][self::DEFENSEUR]){
             self::faireFuir($assiegeant, $planete);
         }
-        Tools::addMessagePour($joueur->id, $bataille['bilan']);
-        Tools::addMessagePour($assiegeant->id, $bataille['bilan']);
+        $camps = $bataille['rapport']['combat']['camps'];
+        Tools::addMessagePour($joueur->id, $bataille['bilan'], Heros::rapporteur($camps[self::ATTAQUANT]['heros']));
+        Tools::addMessagePour($assiegeant->id, $bataille['bilan'], Heros::rapporteur($camps[self::DEFENSEUR]['heros']));
         self::chasserLeSuivant($joueur, new Planete($planete->id), $contexte['suivants']);
         $rapport = self::rapportSpatial($bataille);
         return array(self::ATTAQUANT => $rapport, self::DEFENSEUR => $rapport);
@@ -256,7 +257,8 @@ class Combat {
             self::faireFuir($joueur, $planete);
         }
         $suite = $bataille['vainqueur'] === self::ATTAQUANT ? self::suiteDeLaVictoire($joueur, new Planete($planete->id), $survivants[self::ATTAQUANT]) : '';
-        Tools::addMessagePour($joueur->id, $bataille['bilan'].$suite);
+        $heros = $bataille['rapport']['combat']['camps'][self::ATTAQUANT]['heros'];
+        Tools::addMessagePour($joueur->id, $bataille['bilan'].$suite, Heros::rapporteur($heros));
         if($contexte['a_l_arrivee']){
             self::assieger($joueur, $planete);
         }
@@ -348,7 +350,7 @@ class Combat {
             $message .= ' Défense détruite : épaves récupérées, +'.$epaves.ESPACE_INSECABLE.'cr.';
             $vue['issue'] = array(self::ATTAQUANT => self::ISSUE_VICTOIRE);
         }
-        Tools::addMessage($message);
+        Tools::addMessage($message, Heros::rapporteur($heros));
         $chutes = self::defensesTombees($planete, $defense[self::BOUCLIER], $defense[self::CANON]);
         $derniereChute = end($chutes);
         Tools::addRapport(array(
@@ -714,7 +716,8 @@ class Combat {
                 Mission::reussir($joueur, Mission::RAID);
             }
         }
-        Tools::addMessagePour($joueur->id, $bilans[self::ATTAQUANT]);
+        $heros = $assaut['combat']['camps'][self::ATTAQUANT]['heros'];
+        Tools::addMessagePour($joueur->id, $bilans[self::ATTAQUANT], Heros::rapporteur($heros));
         return array_map(fn($bilan) => self::rapportAuSol($contexte['titre'], $assaut, $joueur->id_camp, $bilan), $bilans);
     }
 

@@ -59,21 +59,21 @@ class Tools {
         return implode(' ', $morceaux);
     }
     
-    public static function addMessage(string $message): void{
+    public static function addMessage(string $message, ?int $idPerso = null): void{
         $message = elider($message);
         $_SESSION[MESSAGES_KEY][] = $message;
         if(!empty($_SESSION[SESSION_JOUEUR])){
-            Journal::ajouter((int) $_SESSION[SESSION_JOUEUR], $message);
+            Journal::ajouter((int) $_SESSION[SESSION_JOUEUR], $message, $idPerso);
         }
     }
     
     // The orders of a player who is not the one browsing go to his journal.
-    public static function addMessagePour(int $idJoueur, string $message): void{
+    public static function addMessagePour(int $idJoueur, string $message, ?int $idPerso = null): void{
         if((int) ($_SESSION[SESSION_JOUEUR] ?? 0) === $idJoueur){
-            self::addMessage($message);
+            self::addMessage($message, $idPerso);
             return;
         }
-        Journal::ajouter($idJoueur, $message);
+        Journal::ajouter($idJoueur, $message, $idPerso);
     }
 
     public static function takeMessages(): array{
@@ -97,12 +97,12 @@ class Tools {
         return $rapports;
     }
     
-    public static function addInfo(string $titre, string $texte, ?string $illustration = null, ?int $idCamp = null, ?int $systemeANommer = null, ?int $idPlanete = null): void{
+    public static function addInfo(string $titre, string $texte, ?string $illustration = null, ?int $idCamp = null, ?int $systemeANommer = null, ?int $idPlanete = null, ?int $idPerso = null): void{
         $titre = elider($titre);
         $texte = elider($texte);
         self::deposerInfo($titre, $texte, $illustration, $idCamp, $systemeANommer, $idPlanete, self::now());
         if(!empty($_SESSION[SESSION_JOUEUR])){
-            Journal::ajouter((int) $_SESSION[SESSION_JOUEUR], $titre.' : '.$texte);
+            Journal::ajouter((int) $_SESSION[SESSION_JOUEUR], $titre.' : '.$texte, $idPerso);
         }
     }
 

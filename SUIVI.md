@@ -10,14 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Le perso qui agit prend la parole
-
-« quand un hero ou un espion fait un rapport ou une action il prendra sa place et sa case de dialogue pour afficher au temps t le dernier perso qui
-fait qqch » (23/12)
-
-Compris : dès qu'un de tes persos (héros, espion, saboteur, assassin, chasseur de primes, officier, diplomate) part en mission, agit ou rend compte, son
-portrait remplace celui de l'officier dans la case, et la case de dialogue montre ce qu'il fait ou ce qu'il rapporte. Le dernier qui agit l'emporte.
-
 ### Images encore à générer : 3 prompts
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » ; « avant recupere le .tar téléchargé c toutes
@@ -72,6 +64,14 @@ d'emission » ; « les ondes d'emmision on jamais été circulaire inspire toi d
 est dans sa case, au-dessus de « QG », et ses consignes du tuto s'écrivent dans la case juste à côté. « retire les trait horizontal et les voix en
 osciloscope » ; « non le fond en carré etait bien les trait horizontaux ct le balayage qu'il falait retiré » (23/12) : partout, il apparaît en appel
 vidéo, sur un écran bleu quadrillé avec un halo et un décrochage rouge et bleu de temps en temps. Ni balayage, ni oscilloscope, ni cercles.
+
+« quand un hero ou un espion fait un rapport ou une action il prendra sa place et sa case de dialogue pour afficher au temps t le dernier perso qui fait
+qqch » (23/12) : sur ordinateur, le dernier perso qui part, agit, revient ou rend compte (un héros aussi après sa bataille) prend la case et la parole,
+avec le compte à rebours de sa mission et « Voir » vers sa fiche. Il la garde jusqu'à la fin de sa mission, puis dix minutes après son rapport ; ensuite
+l'officier revient avec ses ordres. Pendant le tuto, l'officier garde la case : ses consignes doivent rester lisibles.
+
+« a coté du nom de notre joueur dans sa fiche perso, met son titre amiral de flotte » (23/12) : « Amiral de flotte » à côté du nom, sur sa fiche et dans
+la liste des persos.
 
 « go pour tout en reco, publie avant test » (23/12) : à l'entraînement au sol, les deux camps débarquent par les mêmes vagues. Les Pirates n'ont plus de
 tirs qui traversent les boucliers.
