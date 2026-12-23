@@ -12,6 +12,9 @@ elseif($action === Combat::ACTION_RAID){
 elseif($action === Combat::ACTION_BOMBARDER){
     $erreur = Combat::bombarder($Joueur, $planete);
 }
+elseif(isset(Frappe::LIBELLES[$action])){
+    $erreur = Frappe::lancer($Joueur, $planete, $action);
+}
 elseif($action === Combat::ACTION_ENGAGER){
     $erreur = Combat::engager($Joueur, $planete);
 }

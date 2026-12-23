@@ -32,6 +32,10 @@ class Planete {
     const CAPTURE_REVOLTE = 50;
     const REVOLTE_ALERTE = 40;
     const SEUIL_INDEPENDANCE = 51;
+    const POINTS_PAR_TROUPE = 10;
+    const TROUPES_DU_SOULEVEMENT = 2;
+    // The share of the income that smugglers take, from this much revolt.
+    const FRAUDE_POURCENT = array(80 => 75, 70 => 50, 60 => 25);
     const TEXTURES = 165;
     const ZONE_POURCENT = 33;
     const SITE_POURCENT = 30;
@@ -86,6 +90,9 @@ class Planete {
     public int $nb_usine_ressource;
     public int $nb_academie;
     public ?string $revolte_maj;
+    // Its garrison let it slip: it takes twice the troops to bring it back.
+    public bool $soulevee;
+    public ?string $frappe_maj;
     public ?int $id_camp;
     public int $bouclier;
     public int $canon;
@@ -522,6 +529,8 @@ class Planete {
         $this->pnj_endurance = $ligne->pnj_endurance;
         $this->perc_revolte = $ligne->perc_revolte;
         $this->revolte_maj = $ligne->revolte_maj;
+        $this->soulevee = (bool) $ligne->soulevee;
+        $this->frappe_maj = $ligne->frappe_maj;
         $this->occupee = (bool) $ligne->occupee;
         $this->corruption = $ligne->corruption;
         $this->corrupteur = $ligne->corrupteur;
@@ -659,7 +668,7 @@ class Planete {
 
     public function revenuNet(): int {
         $brut = $this->revenuBrut();
-        return $brut - $this->revenuBloque($brut) - $this->revenuDetourne();
+        return $brut - $this->revenuBloque($brut) - $this->revenuFraude() - $this->revenuDetourne();
     }
 
     // Held by the player or by an ally: nothing hostile can be done there.
@@ -733,11 +742,24 @@ class Planete {
         return intdiv(max(0, $this->revenuBrut()) * Heros::CONTREBANDE_POURCENT, self::PERCENT);
     }
 
+    // What the smugglers of a planet in revolt take on what the blockade lets through.
+    public function revenuFraude(): int {
+        $brut = max(0, $this->revenuBrut());
+        foreach(self::FRAUDE_POURCENT as $revolte => $part){
+            if($this->perc_revolte >= $revolte){
+                return intdiv(($brut - $this->revenuBloque($brut)) * $part, self::PERCENT);
+            }
+        }
+        return 0;
+    }
+
     public function revenuDetourne(): int {
         if($this->gouverneur === 0){
             return 0;
         }
-        return min(max(0, $this->revenuBrut()), Perso::contrebandiersEnnemis($this) * $this->partContrebandier() + Corruption::part($this));
+        $brut = max(0, $this->revenuBrut());
+        $reste = $brut - $this->revenuBloque($brut) - $this->revenuFraude();
+        return min($reste, Perso::contrebandiersEnnemis($this) * $this->partContrebandier() + Corruption::part($this));
     }
 
     // A faction leader gets everything cheaper on the planet where he stands.
@@ -992,9 +1014,9 @@ class Planete {
         $orbiteLibre = $raid ? "" : " AND bouclier=0 AND canon=0 AND flotte_ia=0";
         $query = "UPDATE planete
             SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?,
-            defense_maj=?, flotte_adverse=?, camp_adverse=?, blocus_source=NULL, blocus_debut=?, " . Batiment::sqlRases() . ", flotte_ia=0, occupee=1
+            defense_maj=?, flotte_adverse=?, camp_adverse=?, blocus_source=NULL, blocus_debut=?, " . Batiment::sqlRases() . ", flotte_ia=0, occupee=1, soulevee=0
             WHERE id=? AND gouverneur=?" . $orbiteLibre . " AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
-        $occupation = array($joueur->id, $joueur->id_camp, $troupes, self::CAPTURE_REVOLTE, Tools::now(), Tools::now());
+        $occupation = array($joueur->id, $joueur->id_camp, $troupes, $this->revolteALaCapture(), Tools::now(), Tools::now());
         $this->bdd->query($query,...$occupation,...$blocus,...array($this->id, $this->gouverneur));
         if($this->bdd->lastRowCount !== 1){
             return false;
@@ -1003,6 +1025,26 @@ class Planete {
         $this->abandonnerLesChantiers();
         Victoire::siCampChasse($this->id_camp, $joueur->id_camp);
         return true;
+    }
+
+    // Civilians bombed before the landing remember it.
+    public function revolteALaCapture(): int {
+        return $this->gouverneur === 0 ? max(self::CAPTURE_REVOLTE, $this->perc_revolte) : self::CAPTURE_REVOLTE;
+    }
+
+    // One salvo per hour: only the page that dates it fires.
+    public function noterUneFrappe(): bool {
+        $query = "UPDATE planete SET frappe_maj=? WHERE id=? AND frappe_maj <=> ?";
+        $this->bdd->query($query,Tools::now(),$this->id,$this->frappe_maj);
+        return $this->bdd->lastRowCount === 1;
+    }
+
+    public function subirUneFrappe(array $batiments, int $troupes, int $revolte): void {
+        foreach($batiments as $batiment => $nombre){
+            $this->bdd->query("UPDATE planete SET $batiment=GREATEST($batiment-?, 0) WHERE id=?",$nombre,$this->id);
+        }
+        $query = "UPDATE planete SET troupes=GREATEST(troupes-?, 0), perc_revolte=LEAST(perc_revolte+?, ?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
+        $this->bdd->query($query,$troupes,$revolte,self::MAX_REVOLTE,Tools::now(),$this->id);
     }
 
     public function apaiser(int $points): void {
@@ -1080,18 +1122,30 @@ class Planete {
         return (int) round(self::DIAMETRE_AFFICHE_MINIMUM + ($slot - self::SLOT_MIN) * (self::DIAMETRE_AFFICHE_MAXIMUM - self::DIAMETRE_AFFICHE_MINIMUM) / (self::SLOT_MAX - self::SLOT_MIN));
     }
 
-    public function estOccupee(): bool {
-        if($this->troupes > 0){
-            return true;
-        }
+    // The troops that hold the planet for its governor.
+    public function garnison(): int {
         $marques = MyPDO::marques(Vaisseau::AU_SOL);
         $query = "SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL AND type IN ($marques)";
-        return $this->bdd->compter($query,$this->gouverneur,$this->id,...Vaisseau::AU_SOL) > 0;
+        return $this->troupes + $this->bdd->compter($query,$this->gouverneur,$this->id,...Vaisseau::AU_SOL);
+    }
+
+    // One troop is enough up to a point, then one more for every ten points of revolt.
+    public function garnisonRequise(): int {
+        $points = max(0, $this->perc_revolte - self::REVOLTE_ALERTE);
+        $troupes = (int) ceil($points / self::POINTS_PAR_TROUPE);
+        if($this->soulevee){
+            $troupes *= self::TROUPES_DU_SOULEVEMENT;
+        }
+        return max(1, $troupes);
+    }
+
+    public function estTenue(): bool {
+        return $this->profiteDe(Bonus::LOYAUTE) || $this->garnison() >= $this->garnisonRequise();
     }
 
     public function redevenirNeutre(): void {
         $query = "UPDATE planete
-            SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=NULL, perc_revolte=?, revolte_maj=NULL, bouclier=0, canon=0,
+            SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=NULL, perc_revolte=?, revolte_maj=NULL, soulevee=0, bouclier=0, canon=0,
             troupes=0, flotte_ia=0, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
             " . Batiment::sqlRases() . ", pnj_endurance=?
             WHERE id=?";
@@ -1105,7 +1159,7 @@ class Planete {
 
     public function reprendreParIa(int $idCamp, int $troupes, int $chasseurs): void {
         $query = "UPDATE planete
-            SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=?, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0,
+            SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=?, perc_revolte=0, revolte_maj=NULL, soulevee=0, bouclier=0, canon=0,
             troupes=?, flotte_ia=?, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
             " . Batiment::sqlRases() . "
             WHERE id=?";
@@ -1130,7 +1184,7 @@ class Planete {
     // Nothing is left but rocks: no owner, no works, nobody.
     public function detruire(): void {
         $query = "UPDATE planete
-            SET detruite=1, gouverneur=0, id_camp=NULL, camp_origine=NULL, perc_revolte=0, revolte_maj=NULL, bouclier=0, canon=0, troupes=0, flotte_ia=0,
+            SET detruite=1, gouverneur=0, id_camp=NULL, camp_origine=NULL, perc_revolte=0, revolte_maj=NULL, soulevee=0, bouclier=0, canon=0, troupes=0, flotte_ia=0,
             occupee=0, defense_maj=NULL, reparation_defense_fin=NULL, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
             pnj_endurance=NULL, habitants=0, habitants_camp=NULL, bonus=NULL, site=NULL, zone=?, " . Batiment::sqlRases() . "
             WHERE id=?";
@@ -1163,8 +1217,8 @@ class Planete {
         if($this->gouverneur === 0){
             return;
         }
-        $occupee = $this->estOccupee();
-        if($this->occupee && !$occupee){
+        $garnison = $this->garnison();
+        if($this->occupee && $garnison === 0){
             $camp = $this->id_camp;
             $this->redevenirNeutre();
             Tools::addInfo('Une planète vous échappe', $this->nom.' n\'a plus de garnison : elle redevient neutre.', self::ILLUSTRATION_ECHAPPE, $camp);
@@ -1180,20 +1234,37 @@ class Planete {
         if($heures < 1){
             return;
         }
+        $tenue = $this->estTenue();
         $revolte = $this->perc_revolte;
-        if(!$occupee && !$this->profiteDe(Bonus::LOYAUTE)){
+        if(!$tenue){
             $revolte = min($revolte + $heures * self::REVOLTE_PER_HOUR, self::MAX_REVOLTE);
         }
+        $soulevee = !$tenue && $revolte > self::REVOLTE_ALERTE;
         $nouvelleMaj = Tools::formatDate($depuis + $heures * self::SECONDS_PER_HOUR);
-        $query = "UPDATE planete SET perc_revolte=?, revolte_maj=? WHERE id=? AND revolte_maj=?";
-        $this->bdd->query($query,$revolte,$nouvelleMaj,$this->id,$this->revolte_maj);
-        if($this->bdd->lastRowCount !== 1 || $occupee || $revolte < self::SEUIL_INDEPENDANCE){
+        $query = "UPDATE planete SET perc_revolte=?, soulevee=?, revolte_maj=? WHERE id=? AND revolte_maj=?";
+        $this->bdd->query($query,$revolte,(int) $soulevee,$nouvelleMaj,$this->id,$this->revolte_maj);
+        $seuil = $garnison > 0 ? self::MAX_REVOLTE : self::SEUIL_INDEPENDANCE;
+        if($this->bdd->lastRowCount !== 1 || $tenue){
+            return;
+        }
+        if($revolte < $seuil){
+            $this->annoncerSoulevement($soulevee);
             return;
         }
         $camp = $this->id_camp;
         $this->redevenirNeutre();
-        $texte = $this->nom.', sans troupes pour la tenir, a atteint '.$revolte.ESPACE_INSECABLE.'% de révolte : elle devient indépendante.';
+        $texte = $this->nom.', sans assez de troupes pour la tenir, a atteint '.$revolte.ESPACE_INSECABLE.'% de révolte : elle devient indépendante.';
         Tools::addInfo('Une planète se révolte', $texte, self::ILLUSTRATION_REVOLTE, $camp);
+    }
+
+    private function annoncerSoulevement(bool $soulevee): void {
+        if(!$soulevee || $this->soulevee){
+            return;
+        }
+        $actuelle = new self($this->id);
+        $texte = $this->nom.' se soulève. Garnison : '.$actuelle->garnison().'/'.$actuelle->garnisonRequise().'.';
+        Tools::addInfo('Soulèvement', $texte, self::ILLUSTRATION_REVOLTE, $this->id_camp);
+        Journal::ajouter($this->gouverneur, $texte);
     }
 
     // Same as nomPour(), without the link nor the camp.

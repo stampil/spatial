@@ -19,6 +19,9 @@ class Operation {
                 'icone' => Icone::BOMBARDIER,
                 'refus' => Combat::raisonPasDeBombardement($joueur, $planete),
             ),
+            self::frappe($joueur, $planete, Frappe::MILITAIRE),
+            self::frappe($joueur, $planete, Frappe::CIVILE),
+            self::frappe($joueur, $planete, Frappe::GENERALE),
             array(
                 'action' => Combat::ACTION_DEBARQUER,
                 'cle' => Tuto::CLE_DEBARQUEMENT,
@@ -49,6 +52,16 @@ class Operation {
             ),
         );
         return array_filter($operations, fn($operation) => $operation['refus'] === null);
+    }
+
+    private static function frappe(Joueur $joueur, Planete $planete, string $genre): array {
+        return array(
+            'action' => $genre,
+            'cle' => $genre,
+            'libelle' => Frappe::LIBELLES[$genre],
+            'icone' => Icone::BOMBARDIER,
+            'refus' => Frappe::raisonPas($joueur, $planete, $genre),
+        );
     }
 
 }

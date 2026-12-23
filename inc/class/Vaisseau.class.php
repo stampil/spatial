@@ -538,6 +538,13 @@ class Vaisseau {
             }
             $nommes[] = $vaisseau;
         }
+        $heureDepart = Tools::now();
+        $erreur = self::expedier($joueur, $depart, $destination, $nombres, $nommes, $flottes);
+        Blocus::forcer($joueur, $depart, self::troupesParties($joueur, $depart, $heureDepart));
+        return $erreur;
+    }
+
+    private static function expedier(Joueur $joueur, Planete $depart, Planete $destination, array $nombres, array $nommes, array $flottes): ?string {
         foreach($nombres as $type => $nombre){
             $erreur = self::envoyerType($joueur, $depart, $destination, $type, $nombre);
             if($erreur !== null){
@@ -557,6 +564,23 @@ class Vaisseau {
             }
         }
         return null;
+    }
+
+    private static function troupesParties(Joueur $joueur, Planete $depart, string $heureDepart): array {
+        $marques = MyPDO::marques(self::AU_SOL);
+        $query = "SELECT id FROM vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NOT NULL AND depart>=? AND type IN ($marques)";
+        return array_column(MyPDO::getInstance()->query($query,$joueur->id,$depart->id,$heureDepart,...self::AU_SOL), 'id');
+    }
+
+    // The ground units reaching their destination, keyed by the planet.
+    private static function troupesArrivantes(Joueur $joueur): array {
+        $marques = MyPDO::marques(self::AU_SOL);
+        $query = "SELECT id, id_destination FROM vaisseau WHERE id_joueur=? AND exploration=0 AND arrivee IS NOT NULL AND arrivee<=? AND type IN ($marques)";
+        $parPlanete = array();
+        foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now(),...self::AU_SOL) as $ligne){
+            $parPlanete[$ligne->id_destination][] = $ligne->id;
+        }
+        return $parPlanete;
     }
 
     private static function refusDeDestination(Joueur $joueur, Planete $depart, Planete $destination): ?string {
@@ -1040,6 +1064,7 @@ class Vaisseau {
     public static function resolveArrivees(Joueur $joueur): void {
         $planetesArmees = array();
         $arrivees = array();
+        $troupes = self::troupesArrivantes($joueur);
         $query = "SELECT id_destination, type FROM vaisseau WHERE id_joueur=? AND exploration=0 AND arrivee IS NOT NULL AND arrivee<=? GROUP BY id_destination, type";
         foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now()) as $ligne){
             $nombre = self::poserALArrivee($joueur, $ligne->id_destination, $ligne->type);
@@ -1060,6 +1085,10 @@ class Vaisseau {
         Perso::suivreLeurVaisseau($joueur);
         $combats = self::combattreALArrivee($joueur, $planetesArmees);
         self::annoncerArrivees($joueur, $arrivees, $combats);
+        // An escort that fights opens the way; troops alone run the blockade.
+        foreach(array_diff_key($troupes, $combats) as $idPlanete => $ids){
+            Blocus::forcer($joueur, new Planete($idPlanete), $ids);
+        }
     }
 
     private static function poserALArrivee(Joueur $joueur, int $idDestination, string $type): int {

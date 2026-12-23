@@ -29,7 +29,7 @@ class Vue {
     const REPLI_REDUIRE = 'Réduire';
     const EN_PAUSE = 'En pause';
     const CADRE_BANDEAU = 'cadre-datapad';
-    const PERTES_DE_REVENU = array('blocus' => 'blocus', 'vol' => 'contrebande et corruption ennemies');
+    const PERTES_DE_REVENU = array('blocus' => 'blocus', 'fraude' => 'contrebande des révoltés', 'vol' => 'contrebande et corruption ennemies');
     const GAINS_DE_REVENU = array(
         'contrebande' => 'contrebande',
         'routes' => 'routes commerciales',
@@ -363,6 +363,12 @@ class Vue {
 
     public static function jaugeDeRevolte(Planete $planete): string {
         return self::jauge('Révolte', $planete->perc_revolte, Planete::MAX_REVOLTE, Icone::REVOLTE, 'revolte');
+    }
+
+    // The troops on a colony and those its revolt asks for.
+    public static function pastilleDeGarnison(Planete $planete): string {
+        $texte = 'Garnison '.$planete->garnison().ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$planete->garnisonRequise();
+        return self::pastille($texte, $planete->estTenue() ? self::PASTILLE_OK : self::PASTILLE_ALERTE);
     }
 
     public static function caracteristiques(Perso $perso): string {

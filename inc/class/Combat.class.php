@@ -698,7 +698,7 @@ class Combat {
         $survivants = count($assaut['survivants'][self::ATTAQUANT]);
         $garnison = quantite('troupe', 'troupes', $survivants).' en garnison';
         return 'Débarquement réussi : vous gouvernez maintenant '.$planete->nom.' ('.$garnison.').'
-            .' La planète est révoltée à '.Planete::CAPTURE_REVOLTE.ESPACE_INSECABLE.'%.'
+            .' La planète est révoltée à '.$planete->revolteALaCapture().ESPACE_INSECABLE.'%.'
             .self::sortDesMeneurs($bataillons, true);
     }
 

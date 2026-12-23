@@ -55,12 +55,12 @@ class Modele {
         Vaisseau::ARME_ULTIME => array('prix' => 8000, 'entretien' => 600, 'coque' => 25000, 'bouclier' => 2000, 'recharge' => 100, 'tir' => 180, 'tirEscadrons' => 70, 'torpilles' => 0, 'agilite' => 1, 'bombardement' => 15, 'chasseurs' => 24, 'troupes' => 90, 'hyperespace' => true),
         Vaisseau::RECONNAISSANCE => array('prix' => 30, 'entretien' => 1, 'coque' => 10, 'bouclier' => 0, 'recharge' => 0, 'tir' => 0, 'tirEscadrons' => 0, 'torpilles' => 0, 'agilite' => 1, 'bombardement' => 0, 'chasseurs' => 0, 'troupes' => 0, 'hyperespace' => true),
         Vaisseau::TRANSPORT_PERSO => array('prix' => 50, 'entretien' => 1, 'coque' => 10, 'bouclier' => 0, 'recharge' => 0, 'tir' => 0, 'tirEscadrons' => 0, 'torpilles' => 0, 'agilite' => 1, 'bombardement' => 0, 'chasseurs' => 0, 'troupes' => 0, 'hyperespace' => true),
-        Vaisseau::ANTICHAR => array('prix' => 40, 'entretien' => 7, 'attaque' => 6, 'defense' => 6, 'bombardement' => 0),
-        Vaisseau::COMMANDO => array('prix' => 60, 'entretien' => 10, 'attaque' => 5, 'defense' => 5, 'bombardement' => 0),
-        Vaisseau::VEHICULE_LEGER => array('prix' => 55, 'entretien' => 10, 'attaque' => 9, 'defense' => 9, 'bombardement' => 0),
-        Vaisseau::ANTIAERIEN => array('prix' => 55, 'entretien' => 10, 'attaque' => 6, 'defense' => 6, 'bombardement' => 0),
-        Vaisseau::CHAR_LOURD => array('prix' => 130, 'entretien' => 23, 'attaque' => 24, 'defense' => 24, 'bombardement' => 0),
-        Vaisseau::ARTILLERIE => array('prix' => 110, 'entretien' => 19, 'attaque' => 18, 'defense' => 18, 'bombardement' => 0),
+        Vaisseau::ANTICHAR => array('prix' => 40, 'entretien' => 7, 'attaque' => 6, 'defense' => 6, 'bombardement' => 5),
+        Vaisseau::COMMANDO => array('prix' => 60, 'entretien' => 10, 'attaque' => 5, 'defense' => 5, 'bombardement' => 5),
+        Vaisseau::VEHICULE_LEGER => array('prix' => 55, 'entretien' => 10, 'attaque' => 9, 'defense' => 9, 'bombardement' => 5),
+        Vaisseau::ANTIAERIEN => array('prix' => 55, 'entretien' => 10, 'attaque' => 6, 'defense' => 6, 'bombardement' => 5),
+        Vaisseau::CHAR_LOURD => array('prix' => 130, 'entretien' => 23, 'attaque' => 24, 'defense' => 24, 'bombardement' => 5),
+        Vaisseau::ARTILLERIE => array('prix' => 110, 'entretien' => 19, 'attaque' => 18, 'defense' => 18, 'bombardement' => 5),
     );
 
     // Pirates and independents fight with what the rebels build.

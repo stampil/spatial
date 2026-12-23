@@ -23,6 +23,9 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
                 if(!$sembleLibre && (new Joueur($planete->gouverneur))->estProtege()){
                     echo Vue::pastille('Sous protection', Vue::PASTILLE_OK);
                 }
+                if($proprietaire && !$Joueur->enTuto()){
+                    echo Vue::pastilleDeGarnison($planete);
+                }
                 if($planete->sousBlocus()){
                     echo Vue::pastille('Sous blocus', Vue::PASTILLE_ALERTE);
                 }

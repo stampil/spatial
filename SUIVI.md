@@ -9,12 +9,6 @@ fonctionnalité, on les integres aussi » ; « va plus loin que le manuel il fau
 maintenance etc » ; « ce jeux est deja equilibré, on en profite » ; « calque leur unité sur les notres si faut en rajouter qu'on a pas
 rajoute les et genere les prompt qui vont bien » (23/12)
 
-**4. Tenir une planète.** Aujourd'hui une seule troupe suffit. Chez eux : 1 troupe par tranche de 10 points de révolte au-dessus de 40, le double en pleine
-révolte. La contrebande y prend 25 % des revenus dès 60 de révolte, 50 % dès 70, 75 % dès 80.
-
-**5. Blocus et bombardement.** Le blocus arrête aussi la production, et les troupes qui le forcent perdent 5 % par vaisseau et 2 % par escadron ennemi. Le bombardement propose militaire,
-civil ou général ; toucher le civil fait monter la révolte.
-
 **6. Les agents.** Réussite selon leurs tables au lieu d'un pourcentage fixe, agents en leurre pour détourner la garde, et trois missions qu'on n'a pas :
 sauver un prisonnier, soulever une planète ennemie, reconnaissance.
 

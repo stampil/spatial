@@ -208,6 +208,7 @@ class Joueur {
             'fermes' => 0,
             'maintenance' => 0,
             'blocus' => 0,
+            'fraude' => 0,
             'vol' => 0,
             'contrebande' => Perso::contrebandeDe($this),
             'routes' => Route::revenuDe($this),
@@ -221,10 +222,11 @@ class Joueur {
             $detail['fermes'] += $fermes;
             $detail['maintenance'] += $maintenance;
             $detail['blocus'] += $planete->revenuBloque($planete->revenuBrut());
+            $detail['fraude'] += $planete->revenuFraude();
             $detail['vol'] += $planete->revenuDetourne();
         }
         $gains = $detail['base'] + $detail['fermes'] + $detail['contrebande'] + $detail['routes'] + $detail['corruption'];
-        $pertes = $detail['maintenance'] + $detail['blocus'] + $detail['vol'];
+        $pertes = $detail['maintenance'] + $detail['blocus'] + $detail['fraude'] + $detail['vol'];
         $revenu = $gains - $pertes;
         if($revenu > 0 && $this->aBonus(Bonus::MARCHE)){
             $detail['bonus'] = intdiv($revenu * Bonus::valeur(Bonus::MARCHE), Bonus::PERCENT);
