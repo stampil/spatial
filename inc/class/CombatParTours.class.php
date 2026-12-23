@@ -343,6 +343,7 @@ abstract class CombatParTours {
             'acteur' => $id,
             'ordre' => $ordre,
             'nom' => $this->nomDeLOrdre($ordre, $arme),
+            'son' => $arme['sons'][$ordre] ?? null,
             'energie' => $this->combattant($id)['energie'],
             'coups' => $coups,
             'batiment' => in_array(true, array_column($coups, 'manque'), true) ? $this->perdreLeTir() : null,

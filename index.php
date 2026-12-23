@@ -90,6 +90,7 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
         <script src="<?= Vue::ressource('js/main.js') ?>"></script>
         <script src="<?= Vue::ressource('js/sante.js') ?>" data-adresse="<?= SANTE_ADRESSE ?>" defer></script>
         <?php if(isset($Joueur)){ ?>
+        <script src="<?= Vue::ressource('js/sons.js') ?>" defer></script>
         <script src="<?= Vue::ressource('js/scene.js') ?>" defer></script>
         <script src="<?= Vue::ressource('js/bombardement.js') ?>" defer></script>
         <?php } ?>

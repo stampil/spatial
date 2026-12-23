@@ -1,10 +1,7 @@
 (function () {
     'use strict';
 
-    const CLE_MUET = 'musique_muet';
     const CLE_POSITION = 'musique_position';
-    const MUET = '1';
-    const ACTIF = '0';
     const VOLUME = 0.4;
     const HAVE_METADATA = 1;
     const bouton = document.querySelector('.musique');
@@ -12,7 +9,7 @@
     const documentDeLaPiste = window.frameElement === null ? document : window.parent.document;
     const piste = documentDeLaPiste.querySelector('.musique__piste');
     const memoire = window.Memoire.durable;
-    let voulue = memoire.lire(CLE_MUET) !== MUET;
+    let voulue = !window.Sons.sontCoupes();
 
     function afficher() {
         bouton.setAttribute('aria-pressed', String(voulue));
@@ -56,7 +53,7 @@
             return;
         }
         voulue = !voulue;
-        memoire.ecrire(CLE_MUET, voulue ? ACTIF : MUET);
+        window.Sons.couper(!voulue);
         afficher();
         if (voulue) {
             demarrer();

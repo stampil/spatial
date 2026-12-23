@@ -2,6 +2,7 @@
 window.Scene = (function () {
     'use strict';
 
+    const Sons = window.Sons;
     const DUREE_ENTRE_TRAITS = 60;
     const TRAITS_PAR_TIR = 3;
     const ECART_DES_TRAITS = 5;
@@ -48,6 +49,7 @@ window.Scene = (function () {
             this.lignesEnLargeur = auSol ? LIGNES_AU_SOL : LIGNES_DANS_L_ESPACE;
             this.unites = new Map();
             this.monCote = null;
+            Sons.preparer();
         }
 
         // ---- The units
@@ -207,8 +209,23 @@ window.Scene = (function () {
             }
         }
 
+        jouerLeSonDuCoup(coup) {
+            if (coup.detruit) {
+                Sons.jouer(this.auSol ? Sons.EXPLOSION_SOL : Sons.EXPLOSION_ESPACE);
+            } else if (coup.bouclier > 0 && coup.bouclierRestant === 0) {
+                Sons.jouer(Sons.BOUCLIER_TOMBE);
+            } else if (coup.coque > 0) {
+                Sons.jouer(Sons.IMPACT_COQUE);
+            } else if (coup.bouclier > 0) {
+                Sons.jouer(Sons.IMPACT_BOUCLIER);
+            } else if (coup.soin > 0) {
+                Sons.jouer(Sons.REPARATION);
+            }
+        }
+
         // The source is the point the shot came from, or null when nothing was shot.
         montrerLeCoup(coup, source) {
+            this.jouerLeSonDuCoup(coup);
             const lieu = this.centre(coup.cible);
             const corps = this.unites.get(coup.cible).corps;
             const haut = lieu.y - lieu.largeur / 5;

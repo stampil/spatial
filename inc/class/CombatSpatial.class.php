@@ -8,9 +8,10 @@ class CombatSpatial extends CombatParTours {
     const ENERGIE_ESCADRON = 8;
     const ENERGIE_MOYEN = 16;
     const ENERGIE_GROS = 24;
-    const TORPILLE = array('nom' => 'Torpille', 'zone' => false);
-    const PIQUE = array('nom' => 'Piqué', 'zone' => false);
-    const BORDEE = array('nom' => 'Bordée', 'zone' => true);
+    const SONS_MISSILE = array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::MISSILE);
+    const TORPILLE = array('nom' => 'Torpille', 'zone' => false, 'sons' => self::SONS_MISSILE);
+    const PIQUE = array('nom' => 'Piqué', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::TIR_LASER));
+    const BORDEE = array('nom' => 'Bordée', 'zone' => true, 'sons' => array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::TIR_LOURD));
     const ARMES = array(
         Vaisseau::CHASSEUR => self::PIQUE,
         Vaisseau::INTERCEPTEUR => self::PIQUE,
@@ -20,7 +21,7 @@ class CombatSpatial extends CombatParTours {
         Vaisseau::CROISEUR_LEGER => self::TORPILLE,
         Vaisseau::FREGATE => self::TORPILLE,
         Vaisseau::PORTE_CHASSEURS => self::PIQUE,
-        Vaisseau::BOMBARDIER => array('nom' => 'Bombes', 'zone' => false),
+        Vaisseau::BOMBARDIER => array('nom' => 'Bombes', 'zone' => false, 'sons' => self::SONS_MISSILE),
     );
     const EFFET_TRACTEUR = 'tracteur';
     const EFFET_HANGAR = 'hangar';

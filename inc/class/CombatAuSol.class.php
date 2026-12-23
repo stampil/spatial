@@ -5,11 +5,12 @@ class CombatAuSol extends CombatParTours {
 
     const ENERGIE_TROUPE = 16;
     const ENERGIE_STRUCTURE = 8;
-    const RAFALE = array('nom' => 'Rafale', 'zone' => true);
-    const BARRAGE = array('nom' => 'Barrage', 'zone' => true);
-    const OBUS = array('nom' => 'Obus', 'zone' => false);
-    const ROQUETTE = array('nom' => 'Roquette', 'zone' => false);
-    const ASSAUT = array('nom' => 'Assaut', 'zone' => false);
+    const SONS_FUSIL = array(self::ATTAQUE => Son::TIR_FUSIL, self::SPECIAL => Son::TIR_FUSIL);
+    const RAFALE = array('nom' => 'Rafale', 'zone' => true, 'sons' => self::SONS_FUSIL);
+    const BARRAGE = array('nom' => 'Barrage', 'zone' => true, 'sons' => self::SONS_FUSIL);
+    const OBUS = array('nom' => 'Obus', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::TIR_OBUS, self::SPECIAL => Son::TIR_OBUS));
+    const ROQUETTE = array('nom' => 'Roquette', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::MISSILE, self::SPECIAL => Son::MISSILE));
+    const ASSAUT = array('nom' => 'Assaut', 'zone' => false, 'sons' => self::SONS_FUSIL);
     const ARMES = array(
         Vaisseau::ANTICHAR => self::ROQUETTE,
         Vaisseau::VEHICULE_LEGER => self::RAFALE,

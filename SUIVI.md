@@ -48,13 +48,6 @@ Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
 - pages hors jeu : pupitre, tasse, vapeur ;
 - six soleils et leurs couronnes de lave.
 
-### Sons des combats : 17 prompts
-
-« a faire apres : generer des prompt pour des son ( laser impact etc ) pour les partie rpg » (23/12)
-
-Les prompts sont dans `tools/prompts-sons.md`, donnés un par un comme les images. Reste de mon côté : intégrer les sons reçus aux combats et au
-bombardement, coupés par le même bouton que la musique.
-
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
@@ -96,6 +89,10 @@ qu'après 30 secondes sans clic ni frappe.
 « pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12) :
 soldats aux proportions humaines (tête casquée 1/7 du corps, entrejambe 48 %, genou 28 %), même échelle dans les deux camps, un soldat à genoux plus
   petit qu'un soldat debout, tête tournée vers l'adversaire ; portrait du conseiller entier, bouton QG au bas de la page ; au sol, chaque unité se tient debout sur son nom, sans rien devant ses pieds.
+
+« quel ia de son gratuite me conseille tu » ; « prend la commande sur navigateur et genere les son » ; « Oui, garde » (23/12) : les combats et le
+bombardement ont 17 sons, dans `audio/combat/`. Le tir de laser vient de Stable Audio 3, les 16 autres sont faits par moi. Le bouton de la musique
+les coupe aussi.
 
 « dans rebellion et empire at war on voit nos flottes en icone sur les planetes, on vois aussi si y a des usine, toi tu as mit que les hero, reprend
 les disposition de ce jeu, » (23/12) : chaque planète porte ses icônes aux places de Rebellion : usines en haut à gauche, flottes en haut à droite,

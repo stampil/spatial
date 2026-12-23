@@ -21,11 +21,13 @@
     const CLASSE_CHEZ_MOI = 'combat--chez-moi';
     const AU_SOL = racine.classList.contains(CLASSE_SOL);
     const {creer, part, DUREE_VOL, EFFET_COQUE} = window.Scene;
+    const Sons = window.Sons;
     const DEFENSEUR = 'defenseur';
     const GENRE_ORDRE = 'ordre';
     const GENRE_RENFORT = 'renfort';
     const ORDRE_ATTAQUE = 'attaque';
     const ORDRE_SPECIAL = 'special';
+    const ORDRE_DEFENSE = 'defense';
     const ORDRE_RETRAITE = 'retraite';
     const ACTION_COMMANDES = 'commandes';
     const ACTION_AUTO = 'auto';
@@ -33,6 +35,7 @@
     const COMMANDE_JOUEUR = 'joueur';
     const EFFET_IMPACT_SOL = 'impact-sol';
     const TITRES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite', egalite: 'Égalité'};
+    const SONS_DE_FIN = {victoire: Sons.VICTOIRE, defaite: Sons.DEFAITE};
     const ICONES = {
         attaque: 'M12 2v5M12 17v5M2 12h5M17 12h5M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10',
         special: 'M12 1.5l2.4 6.3L20.5 5l-2.8 6 4.8 3-5.8 1L17 21l-5-4-5 4 .3-6-5.8-1 4.8-3-2.8-6 6.1 2.8z',
@@ -111,6 +114,7 @@
         if (AU_SOL && batiment === null) {
             const chute = arriveeDuTir(scene.centre(acteur), coup, batiment);
             scene.poserEffet(EFFET_IMPACT_SOL, chute.x, chute.y, lieu.largeur);
+            Sons.jouer(Sons.IMPACT_SOL);
         }
     }
 
@@ -132,6 +136,7 @@
         }
         const lieu = scene.milieu(batiment);
         scene.poserEffet(touche.detruit ? scene.effetDeDestruction : EFFET_COQUE, lieu.x, lieu.y, lieu.largeur * 1.4);
+        Sons.jouer(touche.detruit ? Sons.BATIMENT_RUINE : Sons.IMPACT_SOL);
     }
 
     function raconter(coup) {
@@ -168,6 +173,7 @@
         for (const coup of evenement.coups) {
             if (tire && !passe) {
                 tirer(acteur, coup, evenement.batiment, evenement.ordre === ORDRE_SPECIAL && evenement.coups.length === 1);
+                Sons.jouer(evenement.son);
                 await pause(DUREE_VOL);
             }
             if (!passe) {
@@ -185,6 +191,9 @@
             acteur.element.classList.add('unite--avance');
             annoncer(evenement.nom);
             await pause(DUREE_AVANCE);
+            if (evenement.ordre === ORDRE_DEFENSE && !passe) {
+                Sons.jouer(Sons.DEFENSE);
+            }
             await jouerLesCoups(evenement, evenement.acteur);
             if (evenement.batiment !== null) {
                 toucherLeBatiment(evenement.batiment);
@@ -481,6 +490,9 @@
         );
         fin.hidden = false;
         fin.querySelector('a').focus();
+        if (ecran.issue in SONS_DE_FIN) {
+            Sons.jouer(SONS_DE_FIN[ecran.issue]);
+        }
     }
 
     async function recevoir(recu) {
@@ -501,6 +513,9 @@
         }
         ecran = recu;
         afficherEcran();
+        if (ecran.ordres.length > 0) {
+            Sons.jouer(Sons.TOUR);
+        }
     }
 
     async function vivre() {

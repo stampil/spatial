@@ -3,6 +3,7 @@ window.Bombardement = (function () {
     'use strict';
 
     const Scene = window.Scene;
+    const Sons = window.Sons;
     const creer = Scene.creer;
     const COTE = 'attaquant';
     const BOUCLIER = 'bouclier';
@@ -169,11 +170,13 @@ window.Bombardement = (function () {
                 const depart = this.scene.centre(frappe.type);
                 const impact = surLeBouclier ? this.pointDuBouclier(salve) : this.pointDuCanon(salve);
                 this.scene.tirer(depart, impact, false, surLeBouclier);
+                Sons.jouer(surLeBouclier ? Sons.TIR_LOURD : Sons.TIR_LASER);
                 await this.attendre(Scene.DUREE_VOL);
                 if (surLeBouclier) {
                     this.toucherLeBouclier(impact, depart);
                 } else {
                     this.scene.poserEffet(Scene.EFFET_COQUE, impact.x, impact.y, this.largeur() * TAILLE_IMPACT_CANON);
+                    Sons.jouer(Sons.IMPACT_COQUE);
                 }
             }
             const lieu = surLeBouclier ? this.pointDuBouclier(0) : this.pointDuCanon(0);
@@ -186,6 +189,7 @@ window.Bombardement = (function () {
             this.annoncer(RIPOSTE);
             this.rejouer(this.canon, CLASSE_FEU);
             this.scene.tirer(depart, this.scene.centre(frappe.type), true, false);
+            Sons.jouer(Sons.TIR_LOURD);
             await this.attendre(Scene.DUREE_VOL);
             const coup = {cible: frappe.type, bouclier: frappe.bouclier, coque: frappe.coque, detruit: etat === undefined};
             this.scene.montrerLeCoup(coup, depart);
@@ -206,10 +210,12 @@ window.Bombardement = (function () {
             }
             if (cible === BOUCLIER) {
                 this.bouclier.classList.add(CLASSE_BOUCLIER_TOMBE);
+                Sons.jouer(Sons.BOUCLIER_TOMBE);
             } else {
                 const lieu = this.pointDuCanon(0);
                 this.scene.poserEffet(this.scene.effetDeDestruction, lieu.x, lieu.y, this.largeur() * TAILLE_DESTRUCTION_CANON);
                 this.canon.classList.add(CLASSE_CANON_DETRUIT);
+                Sons.jouer(Sons.EXPLOSION_ESPACE);
             }
             await this.attendre(DUREE_CHOC);
         }
@@ -236,6 +242,7 @@ window.Bombardement = (function () {
         toucherLeBouclier(impact, source) {
             this.scene.poserBouclier(impact, source, this.largeur() * TAILLE_IMPACT_BOUCLIER);
             this.rejouer(this.bouclier, CLASSE_BOUCLIER_TOUCHE);
+            Sons.jouer(Sons.IMPACT_BOUCLIER);
         }
 
         // Plays an animation from its start, even when the last one is not over.
