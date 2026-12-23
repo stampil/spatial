@@ -11,7 +11,6 @@ class Bataille {
     const COQUE_MINIMUM = 1;
     // What sets each camp apart in space.
     const CHASSEURS_PAR_CAPITAL = 2;
-    const PERCEE_POURCENT = 25;
     const MOTEURS = 'moteurs';
     const BOUCLIERS = 'boucliers';
     const ARMES = 'armes';

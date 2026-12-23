@@ -70,7 +70,7 @@ class CombatAuSol extends CombatParTours {
     const EFFET_REDDITION = 'reddition';
 
     // The battalions are those of Assaut::bataillon(), the base that of Assaut::base().
-    public static function engager(string $titre, array $bataillons, ?string $terrain, array $base, array $appui, bool $conqueteAssuree): CombatAuSol {
+    public static function engager(string $titre, array $bataillons, ?string $terrain, array $base, array $appui, bool $conqueteAssuree, bool $vaguesEgales = false): CombatAuSol {
         $camps = array();
         foreach($bataillons as $cote => $bataillon){
             $camps[$cote] = $bataillon;
@@ -85,6 +85,7 @@ class CombatAuSol extends CombatParTours {
         $etat['base'] = $base;
         $etat['appui'] = $appui;
         $etat['conqueteAssuree'] = $conqueteAssuree;
+        $etat['vaguesEgales'] = $vaguesEgales;
         $etat['points'] = 0;
         $etat['assauts'] = 0;
         $combat = new CombatAuSol($etat);
@@ -122,9 +123,18 @@ class CombatAuSol extends CombatParTours {
         return count($this->presents($cote)) + count($this->camp($cote)['reserves']) > 0;
     }
 
-    // Every reinforcement point the attacker takes opens the way to more of his troops.
+    // Every reinforcement point the attacker takes opens the way to more of his troops; in training, to those of both sides.
+    private function places(string $cote): int {
+        // A battle opened before this rule does not carry it.
+        $parVagues = $cote === Combat::ATTAQUANT || !empty($this->etat['vaguesEgales']);
+        if($parVagues){
+            return Assaut::PLACES_ATTAQUANT + $this->etat['points'] * Assaut::PLACES_PAR_POINT;
+        }
+        return Assaut::PLACES_DEFENSEUR;
+    }
+
     private function renforcer(string $cote): array {
-        $places = $cote === Combat::ATTAQUANT ? Assaut::PLACES_ATTAQUANT + $this->etat['points'] * Assaut::PLACES_PAR_POINT : Assaut::PLACES_DEFENSEUR;
+        $places = $this->places($cote);
         foreach($this->presents($cote) as $id){
             $combattant = $this->combattant($id);
             $places -= count($combattant['unites']) * Assaut::UNITES[$combattant['type']]['places'];

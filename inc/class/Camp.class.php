@@ -9,7 +9,7 @@ class Camp {
     const BONUS_INSCRIPTION = 250;
     const PERCENT = 100;
     const AVANTAGES = array(
-        self::PIRATES => 'Détourne les ressources des planètes sans les conquérir. '.Bataille::PERCEE_POURCENT.ESPACE_INSECABLE.'% de ses dégâts dans l\'espace percent les boucliers.',
+        self::PIRATES => 'Détourne les ressources des planètes sans les conquérir.',
         self::EMPIRE => 'Toujours visible sur la carte. Chaque vaisseau capital lance '.Bataille::CHASSEURS_PAR_CAPITAL.' chasseurs au début du combat.',
         self::REBELLION => 'Invisible sur la carte tant qu\'on ne l\'a pas découverte. Ses escadrons ont un bouclier et voyagent seuls.',
     );

@@ -341,10 +341,8 @@ class CombatSpatial extends CombatParTours {
         return $this->etat['zone'];
     }
 
-    // Big ships are aimed at one vital point after another, a pirate shot partly slips through the shields.
+    // Big ships are aimed at one vital point after another.
     protected function encaisser(string $id, int $degats): array {
-        $adversaire = Combat::ADVERSAIRE[$this->combattant($id)['cote']];
-        $percee = $this->combatComme($adversaire, Camp::PIRATES) ? Bataille::PERCEE_POURCENT : 0;
         $unites = $this->combattant($id)['unites'];
         usort($unites, fn($premiere, $seconde) => $premiere['vie'] + $premiere['bouclier'] <=> $seconde['vie'] + $seconde['bouclier']);
         $bouclier = 0;
@@ -353,7 +351,7 @@ class CombatSpatial extends CombatParTours {
             if($degats === 0){
                 break;
             }
-            $absorbes = min($unite['bouclier'] + $unite['reserve'], intdiv($degats * (self::PERCENT - $percee), self::PERCENT));
+            $absorbes = min($unite['bouclier'] + $unite['reserve'], $degats);
             $portes = min($unite['vie'], $degats - $absorbes);
             $parLaReserve = min($unite['reserve'], $absorbes);
             $unites[$rang]['reserve'] -= $parLaReserve;

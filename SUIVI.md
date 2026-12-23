@@ -10,15 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Deux déséquilibres à corriger
-
-« go pour tout en reco, publie avant test » (23/12)
-
-- entraînement « Colonne blindée » : le joueur débarque par vagues de 10 places contre 40 en face et perd toujours ; les mêmes vagues pour les deux
-  côtés, à l'entraînement seulement ;
-- Pirates : un quart de leurs dégâts traverse les boucliers, ils gagnent 97 à 100 % des combats de petits vaisseaux ; bonus retiré, comme ceux des deux
-  autres camps.
-
 ### Le perso qui agit prend la parole
 
 « quand un hero ou un espion fait un rapport ou une action il prendra sa place et sa case de dialogue pour afficher au temps t le dernier perso qui
@@ -77,12 +68,15 @@ Aucune.
 ## Choix retenus
 
 « en mode laptop tu me refous le mec dans sa case, et tu continue a le faire parler dans la case juste a coté » ; « la case aura aussi en fond les onde
-d'emission » (23/12) : sur ordinateur, l'officier est dans sa case, au-dessus de « QG », avec les ondes bleues derrière lui, et ses consignes du tuto
-s'écrivent dans la case juste à côté.
+d'emission » ; « les ondes d'emmision on jamais été circulaire inspire toi de reception video futurist de jeux video » (23/12) : sur ordinateur, l'officier
+est dans sa case, au-dessus de « QG », et ses consignes du tuto s'écrivent dans la case juste à côté. Partout, il apparaît en appel vidéo : sa voix en
+oscilloscope derrière lui, une grille, des lignes d'écran, une barre de parasites et un décrochage rouge et bleu de temps en temps.
+
+« go pour tout en reco, publie avant test » (23/12) : à l'entraînement au sol, les deux camps débarquent par les mêmes vagues. Les Pirates n'ont plus de
+tirs qui traversent les boucliers.
 
 « pour le tuto mobile deja tu nous appel amiral et la personne qui parle tu la met dans un cadre avec des ondes bleu style radio diffusion d'un
-ecran » (23/12) : l'officier dit « amiral » partout. Sur téléphone et tablette, son portrait est dans un petit écran à ondes bleues, dans les trois
-camps.
+ecran » (23/12) : l'officier dit « amiral » partout. Sur téléphone et tablette, son portrait est dans un petit écran bleu, dans les trois camps.
 
 « pour le bombardement ne fait pasl pagination 1/2 2/2 en haut il faut faire la fleche et voir la resolution » (23/12) : un bombardement n'ouvre qu'une
 fenêtre, sans pagination. Il se joue toujours à l'écran, même quand l'appareil réduit les animations, puis le rapport marque « Détruit » en face du

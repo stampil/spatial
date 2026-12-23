@@ -76,7 +76,7 @@ class Escarmouche {
             }
         }
         $appui = array('raids' => 0, 'capitaux' => 0);
-        return CombatAuSol::engager(self::titre($camps[Combat::DEFENSEUR]['nom']), $bataillons, null, Assaut::SANS_BASE, $appui, false);
+        return CombatAuSol::engager(self::titre($camps[Combat::DEFENSEUR]['nom']), $bataillons, null, Assaut::SANS_BASE, $appui, false, true);
     }
 
     // Nothing was lost: the battle only leaves its report.

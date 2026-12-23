@@ -108,52 +108,75 @@
     }
 }
 
-@property --onde {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 0px;
-}
-
-/* The officer calls by radio: a blue picture on a screen, waves going out from him. */
+/* The officer calls by video: his voice runs behind him like on an oscilloscope, and the picture catches some static. */
 .onde-radio {
     --onde-couleur: rgb(143, 212, 255);
+    --signal-voix: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='60'%3E%3Cpath d='M0 30L2 27L4 27L6 31L8 36L10 34L12 27L14 22L16 26L18 35L20 39L22 32L24 24L26 22L28 29L30 38L32 38L34 29L36 19L38 21L40 35L42 46L44 39L46 20L48 9L50 22L52 46L54 53L56 33L58 11L60 11L62 31L64 48L66 43L68 26L70 17L72 24L74 34L76 38L78 33L80 27L82 26L84 29L86 33L88 33L90 30L92 27L94 27L96 31L98 34L100 33L102 27L104 22L106 26L108 36L110 43L112 34L114 17L116 12L118 29L120 49L122 49L124 27L126 7L128 14L130 38L132 51L134 40L136 21L138 14L140 25L142 39L144 41L146 31L148 22L150 22L152 31L154 38L156 36L158 28L160 21L162 25L164 34L166 38L168 33L170 26L172 24L174 29L176 33L178 33L180 30' fill='none' stroke='%238fd4ff' stroke-opacity='0.95' stroke-width='1.6'/%3E%3C/svg%3E");
+    --signal-porteuse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='60'%3E%3Cpath d='M0 30L2 29L4 28L6 28L8 27L10 27L12 27L14 28L16 29L18 30L20 31L22 33L24 33L26 34L28 34L30 34L32 33L34 32L36 30L38 28L40 26L42 24L44 22L46 21L48 21L50 22L52 26L54 30L56 35L58 40L60 44L62 46L64 47L66 44L68 40L70 35L72 30L74 25L76 22L78 20L80 20L82 21L84 22L86 25L88 27L90 30L92 33L94 35L96 38L98 39L100 40L102 40L104 38L106 35L108 30L110 25L112 20L114 16L116 13L118 14L120 16L122 20L124 25L126 30L128 34L130 38L132 39L134 39L136 38L138 36L140 34L142 32L144 30L146 28L148 27L150 26L152 26L154 26L156 27L158 27L160 29L162 30L164 31L166 32L168 33L170 33L172 33L174 32L176 32L178 31L180 30' fill='none' stroke='%238fd4ff' stroke-opacity='0.45' stroke-width='1.2'/%3E%3C/svg%3E");
     overflow: hidden;
     background:
-        repeating-radial-gradient(circle at 50% 48%, transparent var(--onde) calc(var(--onde) + 9px), var(--onde-couleur) calc(var(--onde) + 11px), transparent calc(var(--onde) + 13px) calc(var(--onde) + 22px)),
-        radial-gradient(circle at 50% 48%, #0d3f73, #041226 75%);
-    animation: onde-emission 1.6s linear infinite;
+        var(--signal-voix) 0 38% / 180px 46% repeat-x,
+        var(--signal-porteuse) 0 40% / 180px 62% repeat-x,
+        linear-gradient(rgba(143, 212, 255, 0.13) 1px, transparent 1px) 0 0 / 100% 14px,
+        linear-gradient(90deg, rgba(143, 212, 255, 0.13) 1px, transparent 1px) 0 0 / 14px 100%,
+        linear-gradient(#041226, #0c3a69 45%, #041226);
+    animation: signal-defile 2.4s linear infinite;
 }
 
+/* The lines of the screen, and a band of static that rolls down. */
 .onde-radio::after {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(transparent, rgba(143, 212, 255, 0.35) 50%, transparent) 0 -40px / 100% 40px no-repeat,
+        repeating-linear-gradient(0deg, rgba(215, 240, 255, 0.55) 0 1px, transparent 1px 4px, rgba(143, 212, 255, 0.3) 4px 6px, transparent 6px 9px) 0 -30px / 100% 22px no-repeat,
         repeating-linear-gradient(0deg, rgba(4, 18, 38, 0.5) 0 1px, transparent 1px 3px),
-        rgba(38, 132, 214, 0.22);
+        rgba(38, 132, 214, 0.2);
     content: '';
-    animation: onde-balayage 3.2s linear infinite;
+    animation: signal-parasites 4.2s linear infinite;
 }
 
 .onde-radio img {
     filter: drop-shadow(0 0 5px rgba(143, 212, 255, 0.8));
+    animation: signal-decroche 5s steps(1) infinite;
 }
 
-@keyframes onde-emission {
+@keyframes signal-defile {
     to {
-        --onde: 22px;
+        background-position: -180px 38%, 180px 40%, 0 0, 0 0, 0 0;
     }
 }
 
-@keyframes onde-balayage {
-    to {
+@keyframes signal-parasites {
+    60%,
+    100% {
         background-position: 0 200px, 0 0, 0 0;
+    }
+}
+
+/* The picture jumps for an instant, its red and its blue pulled apart. */
+@keyframes signal-decroche {
+    0%,
+    94%,
+    100% {
+        transform: none;
+        filter: drop-shadow(0 0 5px rgba(143, 212, 255, 0.8));
+    }
+
+    91% {
+        transform: translateX(4px) skewX(-3deg);
+        filter: drop-shadow(3px 0 rgba(255, 70, 100, 0.7)) drop-shadow(-3px 0 rgba(70, 225, 255, 0.8));
+    }
+
+    92.5% {
+        transform: translateX(-3px) skewX(2deg);
+        filter: drop-shadow(-2px 0 rgba(255, 70, 100, 0.7)) drop-shadow(2px 0 rgba(70, 225, 255, 0.8)) brightness(1.4);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .onde-radio,
-    .onde-radio::after {
+    .onde-radio::after,
+    .onde-radio img {
         animation: none;
     }
 }
