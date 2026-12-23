@@ -415,47 +415,6 @@ body {
     background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
 }
 
-.md3-dialog {
-    position: fixed;
-    inset: 0;
-    z-index: var(--plan-rapport);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.32);
-}
-
-.md3-dialog__fenetre {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 560px;
-    max-height: 100%;
-    padding: 24px;
-    overflow-y: auto;
-    border-radius: var(--md-sys-shape-corner-extra-large);
-    background: var(--md-sys-color-surface-container-high);
-    color: var(--md-sys-color-on-surface);
-}
-
-.md3-dialog__fenetre h2 {
-    margin: 0 0 16px;
-    font-size: var(--md-sys-typescale-title-large-size);
-    line-height: var(--md-sys-typescale-title-large-line-height);
-    font-weight: 400;
-}
-
-@media (max-width: 599px) {
-    .md3-dialog__fenetre {
-        max-width: none;
-        height: 100%;
-        border-radius: 0;
-    }
-}
-
-body.md3-dialog-ouvert {
-    overflow: hidden;
-}
-
 .rapport__barre {
     display: grid;
     grid-template-columns: 5.5rem 1fr 5rem;

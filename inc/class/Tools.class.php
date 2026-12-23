@@ -97,42 +97,44 @@ class Tools {
         return $rapports;
     }
     
-    public static function addInfo(string $titre, string $texte, ?string $illustration = null, ?int $idCamp = null, ?int $systemeANommer = null): void{
+    public static function addInfo(string $titre, string $texte, ?string $illustration = null, ?int $idCamp = null, ?int $systemeANommer = null, ?int $idPlanete = null): void{
         $titre = elider($titre);
         $texte = elider($texte);
-        self::deposerInfo($titre, $texte, $illustration, $idCamp, $systemeANommer);
+        self::deposerInfo($titre, $texte, $illustration, $idCamp, $systemeANommer, $idPlanete, self::now());
         if(!empty($_SESSION[SESSION_JOUEUR])){
             Journal::ajouter((int) $_SESSION[SESSION_JOUEUR], $titre.' : '.$texte);
         }
     }
 
-    private static function deposerInfo(string $titre, string $texte, ?string $illustration, ?int $idCamp, ?int $systemeANommer): void{
+    private static function deposerInfo(string $titre, string $texte, ?string $illustration, ?int $idCamp, ?int $systemeANommer, ?int $idPlanete, string $creato): void{
         $_SESSION[INFOS_KEY][] = array(
             'titre' => $titre,
             'texte' => $texte,
             'illustration' => $illustration,
             'id_camp' => $idCamp,
+            'id_planete' => $idPlanete,
+            'creato' => $creato,
             'nommage' => $systemeANommer,
         );
     }
 
     // A player who is not the one browsing gets the notice at their next visit.
-    public static function addInfoPour(int $idJoueur, string $titre, string $texte, ?string $illustration, ?int $idCamp): void{
+    public static function addInfoPour(int $idJoueur, string $titre, string $texte, ?string $illustration, ?int $idCamp, ?int $idPlanete = null): void{
         if((int) ($_SESSION[SESSION_JOUEUR] ?? 0) === $idJoueur){
-            self::addInfo($titre, $texte, $illustration, $idCamp);
+            self::addInfo($titre, $texte, $illustration, $idCamp, null, $idPlanete);
             return;
         }
-        $query = "INSERT INTO info_attente (id_joueur,titre,texte,illustration,id_camp,creato) VALUES (?,?,?,?,?,?)";
-        MyPDO::getInstance()->query($query,$idJoueur,elider($titre),elider($texte),$illustration,$idCamp,self::now());
+        $query = "INSERT INTO info_attente (id_joueur,titre,texte,illustration,id_camp,id_planete,creato) VALUES (?,?,?,?,?,?,?)";
+        MyPDO::getInstance()->query($query,$idJoueur,elider($titre),elider($texte),$illustration,$idCamp,$idPlanete,self::now());
         Journal::ajouter($idJoueur, $titre.' : '.$texte);
     }
 
     public static function recupererInfosEnAttente(int $idJoueur): void{
         $db = MyPDO::getInstance();
-        foreach($db->query("SELECT id, titre, texte, illustration, id_camp FROM info_attente WHERE id_joueur=? ORDER BY id",$idJoueur) as $ligne){
+        foreach($db->query("SELECT id, titre, texte, illustration, id_camp, id_planete, creato FROM info_attente WHERE id_joueur=? ORDER BY id",$idJoueur) as $ligne){
             $db->query("DELETE FROM info_attente WHERE id=?",$ligne->id);
             if($db->lastRowCount === 1){
-                self::deposerInfo($ligne->titre, $ligne->texte, $ligne->illustration, $ligne->id_camp, null);
+                self::deposerInfo($ligne->titre, $ligne->texte, $ligne->illustration, $ligne->id_camp, null, $ligne->id_planete, $ligne->creato);
             }
         }
     }

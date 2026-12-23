@@ -1215,7 +1215,7 @@ class Planete {
 
     public function annoncerBlocus(string $par, int $idCamp): void {
         $texte = $this->nom.' est sous blocus de '.$par.' : plus aucune unité produite, revenu à '.(self::PERCENT - self::BLOCUS_REVENU_POURCENT).ESPACE_INSECABLE.'%.';
-        Tools::addInfoPour($this->gouverneur, 'Planète sous blocus', $texte, self::ILLUSTRATION_BLOCUS, $idCamp);
+        Tools::addInfoPour($this->gouverneur, 'Planète sous blocus', $texte, self::ILLUSTRATION_BLOCUS, $idCamp, idPlanete: $this->id);
         Journal::ajouter($this->gouverneur, $texte);
     }
 
@@ -1239,7 +1239,7 @@ class Planete {
         if($this->occupee && $garnison === 0){
             $camp = $this->id_camp;
             $this->redevenirNeutre();
-            Tools::addInfo('Une planète vous échappe', $this->nom.' n\'a plus de garnison : elle redevient neutre.', self::ILLUSTRATION_ECHAPPE, $camp);
+            Tools::addInfo('Une planète vous échappe', $this->nom.' n\'a plus de garnison : elle redevient neutre.', self::ILLUSTRATION_ECHAPPE, $camp, idPlanete: $this->id);
             return;
         }
         if($this->revolte_maj === null){
@@ -1272,7 +1272,7 @@ class Planete {
         $camp = $this->id_camp;
         $this->redevenirNeutre();
         $texte = $this->nom.', sans assez de troupes pour la tenir, a atteint '.$revolte.ESPACE_INSECABLE.'% de révolte : elle devient indépendante.';
-        Tools::addInfo('Une planète se révolte', $texte, self::ILLUSTRATION_REVOLTE, $camp);
+        Tools::addInfo('Une planète se révolte', $texte, self::ILLUSTRATION_REVOLTE, $camp, idPlanete: $this->id);
     }
 
     private function annoncerSoulevement(bool $soulevee): void {
@@ -1281,7 +1281,7 @@ class Planete {
         }
         $actuelle = new self($this->id);
         $texte = $this->nom.' se soulève. Garnison : '.$actuelle->garnison().'/'.$actuelle->garnisonRequise().'.';
-        Tools::addInfo('Soulèvement', $texte, self::ILLUSTRATION_REVOLTE, $this->id_camp);
+        Tools::addInfo('Soulèvement', $texte, self::ILLUSTRATION_REVOLTE, $this->id_camp, idPlanete: $this->id);
         Journal::ajouter($this->gouverneur, $texte);
     }
 

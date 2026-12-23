@@ -74,6 +74,9 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         <link rel="stylesheet" href="<?= Vue::ressource('css/jeu.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/cabine.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource(isset($Joueur) ? 'css/passerelle.css' : 'css/dehors.css') ?>" type="text/css">
+        <?php if(isset($Joueur)){ ?>
+        <link rel="stylesheet" href="<?= Vue::ressource('css/hologramme.css') ?>" type="text/css">
+        <?php } ?>
         <?php if(is_file($feuilleDeLaPage)){ ?>
         <link rel="stylesheet" href="<?= Vue::ressource($feuilleDeLaPage) ?>" type="text/css">
         <?php } ?>
@@ -126,12 +129,6 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
         }
         echo '</div>';
     }
-    foreach(Tools::takeRapports() as $rapport){
-        require 'inc/rapport.php';
-    }
-    foreach(Tools::takeInfos() as $info){
-        require 'inc/info.php';
-    }
     if(isset($Joueur)){
         echo Vue::illustrationPage($pageAffichee);
     }
@@ -156,6 +153,10 @@ $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
     <?php
     if(!isset($Joueur)){
         require 'inc/pupitre.php';
+    }
+    // A battle being played keeps the glass: its report and the others wait for the next page.
+    elseif($pageAffichee !== Page::COMBAT){
+        require 'inc/projection.php';
     }
     ?>
     </body>

@@ -8,13 +8,15 @@
     const GROUPE_MINIMUM = 2;
     const ESPACE_INSECABLE = '\u00A0';
     const ISSUE_VICTOIRE = 'victoire';
-    const ISSUES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite'};
+    const ISSUES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite', egalite: 'Égalité'};
     const TOUCHE_ECHAP = 'Escape';
     const TITRE_PERTES = 'Pertes';
     const AUCUNE_PERTE = 'Aucune perte';
-    const SELECTEUR_RAPPORT = '.md3-dialog';
-    const SELECTEUR_ILLUSTRATION = '.datapad__ecran, .bandeau';
-    const CLASSE_DIALOGUE_OUVERT = 'md3-dialog-ouvert';
+    const SELECTEUR_VUES = '.rapport, .information';
+    const SELECTEUR_INFORMATION = '.information';
+    const SELECTEUR_ILLUSTRATION = '.hologramme__vue';
+    const CLASSE_PROJECTION_OUVERTE = 'projection-ouverte';
+    const CLASSE_SUITE = 'hologramme--suite';
     const CLASSE_SANS_TRANSITION = 'vie__remplissage--immediat';
     const CLASSE_GROUPE = 'visuel-vaisseau combat__groupe';
     const CLASSE_PERTE = CLASSE_GROUPE + ' combat__groupe--perdu';
@@ -193,6 +195,9 @@
             this.demarre = false;
             this.termine = false;
             this.surTouche = this.surTouche.bind(this);
+            this.boutonResoudre.addEventListener('click', () => this.demarrer());
+            this.boutonPasser.addEventListener('click', () => this.conclure());
+            this.boutonFermer.addEventListener('click', () => this.apresFermeture());
             this.construireLesBarres();
             if (this.combat) {
                 this.construireLeCombat();
@@ -275,13 +280,14 @@
         }
 
         ouvrir() {
-            this.boutonResoudre.addEventListener('click', () => this.demarrer());
-            this.boutonPasser.addEventListener('click', () => this.conclure());
-            this.boutonFermer.addEventListener('click', () => this.fermer());
             document.addEventListener('keydown', this.surTouche);
             this.dialogue.hidden = false;
-            document.body.classList.add(CLASSE_DIALOGUE_OUVERT);
-            this.boutonResoudre.focus();
+            [this.boutonResoudre, this.boutonPasser, this.boutonFermer].find((bouton) => !bouton.hidden).focus();
+        }
+
+        cacher() {
+            document.removeEventListener('keydown', this.surTouche);
+            this.dialogue.hidden = true;
         }
 
         surTouche(evenement) {
@@ -293,7 +299,7 @@
             } else if (!this.termine) {
                 this.conclure();
             } else {
-                this.fermer();
+                this.apresFermeture();
             }
         }
 
@@ -426,29 +432,91 @@
                 this.dialogue.querySelector(SELECTEUR_ILLUSTRATION).style.backgroundImage = 'url(' + illustration + ')';
             }
         }
+    }
 
-        fermer() {
-            this.dialogue.hidden = true;
-            document.removeEventListener('keydown', this.surTouche);
-            this.apresFermeture();
+    // A notice: the browser itself holds the window and closes it.
+    class Information {
+        constructor(dialogue, apresFermeture) {
+            this.dialogue = dialogue;
+            this.ouverte = false;
+            dialogue.addEventListener('close', () => {
+                if (this.ouverte) {
+                    apresFermeture();
+                }
+            });
+        }
+
+        ouvrir() {
+            this.ouverte = true;
+            this.dialogue.showModal();
+        }
+
+        cacher() {
+            this.ouverte = false;
+            this.dialogue.close();
         }
     }
 
-    // The reports open one after the other.
-    function ouvrir(dialogues, indice) {
-        if (indice >= dialogues.length) {
-            document.body.classList.remove(CLASSE_DIALOGUE_OUVERT);
-            document.dispatchEvent(new Event('rapports-termines'));
-            return;
+    // The shutters close, the reports are shown one at a time, and the glass opens again after the last one.
+    class Projecteur {
+        constructor(dialogues) {
+            this.dialogues = dialogues;
+            this.lus = dialogues.map(() => false);
+            this.vues = dialogues.map((dialogue, rang) => {
+                const Vue = dialogue.matches(SELECTEUR_INFORMATION) ? Information : Rapport;
+                return new Vue(dialogue, () => this.lire(rang));
+            });
+            this.courant = null;
+            dialogues.forEach((dialogue, rang) => {
+                this.brancher(dialogue.querySelector('.hologramme__precedent'), rang - 1);
+                this.brancher(dialogue.querySelector('.hologramme__suivant'), rang + 1);
+            });
         }
-        const rapport = new Rapport(dialogues[indice], () => ouvrir(dialogues, indice + 1));
-        rapport.ouvrir();
+
+        brancher(bouton, rang) {
+            if (bouton !== null) {
+                bouton.addEventListener('click', () => this.montrer(rang));
+            }
+        }
+
+        montrer(rang) {
+            if (this.courant !== null) {
+                this.vues[this.courant].cacher();
+                this.dialogues[rang].classList.add(CLASSE_SUITE);
+            }
+            this.courant = rang;
+            document.body.classList.add(CLASSE_PROJECTION_OUVERTE);
+            this.vues[rang].ouvrir();
+        }
+
+        lire(rang) {
+            this.lus[rang] = true;
+            const suivant = this.lus.indexOf(false);
+            if (suivant !== -1) {
+                this.montrer(suivant);
+                return;
+            }
+            this.eteindre();
+        }
+
+        eteindre() {
+            this.vues[this.courant].cacher();
+            document.body.classList.remove(CLASSE_PROJECTION_OUVERTE);
+        }
     }
 
+    let projecteur = null;
+
+    // A refreshed page brings its own reports: those of the page it replaces are gone.
     function lancer() {
-        const dialogues = Array.from(document.querySelectorAll(SELECTEUR_RAPPORT));
+        if (projecteur !== null) {
+            projecteur.eteindre();
+            projecteur = null;
+        }
+        const dialogues = Array.from(document.querySelectorAll(SELECTEUR_VUES));
         if (dialogues.length > 0) {
-            ouvrir(dialogues, 0);
+            projecteur = new Projecteur(dialogues);
+            projecteur.montrer(0);
         }
     }
 

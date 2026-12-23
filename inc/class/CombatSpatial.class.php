@@ -648,7 +648,11 @@ class CombatSpatial extends CombatParTours {
         if($this->camp($cote)['repli']){
             return Combat::ISSUE_RETRAITE;
         }
-        return $this->vainqueur() === $cote ? Combat::ISSUE_VICTOIRE : Combat::ISSUE_DEFAITE;
+        $vainqueur = $this->vainqueur();
+        if($vainqueur === null){
+            return Combat::ISSUE_EGALITE;
+        }
+        return $vainqueur === $cote ? Combat::ISSUE_VICTOIRE : Combat::ISSUE_DEFAITE;
     }
 
     public function nomDeLaReparation(): string {

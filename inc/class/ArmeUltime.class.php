@@ -195,7 +195,7 @@ class ArmeUltime {
 
     private static function prevenirLeGouverneur(Planete $planete, string $titre, string $texte, ?string $illustration): void {
         if($planete->gouverneur !== 0){
-            Tools::addInfoPour($planete->gouverneur, $titre, $texte, $illustration, $planete->id_camp);
+            Tools::addInfoPour($planete->gouverneur, $titre, $texte, $illustration, $planete->id_camp, idPlanete: $planete->id);
         }
     }
 

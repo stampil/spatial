@@ -1015,7 +1015,7 @@ class Perso {
         $retrait = max(self::SABOTAGE_BOUCLIER_MINIMUM, intdiv($planete->bouclierMax() * self::SABOTAGE_BOUCLIER_PART_POURCENT, self::MAX_PERCENT));
         $query = "UPDATE planete SET bouclier=GREATEST(0, bouclier-?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
         $this->bdd->query($query,$retrait,Tools::now(),$planete->id);
-        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté le bouclier de '.$planete->nom.' : −'.$retrait.' points.', self::ILLUSTRATION_SABOTAGE, $this->joueur->id_camp);
+        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté le bouclier de '.$planete->nom.' : −'.$retrait.' points.', self::ILLUSTRATION_SABOTAGE, $this->joueur->id_camp, idPlanete: $planete->id);
     }
 
     public function saboter(string $batiment): ?string {
@@ -1054,7 +1054,7 @@ class Perso {
             return;
         }
         $illustration = $batiment === Batiment::CANON_ORBITAL ? self::ILLUSTRATION_SABOTAGE_CANON : self::ILLUSTRATION_SABOTAGE;
-        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nom.'.', $illustration, $this->joueur->id_camp);
+        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nom.'.', $illustration, $this->joueur->id_camp, idPlanete: $planete->id);
     }
 
     private function verifierEspion(string $role): ?string {
@@ -1473,7 +1473,7 @@ class Perso {
             Tools::addMessage($planete->nom.' a déjà un gouverneur : la diplomatie de '.$this->nom.' est annulée.');
             return;
         }
-        Tools::addInfo('Une planète rejoint votre cause', $planete->nom.' rejoint votre camp : vous la gouvernez maintenant.', Planete::ILLUSTRATION_REJOINT, $joueur->id_camp);
+        Tools::addInfo('Une planète rejoint votre cause', $planete->nom.' rejoint votre camp : vous la gouvernez maintenant.', Planete::ILLUSTRATION_REJOINT, $joueur->id_camp, idPlanete: $planete->id);
         if($joueur->etape_tuto < Tuto::ETAPE_USINE){
             $joueur->etape_tuto = Tuto::ETAPE_USINE;
             $joueur->save();
@@ -1509,7 +1509,7 @@ class Perso {
     // The governor he betrayed for takes him in; with nobody to do so, he only disappears.
     private function passerALEnnemi(): void {
         $planete = $this->sur_planete;
-        Tools::addInfo('Trahison', $this->nom.' vous a trahi et passe à l\'ennemi sur '.$planete->nom.'.', self::ILLUSTRATION_TRAHISON, $this->joueur->id_camp);
+        Tools::addInfo('Trahison', $this->nom.' vous a trahi et passe à l\'ennemi sur '.$planete->nom.'.', self::ILLUSTRATION_TRAHISON, $this->joueur->id_camp, idPlanete: $planete->id);
         if($planete->gouverneur === 0 || $planete->estAmieDe($this->joueur) || (new Joueur($planete->gouverneur))->enTuto()){
             self::tuer($this->id);
             return;
@@ -1517,7 +1517,7 @@ class Perso {
         self::abandonnerLaTraque($this->id);
         $this->bdd->query("UPDATE perso SET id_joueur=?, trahison=0, loyaute=? WHERE id=?",$planete->gouverneur,self::LOYAUTE_MAX,$this->id);
         $texte = $this->nom.' trahit '.$this->joueur->nom.' et vous rejoint sur '.$planete->nom.'.';
-        Tools::addInfoPour($planete->gouverneur, 'Trahison', $texte, self::ILLUSTRATION_TRAHISON, $planete->id_camp);
+        Tools::addInfoPour($planete->gouverneur, 'Trahison', $texte, self::ILLUSTRATION_TRAHISON, $planete->id_camp, idPlanete: $planete->id);
     }
 
     private function respawn(): void {

@@ -34,7 +34,7 @@
     const EFFET_COQUE = 'coque';
     const EFFET_DESTRUCTION = 'destruction';
     const EFFET_SOIN = 'soin';
-    const TITRES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite'};
+    const TITRES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite', egalite: 'Égalité'};
     const ICONES = {
         attaque: 'M12 2v5M12 17v5M2 12h5M17 12h5M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10',
         special: 'M12 1.5l2.4 6.3L20.5 5l-2.8 6 4.8 3-5.8 1L17 21l-5-4-5 4 .3-6-5.8-1 4.8-3-2.8-6 6.1 2.8z',

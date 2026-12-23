@@ -332,6 +332,8 @@ class Affrontement {
         };
         foreach($rapports as $cote => $rapport){
             $rapport['combat']['gauche'] = $cote;
+            $rapport['id_planete'] = $this->contexte['planete'] ?? null;
+            $rapport['creato'] = Tools::now();
             $query = "UPDATE affrontement_camp SET rapport=? WHERE id_affrontement=? AND cote=? AND id_joueur IS NOT NULL";
             MyPDO::getInstance()->query($query,json_encode($rapport),$this->id,$cote);
         }

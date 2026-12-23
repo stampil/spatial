@@ -103,7 +103,7 @@ class QuartierRebelle {
             return;
         }
         MyPDO::getInstance()->query("REPLACE INTO quartier_trouve (id_joueur) VALUES (?)",$joueur->id);
-        Tools::addInfo(self::NOM.' trouvé', 'Il est caché sur '.$planete->nom.'.', Victoire::ILLUSTRATION, $joueur->id_camp);
+        Tools::addInfo(self::NOM.' trouvé', 'Il est caché sur '.$planete->nom.'.', Victoire::ILLUSTRATION, $joueur->id_camp, idPlanete: $planete->id);
     }
 
     public static function tomberAvec(Planete $planete, int $idCampVainqueur): void {

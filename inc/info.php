@@ -1,23 +1,25 @@
-<dialog class="popin" data-auto aria-label="<?= htmlspecialchars($info['titre']) ?>">
-    <?php
-    if($info['illustration'] !== null){
-        echo Vue::bandeau($info['illustration']);
-    }
-    ?>
-    <h3><?= htmlspecialchars($info['titre']) ?></h3>
-    <?php if($info['id_camp'] !== null){ ?>
-    <p class="popin__camp"><?= Vue::emblemeCamp($info['id_camp'], Vue::ICONE_VAISSEAU_TAILLE).htmlspecialchars(Camp::nomDe($info['id_camp'])) ?></p>
-    <?php } ?>
-    <p><?= htmlspecialchars($info['texte']) ?></p>
-    <?php if($info['nommage'] === null){ ?>
-    <form method="dialog"><?= Vue::boutonIcone(Icone::FERMER, 'Fermer', false, Vue::BOUTON_TONAL) ?></form>
-    <?php } else { ?>
-    <?= Vue::formulaire(Page::NOMMER_SYSTEME, array('systeme' => $info['nommage']), '', 'data-navigation') ?>
-        <div class="ligne-jeu">
-            <input type="text" class="md3-text" name="nom" maxlength="<?= Planete::NOM_LONGUEUR_MAX ?>" required aria-label="Nom du système" placeholder="Nommer ce système" />
-            <?= Vue::boutonIcone(Icone::VALIDER, 'Nommer', false, Vue::BOUTON_TONAL) ?>
-            <?= Vue::boutonIcone(Icone::FERMER, 'Garder le nom', false, Vue::BOUTON_TONAL, ' name="garder" value="1" formnovalidate') ?>
+<dialog class="information hologramme" aria-label="<?= htmlspecialchars($info['titre']) ?>">
+    <div class="hologramme__gauche">
+        <?= Vue::hologramme($info['illustration'], $info['id_camp']) ?>
+        <?= Vue::rangDuRapport($rang, $nombreDeRapports) ?>
+    </div>
+    <div class="hologramme__droite">
+        <div class="hologramme__recit">
+            <?= Vue::enteteDuRapport($info['id_camp'], $info['creato']) ?>
+            <h3><?= htmlspecialchars($info['titre']) ?></h3>
+            <p><?= htmlspecialchars($info['texte']) ?></p>
         </div>
-    </form>
-    <?php } ?>
+        <?php if($info['nommage'] === null){ ?>
+        <form method="dialog" class="hologramme__actions">
+            <?= $Joueur->enTuto() ? '' : Vue::lienDuRapport($info) ?>
+            <button class="contour" autofocus>Fermer</button>
+        </form>
+        <?php } else { ?>
+        <?= Vue::formulaire(Page::NOMMER_SYSTEME, array('systeme' => $info['nommage']), 'hologramme__actions', 'data-navigation') ?>
+            <input type="text" class="md3-text" name="nom" maxlength="<?= Planete::NOM_LONGUEUR_MAX ?>" required aria-label="Nom du système" placeholder="Nommer ce système" />
+            <button class="lumiere">Nommer</button>
+            <button class="contour" name="garder" value="1" formnovalidate>Garder le nom</button>
+        </form>
+        <?php } ?>
+    </div>
 </dialog>

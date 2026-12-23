@@ -72,7 +72,7 @@ class Corruption {
         MyPDO::getInstance()->query("UPDATE planete SET corruption=?, corrupteur=?, corrompue_le=? WHERE id=?",$genre,$corrupteur,Tools::now(),$planete->id);
         $texte = $planete->nom.' : '.self::nom($genre).'. '.self::CATALOGUE[$genre]['effet'];
         if($planete->gouverneur !== 0){
-            Tools::addInfoPour($planete->gouverneur, 'Planète corrompue', $texte, self::ILLUSTRATION, Camp::PIRATES);
+            Tools::addInfoPour($planete->gouverneur, 'Planète corrompue', $texte, self::ILLUSTRATION, Camp::PIRATES, idPlanete: $planete->id);
         }
         if($planete->corrupteur !== null && $planete->corrupteur !== self::PAR_IA && $planete->corrupteur !== $corrupteur){
             Journal::ajouter($planete->corrupteur, 'Un autre corrupteur vous a évincé de '.$planete->nom.'.');

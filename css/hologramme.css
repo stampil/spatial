@@ -1,0 +1,463 @@
+/* The reports: armoured shutters close behind the glass, and the holo-projector shows the news in front of them. */
+.projection {
+    position: fixed;
+    top: var(--bord-haut);
+    right: var(--bord-cote);
+    bottom: var(--bord-bas);
+    left: var(--bord-cote);
+    z-index: calc(var(--plan-navigation) - 1);
+    overflow: hidden;
+    color: var(--cabine-signal);
+    pointer-events: none;
+}
+
+.projection__volet {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 50.2%;
+    background-position: center;
+    background-size: cover;
+    transition: transform 0.6s cubic-bezier(0.6, 0, 0.25, 1);
+}
+
+.projection__volet--haut {
+    top: 0;
+    background-image: var(--cabine-volet-haut);
+    background-position: center bottom;
+    transform: translateY(-101%);
+}
+
+.projection__volet--bas {
+    bottom: 0;
+    background-image: var(--cabine-volet-bas);
+    background-position: center top;
+    transform: translateY(101%);
+}
+
+.projection-ouverte .projection__volet {
+    transform: none;
+}
+
+.projection__penombre,
+.projection__faisceau,
+.projection__projecteur {
+    position: absolute;
+    opacity: 0;
+    transition: opacity 0.6s;
+}
+
+.projection-ouverte .projection__penombre,
+.projection-ouverte .projection__faisceau,
+.projection-ouverte .projection__projecteur {
+    opacity: 1;
+}
+
+.projection__penombre {
+    inset: 0;
+    background: radial-gradient(ellipse 62% 66% at 50% 46%, rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.72) 60%, rgba(0, 0, 0, 0.5));
+}
+
+.projection__faisceau {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: screen;
+}
+
+.projection-ouverte .projection__faisceau {
+    animation: hologramme-faisceau 3.7s linear infinite;
+}
+
+.projection__projecteur {
+    bottom: 0;
+    left: 50%;
+    width: 230px;
+    height: 74px;
+    background: var(--cabine-projecteur) center / 100% 100% no-repeat;
+    transform: translateX(-50%);
+}
+
+.projection__projecteur::after {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 120px;
+    height: 34px;
+    background: radial-gradient(ellipse, #fff 0, var(--cabine-signal) 34%, transparent 70%);
+    content: '';
+    mix-blend-mode: screen;
+    transform: translateX(-50%);
+}
+
+/* What hangs on the glass goes behind the shutters. */
+.projection-ouverte .retour,
+.projection-ouverte .onglet--carte {
+    visibility: hidden;
+}
+
+/* The rest of the bridge waits until the reports are read. */
+.projection-ouverte::after {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--plan-rapport) - 1);
+    content: '';
+}
+
+.hologramme {
+    position: fixed;
+    top: calc(var(--bord-haut) + 4vh);
+    right: 0;
+    left: 0;
+    z-index: var(--plan-rapport);
+    display: grid;
+    grid-template-columns: minmax(0, 632fr) minmax(0, 422fr);
+    gap: 34px;
+    box-sizing: border-box;
+    width: min(1088px, 84vw);
+    height: calc(100vh - var(--bord-haut) - var(--bord-bas) - 13vh);
+    max-width: none;
+    max-height: 520px;
+    margin: 0 auto;
+    padding: 22px 26px;
+    border: 0;
+    background:
+        linear-gradient(var(--cabine-signal), var(--cabine-signal)) top left / 30px 2px,
+        linear-gradient(var(--cabine-signal), var(--cabine-signal)) top left / 2px 30px,
+        linear-gradient(var(--cabine-signal), var(--cabine-signal)) top right / 30px 2px,
+        linear-gradient(var(--cabine-signal), var(--cabine-signal)) top right / 2px 30px,
+        linear-gradient(var(--cabine-signal), var(--cabine-signal)) bottom left / 30px 2px,
+        linear-gradient(var(--cabine-signal), var(--cabine-signal)) bottom left / 2px 30px,
+        linear-gradient(var(--cabine-signal), var(--cabine-signal)) bottom right / 30px 2px,
+        linear-gradient(var(--cabine-signal), var(--cabine-signal)) bottom right / 2px 30px;
+    background-repeat: no-repeat;
+    color: #fff;
+    transform-origin: 50% 100%;
+    animation: hologramme-allumage 1s 0.45s both;
+}
+
+.hologramme:not([open]):not(.rapport),
+.hologramme[hidden] {
+    display: none;
+}
+
+/* The shutters are already closed: the next report lights up at once. */
+.hologramme--suite {
+    animation-delay: 0s;
+    animation-duration: 0.5s;
+}
+
+.hologramme::backdrop {
+    background: transparent;
+}
+
+.hologramme__gauche,
+.hologramme__droite {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    min-height: 0;
+}
+
+.hologramme__image {
+    position: relative;
+    flex: 0 1 auto;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: #000;
+    mix-blend-mode: screen;
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 7%, #000 93%, transparent);
+    mask-composite: intersect;
+}
+
+.hologramme__vue,
+.hologramme__teinte {
+    position: absolute;
+    inset: 0;
+}
+
+.hologramme__vue {
+    background-position: center;
+    background-size: cover;
+    filter: saturate(0.55) brightness(1.3) contrast(1.12);
+}
+
+.hologramme__vue--embleme {
+    background-repeat: no-repeat;
+    background-size: auto 74%;
+}
+
+.hologramme__teinte {
+    background: var(--cabine-signal);
+    mix-blend-mode: color;
+    opacity: 0.62;
+}
+
+.hologramme__image::after {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.42) 0 1px, transparent 1px 3px);
+    content: '';
+}
+
+.hologramme__balayage {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 30%;
+    background: linear-gradient(transparent, var(--cabine-signal), transparent);
+    opacity: 0.16;
+    animation: hologramme-balayage 5s linear infinite;
+}
+
+.hologramme__rang {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    color: var(--cabine-signal);
+    font: 700 19px/1 var(--cabine-texte);
+}
+
+.hologramme__rang .md3-button {
+    width: 48px;
+    height: 48px;
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--cabine-signal);
+    color: var(--cabine-signal);
+}
+
+.hologramme__rang .md3-button:disabled {
+    opacity: 0.35;
+}
+
+.hologramme__recit {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    font-size: 16px;
+    line-height: 25px;
+    scrollbar-color: var(--cabine-signal) transparent;
+    scrollbar-width: thin;
+}
+
+.hologramme__entete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 6px;
+    color: var(--cabine-signal);
+    font-size: 15px;
+    line-height: 32px;
+}
+
+.hologramme__camp {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hologramme__camp[hidden] {
+    display: none;
+}
+
+.hologramme h2,
+.information h3 {
+    margin: 0 0 14px;
+    color: #fff;
+    font: 700 38px/40px var(--cabine-titre);
+    overflow-wrap: anywhere;
+}
+
+.hologramme__recit > p {
+    margin: 0 0 12px;
+}
+
+.hologramme .rapport__piste {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.hologramme .rapport__journal {
+    min-height: 0;
+    margin: 0 0 12px;
+}
+
+.hologramme__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hologramme .lumiere,
+.hologramme .contour {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    min-width: 118px;
+    max-width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font: 700 20px/52px var(--cabine-titre);
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.hologramme .lumiere {
+    flex-grow: 3;
+    overflow: hidden;
+    background: var(--cabine-signal);
+    color: #120e06;
+    text-overflow: ellipsis;
+}
+
+.hologramme .contour {
+    box-shadow: inset 0 0 0 1.5px var(--cabine-signal);
+    color: var(--cabine-signal);
+}
+
+.hologramme .lumiere:hover,
+.hologramme .contour:hover {
+    filter: brightness(1.18);
+}
+
+.hologramme .lumiere[hidden],
+.hologramme .contour[hidden] {
+    display: none;
+}
+
+.hologramme__actions .md3-text {
+    flex: 1 0 100%;
+    box-sizing: border-box;
+    height: 52px;
+    font-size: 18px;
+}
+
+@keyframes hologramme-allumage {
+    0% {
+        opacity: 0;
+        transform: scaleY(0.01);
+    }
+    30% {
+        opacity: 0.9;
+        transform: scaleY(0.02);
+    }
+    55% {
+        opacity: 0.5;
+        transform: none;
+    }
+    66% {
+        opacity: 1;
+    }
+    76% {
+        opacity: 0.45;
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes hologramme-faisceau {
+    0%,
+    100% {
+        opacity: 0.85;
+    }
+    47% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+    53% {
+        opacity: 1;
+    }
+}
+
+@keyframes hologramme-balayage {
+    from {
+        transform: translateY(-100%);
+    }
+    to {
+        transform: translateY(340%);
+    }
+}
+
+@media (max-width: 799px) {
+    .projection {
+        top: var(--fenetre-haut);
+        right: 0;
+        bottom: var(--fenetre-bas);
+        left: 0;
+    }
+
+    .projection__projecteur {
+        width: 170px;
+        height: 55px;
+    }
+
+    .projection__projecteur::after {
+        top: 9px;
+        width: 88px;
+        height: 26px;
+    }
+
+    .hologramme {
+        top: calc(var(--fenetre-haut) + 10px);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        width: 94vw;
+        height: calc(100vh - var(--fenetre-haut) - var(--fenetre-bas) - 76px);
+        height: calc(100dvh - var(--fenetre-haut) - var(--fenetre-bas) - 76px);
+        max-height: none;
+        padding: 12px 14px;
+    }
+
+    .projection-ouverte .barre__outils {
+        visibility: hidden;
+    }
+
+    .hologramme__image {
+        max-height: 24vh;
+    }
+
+    .rapport .hologramme__image {
+        max-height: 17vh;
+    }
+
+    .hologramme h2,
+    .information h3 {
+        margin-bottom: 8px;
+        font-size: 27px;
+        line-height: 30px;
+    }
+
+    .hologramme__recit {
+        font-size: 15px;
+        line-height: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .projection__volet,
+    .projection__penombre,
+    .projection__faisceau,
+    .projection__projecteur {
+        transition: none;
+    }
+
+    .projection-ouverte .projection__faisceau,
+    .hologramme,
+    .hologramme__balayage {
+        animation: none;
+    }
+}

@@ -12,9 +12,8 @@ $(function () {
     const FORMAT_COMPTE_A_REBOURS = '%H:%M:%S';
     const COMPTE_A_REBOURS_FINI = '00:00:00';
     const SELECTEUR_PAGE = 'main.md3-page';
-    const SELECTEURS_REMPLACES = [SELECTEUR_PAGE, '.hud', '.compteurs', '.officier', '.depeches'];
-    const SELECTEUR_RAPPORT = '.md3-dialog';
-    const SELECTEUR_RAPPORT_OUVERT = '.md3-dialog:not([hidden])';
+    const SELECTEURS_REMPLACES = [SELECTEUR_PAGE, '.hud', '.compteurs', '.officier', '.depeches', '#projection'];
+    const SELECTEUR_PROJECTION_EN_COURS = 'body.projection-ouverte';
     const SELECTEUR_PANNEAU = '.panneau';
     const SELECTEUR_PISTE = '.curseur__piste';
     const SELECTEUR_NOMBRE = '.curseur__valeur';
@@ -60,22 +59,11 @@ $(function () {
         setTimeout(() => message.remove(), DELAI_MESSAGE);
     }
 
-    function ouvrirEvenements() {
-        $('dialog[data-auto]').each(function () {
-            if (!this.open) {
-                this.showModal();
-            }
-        });
-    }
-
     function initialiserPage() {
         lancerLesComptesARebours();
         $('.messages .md3-alert').each(function () {
             faireDisparaitre($(this));
         });
-        if (document.querySelector(SELECTEUR_RAPPORT) === null) {
-            ouvrirEvenements();
-        }
         restaurerReplis();
     }
 
@@ -139,7 +127,7 @@ $(function () {
 
     // A refresh replaces the page: it would wipe a battle report being played, or what the player is typing.
     function joueurOccupe() {
-        return saisieEnCours() || document.querySelector(SELECTEUR_RAPPORT_OUVERT) !== null;
+        return saisieEnCours() || document.querySelector(SELECTEUR_PROJECTION_EN_COURS) !== null;
     }
 
     // Gives null when the page is up to date, or the cause of the failure.
@@ -421,6 +409,5 @@ $(function () {
         avancerCredits();
     }, MILLISECONDES);
 
-    document.addEventListener('rapports-termines', ouvrirEvenements);
     initialiserPage();
 });

@@ -108,6 +108,8 @@ class Icone {
     const CREER_FLOTTE = 'creer_flotte';
     const FERMER = 'fermer';
     const VALIDER = 'valider';
+    const PRECEDENT = 'precedent';
+    const SUIVANT = 'suivant';
 
     const DESSINS = array(
         self::CREDITS => '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
@@ -212,6 +214,8 @@ class Icone {
         self::CREER_FLOTTE => '<path d="M5 19l4-9 4 9zM15 19l3-6 3 6zM17 3v6M14 6h6"/>',
         self::FERMER => '<path d="M6 6l12 12M18 6L6 18"/>',
         self::VALIDER => '<path d="M5 12l5 5 9-10"/>',
+        self::PRECEDENT => '<path d="M15 5l-7 7 7 7"/>',
+        self::SUIVANT => '<path d="M9 5l7 7-7 7"/>',
     );
 
     public static function html(string $nom, ?int $taille = null): string {

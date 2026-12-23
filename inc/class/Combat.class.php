@@ -34,6 +34,7 @@ class Combat {
     // Stands for the fleet of the machine among the players who hold an orbit.
     const ASSIEGEANT_IA = 0;
     const ISSUE_RETRAITE = 'retraite';
+    const ISSUE_EGALITE = 'egalite';
     const ATTAQUANT = 'attaquant';
     const DEFENSEUR = 'defenseur';
     const ADVERSAIRE = array(self::ATTAQUANT => self::DEFENSEUR, self::DEFENSEUR => self::ATTAQUANT);
@@ -358,6 +359,8 @@ class Combat {
             'etapes' => $passe['etapes'],
             'pertes' => array(self::ATTAQUANT => $passe['pertes']),
             'bilan' => $message,
+            'id_planete' => $planete->id,
+            'creato' => Tools::now(),
         ));
         self::annoncerDefensesDetruites($planete, $defense[self::BOUCLIER], $defense[self::CANON], 'votre bombardement', $joueur, 'le bombardement de '.$joueur->nom);
         return null;
@@ -455,11 +458,11 @@ class Combat {
         }
         foreach($chutes as $chute){
             if($attaquant !== null){
-                Tools::addInfo($chute['titre'], $chute['quoi'].' de '.$planete->nom.' est tombé sous '.$parPourLAttaquant.'.', $chute['illustration'], $attaquant->id_camp);
+                Tools::addInfo($chute['titre'], $chute['quoi'].' de '.$planete->nom.' est tombé sous '.$parPourLAttaquant.'.', $chute['illustration'], $attaquant->id_camp, idPlanete: $planete->id);
             }
             if($planete->gouverneur !== 0 && ($attaquant === null || $planete->gouverneur !== $attaquant->id)){
                 $texte = $chute['quoi'].' de votre planète '.$planete->nom.' est tombé sous '.$parPourLeDefenseur.'.';
-                Tools::addInfoPour($planete->gouverneur, $chute['titre'], $texte, $chute['illustration'], $planete->id_camp);
+                Tools::addInfoPour($planete->gouverneur, $chute['titre'], $texte, $chute['illustration'], $planete->id_camp, idPlanete: $planete->id);
             }
         }
     }
@@ -601,7 +604,7 @@ class Combat {
         Tools::addMessage('Raid intercepté sur '.$planete->nom.' : '.quantite('troupe', 'troupes', $perdues).' en moins.');
         if($planete->gouverneur !== 0){
             $texte = 'Un raid de '.$joueur->nom.' a été arrêté sur '.$planete->nom.'.';
-            Tools::addInfoPour($planete->gouverneur, 'Raid intercepté', $texte, self::ILLUSTRATION_ATTAQUE_REPOUSSEE, $planete->id_camp);
+            Tools::addInfoPour($planete->gouverneur, 'Raid intercepté', $texte, self::ILLUSTRATION_ATTAQUE_REPOUSSEE, $planete->id_camp, idPlanete: $planete->id);
         }
         return null;
     }
@@ -749,7 +752,7 @@ class Combat {
         }
         self::retirerLesTombes($bataillons[self::DEFENSEUR]['unites'], array());
         if($planete->gouverneur !== 0){
-            Tools::addInfoPour($planete->gouverneur, 'Planète perdue', $joueur->nom.' a pris '.$planete->nom.'.', Planete::ILLUSTRATION_REPRISE, $joueur->id_camp);
+            Tools::addInfoPour($planete->gouverneur, 'Planète perdue', $joueur->nom.' a pris '.$planete->nom.'.', Planete::ILLUSTRATION_REPRISE, $joueur->id_camp, idPlanete: $planete->id);
         }
         foreach($restants as $id){
             MyPDO::getInstance()->query("UPDATE vaisseau SET id_hote=NULL WHERE id=?",$id);

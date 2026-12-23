@@ -18,13 +18,14 @@
         '[data-bascule]', '[data-flotte-creer]', '[data-flotte-annuler]', SELECTEUR_NOMBRE, '.case-flotte input',
         '[data-tuto-decocher]', '#carte-retour', '.rapport__resoudre', '.rapport__fermer'
     ].join(', ');
-    const SELECTEUR_RAPPORT = '.md3-dialog';
+    const SELECTEUR_RAPPORT = '.rapport';
+    const SELECTEUR_PROJECTION = '#projection';
     // While a report or a notice is open, the next step waits behind it.
     const SELECTEUR_BOUTONS_RAPPORT = '.rapport__resoudre, .rapport__fermer';
     const CLASSE_FLECHE = 'tuto-fleche';
     const CLASSE_FLECHE_VERS_LE_HAUT = 'tuto-fleche--vers-le-haut';
     const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
-    const SELECTEUR_FENETRE_OUVERTE = 'dialog.popin[open]';
+    const SELECTEUR_FENETRE_OUVERTE = 'dialog[open]';
     const ATTRIBUT_A_DECOCHER = 'data-tuto-decocher';
     const ATTRIBUT_DEPLIE = 'aria-expanded';
     const DEPLIE = 'true';
@@ -434,7 +435,9 @@
                     reevaluer();
                 }
             });
-            observateur.observe(page, {attributes: true, attributeFilter: ['hidden', 'class', 'disabled', 'open'], subtree: true});
+            const changements = {attributes: true, attributeFilter: ['hidden', 'class', 'disabled', 'open'], subtree: true};
+            observateur.observe(page, changements);
+            observateur.observe(document.querySelector(SELECTEUR_PROJECTION), changements);
         }
     }
 

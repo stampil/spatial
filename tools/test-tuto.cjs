@@ -196,7 +196,7 @@ async function allerA(page, adresse) {
 async function fermerFenetres(page, etape) {
     for (;;) {
         const titre = await lireLaPage(page, () => {
-            const information = document.querySelector('dialog.popin[open]');
+            const information = document.querySelector('dialog[open]');
             if (information) {
                 const nommage = information.querySelector('input[name="nom"]');
                 if (nommage) {
@@ -207,7 +207,7 @@ async function fermerFenetres(page, etape) {
                 information.querySelector('form[method="dialog"] button').click();
                 return information.getAttribute('aria-label') + ' (fermer)';
             }
-            const fenetre = [...document.querySelectorAll('.md3-dialog')].find((noeud) => !noeud.hidden);
+            const fenetre = [...document.querySelectorAll('.rapport')].find((noeud) => !noeud.hidden);
             if (!fenetre) {
                 return null;
             }
@@ -256,7 +256,7 @@ async function lireFleche(page) {
         if (touche.closest('.messages')) {
             return {masquee: 'message temporaire'};
         }
-        if (touche.closest('.md3-dialog, dialog.popin')) {
+        if (touche.closest('.rapport, dialog')) {
             return {fenetre: true};
         }
         const cible = touche.closest('[data-tuto], a[href], button, input');

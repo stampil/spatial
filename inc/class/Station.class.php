@@ -104,7 +104,7 @@ class Station {
         if(count($unites) === 0){
             $db->query("UPDATE planete SET " . self::SQL_RASEE . " WHERE id=?",$planete->id);
             if($planete->gouverneur !== 0){
-                Tools::addInfoPour($planete->gouverneur, 'Station détruite', 'La station de '.$planete->nom.' a été détruite.', Combat::ILLUSTRATION_BOUCLIER_DETRUIT, $planete->id_camp);
+                Tools::addInfoPour($planete->gouverneur, 'Station détruite', 'La station de '.$planete->nom.' a été détruite.', Combat::ILLUSTRATION_BOUCLIER_DETRUIT, $planete->id_camp, idPlanete: $planete->id);
             }
             return;
         }

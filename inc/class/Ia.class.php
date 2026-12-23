@@ -217,7 +217,7 @@ class Ia {
         if(Combat::raidIntercepte($cible) || !self::reprendre($cible, $contexte, true)){
             if($contexte['chasseurs'] === 0){
                 $texte = 'Un raid '.Camp::nomDe($contexte['camp']).' a été arrêté sur '.$cible->nom.'.';
-                Tools::addInfoPour($cible->gouverneur, 'Raid repoussé', $texte, Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $cible->id_camp);
+                Tools::addInfoPour($cible->gouverneur, 'Raid repoussé', $texte, Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $cible->id_camp, idPlanete: $cible->id);
             }
             self::continuerSansTroupes($cible, $contexte);
         }
@@ -337,7 +337,7 @@ class Ia {
         if($assaut['conquete']){
             $cible->reprendreParIa($contexte['camp'], count($assaut['survivants'][Combat::ATTAQUANT]), $contexte['chasseurs']);
             $bilan = $cible->nom.' a été reprise par '.$nomDuCamp.'.'.Combat::sortDesMeneurs($contexte['bataillons'], true);
-            Tools::addInfoPour($cible->gouverneur, 'Planète reprise', $bilan, Planete::ILLUSTRATION_REPRISE, $contexte['camp']);
+            Tools::addInfoPour($cible->gouverneur, 'Planète reprise', $bilan, Planete::ILLUSTRATION_REPRISE, $contexte['camp'], idPlanete: $cible->id);
         }
         elseif($contexte['raid']){
             self::continuerSansTroupes($cible, $contexte);
@@ -364,7 +364,7 @@ class Ia {
             }
             $campAdverse = new Camp((int) $planete->camp_adverse);
             $texte = 'La flotte '.$campAdverse->nom.' quitte '.$planete->nom.'.';
-            Tools::addInfoPour($planete->gouverneur, 'Blocus levé', $texte, Planete::ILLUSTRATION_BLOCUS_LEVE, $planete->camp_adverse);
+            Tools::addInfoPour($planete->gouverneur, 'Blocus levé', $texte, Planete::ILLUSTRATION_BLOCUS_LEVE, $planete->camp_adverse, idPlanete: $planete->id);
         }
     }
 

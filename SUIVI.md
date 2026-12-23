@@ -10,7 +10,7 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-Ordre : les rapports en hologramme, l'IA par camp, puis tout le tuto rejoué dans les trois camps.
+Ordre : l'IA par camp, puis tout le tuto rejoué dans les trois camps.
 
 ### Images de référence avec chaque prompt de sprite
 
@@ -19,14 +19,6 @@ bloqué » (23/12)
 
 Compris : quand les prompts reprennent, chaque prompt de sprite arrive avec la ou les images de référence à joindre, prêtes à glisser dans le
 générateur. D'ici là, je fais les images moi-même.
-
-### Rapports illustrés en hologramme
-
-« integre au design les rapport d'evenement illustré, genre la vitre du vaisseau est fermé et sa peut etre une sorte d'holoprojecteur qui projete
-le rapport » (23/12)
-
-Compris : les volets blindés se ferment, l'holoprojecteur affiche l'illustration du jeu, le texte et les chiffres. On feuillette les rapports,
-on agit, ou on ferme et la vitre se rouvre.
 
 ### Pages hors jeu : tasse de café et publicité
 

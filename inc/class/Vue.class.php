@@ -29,7 +29,6 @@ class Vue {
     const EXTENSION_FOND = 'jpg';
     const REPLI_REDUIRE = 'Réduire';
     const EN_PAUSE = 'En pause';
-    const CADRE_BANDEAU = 'cadre-datapad';
     const PERTES_DE_REVENU = array('blocus' => 'blocus', 'fraude' => 'contrebande des révoltés', 'vol' => 'contrebande et corruption ennemies');
     const GAINS_DE_REVENU = array(
         'contrebande' => 'contrebande',
@@ -150,19 +149,48 @@ class Vue {
         return null;
     }
 
-    public static function bandeau(string $nom): string {
-        $chemin = self::fichierFond($nom);
+    // The illustration of a report, in the colours of the projector; a news without one shows the emblem of its camp.
+    public static function hologramme(?string $nom, ?int $idCamp): string {
+        $classe = 'hologramme__vue';
+        $chemin = $nom === null ? null : self::fichierFond($nom);
+        if($chemin === null && $idCamp !== null){
+            $classe .= ' hologramme__vue--embleme';
+            $chemin = self::logo($idCamp);
+        }
         if($chemin === null){
             return '';
         }
-        $cadre = self::DOSSIER_IMAGES.'/'.self::CADRE_BANDEAU.'.'.self::EXTENSION_OBJET;
-        if(!is_file($cadre)){
-            return '<div class="bandeau"'.self::imageDeFond($chemin).' aria-hidden="true"></div>';
-        }
-        return '<div class="datapad" aria-hidden="true">'
-            .'<div class="datapad__ecran"'.self::imageDeFond($chemin).'></div>'
-            .'<img class="datapad__cadre" src="'.$cadre.'" alt="">'
+        return '<div class="hologramme__image" aria-hidden="true">'
+            .'<div class="'.$classe.'"'.self::imageDeFond($chemin).'></div>'
+            .'<div class="hologramme__teinte"></div>'
+            .'<div class="hologramme__balayage"></div>'
             .'</div>';
+    }
+
+    // The place of a report among those that wait, with the way to the others.
+    public static function rangDuRapport(int $rang, int $total): string {
+        if($total === 1){
+            return '';
+        }
+        return '<nav class="hologramme__rang" aria-label="Rapports">'
+            .self::commandeIcone(Icone::PRECEDENT, 'Rapport précédent', 'hologramme__precedent', $rang === 1 ? ' disabled' : '')
+            .'<span>'.self::fraction($rang, $total).'</span>'
+            .self::commandeIcone(Icone::SUIVANT, 'Rapport suivant', 'hologramme__suivant', $rang === $total ? ' disabled' : '')
+            .'</nav>';
+    }
+
+    public static function enteteDuRapport(?int $idCamp, string $creato): string {
+        $camp = $idCamp === null ? '' : self::emblemeCamp($idCamp, self::ICONE_VAISSEAU_TAILLE).htmlspecialchars(Camp::nomDe($idCamp));
+        return '<p class="hologramme__entete"><span class="hologramme__camp">'.$camp.'</span>'
+            .'<time>'.date('H:i', strtotime($creato)).'</time></p>';
+    }
+
+    public static function lienDuRapport(array $rapport): string {
+        if($rapport['id_planete'] === null){
+            return '';
+        }
+        $planete = new Planete($rapport['id_planete']);
+        return '<a class="lumiere" href="'.Page::planete($planete->id).'">Voir '.htmlspecialchars($planete->nom).'</a>';
     }
 
     public static function illustrationPage(string $page): string {
@@ -570,12 +598,16 @@ class Vue {
         return self::bouton('button', $icone, $libelle, $flotte, $classes, ' data-bascule="'.htmlspecialchars($panneau).'" aria-expanded="false"'.$attributs);
     }
 
+    private static function logo(int $idCamp): string {
+        return self::DOSSIER_IMAGES.'/logo/'.Camp::VISUELS[$idCamp].'.'.self::EXTENSION_OBJET;
+    }
+
     public static function emblemeCamp(?int $idCamp, int $taille = self::EMBLEME_TAILLE): string {
         if($idCamp === null || !isset(self::EMBLEMES[$idCamp])){
             return '';
         }
         $dimensions = ' width="'.$taille.'" height="'.$taille.'"';
-        $logo = self::DOSSIER_IMAGES.'/logo/'.Camp::VISUELS[$idCamp].'.'.self::EXTENSION_OBJET;
+        $logo = self::logo($idCamp);
         if(is_file($logo)){
             return '<img class="embleme embleme--image" src="'.$logo.'"'.$dimensions.' alt="">';
         }

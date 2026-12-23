@@ -36,6 +36,9 @@
     --cabine-molette: url('../img/cabine/molette-empire.webp');
     --cabine-touche: url('../img/cabine/touche-repos-empire.webp');
     --cabine-touche-active: url('../img/cabine/touche-active-empire.webp');
+    --cabine-volet-haut: url('../img/cabine/volet-haut-empire.webp');
+    --cabine-volet-bas: url('../img/cabine/volet-bas-empire.webp');
+    --cabine-projecteur: url('../img/cabine/projecteur-empire.webp');
 }
 
 .cabine--rebellion {
@@ -53,6 +56,9 @@
     --cabine-molette: url('../img/cabine/molette-rebellion.webp');
     --cabine-touche: url('../img/cabine/touche-repos-rebellion.webp');
     --cabine-touche-active: url('../img/cabine/touche-active-rebellion.webp');
+    --cabine-volet-haut: url('../img/cabine/volet-haut-rebellion.webp');
+    --cabine-volet-bas: url('../img/cabine/volet-bas-rebellion.webp');
+    --cabine-projecteur: url('../img/cabine/projecteur-rebellion.webp');
 }
 
 .cabine--pirates {
@@ -70,6 +76,9 @@
     --cabine-molette: url('../img/cabine/molette-pirates.webp');
     --cabine-touche: url('../img/cabine/touche-repos-pirates.webp');
     --cabine-touche-active: url('../img/cabine/touche-active-pirates.webp');
+    --cabine-volet-haut: url('../img/cabine/volet-haut-pirates.webp');
+    --cabine-volet-bas: url('../img/cabine/volet-bas-pirates.webp');
+    --cabine-projecteur: url('../img/cabine/projecteur-pirates.webp');
 }
 
 .cabine {
