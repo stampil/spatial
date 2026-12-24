@@ -7,14 +7,13 @@ class CombatAuSol extends CombatParTours {
     const ENERGIE_STRUCTURE = 8;
     const SONS_FUSIL = array(self::ATTAQUE => Son::TIR_FUSIL, self::SPECIAL => Son::TIR_FUSIL);
     const RAFALE = array('nom' => 'Rafale', 'zone' => true, 'sons' => self::SONS_FUSIL);
-    const BARRAGE = array('nom' => 'Barrage', 'zone' => true, 'sons' => self::SONS_FUSIL);
     const OBUS = array('nom' => 'Obus', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::TIR_OBUS, self::SPECIAL => Son::TIR_OBUS));
     const ROQUETTE = array('nom' => 'Roquette', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::MISSILE, self::SPECIAL => Son::MISSILE));
-    const ASSAUT = array('nom' => 'Assaut', 'zone' => false, 'sons' => self::SONS_FUSIL);
+    const GRENADES = array('nom' => 'Grenades', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::TIR_FUSIL, self::SPECIAL => Son::TIR_OBUS));
     const ARMES = array(
         Vaisseau::ANTICHAR => self::ROQUETTE,
         Vaisseau::VEHICULE_LEGER => self::RAFALE,
-        Vaisseau::ANTIAERIEN => self::BARRAGE,
+        Vaisseau::ANTIAERIEN => self::RAFALE,
         Vaisseau::CHAR_LOURD => self::OBUS,
         Vaisseau::ARTILLERIE => self::OBUS,
         Assaut::TOUR => self::OBUS,
@@ -139,7 +138,7 @@ class CombatAuSol extends CombatParTours {
     }
 
     public function arme(string $type): array {
-        return self::ARMES[$type] ?? self::ASSAUT;
+        return self::ARMES[$type] ?? self::GRENADES;
     }
 
     // New troops join a group already in the fight, or form their own.
@@ -547,8 +546,14 @@ class CombatAuSol extends CombatParTours {
         return $this->camp($cote)['repli'] ? Combat::ISSUE_RETRAITE : Combat::ISSUE_DEFAITE;
     }
 
-    public function nomDeLaReparation(): string {
-        return 'Soigner';
+    // A soldier among the wounded makes it a care; machines alone are repaired.
+    protected function gesteDeRemiseEnEtat(array $cibles): string {
+        foreach($cibles as $cible){
+            if(self::estDeChair($this->combattant($cible)['type'])){
+                return self::SOIN;
+            }
+        }
+        return self::REPARATION;
     }
 
     // What the end of the landing changes in the game, and its report.
@@ -606,10 +611,11 @@ class CombatAuSol extends CombatParTours {
 
     // Only flesh bleeds: a robot breaks like a vehicle or a turret.
     public static function impact(string $type): string {
-        if(Assaut::UNITES[$type]['famille'] === Assaut::INFANTERIE && $type !== Vaisseau::ANDROIDE){
-            return self::IMPACT_BLESSURE;
-        }
-        return self::IMPACT_ECLATS;
+        return self::estDeChair($type) ? self::IMPACT_BLESSURE : self::IMPACT_ECLATS;
+    }
+
+    private static function estDeChair(string $type): bool {
+        return self::famille($type) === Assaut::INFANTERIE && $type !== Vaisseau::ANDROIDE;
     }
 
 }

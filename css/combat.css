@@ -303,10 +303,13 @@
     }
 
     .combat--vagues .combat__scene,
-    .combat--vagues .combat__effets,
+    .combat--vagues .combat__effets {
+        top: calc(7% + 146px);
+    }
+
     .combat--vagues.combat--sol .combat__scene,
     .combat--vagues.combat--sol .combat__effets {
-        top: calc(7% + 146px);
+        top: calc(7% + 154px);
     }
 }
 
@@ -682,10 +685,13 @@
     }
 
     .combat--vagues .combat__scene,
-    .combat--vagues .combat__effets,
+    .combat--vagues .combat__effets {
+        top: 162px;
+    }
+
     .combat--vagues.combat--sol .combat__scene,
     .combat--vagues.combat--sol .combat__effets {
-        top: 162px;
+        top: 172px;
     }
 
     .combat-commandes {

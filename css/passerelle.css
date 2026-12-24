@@ -214,17 +214,19 @@
     justify-content: center;
 }
 
+/* The width counts on a tall screen, where the frame is narrow: the face must stay whole. */
 .onglet__portrait {
-    height: 16vh;
+    height: min(16vh, 14vw);
 }
 
 /* The portraits of the persos go down to the waist: only the bust shows on the screen. */
 .onglet__portrait--perso {
+    --cote: min(38vh, 33vw);
     position: absolute;
     top: 0;
-    left: calc(50% - 19vh);
-    width: 38vh;
-    height: 38vh;
+    left: calc(50% - var(--cote) / 2);
+    width: var(--cote);
+    height: var(--cote);
 }
 
 .onglet--tableauBord .onglet__indicateur {

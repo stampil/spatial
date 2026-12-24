@@ -10,17 +10,16 @@ class CombatSpatial extends CombatParTours {
     const ENERGIE_GROS = 24;
     const SONS_MISSILE = array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::MISSILE);
     const TORPILLE = array('nom' => 'Torpille', 'zone' => false, 'sons' => self::SONS_MISSILE);
-    const PIQUE = array('nom' => 'Piqué', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::TIR_LASER));
-    const BORDEE = array('nom' => 'Bordée', 'zone' => true, 'sons' => array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::TIR_LOURD));
+    const SALVE = array('nom' => 'Salve', 'zone' => true, 'sons' => array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::TIR_LOURD));
     const ARMES = array(
-        Vaisseau::CHASSEUR => self::PIQUE,
-        Vaisseau::INTERCEPTEUR => self::PIQUE,
+        Vaisseau::CHASSEUR => self::TORPILLE,
+        Vaisseau::INTERCEPTEUR => self::TORPILLE,
         Vaisseau::TORPILLEUR => self::TORPILLE,
         Vaisseau::CHASSEUR_LOURD => self::TORPILLE,
         Vaisseau::CORVETTE => self::TORPILLE,
         Vaisseau::CROISEUR_LEGER => self::TORPILLE,
         Vaisseau::FREGATE => self::TORPILLE,
-        Vaisseau::PORTE_CHASSEURS => self::PIQUE,
+        Vaisseau::PORTE_CHASSEURS => self::TORPILLE,
         Vaisseau::BOMBARDIER => array('nom' => 'Bombes', 'zone' => false, 'sons' => self::SONS_MISSILE),
     );
     const EFFET_TRACTEUR = 'tracteur';
@@ -113,7 +112,7 @@ class CombatSpatial extends CombatParTours {
     }
 
     public function arme(string $type): array {
-        return self::ARMES[$type] ?? self::BORDEE;
+        return self::ARMES[$type] ?? self::SALVE;
     }
 
     private function vieDuCote(string $cote): int {
@@ -685,8 +684,8 @@ class CombatSpatial extends CombatParTours {
         return $vainqueur === $cote ? Combat::ISSUE_VICTOIRE : Combat::ISSUE_DEFAITE;
     }
 
-    public function nomDeLaReparation(): string {
-        return 'Réparer';
+    protected function gesteDeRemiseEnEtat(array $cibles): string {
+        return self::REPARATION;
     }
 
     public static function visuel(string $type, ?int $idCamp, bool $abime = false): string {

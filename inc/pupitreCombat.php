@@ -1,7 +1,7 @@
 <div class="combat-commandes">
     <button type="button" class="combat-commandes__retraite" disabled>Retraite</button>
     <button type="button" class="combat-commandes__auto" aria-pressed="false">Auto</button>
-    <button type="button" class="combat-commandes__passer">Passer</button>
+    <button type="button" class="combat-commandes__passer">Résoudre</button>
 </div>
 <span class="onglet onglet--tableauBord"><span class="onglet__ecran onde-radio"><img class="onglet__portrait" src="<?= Officier::portrait($Joueur->id_camp) ?>" alt=""></span></span>
 <section class="combat-recit">

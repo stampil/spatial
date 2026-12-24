@@ -36,13 +36,14 @@
     const COMMANDE_JOUEUR = 'joueur';
     const TITRES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite', egalite: 'Égalité'};
     const SONS_DE_FIN = {victoire: Sons.VICTOIRE, defaite: Sons.DEFAITE};
+    // The no-break space keeps the colon on the line of the name.
+    const DEUX_POINTS = '\u00A0: ';
     const ICONES = {
         attaque: 'M12 2v5M12 17v5M2 12h5M17 12h5M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10',
         special: 'M12 1.5l2.4 6.3L20.5 5l-2.8 6 4.8 3-5.8 1L17 21l-5-4-5 4 .3-6-5.8-1 4.8-3-2.8-6 6.1 2.8z',
         defense: 'M12 2.5l8 3v6c0 5-3.4 8.4-8 10c-4.6-1.6-8-5-8-10v-6z',
-        reparation: AU_SOL
-            ? 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'
-            : 'M20.5 7.5a5 5 0 0 1-6.6 5L6.8 19.6a2.2 2.2 0 0 1-3.1-3.1l7.1-7.1a5 5 0 0 1 6.3-6.3l-3 3 .7 2.7 2.7.7z'
+        reparation: 'M20.5 7.5a5 5 0 0 1-6.6 5L6.8 19.6a2.2 2.2 0 0 1-3.1-3.1l7.1-7.1a5 5 0 0 1 6.3-6.3l-3 3 .7 2.7 2.7.7z',
+        soin: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'
     };
 
     // Milliseconds; a whole event must stay under the two seconds the server grants it.
@@ -131,7 +132,7 @@
     function toucherLeBatiment(touche) {
         const batiment = batiments[touche.rang];
         batiment.dataset.touches++;
-        noter(touche.nom + ' : ' + (touche.detruit ? 'en ruine' : 'dégâts'));
+        noter(touche.nom + DEUX_POINTS + (touche.detruit ? 'en ruine' : 'dégâts'));
         if (passe) {
             return;
         }
@@ -143,18 +144,18 @@
     function raconter(coup) {
         const nom = unites.get(coup.cible).donnees.nom;
         if (coup.manque) {
-            return nom + ' : raté';
+            return nom + DEUX_POINTS + 'raté';
         }
         if (coup.detruit) {
-            return nom + ' : hors de combat';
+            return nom + DEUX_POINTS + 'hors de combat';
         }
         if (coup.soin > 0) {
-            return nom + ' : +' + coup.soin;
+            return nom + DEUX_POINTS + '+' + coup.soin;
         }
         if (coup.coque > 0) {
-            return nom + ' : ' + coup.vie;
+            return nom + DEUX_POINTS + coup.vie;
         }
-        return nom + ' : bouclier à ' + coup.bouclierRestant;
+        return nom + DEUX_POINTS + 'bouclier à ' + coup.bouclierRestant;
     }
 
     function noter(texte) {
@@ -362,7 +363,7 @@
             bouton.type = 'button';
             bouton.disabled = !ordre.possible;
             bouton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'
-                + ICONES[ordre.cle] + '"></path></svg>';
+                + ICONES[ordre.icone] + '"></path></svg>';
             bouton.append(creer('span', 'combat-ordre__nom', ordre.nom));
             if (ordre.cout > 0) {
                 bouton.append(creer('span', 'combat-ordre__cout', ordre.cout));

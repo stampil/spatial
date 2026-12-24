@@ -8,9 +8,11 @@ abstract class CombatParTours {
     const SPECIAL = 'special';
     const DEFENSE = 'defense';
     const REPARATION = 'reparation';
+    const SOIN = 'soin';
     const RETRAITE = 'retraite';
     // Plays nothing: the harmless fleet of the tutorial.
     const ATTENTE = 'attente';
+    const NOMS_DES_GESTES = array(self::REPARATION => 'Réparer', self::SOIN => 'Soigner');
     const ORDRES = array(
         self::ATTAQUE => array('nom' => 'Attaque', 'cout' => 0),
         self::SPECIAL => array('cout' => 8),
@@ -90,7 +92,7 @@ abstract class CombatParTours {
     abstract public function tirGroupe(string $cote): bool;
     abstract public function resultat(): array;
     abstract public function issue(string $cote): string;
-    abstract public function nomDeLaReparation(): string;
+    abstract protected function gesteDeRemiseEnEtat(array $cibles): string;
     abstract public static function visuel(string $type, ?int $idCamp, bool $abime = false): string;
     abstract public static function impact(string $type): string;
 
@@ -289,7 +291,7 @@ abstract class CombatParTours {
             if(!$legale){
                 return 'Cible impossible.';
             }
-            return $this->reparationPossible($id, $cible) > 0 ? null : 'Rien à '.mb_strtolower($this->nomDeLaReparation()).'.';
+            return $this->reparationPossible($id, $cible) > 0 ? null : 'Rien à '.mb_strtolower(self::NOMS_DES_GESTES[$this->gesteDeRemiseEnEtat(array($cible))]).'.';
         }
         if($ordre === self::DEFENSE){
             return null;
@@ -316,9 +318,14 @@ abstract class CombatParTours {
             if($viseUneCible){
                 $cibles = array_values(array_filter(array_keys($this->combattants()), fn(string $cible): bool => $this->refus($ordre, $cible) === null));
             }
+            $geste = $ordre;
+            if($ordre === self::REPARATION){
+                $geste = $this->gesteDeRemiseEnEtat($cibles === array() ? array($id) : $cibles);
+            }
             $ordres[] = array(
                 'cle' => $ordre,
-                'nom' => $this->nomDeLOrdre($ordre, $arme),
+                'icone' => $geste,
+                'nom' => $this->nomDeLOrdre($geste, $arme),
                 'cout' => $infos['cout'],
                 'cibles' => $viseUneCible ? $cibles : null,
                 'possible' => $viseUneCible ? count($cibles) > 0 : $this->refus($ordre, null) === null,
@@ -327,12 +334,12 @@ abstract class CombatParTours {
         return $ordres;
     }
 
-    private function nomDeLOrdre(string $ordre, array $arme): string {
-        return match($ordre){
+    private function nomDeLOrdre(string $geste, array $arme): string {
+        return match($geste){
             self::SPECIAL => $arme['nom'],
-            self::REPARATION => $this->nomDeLaReparation(),
+            self::REPARATION, self::SOIN => self::NOMS_DES_GESTES[$geste],
             self::ATTENTE => 'Attente',
-            default => self::ORDRES[$ordre]['nom'],
+            default => self::ORDRES[$geste]['nom'],
         };
     }
 

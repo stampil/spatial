@@ -10,11 +10,39 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
+### Ordres de combat : un compteur clair
+
+« revoi les wording, en combat spacial y a piqué aucune idée, meiux vaux que sa reste torpille ( c plus clair ) le petit 8 au dessus j'imagine que c'est
+cb y en as mais sa décompte pas, bref refait une repasse moteur logique derriere » ; « pour les torpilles, il faut etre sur une planete qui nous
+appartien qui a une station spatiale pour les recharger auto, d'ailleur il me semble que dans les starwars rebellion c les station spaciale qui font le
+vaisseaux, c bien le cas ici aussi ? » ; « go pour tout en recommandé , ne t'arrete pas » (24/12)
+
+Compris, et validé :
+
+- plus d'énergie du tout ; le chiffre sur le bouton est ce qu'il reste, il baisse à chaque tir, et à 0 le bouton s'éteint ;
+- torpilles, bombes, salves : 1 pour un chasseur, 2 pour un vaisseau moyen, 3 pour un gros ; au sol, 2 par unité et 1 par tour ou tourelle ;
+- ce qu'un vaisseau a tiré reste tiré après le combat ; il recharge tout seul, d'un coup, dès qu'il est posé sur une planète à toi qui a une station ;
+- un vaisseau neuf sort de l'usine avec son plein ; la fiche de la flotte montre ce qu'il reste ; l'IA suit la même règle ;
+- au sol, rien à recharger : chaque débarquement commence avec son plein ;
+- réparer ou soigner : son propre compteur, 1 pour les petits, 2 pour les autres, remis à neuf à chaque combat ;
+- une torpille fait toujours presque deux fois les dégâts d'une attaque, bouclier compris ;
+- dans le tableau de droite, la colonne « Énergie » devient « Munitions » ;
+- l'équilibre est remesuré après.
+
+Qui construit les vaisseaux, chez nous : les trois usines au sol (légère, moyenne, lourde). La station ouvre les plus gros : niveau 1 pour la corvette,
+la frégate, le croiseur léger et le porte-chasseurs, 2 pour le bombardier, 3 à 5 pour les suivants. Rien à changer.
+
 ### Sons à compléter
 
 « tu doit avoir de nouveaut token pour generer des son tilise toutes les api dispo d'ia generative de son pour completer » (24/12)
 
-Compris : reprendre la génération des sons qui manquent, avec les outils de son par IA gratuits qui ont retrouvé du crédit.
+« Go sons » (24/12). Compris : générer les 16 sons encore faits par moi, avec les outils de son par IA gratuits.
+
+État au 24/12, 13 h : aucun son généré. Le temps gratuit de Stable Audio 3 et de MOSS (licence Apache 2.0, une page faite pour les jeux) est commun, et il
+revient 24 h après le premier essai de la veille, donc vers 20 h 15. Wubble (libre de droits) a épuisé son quota du mois. Overchat est écarté : ses
+conditions ne garantissent pas l'usage commercial. Les autres pages trouvées sont en panne ou demandent un compte.
+
+Autre piste, sans IA : les sons de Kenney (kenney.nl), 70 sons de science-fiction et 130 d'impacts, dans le domaine public, usage commercial permis.
 
 ### Passe d'essai : tuto, équilibrage, ergonomie
 
@@ -60,9 +88,17 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-Aucune.
+- Sons : je prends ceux de Kenney tout de suite (téléchargement de deux archives), ou j'attends le temps gratuit des IA ce soir ?
 
 ## Choix retenus
+
+« je t'ai dit de split les images en fonction d esi c a gauche ou a droite pour que sa fasse tjrs face, le cmd du bbas tourne literallement le dos »
+(24/12) : toutes les images d'unité regardent à gauche, corps et tête, et le jeu retourne les nôtres. Les 176 images ont été contrôlées : seul le
+commando pirate, intact et abîmé, était de travers.
+
+« revoi les wording, en combat spacial y a piqué aucune idée, meiux vaux que sa reste torpille ( c plus clair ) » (24/12) : dans l'espace, « Torpille »,
+« Bombes » ou « Salve » ; au sol, « Obus », « Roquette », « Rafale » ou « Grenades ». « Soigner » dès qu'un soldat est blessé, « Réparer » quand il n'y a que
+des engins. En haut, « Résoudre » à la place de « Passer ».
 
 « prend en compte dans les combat qu'on peut avoir bcp d'unité qui y prene part, peut etre faire un systeme de vague faut que sa soit clair... », « Go
 vagues » (24/12) : 8 cases au plus par camp à l'écran et 3 vagues au plus, les gros en dernier ; une très grosse flotte se range en groupes de même type.
