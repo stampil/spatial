@@ -10,6 +10,20 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
+### Icônes autour des planètes
+
+« revoi les icones autour des planete inspire toi de star wars rebellion et empire at war, au pire fiat des prompt popur généré par gemini » (24/12)
+
+Compris : redessiner les icônes posées autour des planètes. De Rebellion, je garde les quatre places fixes et la couleur du camp ; d'Empire at War, je
+reprends les miniatures posées sur un socle lumineux, avec nos propres dessins. Maquette prête, à valider avant de coder :
+https://claude.ai/artifact/VKNHd1C3ouUjYUjQufcWAQ
+
+- Chaque icône devient une miniature sur un socle à la couleur du camp : 42 px sur ordinateur (26 aujourd'hui), 30 px sur téléphone.
+- La flotte montre son plus gros vaisseau, avec le nombre de vaisseaux ; une flotte ennemie se pose à côté, sur un socle à sa couleur.
+- La station quitte les défenses et prend sa place, au-dessus de la planète.
+- Usines en haut à gauche, défenses en bas à gauche, héros en bas à droite : inchangé. La légende prend les mêmes miniatures.
+- Le héros reste un buste dessiné par moi, et l'usine est chargée en petit : un prompt Gemini (une planche de quatre) les remplace.
+
 ### Sons à compléter
 
 « tu doit avoir de nouveaut token pour generer des son tilise toutes les api dispo d'ia generative de son pour completer » (24/12)
@@ -56,6 +70,7 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
+- Icônes autour des planètes : la maquette te va, je code ?
 - Sons : je prends ceux de Kenney tout de suite (téléchargement de deux archives), ou j'attends le temps gratuit des IA ce soir ?
 
 ## Choix retenus
