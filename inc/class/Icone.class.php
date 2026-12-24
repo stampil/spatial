@@ -17,8 +17,6 @@ class Icone {
     const PERSOS = 'persos';
     const MISSION = 'mission';
     const USINE_LEGERE = 'usine_legere';
-    const USINE_MOYENNE = 'usine_moyenne';
-    const USINE_LOURDE = 'usine_lourde';
     const FERME = 'ferme';
     const TECHNOLOGIE = 'technologie';
     const VOLER = 'voler';
@@ -124,8 +122,6 @@ class Icone {
         self::PERSOS => '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.5 4 4"/>',
         self::MISSION => '<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>',
         self::USINE_LEGERE => '<path d="M3 20V10l6 3V10l6 3V6h6v14z"/>',
-        self::USINE_MOYENNE => '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
-        self::USINE_LOURDE => '<path d="M3 21V9l9-6 9 6v12z"/><rect x="8" y="13" width="8" height="8"/>',
         self::FERME => '<path d="M12 21V9"/><path d="M12 13c-4 0-5-3-5-6 3 0 5 2 5 6z"/><path d="M12 11c4 0 5-3 5-6-3 0-5 2-5 6z"/>',
         self::TECHNOLOGIE => '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
         self::VOLER => '<rect x="13" y="8" width="8" height="8" rx="1"/><path d="M10 12H2M5 9l-3 3 3 3"/>',

@@ -18,11 +18,12 @@ class Mission {
     const RAID = 'raid';
     const ARME = 'arme';
     const HEROS_VOULUS = 2;
-    // "colonne" is built on one planet of the player, "vaisseau" stands in his fleet, "camp" reserves the mission.
+    const NIVEAU_DE_STATION_VOULU = 3;
+    // "colonne" reaches "minimum" (1 by default) on one planet of the player, "vaisseau" stands in his fleet, "camp" reserves the mission.
     const CATALOGUE = array(
         self::ORDRES => array('objectif' => 'Donner un ordre de bataille', 'page' => Page::FLOTTES.'#ordres', 'prime' => 200),
         self::ESCARMOUCHE => array('objectif' => 'Livrer un combat d\'entraînement', 'page' => Page::FLOTTES.'#escarmouche', 'prime' => 200),
-        self::STATION => array('objectif' => 'Construire une station spatiale', 'page' => Page::COLONIES, 'prime' => 300, 'colonne' => 'station_niveau'),
+        self::STATION => array('objectif' => 'Porter une station au niveau '.self::NIVEAU_DE_STATION_VOULU, 'page' => Page::COLONIES, 'prime' => 300, 'colonne' => Station::NIVEAU, 'minimum' => self::NIVEAU_DE_STATION_VOULU),
         self::CORVETTE => array('objectif' => 'Produire une corvette', 'page' => Page::COLONIES, 'prime' => 300, 'vaisseau' => Vaisseau::CORVETTE),
         self::CASERNE => array('objectif' => 'Construire une caserne', 'page' => Page::COLONIES, 'prime' => 300, 'colonne' => Batiment::CASERNE),
         self::VEHICULE => array('objectif' => 'Produire un véhicule léger', 'page' => Page::COLONIES, 'prime' => 400, 'vaisseau' => Vaisseau::VEHICULE_LEGER),
@@ -82,7 +83,8 @@ class Mission {
     private static function estAtteinte(Joueur $joueur, string $cle): bool {
         $mission = self::CATALOGUE[$cle];
         if(isset($mission['colonne'])){
-            return !empty(MyPDO::getInstance()->query("SELECT id FROM planete WHERE gouverneur=? AND " . $mission['colonne'] . ">0 LIMIT 1",$joueur->id));
+            $query = "SELECT id FROM planete WHERE gouverneur=? AND " . $mission['colonne'] . ">=? LIMIT 1";
+            return !empty(MyPDO::getInstance()->query($query,$joueur->id,$mission['minimum'] ?? 1));
         }
         if(isset($mission['vaisseau'])){
             return isset(Vaisseau::compositionDuJoueur($joueur->id)[$mission['vaisseau']]);

@@ -54,13 +54,11 @@ if(!$planete->detruite || $planete->bonus !== null || $zone !== null){
 </div>
 <?php
 if($proprietaire){
-    if(!$Joueur->enTuto()){
 ?>
 <div class="rubrique" id="rubrique-station" data-rubrique="station">
 <?php require 'inc/station.php'; ?>
 </div>
 <?php
-    }
     require 'inc/planeteGestion.php';
 ?>
 </div>

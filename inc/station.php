@@ -50,16 +50,14 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
     }
     elseif($niveau < Station::NIVEAU_MAX){
         $detail = 'Niveau '.$niveauSuivant.' · '.Vue::prix($planete->prixLocal($Joueur, Station::PRIX[$niveauSuivant]));
-        $detail .= ' · '.Tools::chronoAvecHeures(Station::duree($planete));
-        if($niveau === 0){
-            $detail .= ' · recharge les munitions';
-        }
+        $detail .= ' · '.Tools::chronoAvecHeures(Station::duree($Joueur, $planete));
+        $detail .= $niveau === 0 ? ' · recharge les munitions' : ' · '.$niveauSuivant.' vaisseaux à la fois';
         $debloques = Station::debloquesAu($niveauSuivant, $Joueur->id_camp);
         if(count($debloques) > 0){
             $detail .= ' · débloque : '.implode(', ', $debloques);
         }
         $champs = array('planete' => $planete->id, 'action' => Station::ACTION_AMELIORER);
-        $bouton = Vue::boutonTexte(Icone::CONSTRUIRE, $niveau === 0 ? 'Construire' : 'Améliorer');
+        $bouton = Vue::boutonTexte(Icone::CONSTRUIRE, $niveau === 0 ? 'Construire' : 'Améliorer', '', Tuto::cible(Tuto::CLE_AMELIORER_STATION));
         echo Vue::action(Page::GERER_STATION, $champs, $bouton, $detail);
     }
     foreach(Station::MODULES as $module => $infosModule){

@@ -1,12 +1,14 @@
 <?php
 
-// The space station of a planet: it fights with the defenders, launches fighters and opens the way to bigger ships.
+// The space station of a planet: it fights with the defenders, launches fighters and builds every ship too big to leave the ground.
 class Station {
 
     const ACTION_AMELIORER = 'ameliorer';
     const ACTION_MODULE = 'module';
     const ACTION_REPARER = 'reparer';
 
+    // The column that counts its levels: each one is a line of production, as each factory is on the ground.
+    const NIVEAU = 'station_niveau';
     const NIVEAU_MAX = 5;
     const VIE_PAR_NIVEAU = 1200;
     const BOUCLIER_PAR_NIVEAU = 600;
@@ -40,7 +42,7 @@ class Station {
     );
     const SQL_RASEE = "station_niveau=0, station_degats=0, station_points='', station_puits=0, station_scanner=0, station_fin=NULL";
 
-    // The tutorial builds its fleet without a station.
+    // The tutorial builds its whole fleet whatever the level of its station.
     public static function niveauRequis(Joueur $joueur, string $type): int {
         return $joueur->enTuto() ? 0 : (self::NIVEAUX_REQUIS[$type] ?? 0);
     }
@@ -134,8 +136,9 @@ class Station {
         return $debloques;
     }
 
-    public static function duree(Planete $planete): int {
-        return $planete->dureeProduction(($planete->station_niveau + 1) * self::SECONDES_PAR_NIVEAU);
+    public static function duree(Joueur $joueur, Planete $planete): int {
+        $duree = $planete->dureeProduction(($planete->station_niveau + 1) * self::SECONDES_PAR_NIVEAU);
+        return Tuto::stationDeDemo($joueur, $planete) ? Tuto::accelerer($duree) : $duree;
     }
 
     public static function ameliorer(Joueur $joueur, Planete $planete): ?string {
@@ -154,7 +157,7 @@ class Station {
             return 'Crédits insuffisants.';
         }
         $db = MyPDO::getInstance();
-        $db->query("UPDATE planete SET station_fin=? WHERE id=? AND gouverneur=? AND station_fin IS NULL",Tools::nowPlus(self::duree($planete)),$planete->id,$joueur->id);
+        $db->query("UPDATE planete SET station_fin=? WHERE id=? AND gouverneur=? AND station_fin IS NULL",Tools::nowPlus(self::duree($joueur, $planete)),$planete->id,$joueur->id);
         if($db->lastRowCount !== 1){
             $joueur->crediter($prix);
             return 'La station est déjà en chantier.';

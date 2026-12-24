@@ -92,19 +92,19 @@ class Vaisseau {
         'chasseur_lourd' => array('icone' => Icone::CHASSEUR, 'nom' => 'Chasseur lourd', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'places' => 2, 'vitesse' => 110, 'vehicules' => 0),
         'reconnaissance' => array('icone' => Icone::RECONNAISSANCE, 'nom' => 'Vaisseau de reconnaissance', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'places' => 1, 'vitesse' => 50, 'vehicules' => 0),
         'transport_perso' => array('icone' => Icone::TRANSPORT, 'nom' => 'Transport personnel', 'usine' => Batiment::USINE_LEGERE, 'duree' => 45, 'places' => 1, 'vitesse' => 60, 'vehicules' => 0),
-        'corvette' => array('icone' => Icone::CORVETTE, 'nom' => 'Corvette', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 75, 'places' => 5, 'vitesse' => 80, 'vehicules' => 0, 'prefixe' => 'Corvette'),
-        'croiseur_leger' => array('icone' => Icone::CORVETTE, 'nom' => 'Croiseur léger', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'places' => 6, 'vitesse' => 90, 'vehicules' => 0, 'prefixe' => 'Croiseur'),
-        'fregate' => array('icone' => Icone::FREGATE, 'nom' => 'Frégate', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'places' => 6, 'vitesse' => 100, 'vehicules' => 0, 'prefixe' => 'Frégate'),
-        'porte_chasseurs' => array('icone' => Icone::FREGATE, 'nom' => 'Porte-chasseurs', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'places' => 6, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Porte-chasseurs'),
-        'bombardier' => array('icone' => Icone::BOMBARDIER, 'nom' => 'Bombardier', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 90, 'places' => 7, 'vitesse' => 50, 'vehicules' => 0, 'prefixe' => 'Bombardier'),
-        'barge' => array('icone' => Icone::BARGE, 'nom' => 'Barge de débarquement', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'places' => 4, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Barge'),
-        'transport_lourd' => array('icone' => Icone::BARGE, 'nom' => 'Transport lourd', 'usine' => Batiment::USINE_MOYENNE, 'duree' => 120, 'places' => 5, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Transport'),
-        'croiseur_lourd' => array('icone' => Icone::FREGATE, 'nom' => 'Croiseur lourd', 'usine' => Batiment::USINE_LOURDE, 'duree' => 200, 'places' => 7, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Croiseur lourd'),
-        'capital' => array('icone' => Icone::FUSEE, 'nom' => 'Vaisseau capital', 'usine' => Batiment::USINE_LOURDE, 'duree' => 300, 'places' => 8, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Capital'),
-        'cuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Cuirassé', 'usine' => Batiment::USINE_LOURDE, 'duree' => 420, 'places' => 9, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Cuirassé'),
-        'supercuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Supercuirassé', 'usine' => Batiment::USINE_LOURDE, 'duree' => 900, 'places' => 10, 'vitesse' => 200, 'vehicules' => 8, 'prefixe' => 'Supercuirassé'),
-        'restrictor' => array('icone' => Icone::RESTRICTOR, 'nom' => 'Restrictor', 'usine' => Batiment::USINE_LOURDE, 'duree' => 300, 'places' => 7, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Restrictor'),
-        'arme_ultime' => array('icone' => Icone::ARME_ULTIME, 'nom' => 'Arme ultime', 'usine' => Batiment::USINE_LOURDE, 'duree' => 10800, 'places' => 10, 'vitesse' => 400, 'vehicules' => 0, 'prefixe' => 'Arme ultime', 'camps' => array(Camp::EMPIRE), 'maximum' => 1),
+        'corvette' => array('icone' => Icone::CORVETTE, 'nom' => 'Corvette', 'usine' => Station::NIVEAU, 'duree' => 75, 'places' => 5, 'vitesse' => 80, 'vehicules' => 0, 'prefixe' => 'Corvette'),
+        'croiseur_leger' => array('icone' => Icone::CORVETTE, 'nom' => 'Croiseur léger', 'usine' => Station::NIVEAU, 'duree' => 90, 'places' => 6, 'vitesse' => 90, 'vehicules' => 0, 'prefixe' => 'Croiseur'),
+        'fregate' => array('icone' => Icone::FREGATE, 'nom' => 'Frégate', 'usine' => Station::NIVEAU, 'duree' => 90, 'places' => 6, 'vitesse' => 100, 'vehicules' => 0, 'prefixe' => 'Frégate'),
+        'porte_chasseurs' => array('icone' => Icone::FREGATE, 'nom' => 'Porte-chasseurs', 'usine' => Station::NIVEAU, 'duree' => 120, 'places' => 6, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Porte-chasseurs'),
+        'bombardier' => array('icone' => Icone::BOMBARDIER, 'nom' => 'Bombardier', 'usine' => Station::NIVEAU, 'duree' => 90, 'places' => 7, 'vitesse' => 50, 'vehicules' => 0, 'prefixe' => 'Bombardier'),
+        'barge' => array('icone' => Icone::BARGE, 'nom' => 'Barge de débarquement', 'usine' => Batiment::USINE_LEGERE, 'duree' => 120, 'places' => 4, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Barge'),
+        'transport_lourd' => array('icone' => Icone::BARGE, 'nom' => 'Transport lourd', 'usine' => Batiment::USINE_LEGERE, 'duree' => 120, 'places' => 5, 'vitesse' => 200, 'vehicules' => 4, 'prefixe' => 'Transport'),
+        'croiseur_lourd' => array('icone' => Icone::FREGATE, 'nom' => 'Croiseur lourd', 'usine' => Station::NIVEAU, 'duree' => 200, 'places' => 7, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Croiseur lourd'),
+        'capital' => array('icone' => Icone::FUSEE, 'nom' => 'Vaisseau capital', 'usine' => Station::NIVEAU, 'duree' => 300, 'places' => 8, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Capital'),
+        'cuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Cuirassé', 'usine' => Station::NIVEAU, 'duree' => 420, 'places' => 9, 'vitesse' => 150, 'vehicules' => 4, 'prefixe' => 'Cuirassé'),
+        'supercuirasse' => array('icone' => Icone::FUSEE, 'nom' => 'Supercuirassé', 'usine' => Station::NIVEAU, 'duree' => 900, 'places' => 10, 'vitesse' => 200, 'vehicules' => 8, 'prefixe' => 'Supercuirassé'),
+        'restrictor' => array('icone' => Icone::RESTRICTOR, 'nom' => 'Restrictor', 'usine' => Station::NIVEAU, 'duree' => 300, 'places' => 7, 'vitesse' => 120, 'vehicules' => 0, 'prefixe' => 'Restrictor'),
+        'arme_ultime' => array('icone' => Icone::ARME_ULTIME, 'nom' => 'Arme ultime', 'usine' => Station::NIVEAU, 'duree' => 10800, 'places' => 10, 'vitesse' => 400, 'vehicules' => 0, 'prefixe' => 'Arme ultime', 'camps' => array(Camp::EMPIRE), 'maximum' => 1),
         'troupe_assaut' => array('icone' => Icone::TROUPE, 'nom' => 'Troupe d\'assaut', 'usine' => Batiment::ACADEMIE, 'duree' => 20, 'places' => 2, 'vitesse' => 200, 'vehicules' => 0),
         'garde' => array('icone' => Icone::TROUPE, 'nom' => 'Garde planétaire', 'usine' => Batiment::ACADEMIE, 'duree' => 15, 'places' => 1, 'vitesse' => 200, 'vehicules' => 0),
         'androide' => array('icone' => Icone::TROUPE, 'nom' => 'Androïde de guerre', 'usine' => Batiment::CASERNE, 'duree' => 25, 'places' => 2, 'vitesse' => 200, 'vehicules' => 0),
@@ -577,8 +577,9 @@ class Vaisseau {
         return Systeme::decouvrir($joueur, $depart->systeme);
     }
 
+    // The ships that bear a name of their own.
     public static function typesDeFlotte(): array {
-        return array_merge(self::typesDeLUsine(Batiment::USINE_MOYENNE), self::typesDeLUsine(Batiment::USINE_LOURDE));
+        return array_keys(array_filter(self::CATALOGUE, fn($infos) => isset($infos[self::CLE_PREFIXE])));
     }
 
     public static function ordonner(Joueur $joueur, Planete $depart, Planete $destination, array $nombres, array $flottes, array $vaisseaux): ?string {
@@ -1240,7 +1241,7 @@ class Vaisseau {
         $infos = self::CATALOGUE[$type];
         $usine = $infos['usine'];
         if($planete->nombre($usine) < 1){
-            return "Cette planète n'a pas l'usine nécessaire.";
+            return $usine === Station::NIVEAU ? 'Il faut une station spatiale en orbite.' : "Cette planète n'a pas l'usine nécessaire.";
         }
         $obstacle = self::obstacleALaProduction($joueur, $planete, $type, $nombre);
         if($obstacle !== null){
@@ -1268,11 +1269,16 @@ class Vaisseau {
         return null;
     }
 
+    // What a lost factory or station had started ends on a single line.
+    private static function voies(Planete $planete, string $usine): array {
+        return array_fill(0, max(1, $planete->nombre($usine)), time());
+    }
+
     private static function replanifier(Planete $planete, string $usine): void {
         $types = self::typesDeLUsine($usine);
         $marques = MyPDO::marques($types);
         $query = "SELECT id, fin, duree FROM production WHERE id_planete=? AND type IN ($marques) ORDER BY fin";
-        $voies = array_fill(0, $planete->nombre($usine), time());
+        $voies = self::voies($planete, $usine);
         foreach(MyPDO::getInstance()->query($query,$planete->id,...$types) as $ligne){
             sort($voies);
             $fin = strtotime($ligne->fin);
@@ -1325,7 +1331,7 @@ class Vaisseau {
     public static function reparer(Joueur $joueur, Planete $planete): ?string {
         $reparables = self::reparables($joueur, $planete);
         if(count($reparables) === 0){
-            return 'Aucun vaisseau à réparer ici : il faut une planète que vous gouvernez, avec l\'usine de la catégorie du vaisseau.';
+            return 'Aucun vaisseau à réparer ici : il faut une planète que vous gouvernez, avec une station pour les gros vaisseaux, une usine légère pour les autres.';
         }
         $cout = 0;
         foreach($reparables as $vaisseau){
@@ -1487,7 +1493,7 @@ class Vaisseau {
         $types = self::typesDeLUsine($usine);
         $marques = MyPDO::marques($types);
         $query = "SELECT fin FROM production WHERE id_planete=? AND type IN ($marques) ORDER BY fin";
-        $voies = array_fill(0, $planete->nombre($usine), time());
+        $voies = self::voies($planete, $usine);
         foreach(MyPDO::getInstance()->query($query,$planete->id,...$types) as $ligne){
             sort($voies);
             $voies[0] = max($voies[0], strtotime($ligne->fin));

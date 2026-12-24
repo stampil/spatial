@@ -29,7 +29,9 @@ class Tuto {
     const ETAPE_FERMES = 24;
     const ETAPES_A_VALIDER = array(self::ETAPE_BONUS, self::ETAPE_DEMOLITION);
     const DIVISEUR_DUREES_DEMO = 5;
-    const BATIMENTS_DE_DEMO = array(self::ETAPE_USINE => array(Batiment::USINE_LEGERE), self::ETAPE_PREPARATION => array(Batiment::USINE_MOYENNE, Batiment::ACADEMIE), self::ETAPE_RESTRICTOR => array(Batiment::USINE_LOURDE));
+    const BATIMENTS_DE_DEMO = array(self::ETAPE_USINE => array(Batiment::USINE_LEGERE), self::ETAPE_PREPARATION => array(Batiment::ACADEMIE));
+    // The level that a step wants for the station of the first planet.
+    const NIVEAUX_DE_STATION = array(self::ETAPE_PREPARATION => 1, self::ETAPE_RESTRICTOR => 2);
     const PRIME_HEROS = 350;
     const PRIME_CREDITS = 800;
     const PRIME_ASSASSIN = 450;
@@ -85,6 +87,8 @@ class Tuto {
     const CLE_ASSASSIN = 'assassin';
     const CLE_SABOTER = 'saboter';
     const CLE_ACHETER_PALIER = 'acheter-palier';
+    const CLE_STATION = 'station-';
+    const CLE_AMELIORER_STATION = self::CLE_STATION.Station::ACTION_AMELIORER;
     const CLE_VOLER = 'voler';
     const CLE_CAPTURER = 'capturer';
     // The actions that point at one single key, whatever their form holds.
@@ -102,8 +106,6 @@ class Tuto {
     // Why the officer asks for it: the end of his sentence.
     const UTILITE_BATIMENT = array(
         Batiment::USINE_LEGERE => 'pour produire nos premiers vaisseaux',
-        Batiment::USINE_MOYENNE => 'pour produire frégates et barges',
-        Batiment::USINE_LOURDE => 'pour produire un Restrictor',
         Batiment::ACADEMIE => 'pour former nos troupes',
     );
     const UTILITE_UNITE = array(
@@ -303,6 +305,8 @@ class Tuto {
                     return array();
                 }
                 return array(array(self::CLE_CONSTRUIRE.Page::texteRecu('batiment')));
+            case Page::GERER_STATION:
+                return array(array(self::CLE_STATION.$action));
             case Page::PRODUIRE:
                 return array(array(self::CLE_PRODUIRE.Page::texteRecu('type')));
             case Page::RECRUTER:
@@ -396,6 +400,9 @@ class Tuto {
             if($cle === self::CLE_ACHETER_PALIER){
                 return Technologie::prixDuSuivant($joueur);
             }
+            if($cle === self::CLE_AMELIORER_STATION){
+                return Station::PRIX[self::NIVEAUX_DE_STATION[$joueur->etape_tuto]];
+            }
             if($cle === self::CLE_CAPTURER){
                 return Perso::ROLES[Perso::ROLE_INFILTRATEUR]['prix'];
             }
@@ -420,6 +427,13 @@ class Tuto {
 
     private static function consigneConstruire(Planete $planete, string $batiment): string {
         return 'Construisez 1 × '.Batiment::CATALOGUE[$batiment]['nom'].' sur '.$planete->nom.', '.self::UTILITE_BATIMENT[$batiment].'.';
+    }
+
+    private static function consigneDeStation(Planete $planete): string {
+        if($planete->station_niveau === 0){
+            return 'Construisez une station au-dessus de '.$planete->nom.' : les gros vaisseaux naissent en orbite.';
+        }
+        return 'Améliorez la station de '.$planete->nom.', pour produire un Restrictor.';
     }
 
     private static function consigneProduire(Planete $planete, string $type, int $nombre): string {
@@ -676,12 +690,14 @@ class Tuto {
     }
 
     private static function actionDePreparation(Joueur $joueur, Planete $mere): ?array {
-        foreach(array(Batiment::USINE_MOYENNE, Batiment::ACADEMIE) as $batiment){
-            if($mere->nombre($batiment) + $mere->nombreEnConstruction($batiment) < 1){
-                return array('cle' => self::CLE_CONSTRUIRE.$batiment, 'consigne' => self::consigneConstruire($mere, $batiment), 'requis' => null);
-            }
+        $sansStation = self::stationDeDemo($joueur, $mere);
+        if($sansStation && $mere->station_fin === null){
+            return array('cle' => self::CLE_AMELIORER_STATION, 'consigne' => self::consigneDeStation($mere), 'requis' => null);
         }
-        if($mere->nombre(Batiment::USINE_MOYENNE) < 1 || $mere->nombre(Batiment::ACADEMIE) < 1){
+        if($mere->nombre(Batiment::ACADEMIE) + $mere->nombreEnConstruction(Batiment::ACADEMIE) < 1){
+            return array('cle' => self::CLE_CONSTRUIRE.Batiment::ACADEMIE, 'consigne' => self::consigneConstruire($mere, Batiment::ACADEMIE), 'requis' => null);
+        }
+        if($sansStation || $mere->nombre(Batiment::ACADEMIE) < 1){
             return null;
         }
         $stock = Vaisseau::stock($mere->id, $joueur->id);
@@ -865,9 +881,16 @@ class Tuto {
         return $cout;
     }
 
+    private static function routeDeStation(Planete $mere): array {
+        if($mere->station_fin !== null){
+            return array();
+        }
+        return self::routeVersPlanete($mere, self::CLE_AMELIORER_STATION, self::consigneDeStation($mere));
+    }
+
     private static function routeDeRestrictor(Joueur $joueur, Planete $mere): array {
-        if($mere->nombre(Batiment::USINE_LOURDE) < 1){
-            return self::routeDeChantier($mere, Batiment::USINE_LOURDE);
+        if(self::stationDeDemo($joueur, $mere)){
+            return self::routeDeStation($mere);
         }
         if(self::nombreDeVaisseaux($joueur, Vaisseau::RESTRICTOR, false) < 1){
             return self::routeDeProduction($mere, Vaisseau::RESTRICTOR);
@@ -1324,6 +1347,11 @@ class Tuto {
         return 0;
     }
 
+    // The station still lacks the level that the step asks for.
+    public static function stationDeDemo(Joueur $joueur, Planete $planete): bool {
+        return $joueur->enTuto() && $planete->station_niveau < (self::NIVEAUX_DE_STATION[$joueur->etape_tuto] ?? 0);
+    }
+
     public static function vaisseauxDeDemo(Joueur $joueur, string $type): int {
         if(!$joueur->enTuto()){
             return 0;
@@ -1488,8 +1516,9 @@ class Tuto {
         foreach($sources as $table => $colonne){
             $requetes[] = "SELECT MIN($colonne) AS fin FROM $table WHERE id_joueur=?";
         }
+        $requetes[] = "SELECT MIN(station_fin) AS fin FROM planete WHERE gouverneur=?";
         $query = "SELECT MIN(fin) AS fin FROM (" . implode(' UNION ALL ', $requetes) . ") AS echeances";
-        return MyPDO::getInstance()->query($query,...array_fill(0, count($sources), $joueur->id))[0]->fin;
+        return MyPDO::getInstance()->query($query,...array_fill(0, count($requetes), $joueur->id))[0]->fin;
     }
 
     private static function texteExplication(Joueur $joueur): string {

@@ -19,7 +19,7 @@ class StrategieIa {
     const COLONIES_PAR_PALIER = 4;
     const VAISSEAUX_PAR_COLONIE = 2;
     const PREMIERE_FLOTTE = 4;
-    const PALIER_DE_L_USINE_LOURDE = 2;
+    const PALIER_DU_CENTRE = 2;
     // A planet without a governor counts as twice as far: the players come first.
     const ELOIGNEMENT_SANS_GOUVERNEUR = 2;
     const LIGNE = array(Vaisseau::CORVETTE, Vaisseau::FREGATE, Vaisseau::BOMBARDIER, Vaisseau::CROISEUR_LEGER, Vaisseau::CROISEUR_LOURD, Vaisseau::CAPITAL, Vaisseau::CUIRASSE, Vaisseau::SUPERCUIRASSE);
@@ -71,7 +71,7 @@ class StrategieIa {
     }
 
     private function usines(Planete $planete): int {
-        return $planete->nombre(Batiment::USINE_LEGERE) + $planete->nombre(Batiment::USINE_MOYENNE) + $planete->nombre(Batiment::USINE_LOURDE);
+        return $planete->nombre(Batiment::USINE_LEGERE) + $planete->station_niveau;
     }
 
     private function briserLesBlocus(): void {
@@ -417,7 +417,7 @@ class StrategieIa {
     }
 
     private function souhaitsDeFlotte(int $niveauDeStation, int $barges, int $navires): array {
-        $souhaits = $this->batir($this->capitale, Batiment::USINE_MOYENNE, 1);
+        $souhaits = array();
         if($this->capitale->station_niveau < min(Station::NIVEAU_MAX, $niveauDeStation)){
             $souhaits[] = self::souhait(self::STATION, $this->capitale);
         }
@@ -436,8 +436,7 @@ class StrategieIa {
         if(Technologie::achete($this->ia) && $this->ia->palier < min(Technologie::PALIER_MAX, $palier) && Commande::enCours($this->ia, Commande::PALIER) === null){
             $souhaits[] = self::souhait(self::PALIER, $this->capitale);
         }
-        if($this->ia->palier >= self::PALIER_DE_L_USINE_LOURDE){
-            array_push($souhaits, ...$this->batir($this->capitale, Batiment::USINE_LOURDE, 1));
+        if($this->ia->palier >= self::PALIER_DU_CENTRE){
             array_push($souhaits, ...$this->batir($this->capitale, Batiment::CENTRE_RECHERCHE, 1));
         }
         return $souhaits;
@@ -502,7 +501,7 @@ class StrategieIa {
         if(!Vaisseau::estPermis($type, $this->ia->id_camp) || $planete->nombre($usine) === 0 || $planete->sousBlocus()){
             return false;
         }
-        if(Vaisseau::niveauManquant($this->ia, $planete, $type) || Vaisseau::nombreEnProduction($planete->id, $usine) >= self::UNITES_EN_FILE){
+        if(Vaisseau::niveauManquant($this->ia, $planete, $type) || Vaisseau::nombreEnProduction($planete->id, $usine) >= self::UNITES_EN_FILE * $planete->nombre($usine)){
             return false;
         }
         return Effectif::limiter($this->ia, $type, 1) === 1;

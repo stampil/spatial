@@ -3,8 +3,6 @@
 class Batiment {
 
     const USINE_LEGERE = 'nb_usine_vaiss_leger';
-    const USINE_MOYENNE = 'nb_usine_vaiss_moyen';
-    const USINE_LOURDE = 'nb_usine_vaiss_lourd';
     const FERME = 'nb_usine_ressource';
     const ACADEMIE = 'nb_academie';
     const BOUCLIER_PLANETAIRE = 'nb_bouclier_planetaire';
@@ -28,7 +26,7 @@ class Batiment {
     const POSTE_ECOUTE = 'nb_poste_ecoute';
     const CANTINA = 'nb_cantina';
     const PALAIS = 'nb_palais';
-    const USINES = array(self::USINE_LEGERE, self::USINE_MOYENNE, self::USINE_LOURDE, self::USINE_VEHICULES, self::USINE_CHARS);
+    const USINES = array(self::USINE_LEGERE, self::USINE_VEHICULES, self::USINE_CHARS);
     const DEFENSES = array(self::BOUCLIER_PLANETAIRE, self::CANON_ORBITAL, self::CANON_IONS, self::CANON_HYPERVITESSE, self::GENERATEUR_BOUCLIER,
         self::TOUR_LASER, self::TOURELLE_INFANTERIE, self::TOURELLE_CHAR, self::TOURELLE_AIR);
     // Ground defences stand on their own sites, apart from the slots of the planet.
@@ -49,8 +47,6 @@ class Batiment {
     );
     const CATALOGUE = array(
         self::USINE_LEGERE => array('famille' => self::PRODUCTION, 'nom' => 'Usine de vaisseaux légers', 'court' => 'Usine légère', 'icone' => Icone::USINE_LEGERE, 'prix' => 100, 'duree' => 60),
-        self::USINE_MOYENNE => array('famille' => self::PRODUCTION, 'nom' => 'Usine de vaisseaux moyens', 'court' => 'Usine moyenne', 'icone' => Icone::USINE_MOYENNE, 'prix' => 200, 'duree' => 120),
-        self::USINE_LOURDE => array('famille' => self::PRODUCTION, 'nom' => 'Usine de vaisseaux lourds', 'court' => 'Usine lourde', 'icone' => Icone::USINE_LOURDE, 'prix' => 400, 'duree' => 240),
         self::FERME => array('famille' => self::ECONOMIE, 'nom' => 'Ferme', 'court' => 'Ferme', 'icone' => Icone::FERME, 'prix' => 150, 'duree' => 60),
         self::ACADEMIE => array('famille' => self::PRODUCTION, 'nom' => 'Académie', 'court' => 'Académie', 'icone' => Icone::ACADEMIE, 'prix' => 250, 'duree' => 120),
         self::BOUCLIER_PLANETAIRE => array('famille' => self::DEFENSE, 'nom' => 'Bouclier planétaire', 'court' => 'Bouclier', 'icone' => Icone::BOUCLIER, 'prix' => 300, 'duree' => 180),

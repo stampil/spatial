@@ -113,7 +113,7 @@ function empreinte(idJoueur) {
         + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND id_hote IS NOT NULL),'
         + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND arrivee IS NOT NULL),'
         + ' (SELECT COUNT(*) FROM perso WHERE id_joueur=' + idJoueur + '),'
-        + ' (SELECT SUM(nb_usine_vaiss_leger + nb_usine_vaiss_moyen + nb_usine_vaiss_lourd + nb_usine_ressource + nb_academie) FROM planete WHERE gouverneur=' + idJoueur + '))');
+        + ' (SELECT SUM(nb_usine_vaiss_leger + nb_usine_ressource + nb_academie + station_niveau + (station_fin IS NOT NULL)) FROM planete WHERE gouverneur=' + idJoueur + '))');
 }
 
 function verifierNouveauxTrajets(etape, avant, apres, planetes) {
@@ -140,6 +140,7 @@ function avancerLeTemps(idJoueur) {
     const passe = 'NOW() - INTERVAL 1 SECOND';
     sql('UPDATE construction SET fin=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin > NOW()');
     sql('UPDATE production SET fin=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin > NOW()');
+    sql('UPDATE planete SET station_fin=' + passe + ' WHERE gouverneur=' + idJoueur + ' AND station_fin > NOW()');
     sql('UPDATE vaisseau SET arrivee=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND arrivee > NOW()');
     sql('UPDATE perso SET arrivee=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND arrivee > NOW()');
     sql('UPDATE perso SET fin_diplomatie=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_diplomatie > NOW()');

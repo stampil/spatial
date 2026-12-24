@@ -14,8 +14,6 @@ class Frappe {
     // What each building resists, against a roll of ten.
     const MILITAIRES = array(
         Batiment::USINE_LEGERE => 2,
-        Batiment::USINE_MOYENNE => 2,
-        Batiment::USINE_LOURDE => 2,
         Batiment::ACADEMIE => 3,
         Batiment::CASERNE => 3,
         Batiment::USINE_VEHICULES => 3,

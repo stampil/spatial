@@ -64,6 +64,6 @@ if(Perso::recruteSur($planete)){
 <?php } ?>
 
 <?php
-if($planete->premiereUsine() !== null){
+if(count($planete->ateliers($Joueur->id_camp)) > 0){
     require 'inc/production.php';
 }

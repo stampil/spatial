@@ -43,12 +43,20 @@ libellés permis « Publicités » ou « Liens commerciaux » ; un bandeau de co
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
 Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le manuel (archive.org).
+Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions fréquentes de gamereplays.org, guide de Rebellion (the-spoiler.com).
 
 ## Questions en suspens
 
 Aucune.
 
 ## Choix retenus
+
+« revoit comment sont construit les vaisseaus dans le materiax d'origine mais les fregate sa me semble gros pour etre produit su terre » (24/12) : dans
+Empire at War, tout vaisseau sort de la station en orbite et son niveau ouvre les plus gros ; dans Rebellion, il sort d'un chantier naval, jamais d'une
+usine au sol. Chez nous, la station construit tout à partir de la corvette, autant de vaisseaux à la fois que son niveau. L'usine légère garde ce qui se
+pose : chasseurs, reconnaissance, transports et barges. Les usines moyenne et lourde sont retirées et remboursées en entier : une planète qui en avait
+une reçoit une station de niveau 1 (moyenne) ou 2 (lourde). Dans le tuto, on construit la station à la place de l'usine moyenne, et on l'améliore à la
+place de la lourde. L'objectif « Construire une station », déjà fait dans le tuto, devient « Porter une station au niveau 3 ».
 
 « pour les images a reprendre arrete les planetes on en a suffisement » ; « t sur pour les soleil ? t  ajour on en a deja la ? d'ailleur sa s'appele de
 seoiles hein » ; « vite de me faire refaire du travail deja fait je suis limité gaspille pas les prompt » (24/12) : toutes les images du jeu sont faites,
@@ -67,7 +75,7 @@ faut etre sur une planete qui nous appartien qui a une station spatiale pour les
 salves : 1 pour un chasseur, 2 pour un vaisseau moyen, 3 pour un gros ; au sol 2 par unité, 1 par tour ou tourelle, et le plein à chaque débarquement. Ce
 qu'un vaisseau a tiré reste tiré ; il recharge d'un coup, posé sur une planète à toi qui a une station. La fiche de la flotte montre ce qu'il reste.
 Réparer ou soigner : 1 fois pour les petits, 2 pour les autres, remis à neuf à chaque combat. L'IA suit la même règle ; les chasseurs de garnison des
-planètes neutres, comptés par nombre, partent toujours avec leur plein. Les vaisseaux sortent des trois usines au sol ; la station ouvre les plus gros.
+planètes neutres, comptés par nombre, partent toujours avec leur plein.
 
 « tu refera passe teste tuto + equilibrage jeu + ergonomie a faire les action » (24/12) : tuto rejoué en entier sur ordinateur et téléphone, sans échec.
 Depuis le QG, chaque ordre se donne en 4 clics au plus. « Réparer » et « Renflouer » sont des boutons en toutes lettres avec leur prix, sortis du menu

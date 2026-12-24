@@ -95,8 +95,6 @@ class Planete {
     public int $gouverneur;
     public int $id_systeme;
     public int $nb_usine_vaiss_leger;
-    public int $nb_usine_vaiss_moyen;
-    public int $nb_usine_vaiss_lourd;
     public int $nb_usine_ressource;
     public int $nb_academie;
     public ?string $revolte_maj;
@@ -224,8 +222,6 @@ class Planete {
     private static function defensesDeDepart(int $slot, ?int $idCamp): array {
         $defenses = array(
             Batiment::USINE_LEGERE => 0,
-            Batiment::USINE_MOYENNE => 0,
-            Batiment::USINE_LOURDE => 0,
             Batiment::FERME => 0,
             Batiment::ACADEMIE => 0,
         );
@@ -649,14 +645,16 @@ class Planete {
         return $this->getGouverneurNom();
     }
 
-    // The first factory of the planet, in the order of the catalogue.
-    public function premiereUsine(): ?string {
-        foreach(array_keys(Batiment::CATALOGUE) as $batiment){
-            if($this->nombre($batiment) > 0 && count(Vaisseau::typesDeLUsine($batiment)) > 0){
-                return $batiment;
+    // The station in orbit and the factories on the ground, each with the units it builds for a camp.
+    public function ateliers(int $idCamp): array {
+        $ateliers = array();
+        foreach(array(Station::NIVEAU, ...array_keys(Batiment::CATALOGUE)) as $usine){
+            $types = Vaisseau::typesPour($usine, $idCamp);
+            if(count($types) > 0 && $this->nombre($usine) > 0){
+                $ateliers[$usine] = $types;
             }
         }
-        return null;
+        return $ateliers;
     }
 
     public function getGouverneurNom(): string {
