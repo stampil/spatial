@@ -84,6 +84,7 @@ window.Scene = (function () {
             corps.innerHTML = combattant.visuel + combattant.visuelAbime;
             const etiquette = Scene.creer('span', 'unite__etiquette');
             const nom = Scene.creer('span', 'unite__nom');
+            nom.append(Scene.creer('span', 'unite__type'), Scene.creer('span', 'unite__nombre'));
             const bouclier = Scene.creer('span', 'unite__jauge unite__jauge--bouclier');
             const coque = Scene.creer('span', 'unite__jauge unite__jauge--coque');
             bouclier.append(Scene.creer('span', 'unite__niveau'));
@@ -100,9 +101,10 @@ window.Scene = (function () {
 
         afficherUnite(unite) {
             const donnees = unite.donnees;
-            const nom = donnees.nombre > 1 ? donnees.nom + ' ×' + donnees.nombre : donnees.nom;
-            unite.element.setAttribute('aria-label', nom);
-            unite.element.querySelector('.unite__nom').textContent = nom;
+            const nombre = donnees.nombre > 1 ? '×' + donnees.nombre : '';
+            unite.element.setAttribute('aria-label', (donnees.nom + ' ' + nombre).trim());
+            unite.element.querySelector('.unite__type').textContent = donnees.nom;
+            unite.element.querySelector('.unite__nombre').textContent = nombre;
             unite.element.querySelector('.unite__jauge--bouclier .unite__niveau').style.width = Scene.part(donnees.bouclier, donnees.bouclierMax) + '%';
             unite.element.querySelector('.unite__jauge--coque .unite__niveau').style.width = Scene.part(donnees.vie, donnees.vieMax) + '%';
             unite.element.classList.toggle('unite--abimee', Scene.estAbime(donnees.vie, donnees.vieMax));

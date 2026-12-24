@@ -125,6 +125,18 @@
     white-space: nowrap;
 }
 
+.unite__etiquette .unite__nom {
+    display: flex;
+    gap: 0.25em;
+    max-width: calc(100% - 6px);
+}
+
+/* A long name is cut, never the number that follows it. */
+.unite__type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .unite__jauge {
     display: block;
     width: min(120px, 90%);

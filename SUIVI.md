@@ -10,22 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Combats nombreux : des vagues (à valider avant de coder)
-
-« prend en compte dans les combat qu'on peut avoir bcp d'unité qui y prene part, peut etre faire un systeme de vague faut que sa soit clair... » (24/12)
-
-Mesuré : dans l'espace, tout le monde entre d'un coup. 35 vaisseaux par camp font 16 cases à l'écran et 68 ordres à donner ; 122 vaisseaux font 44 cases
-et 153 ordres. Au sol, les renforts existent déjà, mais rien ne dit combien il en reste.
-
-Proposé :
-
-- au plus 8 cases par camp à l'écran, les autres attendent en réserve ; la vague suivante entre quand la précédente est tombée, chaque camp à son rythme ;
-- au plus 3 vagues : une très grosse flotte se range en groupes de même type (« Frégate ×3 ») au lieu d'allonger le combat ;
-- chaque vague mélange gros et petits vaisseaux, les plus gros en dernier ;
-- à l'écran, de chaque côté : « Vague 1 / 3 » et, dessous, les vaisseaux en réserve en petites icônes avec leur nombre. Une nouvelle vague s'annonce au
-  milieu de la vitre ;
-- la même chose au sol, avec les renforts qui existent déjà.
-
 ### Sons à compléter
 
 « tu doit avoir de nouveaut token pour generer des son tilise toutes les api dispo d'ia generative de son pour completer » (24/12)
@@ -38,6 +22,9 @@ Compris : reprendre la génération des sons qui manquent, avec les outils de so
 
 Compris : une fois les sons en place, rejouer le tuto en entier sur ordinateur et téléphone, repasser l'équilibrage (coûts, durées, force
 des unités et de l'IA), puis refaire chaque action du jeu en cherchant celles qui demandent trop de clics ou qui ne se trouvent pas.
+
+Déjà mesuré, à corriger à l'équilibrage : à flottes égales jouées par la machine, celui qui tire le premier gagne 83 à 94 combats sur 100 (98 avant les
+vagues) ; à l'entraînement, la flotte de ligne de l'Empire ne gagne que 4 fois sur 10 contre celle de la Rébellion, au même prix.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -73,9 +60,15 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-- Vagues : la proposition ci-dessus te va-t-elle ?
+Aucune.
 
 ## Choix retenus
+
+« prend en compte dans les combat qu'on peut avoir bcp d'unité qui y prene part, peut etre faire un systeme de vague faut que sa soit clair... », « Go
+vagues » (24/12) : 8 cases au plus par camp à l'écran et 3 vagues au plus, les gros en dernier ; une très grosse flotte se range en groupes de même type.
+La vague suivante entre quand la précédente est tombée. Dans l'espace, les deux camps ont le même nombre de vagues. Au sol, le camp qui frappe le plus fort
+gagne un point de renfort, qui appelle sa vague suivante sans attendre : l'attaquant seulement, ou les deux camps à l'entraînement. Une vague de plus de 8
+types différents montre une case par type. La retraite emmène aussi la réserve.
 
 « refait tout une passe avec un regard critique design, et ergonomie y a des choses qui vont pas chercher parmis toutes les construction c lon et
 chiant » ; « ne me demande rien go en recommandé et publie » (24/12) : bâtiments, unités et persos se choisissent dans une grille de cases rangées par

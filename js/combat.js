@@ -19,6 +19,7 @@
 
     const CLASSE_SOL = 'combat--sol';
     const CLASSE_CHEZ_MOI = 'combat--chez-moi';
+    const CLASSE_VAGUES = 'combat--vagues';
     const AU_SOL = racine.classList.contains(CLASSE_SOL);
     const {creer, part, estAbime, DUREE_VOL, EFFET_COQUE, EFFET_IMPACT_AU_SOL} = window.Scene;
     const Sons = window.Sons;
@@ -50,6 +51,7 @@
     const DUREE_ENTRE_COUPS = 140;
     const DUREE_PAUSE = 160;
     const DUREE_ARRIVEE = 700;
+    const DUREE_VAGUE = 1500;
     const ATTENTE_ADVERSAIRE = 1500;
     const ATTENTE_PANNE = 4000;
     const MARGE_ECHEANCE = 500;
@@ -162,7 +164,8 @@
         }
     }
 
-    function annoncer(texte) {
+    function annoncer(texte, vague) {
+        annonce.classList.toggle('combat__annonce--vague', vague);
         annonce.textContent = texte;
         annonce.hidden = false;
     }
@@ -188,7 +191,7 @@
         if (evenement.genre === GENRE_ORDRE) {
             const acteur = unites.get(evenement.acteur);
             acteur.element.classList.add('unite--avance');
-            annoncer(evenement.nom);
+            annoncer(evenement.nom, false);
             await pause(DUREE_AVANCE);
             if (evenement.ordre === ORDRE_DEFENSE && !passe) {
                 Sons.jouer(Sons.DEFENSE);
@@ -201,7 +204,11 @@
             acteur.donnees.energie = evenement.energie;
             acteur.element.classList.remove('unite--avance');
         } else if (evenement.genre === GENRE_RENFORT) {
-            annoncer(evenement.nom);
+            const nouvelleVague = Boolean(evenement.vague);
+            annoncer(evenement.nom, nouvelleVague);
+            if (nouvelleVague) {
+                afficherVague(evenement.cote, evenement.vague);
+            }
             evenement.coups.forEach((coup) => {
                 if (!unites.has(coup.cible)) {
                     creerUnite(combattants.get(coup.cible));
@@ -210,9 +217,10 @@
                 scene.appliquerLeCoup(coup);
             });
             scene.placerLesCamps();
-            await pause(DUREE_ARRIVEE);
+            afficherEquipe();
+            await pause(nouvelleVague ? DUREE_VAGUE : DUREE_ARRIVEE);
         } else if (evenement.coups !== undefined) {
-            annoncer(evenement.nom);
+            annoncer(evenement.nom, false);
             await jouerLesCoups(evenement, null);
             await pause(DUREE_CHOC);
         }
@@ -279,14 +287,38 @@
         }
     }
 
+    function creerPlace(cote, visuel) {
+        const place = creer('span', 'combat__place');
+        place.classList.add(cote === scene.monCote ? 'combat__place--moi' : 'combat__place--adverse');
+        place.innerHTML = visuel;
+        return place;
+    }
+
+    // The wave that fights, and those who wait behind it. Nothing for a side that came in one go.
+    function afficherVague(cote, vague) {
+        const cadre = racine.querySelector(cote === scene.monCote ? '.combat__vague--moi' : '.combat__vague--adverse');
+        const titre = 'Vague ' + vague.numero + ' / ' + vague.total;
+        const attente = creer('div', 'combat__attente');
+        attente.append(...vague.attente.map((groupe) => {
+            const reserve = creer('span', 'combat__reserve');
+            reserve.append(creerPlace(cote, groupe.visuel), '×' + groupe.nombre);
+            return reserve;
+        }));
+        cadre.replaceChildren(creer('strong', '', titre), attente);
+        cadre.setAttribute('aria-label', [titre, ...vague.attente.map((groupe) => groupe.nom + ' ×' + groupe.nombre)].join(', '));
+        cadre.hidden = vague.total < 2;
+    }
+
+    function afficherVagues(vagues) {
+        racine.classList.toggle(CLASSE_VAGUES, Object.values(vagues).some((vague) => vague.total > 1));
+        Object.entries(vagues).forEach(([cote, vague]) => afficherVague(cote, vague));
+    }
+
     function afficherFile() {
         const prochains = ecran.file.slice(0, PLACES_DE_LA_FILE);
         file.replaceChildren(creer('strong', 'combat__tour', 'Tour ' + ecran.tour), ...prochains.map((id) => {
             const donnees = unites.get(id).donnees;
-            const place = creer('span', 'combat__place');
-            place.classList.add(donnees.cote === scene.monCote ? 'combat__place--moi' : 'combat__place--adverse');
-            place.innerHTML = estAbime(donnees.vie, donnees.vieMax) ? donnees.visuelAbime : donnees.visuel;
-            return place;
+            return creerPlace(donnees.cote, estAbime(donnees.vie, donnees.vieMax) ? donnees.visuelAbime : donnees.visuel);
         }));
         const actif = ecran.fini ? null : ecran.file[0];
         unites.forEach((unite, id) => unite.element.classList.toggle('unite--active', id === actif));
@@ -346,6 +378,7 @@
 
     function afficherEcran() {
         afficherCombattants(ecran.combattants);
+        afficherVagues(ecran.vagues);
         afficherFile();
         afficherEquipe();
         afficherOrdres();
@@ -476,21 +509,12 @@
 
     function montrerLaFin() {
         passe = false;
-        const debout = {moi: 0, adverse: 0};
-        const total = {moi: 0, adverse: 0};
-        unites.forEach((unite) => {
-            const camp = unite.donnees.cote === scene.monCote ? 'moi' : 'adverse';
-            total[camp]++;
-            if (unite.donnees.nombre > 0) {
-                debout[camp]++;
-            }
-        });
         const autreCote = Object.keys(ecran.noms).find((cote) => cote !== scene.monCote);
         fin.querySelector('.fenetre__titre').textContent = TITRES[ecran.issue];
-        fin.querySelector('.combat__bilan').replaceChildren(
-            creer('dt', '', ecran.noms[scene.monCote]), creer('dd', '', debout.moi + ' / ' + total.moi),
-            creer('dt', '', ecran.noms[autreCote]), creer('dd', '', debout.adverse + ' / ' + total.adverse)
-        );
+        fin.querySelector('.combat__bilan').replaceChildren(...[scene.monCote, autreCote].flatMap((cote) => {
+            const effectif = ecran.effectifs[cote];
+            return [creer('dt', '', ecran.noms[cote]), creer('dd', '', effectif.debout + ' / ' + effectif.total)];
+        }));
         fin.hidden = false;
         fin.querySelector('a').focus();
         if (ecran.issue in SONS_DE_FIN) {
@@ -507,6 +531,7 @@
             if (recu.evenements.length > EVENEMENTS_REJOUES) {
                 recu.evenements = [];
             }
+            afficherVagues(recu.vagues);
             ouvrirLaScene(recu);
         }
         dernierEvenement = recu.dernierEvenement;

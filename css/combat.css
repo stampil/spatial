@@ -250,8 +250,84 @@
     background-size: contain;
 }
 
+/* ---- The waves: the corners of the glass, on both sides of the order of the turns */
+.combat__vague {
+    position: absolute;
+    top: 7%;
+    left: 4%;
+    display: grid;
+    gap: 6px;
+    width: calc(46% - 300px);
+    font: 700 19px/24px var(--cabine-titre);
+    text-shadow: 0 0 6px #000, 0 0 3px #000;
+}
+
+.combat__vague[hidden] {
+    display: none;
+}
+
+.combat__vague--adverse {
+    right: 4%;
+    left: auto;
+    text-align: right;
+}
+
+.combat__attente {
+    display: flex;
+    gap: 6px;
+}
+
+.combat__vague--adverse .combat__attente {
+    justify-content: flex-end;
+}
+
+.combat__reserve {
+    flex: 0 1 46px;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.combat__reserve .combat__place {
+    display: block;
+    width: 100%;
+    height: 34px;
+}
+
+/* Too narrow for the corners: under the order of the turns. */
+@container (max-width: 1100px) {
+    .combat__vague {
+        top: calc(7% + 48px);
+        width: calc(46% - 170px);
+    }
+
+    .combat--vagues .combat__scene,
+    .combat--vagues .combat__effets,
+    .combat--vagues.combat--sol .combat__scene,
+    .combat--vagues.combat--sol .combat__effets {
+        top: calc(7% + 146px);
+    }
+}
+
 .combat__annonce {
     top: 14%;
+    box-sizing: border-box;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.combat__annonce--vague {
+    top: 50%;
+    width: max-content;
+    padding: 14px 40px;
+    background: rgba(4, 8, 14, 0.88);
+    font-size: 34px;
+    line-height: 1.2;
+    text-wrap: balance;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .combat__viseur {
@@ -450,7 +526,7 @@
     position: sticky;
     top: 0;
     height: 3vh;
-    background: var(--cabine-ecran);
+    background: rgb(9, 10, 12);
     scroll-snap-align: none;
     color: var(--cabine-lettre-douce);
 }
@@ -478,6 +554,35 @@
     color: #ffe27a;
     font-weight: 700;
     text-align: right;
+}
+
+/* Too narrow for one line each: the name above, the figures under it. */
+@media (max-width: 1100px) {
+    .combat-equipe {
+        scroll-padding-top: 20px;
+    }
+
+    .combat-equipe__ligne {
+        grid-template-columns: 76px minmax(0, 1fr) auto;
+        align-content: center;
+        gap: 0 8px;
+        height: 36px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .combat-equipe__ligne--titres {
+        height: 20px;
+    }
+
+    .combat-equipe__ligne--titres > :first-child {
+        display: none;
+    }
+
+    .combat-equipe__nom {
+        grid-column: 1 / -1;
+        font-size: 15px;
+    }
 }
 
 @media (max-width: 799px) {
@@ -538,6 +643,49 @@
     .combat__annonce,
     .combat__viseur {
         top: 48px;
+    }
+
+    .combat__annonce--vague {
+        top: 42%;
+        padding: 12px 20px;
+        font-size: 24px;
+        line-height: 1.2;
+    }
+
+    .combat__vague {
+        top: 92px;
+        left: 10px;
+        gap: 2px;
+        width: calc(50% - 16px);
+        font-size: 15px;
+        line-height: 18px;
+    }
+
+    .combat__vague--adverse {
+        right: 10px;
+        left: auto;
+    }
+
+    .combat__attente {
+        gap: 3px;
+    }
+
+    .combat__reserve {
+        flex-basis: 30px;
+        font-size: 13px;
+        line-height: 15px;
+    }
+
+    .combat__reserve .combat__place {
+        height: 24px;
+        padding: 2px;
+    }
+
+    .combat--vagues .combat__scene,
+    .combat--vagues .combat__effets,
+    .combat--vagues.combat--sol .combat__scene,
+    .combat--vagues.combat--sol .combat__effets {
+        top: 162px;
     }
 
     .combat-commandes {

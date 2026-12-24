@@ -31,13 +31,19 @@ abstract class CombatParTours {
     const CHANCE_DE_CRITIQUE_POURCENT = 10;
     const GARDE_POURCENT = 50;
     const REPARATION_POURCENT = 35;
+    // Since the last wave came in.
     const TOURS_MAXIMUM = 30;
     // The first round is worth this share of the time a side needs to destroy the other, each next one lasts longer: a battle always ends.
     const PREMIER_TOUR_POURCENT = 10;
+    // The same after the arrival of a wave: longer, so that three waves do not take three times as many rounds.
+    const TOUR_DE_RELEVE_POURCENT = 30;
     const ALLONGEMENT_POURCENT = 25;
     // The units of one type share themselves between a few groups, never smaller than this.
     const GROUPES_PAR_TYPE = 5;
     const TAILLE_DE_GROUPE = 6;
+    // What a player can read and order on each side: the others wait for their wave.
+    const CASES_PAR_VAGUE = 8;
+    const VAGUES_MAXIMUM = 3;
     const ETAPES_MONTREES = 12;
     const PREFIXES = array(Combat::ATTAQUANT => 'a', Combat::DEFENSEUR => 'd');
     const EVENEMENT_ORDRE = 'ordre';
@@ -45,19 +51,28 @@ abstract class CombatParTours {
     const EVENEMENT_LIEU = 'lieu';
     const EVENEMENT_RENFORT = 'renfort';
     const EVENEMENT_FIN = 'fin';
+    const EFFET_VAGUE = 'vague';
 
     protected array $etat;
     private array $evenements = array();
 
     // The state is a plain array: what a page has left is taken up again by the next one.
     public function __construct(array $etat) {
+        // A battle opened before the waves: those who wait form a last one.
+        $etat += array('releve' => 0);
+        foreach($etat['camps'] as $cote => $camp){
+            if(!isset($camp['vague'])){
+                $attente = $camp['reserves'] ?? array();
+                $etat['camps'][$cote]['vague'] = 1;
+                $etat['camps'][$cote]['appels'] = 0;
+                $etat['camps'][$cote]['reserves'] = count($attente) > 0 ? array($attente) : array();
+            }
+        }
         $this->etat = $etat;
     }
 
     abstract protected function jouerLesPouvoirs(): void;
     abstract protected function ouvrirLeTour(): void;
-    abstract protected function completerLesLignes(): void;
-    abstract protected function aDesForces(string $cote): bool;
     abstract protected function encaisser(string $id, int $degats): array;
     abstract protected function proteger(string $id): int;
     abstract protected function semblables(string $id): array;
@@ -86,6 +101,8 @@ abstract class CombatParTours {
             $camps[$cote]['repli'] = false;
             $camps[$cote]['cible'] = null;
             $camps[$cote]['infliges'] = 0;
+            $camps[$cote]['vague'] = 0;
+            $camps[$cote]['reserves'] = array();
         }
         return array(
             'titre' => $titre,
@@ -94,6 +111,7 @@ abstract class CombatParTours {
             'combattants' => array(),
             'initial' => array(),
             'tour' => 0,
+            'releve' => 0,
             'temps' => 0,
             'duree' => 0,
             'premier' => random_int(0, 1) === 0 ? Combat::ATTAQUANT : Combat::DEFENSEUR,
@@ -110,7 +128,7 @@ abstract class CombatParTours {
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
             $this->etat['initial'][$cote] = $this->etatDuCote($cote);
         }
-        $this->etat['duree'] = $this->premiereDuree();
+        $this->etat['duree'] = $this->partDuCombat(self::PREMIER_TOUR_POURCENT);
         if(!$this->estFini()){
             $this->jouerLesPouvoirs();
         }
@@ -137,6 +155,26 @@ abstract class CombatParTours {
 
     public function tour(): int {
         return $this->etat['tour'];
+    }
+
+    // The waves still to come, each one a list of units.
+    protected function reserves(string $cote): array {
+        return $this->etat['camps'][$cote]['reserves'];
+    }
+
+    protected function aDesForces(string $cote): bool {
+        return count($this->presents($cote)) + count($this->reserves($cote)) > 0;
+    }
+
+    // Every unit of a side still alive, those waiting for their wave included.
+    protected function survivants(string $cote, bool $avecLesFuyards): array {
+        $survivants = array_merge(...$this->reserves($cote));
+        foreach($this->combattants() as $combattant){
+            if($combattant['cote'] === $cote && ($avecLesFuyards || !$combattant['enFuite'])){
+                $survivants = array_merge($survivants, $combattant['unites']);
+            }
+        }
+        return $survivants;
     }
 
     // How many turns were played: an order names the one it answers.
@@ -323,6 +361,27 @@ abstract class CombatParTours {
             );
         }
         return $vue;
+    }
+
+    // What the page shows of the waves of a side: the one that fights, and who waits behind it.
+    public function vueDeLaVague(string $cote): array {
+        $idCamp = $this->camp($cote)['id_camp'];
+        $attente = array();
+        foreach(array_merge(...$this->reserves($cote)) as $unite){
+            $type = $unite['type'];
+            if(!isset($attente[$type])){
+                $attente[$type] = array('nom' => $this->nomDuType($type), 'nombre' => 0, 'visuel' => static::visuel($type, $idCamp));
+            }
+            $attente[$type]['nombre']++;
+        }
+        $numero = $this->camp($cote)['vague'];
+        return array('numero' => $numero, 'total' => $numero + count($this->reserves($cote)), 'attente' => array_values($attente));
+    }
+
+    // How many units a side still has, out of all those it threw into the battle.
+    public function effectif(string $cote): array {
+        $debout = count($this->survivants($cote, true));
+        return array('debout' => $debout, 'total' => $debout + array_sum($this->camp($cote)['pertes']));
     }
 
     public function jouer(string $ordre, ?string $cible): void {
@@ -517,17 +576,17 @@ abstract class CombatParTours {
     }
 
     // What the place, a hero or the planet does by itself.
-    protected function noterEffet(string $genre, string $cle, string $nom, ?string $cote, array $coups): void {
-        $this->noterEvenement($genre, array('cle' => $cle, 'nom' => $nom, 'cote' => $cote, 'coups' => $coups));
+    protected function noterEffet(string $genre, string $cle, string $nom, ?string $cote, array $coups, ?array $vague = null): void {
+        $this->noterEvenement($genre, array('cle' => $cle, 'nom' => $nom, 'cote' => $cote, 'coups' => $coups, 'vague' => $vague));
         $this->etat['notes'][] = $nom;
     }
 
     private function passerAuSuivant(): void {
         $this->etat['coups']++;
         array_shift($this->etat['file']);
-        $this->completerLesLignes();
         $this->etat['file'] = array_values(array_filter($this->etat['file'], fn($id) => $this->estPresent($id)));
-        if(!$this->estFini() && count($this->etat['file']) === 0){
+        // A fresh wave opens a round of its own: nobody fires at it before it can answer.
+        if(!$this->estFini() && (count($this->etat['file']) === 0 || $this->uneLigneEstTombee())){
             $this->finirLeTour();
             $this->commencerUnTour();
         }
@@ -547,11 +606,12 @@ abstract class CombatParTours {
     }
 
     private function commencerUnTour(): void {
-        if($this->etat['tour'] === self::TOURS_MAXIMUM || $this->tempsEcoule()){
+        if($this->etat['tour'] - $this->etat['releve'] === self::TOURS_MAXIMUM || $this->tempsEcoule()){
             $this->arreterSansVainqueur();
             return;
         }
         $this->etat['tour']++;
+        $this->releverLesLignes();
         $this->ouvrirLeTour();
         if(!$this->estFini()){
             $this->etat['file'] = $this->ordreDeJeu();
@@ -618,13 +678,13 @@ abstract class CombatParTours {
         return $etapes;
     }
 
-    // The time the quicker side would need to destroy the other sets the pace of the battle.
-    private function premiereDuree(): float {
+    // The time the quicker side would need to destroy the line of the other sets the pace of the battle.
+    private function partDuCombat(int $pourcent): float {
         $duree = min($this->dureePourDetruire(Combat::ATTAQUANT, Combat::DEFENSEUR), $this->dureePourDetruire(Combat::DEFENSEUR, Combat::ATTAQUANT));
         if(is_infinite($duree)){
             $duree = $this->dureeTemoin();
         }
-        return $duree * self::PREMIER_TOUR_POURCENT / self::PERCENT;
+        return $duree * $pourcent / self::PERCENT;
     }
 
     private function dureePourDetruire(string $cote, string $adversaire): float {
@@ -645,14 +705,107 @@ abstract class CombatParTours {
         return $degats > 0 ? $this->resistance($cible) * $this->dureeTemoin() / $degats : INF;
     }
 
-    // Same type, same group: a few of them whatever the number of units, so that a turn stays readable.
-    protected function ajouterEnGroupes(string $cote, string $type, array $unites): array {
-        $taille = max(self::TAILLE_DE_GROUPE, (int) ceil(count($unites) / self::GROUPES_PAR_TYPE));
-        $ids = array();
-        foreach(array_chunk($unites, $taille) as $groupe){
-            $ids[] = $this->ajouter($cote, $type, $groupe);
+    // Each wave mixes the big and the small ones, and the biggest come last.
+    private static function repartir(array $unites, int $nombre): array {
+        usort($unites, fn($premiere, $seconde) => $seconde['maximum'] <=> $premiere['maximum']);
+        $vagues = array_fill(0, $nombre, array());
+        foreach($unites as $rang => $unite){
+            $vagues[$nombre - 1 - $rang % $nombre][] = $unite;
         }
-        return $ids;
+        return $vagues;
+    }
+
+    // The fewest waves that all fit on the screen.
+    protected function vaguesNecessaires(string $cote, array $unites): int {
+        for($nombre = 1; $nombre < self::VAGUES_MAXIMUM; $nombre++){
+            $cases = array_map(fn($vague) => array_sum($this->casesParType($vague)) + $this->casesReservees($cote, $vague), self::repartir($unites, $nombre));
+            if(max($cases) <= self::CASES_PAR_VAGUE){
+                return $nombre;
+            }
+        }
+        return self::VAGUES_MAXIMUM;
+    }
+
+    protected function formerLesVagues(string $cote, array $unites, int $nombre): void {
+        if(count($unites) > 0){
+            $this->etat['camps'][$cote]['reserves'] = self::repartir($unites, $nombre);
+            $this->faireEntrer($cote);
+        }
+    }
+
+    // How many places each type takes: a few groups for the small ones, one place for each of the others.
+    private function casesParType(array $unites): array {
+        $cases = array_count_values(array_column($unites, 'type'));
+        foreach($cases as $type => $nombre){
+            if($this->combatEnGroupe($type)){
+                $cases[$type] = min(self::GROUPES_PAR_TYPE, (int) ceil($nombre / self::TAILLE_DE_GROUPE));
+            }
+        }
+        return $cases;
+    }
+
+    // Too many for the screen: the type that takes the most places tightens its groups, as long as one of them can.
+    private function grouper(string $cote, array $unites): array {
+        $cases = $this->casesParType($unites);
+        $places = self::CASES_PAR_VAGUE - $this->casesReservees($cote, $unites);
+        while(array_sum($cases) > $places && max($cases) > 1){
+            $cases[array_search(max($cases), $cases, true)]--;
+        }
+        $groupes = array();
+        foreach($cases as $type => $nombre){
+            $semblables = array_values(array_filter($unites, fn($unite) => $unite['type'] === $type));
+            $taille = (int) ceil(count($semblables) / $nombre);
+            if($this->combatEnGroupe($type)){
+                $taille = max(self::TAILLE_DE_GROUPE, $taille);
+            }
+            $groupes = array_merge($groupes, array_chunk($semblables, $taille));
+        }
+        return $groupes;
+    }
+
+    protected function faireEntrer(string $cote): array {
+        $unites = array_shift($this->etat['camps'][$cote]['reserves']);
+        $this->etat['camps'][$cote]['vague']++;
+        return array_map(fn($groupe) => $this->ajouter($cote, $groupe[0]['type'], $groupe), $this->grouper($cote, $unites));
+    }
+
+    protected function envoyerLaVagueSuivante(string $cote): void {
+        $entres = $this->faireEntrer($cote);
+        $vue = $this->vueDeLaVague($cote);
+        $nom = $this->camp($cote)['nom'].' : vague '.$vue['numero'].' / '.$vue['total'];
+        $this->noterEffet(self::EVENEMENT_RENFORT, self::EFFET_VAGUE, $nom, $cote, array_map(fn($id) => $this->coup($id, array()), $entres), $vue);
+        $this->accueillirLaVague($cote, $entres);
+    }
+
+    private function uneLigneEstTombee(): bool {
+        return count($this->presents(Combat::ATTAQUANT)) === 0 || count($this->presents(Combat::DEFENSEUR)) === 0;
+    }
+
+    // A side with nobody left on the line sends its next wave, and the rounds are short again: else the quickest would win at once.
+    protected function releverLesLignes(): void {
+        $releve = false;
+        foreach(Combat::ADVERSAIRE as $cote => $adversaire){
+            if(count($this->presents($cote)) === 0 && count($this->reserves($cote)) > 0){
+                $this->envoyerLaVagueSuivante($cote);
+                $releve = true;
+            }
+        }
+        if($releve){
+            $this->etat['duree'] = $this->partDuCombat(self::TOUR_DE_RELEVE_POURCENT);
+            $this->etat['releve'] = $this->etat['tour'];
+        }
+    }
+
+    protected function placePourLaVagueSuivante(string $cote): bool {
+        return count($this->presents($cote)) + count($this->grouper($cote, $this->reserves($cote)[0])) <= self::CASES_PAR_VAGUE;
+    }
+
+    // The places to keep free for those a wave brings with it.
+    protected function casesReservees(string $cote, array $unites): int {
+        return 0;
+    }
+
+    protected function accueillirLaVague(string $cote, array $entres): void {
     }
 
     // A repair never goes past the life a unit had when it joined the battle.
@@ -685,7 +838,10 @@ abstract class CombatParTours {
         return $id;
     }
 
+    abstract protected function nomDuType(string $type): string;
     abstract protected function nomDuCombattant(string $type, array $unites): string;
+    // The small ones fight in groups, each of the others by itself.
+    abstract protected function combatEnGroupe(string $type): bool;
     abstract protected function vitesse(string $type, array $unites): int;
     abstract protected function energieMax(string $type): int;
     abstract protected function taille(array $combattant): float;

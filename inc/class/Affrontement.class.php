@@ -111,8 +111,12 @@ class Affrontement {
         $fini = $combat->estFini();
         $aMoi = !$fini && !$affrontement->attendUneReponse() && $combat->coteQuiJoue() === $cote && $affrontement->camps[$cote]['commande'] === self::JOUEUR;
         $noms = array();
+        $vagues = array();
+        $effectifs = array();
         foreach(Combat::ADVERSAIRE as $unCote => $adversaire){
             $noms[$unCote] = $combat->camp($unCote)['nom'];
+            $vagues[$unCote] = $combat->vueDeLaVague($unCote);
+            $effectifs[$unCote] = $combat->effectif($unCote);
         }
         $query = "SELECT contenu FROM affrontement_evenement WHERE id_affrontement=? AND numero>? ORDER BY numero";
         $evenements = MyPDO::getInstance()->query($query,$id,$dernierEvenement);
@@ -126,6 +130,8 @@ class Affrontement {
             'tour' => $combat->tour(),
             'coup' => $combat->coups(),
             'noms' => $noms,
+            'vagues' => $vagues,
+            'effectifs' => $effectifs,
             'file' => $combat->file(),
             'combattants' => $combat->vueDesCombattants(),
             'touches' => array_column($combat->batiments(), 'touches'),

@@ -34,6 +34,8 @@ $nombreDeBatiments = count($decor['batiments']);
     <div class="combat__scene"></div>
     <div class="combat__effets" aria-hidden="true"></div>
     <div class="combat__file" role="img" aria-label="Ordre des tours"></div>
+    <div class="combat__vague combat__vague--moi" role="img" hidden></div>
+    <div class="combat__vague combat__vague--adverse" role="img" hidden></div>
     <p class="annonce combat__annonce" role="status" aria-live="polite" hidden></p>
     <div class="combat__viseur" hidden>
         <strong>Choisir la cible</strong>

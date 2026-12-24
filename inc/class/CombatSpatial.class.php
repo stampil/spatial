@@ -39,8 +39,13 @@ class CombatSpatial extends CombatParTours {
         $etat['zone'] = $zone;
         $etat['minutes'] = 0;
         $combat = new CombatSpatial($etat);
+        $flottes = array();
         foreach($armees as $cote => $armee){
-            $combat->armer($cote, $armee['flotte']);
+            $flottes[$cote] = $combat->armer($cote, $armee['flotte']);
+        }
+        $nombre = $combat->nombreDeVagues($flottes);
+        foreach($flottes as $cote => $unites){
+            $combat->formerLesVagues($cote, $unites, $nombre);
             $combat->etat['camps'][$cote]['vieDepart'] = $combat->vieDuCote($cote);
         }
         $combat->demarrer();
@@ -48,12 +53,12 @@ class CombatSpatial extends CombatParTours {
     }
 
     // The posture chosen by the player sets how much shield each ship raises, a nebula cuts them all.
-    private function armer(string $cote, array $flotte): void {
+    private function armer(string $cote, array $flotte): array {
+        $unites = array();
         $camp = $this->camp($cote);
         $brouillage = $this->camp(Combat::ADVERSAIRE[$cote])['brouillage'];
         $puissance = self::PERCENT + $camp['boucliers'] - $brouillage + Ordres::POSTURES[$camp['ordres']['posture']]['boucliers'];
         foreach(Combat::ESCADRE as $type){
-            $unites = array();
             foreach($flotte[$type] as $unite){
                 $maximum = $this->etat['zone'] === Bataille::ZONE_NEBULEUSE ? 0 : intdiv($unite['bouclierMax'] * $puissance, self::PERCENT);
                 $unite['recharge'] = $maximum === 0 ? 0 : $unite['recharge'] * $puissance / self::PERCENT;
@@ -61,8 +66,17 @@ class CombatSpatial extends CombatParTours {
                 $unite['bouclier'] = in_array(Bataille::BOUCLIERS, $unite['perdus'], true) ? 0 : $maximum;
                 $unites[] = self::engagee($unite);
             }
-            $this->rangerParType($cote, $type, $unites);
         }
+        return $unites;
+    }
+
+    // As many waves on both sides, or a few big ships would meet a large fleet piece by piece.
+    private function nombreDeVagues(array $flottes): int {
+        $nombre = 1;
+        foreach($flottes as $cote => $unites){
+            $nombre = max($nombre, $this->vaguesNecessaires($cote, $unites));
+        }
+        return max(1, min($nombre, ...array_values(array_map('count', $flottes))));
     }
 
     // What the battle keeps on each ship: the vital points already lost.
@@ -71,19 +85,16 @@ class CombatSpatial extends CombatParTours {
         return $unite;
     }
 
-    // Squadrons fight in groups, every big ship by itself.
-    private function rangerParType(string $cote, string $type, array $unites): void {
-        if(in_array($type, Combat::LEGERS, true)){
-            $this->ajouterEnGroupes($cote, $type, $unites);
-            return;
-        }
-        foreach($unites as $unite){
-            $this->ajouter($cote, $type, array($unite));
-        }
+    protected function combatEnGroupe(string $type): bool {
+        return in_array($type, Combat::LEGERS, true);
+    }
+
+    protected function nomDuType(string $type): string {
+        return Vaisseau::CATALOGUE[$type]['nom'];
     }
 
     protected function nomDuCombattant(string $type, array $unites): string {
-        return in_array($type, Combat::LEGERS, true) ? Vaisseau::CATALOGUE[$type]['nom'] : $unites[0]['nom'];
+        return $this->combatEnGroupe($type) || count($unites) > 1 ? $this->nomDuType($type) : $unites[0]['nom'];
     }
 
     protected function vitesse(string $type, array $unites): int {
@@ -105,16 +116,8 @@ class CombatSpatial extends CombatParTours {
         return self::ARMES[$type] ?? self::BORDEE;
     }
 
-    // Nobody waits outside the battle in space.
-    protected function completerLesLignes(): void {
-    }
-
-    protected function aDesForces(string $cote): bool {
-        return count($this->presents($cote)) > 0;
-    }
-
     private function vieDuCote(string $cote): int {
-        return array_sum(array_map(fn($id) => $this->vie($id), $this->presents($cote)));
+        return array_sum(array_column($this->survivants($cote, false), 'vie'));
     }
 
     // The heroes still able to use their power: an enemy admiral jams them all.
@@ -142,7 +145,7 @@ class CombatSpatial extends CombatParTours {
             }
         }
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
-            $this->lancerLesChasseurs($cote);
+            $this->accueillirLaVague($cote, $this->presents($cote));
         }
     }
 
@@ -151,36 +154,41 @@ class CombatSpatial extends CombatParTours {
     }
 
     // The hangars still working send out their fighters: one per station level, two per capital ship of the Empire.
-    private function lancerLesChasseurs(string $cote): void {
-        $camp = $this->camp($cote);
-        $departs = array(Vaisseau::STATION => 0, Vaisseau::CAPITAL => 0);
-        foreach($this->presents($cote) as $id){
-            $combattant = $this->combattant($id);
-            $unite = $combattant['unites'][0];
+    private function chasseursEmbarques(string $cote, array $unites): int {
+        $nombre = 0;
+        foreach($unites as $unite){
             if(in_array(Bataille::HANGAR, $unite['perdus'], true)){
                 continue;
             }
-            if($combattant['type'] === Vaisseau::STATION){
-                $departs[Vaisseau::STATION] += $unite['niveau'];
+            if($unite['type'] === Vaisseau::STATION){
+                $nombre += $unite['niveau'];
             }
-            elseif($combattant['type'] === Vaisseau::CAPITAL && $this->combatComme($cote, Camp::EMPIRE)){
-                $departs[Vaisseau::CAPITAL] += Bataille::CHASSEURS_PAR_CAPITAL;
+            elseif($unite['type'] === Vaisseau::CAPITAL && $this->combatComme($cote, Camp::EMPIRE)){
+                $nombre += Bataille::CHASSEURS_PAR_CAPITAL;
             }
         }
-        foreach($departs as $type => $nombre){
-            if($nombre === 0){
-                continue;
-            }
-            $chasseurs = array();
-            for($i = 0; $i < $nombre; $i++){
-                $chasseur = Vaisseau::uniteNeuve(Vaisseau::CHASSEUR, $camp['id_camp']);
-                $chasseur['lance'] = true;
-                $chasseurs[] = self::engagee($chasseur);
-            }
-            $ids = $this->ajouterEnGroupes($cote, Vaisseau::CHASSEUR, $chasseurs);
-            $nom = Vaisseau::CATALOGUE[$type]['nom'].' : '.quantite('chasseur', 'chasseurs', $nombre);
-            $this->noterEffet(self::EVENEMENT_RENFORT, self::EFFET_HANGAR, $nom, $cote, array_map(fn($id) => $this->coup($id, array()), $ids));
+        return $nombre;
+    }
+
+    protected function casesReservees(string $cote, array $unites): int {
+        return $this->chasseursEmbarques($cote, $unites) > 0 ? 1 : 0;
+    }
+
+    // The fighters of a wave take off as soon as it arrives.
+    protected function accueillirLaVague(string $cote, array $entres): void {
+        $unites = array_merge(...array_map(fn($id) => $this->combattant($id)['unites'], $entres));
+        $nombre = $this->chasseursEmbarques($cote, $unites);
+        if($nombre === 0){
+            return;
         }
+        $chasseurs = array();
+        for($i = 0; $i < $nombre; $i++){
+            $chasseur = Vaisseau::uniteNeuve(Vaisseau::CHASSEUR, $this->camp($cote)['id_camp']);
+            $chasseur['lance'] = true;
+            $chasseurs[] = self::engagee($chasseur);
+        }
+        $id = $this->ajouter($cote, Vaisseau::CHASSEUR, $chasseurs);
+        $this->noterEffet(self::EVENEMENT_RENFORT, self::EFFET_HANGAR, 'Hangars : '.quantite('chasseur', 'chasseurs', $nombre), $cote, array($this->coup($id, array())));
     }
 
     // The harmless fleet of the tutorial has none of the traits of its camp.
@@ -207,6 +215,7 @@ class CombatSpatial extends CombatParTours {
                 $this->tirerDepuisLeSol($cote, $batiment, $ecoulees);
             }
         }
+        $this->releverLesLignes();
     }
 
     // A shield hit during a round does not recharge at the end of it: every shot counts, and a battle always moves on.
@@ -234,14 +243,14 @@ class CombatSpatial extends CombatParTours {
         $rayons = 0;
         foreach($this->presents($cote) as $id){
             $combattant = $this->combattant($id);
-            if(in_array($combattant['type'], Bataille::TRACTEURS, true) && !in_array(Bataille::ARMES, $combattant['unites'][0]['perdus'], true)){
-                $rayons++;
+            if(in_array($combattant['type'], Bataille::TRACTEURS, true)){
+                $rayons += count(array_filter($combattant['unites'], fn($unite) => !in_array(Bataille::ARMES, $unite['perdus'], true)));
             }
         }
         return $rayons;
     }
 
-    // Each beam holds one medium ship, which does not fire this round.
+    // Each beam holds one medium ship, which does not fire this round; a group needs a beam for each of its ships.
     private function tracter(string $cote, int $rayons): void {
         $pris = array();
         foreach($this->presents($cote) as $id){
@@ -249,11 +258,16 @@ class CombatSpatial extends CombatParTours {
             if(!in_array($combattant['type'], Bataille::TRACTABLES, true)){
                 continue;
             }
-            $this->etat['combattants'][$id]['bloque'] = $rayons > 0;
-            if($rayons > 0 && !$combattant['bloque']){
+            $nombre = count($combattant['unites']);
+            $bloque = $rayons >= $nombre;
+            $this->etat['combattants'][$id]['bloque'] = $bloque;
+            if(!$bloque){
+                continue;
+            }
+            $rayons -= $nombre;
+            if(!$combattant['bloque']){
                 $pris[] = $this->coup($id, array());
             }
-            $rayons--;
         }
         if(count($pris) > 0){
             $this->noterEffet(self::EVENEMENT_LIEU, self::EFFET_TRACTEUR, 'Rayon tracteur', Combat::ADVERSAIRE[$cote], $pris);
@@ -266,9 +280,14 @@ class CombatSpatial extends CombatParTours {
             if(!$this->estPresent($id) || $combattant['type'] === Vaisseau::STATION || !in_array($combattant['type'], Combat::LOURDS, true)){
                 continue;
             }
-            $unite = $combattant['unites'][0];
-            $degats = min(max(0, $unite['vie'] - Bataille::COQUE_MINIMUM), $minutes * intdiv($unite['maximum'] * Bataille::ASTEROIDES_POURCENT, self::PERCENT));
-            $coups[] = $this->entamerLaCoque($id, $degats);
+            $unites = $combattant['unites'];
+            $coque = 0;
+            foreach($unites as $rang => $unite){
+                $degats = min(max(0, $unite['vie'] - Bataille::COQUE_MINIMUM), $minutes * intdiv($unite['maximum'] * Bataille::ASTEROIDES_POURCENT, self::PERCENT));
+                $unites[$rang]['vie'] -= $degats;
+                $coque += $degats;
+            }
+            $coups[] = $this->coup($id, array('coque' => $coque) + $this->compterLesPertes($id, $unites));
         }
         $this->noterEffet(self::EVENEMENT_LIEU, Bataille::ZONE_ASTEROIDES, Bataille::ZONES[Bataille::ZONE_ASTEROIDES]['nom'], null, $coups);
     }
@@ -293,7 +312,7 @@ class CombatSpatial extends CombatParTours {
         $choix = null;
         $plusGrand = 0;
         foreach($this->presents($cote) as $id){
-            $valeur = $sousBouclier ? $this->bouclierDuPremier($id) : $this->maximumDuPremier($id);
+            $valeur = $sousBouclier ? $this->plusGrosBouclier($id) : $this->maximumDuPremier($id);
             if($valeur > $plusGrand){
                 $plusGrand = $valeur;
                 $choix = $id;
@@ -306,13 +325,14 @@ class CombatSpatial extends CombatParTours {
         return $this->combattant($id)['unites'][0]['maximum'];
     }
 
-    private function bouclierDuPremier(string $id): int {
-        return $this->combattant($id)['unites'][0]['bouclier'];
+    private function plusGrosBouclier(string $id): int {
+        return max(array_column($this->combattant($id)['unites'], 'bouclier'));
     }
 
     private function couperLesBoucliers(string $id): array {
-        $coupes = $this->bouclierDuPremier($id);
-        $this->etat['combattants'][$id]['unites'][0]['bouclier'] = 0;
+        $coupes = $this->plusGrosBouclier($id);
+        $rang = array_search($coupes, array_column($this->combattant($id)['unites'], 'bouclier'), true);
+        $this->etat['combattants'][$id]['unites'][$rang]['bouclier'] = 0;
         return $this->coup($id, array('bouclier' => $coupes));
     }
 
@@ -496,11 +516,9 @@ class CombatSpatial extends CombatParTours {
         if($unite['hote'] === null){
             return false;
         }
-        foreach($this->presents($cote) as $id){
-            foreach($this->combattant($id)['unites'] as $hote){
-                if($hote['id'] === $unite['hote']){
-                    return in_array(Bataille::HANGAR, $hote['perdus'], true);
-                }
+        foreach($this->survivants($cote, false) as $hote){
+            if($hote['id'] === $unite['hote']){
+                return in_array(Bataille::HANGAR, $hote['perdus'], true);
             }
         }
         return false;
@@ -541,10 +559,7 @@ class CombatSpatial extends CombatParTours {
         if($this->camp($cote)['repli'] || !$this->camp($cote)['fuite']){
             return false;
         }
-        $retenu = $this->camp($adversaire)['puits'];
-        foreach($this->presents($adversaire) as $id){
-            $retenu = $retenu || $this->combattant($id)['type'] === Vaisseau::RESTRICTOR;
-        }
+        $retenu = $this->camp($adversaire)['puits'] || in_array(Vaisseau::RESTRICTOR, array_column($this->survivants($adversaire, false), 'type'), true);
         return !$retenu || isset($this->pouvoirs($cote)[Heros::CONTREBANDIER]);
     }
 
@@ -553,14 +568,37 @@ class CombatSpatial extends CombatParTours {
         return $this->vieDuCote($cote) * self::PERCENT <= $camp['vieDepart'] * (self::PERCENT - $camp['ordres']['retraite']);
     }
 
-    // The station and the ships without engines stay behind.
+    // The waves still waiting leave too. The station and the ships without engines stay behind.
     protected function replier(string $cote): void {
         $this->etat['camps'][$cote]['repli'] = true;
-        foreach($this->presents($cote) as $id){
-            $combattant = $this->combattant($id);
-            $retenu = $combattant['type'] === Vaisseau::STATION || in_array(Bataille::MOTEURS, $combattant['unites'][0]['perdus'], true);
-            $this->etat['combattants'][$id]['enFuite'] = !$retenu;
+        while(count($this->reserves($cote)) > 0){
+            $this->faireEntrer($cote);
         }
+        foreach($this->presents($cote) as $id){
+            $this->fuir($id);
+        }
+    }
+
+    private function fuir(string $id): void {
+        $combattant = $this->combattant($id);
+        $retenues = array();
+        $partantes = array();
+        foreach($combattant['unites'] as $unite){
+            if($unite['type'] === Vaisseau::STATION || in_array(Bataille::MOTEURS, $unite['perdus'], true)){
+                $retenues[] = $unite;
+            }
+            else{
+                $partantes[] = $unite;
+            }
+        }
+        if(count($partantes) === 0){
+            return;
+        }
+        if(count($retenues) > 0){
+            $this->etat['combattants'][$id]['unites'] = $retenues;
+            $id = $this->ajouter($combattant['cote'], $combattant['type'], $partantes);
+        }
+        $this->etat['combattants'][$id]['enFuite'] = true;
     }
 
     // Nobody can win any more: the weaker side gives up when it can.
@@ -582,10 +620,8 @@ class CombatSpatial extends CombatParTours {
     // The ships of a side by type, as every other part of the game reads them.
     private function flotte(string $cote, bool $avecLesFuyards): array {
         $flotte = array_fill_keys(Combat::ESCADRE, array());
-        foreach($this->combattants() as $combattant){
-            if($combattant['cote'] === $cote && ($avecLesFuyards || !$combattant['enFuite'])){
-                $flotte[$combattant['type']] = array_merge($flotte[$combattant['type']], $combattant['unites']);
-            }
+        foreach($this->survivants($cote, $avecLesFuyards) as $unite){
+            $flotte[$unite['type']][] = $unite;
         }
         return $flotte;
     }
@@ -671,6 +707,12 @@ class CombatSpatial extends CombatParTours {
         return null;
     }
 
+    // Those who never left the reserve included.
+    private function typesEngages(string $cote): array {
+        $combattants = array_filter($this->combattants(), fn($combattant) => $combattant['cote'] === $cote);
+        return array_unique(array_merge(array_column($combattants, 'type'), array_column($this->survivants($cote, true), 'type')));
+    }
+
     private function vueDuRapport(int $epaves): array {
         $vue = array('gauche' => $this->etat['gauche'], 'camps' => array(), 'initial' => $this->etat['initial'], 'noms' => array(), 'epaves' => $epaves);
         foreach(Combat::ESCADRE as $type){
@@ -680,11 +722,9 @@ class CombatSpatial extends CombatParTours {
             $camp = $this->camp($cote);
             $visuels = array();
             $visuelsAbimes = array();
-            foreach($this->combattants() as $combattant){
-                if($combattant['cote'] === $cote){
-                    $visuels[$combattant['type']] = self::visuel($combattant['type'], $camp['id_camp']);
-                    $visuelsAbimes[$combattant['type']] = self::visuel($combattant['type'], $camp['id_camp'], true);
-                }
+            foreach($this->typesEngages($cote) as $type){
+                $visuels[$type] = self::visuel($type, $camp['id_camp']);
+                $visuelsAbimes[$type] = self::visuel($type, $camp['id_camp'], true);
             }
             $vue['camps'][$cote] = array('nom' => $camp['nom'], 'visuels' => $visuels, 'visuelsAbimes' => $visuelsAbimes, 'heros' => $camp['heros']);
             $vue['issue'][$cote] = $this->issue($cote);

@@ -66,7 +66,6 @@ class CombatAuSol extends CombatParTours {
     const EFFET_TIR_ORBITAL = 'tir_orbital';
     const EFFET_SOIN = 'soin';
     const EFFET_POINT = 'point';
-    const EFFET_RENFORT = 'renfort';
     const EFFET_REDDITION = 'reddition';
 
     // The battalions are those of Assaut::bataillon(), the base that of Assaut::base().
@@ -77,8 +76,8 @@ class CombatAuSol extends CombatParTours {
             unset($camps[$cote]['unites']);
             $camps[$cote]['inoffensif'] = false;
             $camps[$cote]['pertes'] = array_fill_keys(array_keys(Assaut::UNITES), 0);
-            $camps[$cote]['reserves'] = $bataillon['unites'];
             $camps[$cote]['engagees'] = count($bataillon['unites']);
+            $camps[$cote]['appels'] = 0;
         }
         $etat = self::etatInitial($titre, Combat::ATTAQUANT, $camps);
         $etat['terrain'] = $terrain;
@@ -86,21 +85,45 @@ class CombatAuSol extends CombatParTours {
         $etat['appui'] = $appui;
         $etat['conqueteAssuree'] = $conqueteAssuree;
         $etat['vaguesEgales'] = $vaguesEgales;
-        $etat['points'] = 0;
         $etat['assauts'] = 0;
         $combat = new CombatAuSol($etat);
-        $combat->renforcer(Combat::ATTAQUANT);
-        $combat->renforcer(Combat::DEFENSEUR);
+        foreach($bataillons as $cote => $bataillon){
+            $parBarges = $cote === Combat::ATTAQUANT || $vaguesEgales;
+            $places = $parBarges ? Assaut::PLACES_PAR_VAGUE : Assaut::PLACES_DEFENSEUR;
+            $unites = array_map(fn($unite) => self::engagee($unite), $bataillon['unites']);
+            $combat->formerLesVagues($cote, $unites, self::nombreDeVagues($unites, $places));
+        }
         $combat->demarrer();
         return $combat;
+    }
+
+    // Nobody has a shield of his own on the ground.
+    private static function engagee(array $unite): array {
+        $unite['bouclier'] = 0;
+        $unite['bouclierMax'] = 0;
+        return $unite;
     }
 
     private static function famille(string $type): string {
         return Assaut::UNITES[$type]['famille'];
     }
 
-    protected function nomDuCombattant(string $type, array $unites): string {
+    private static function nombreDeVagues(array $unites, int $placesParVague): int {
+        $places = array_sum(array_map(fn($unite) => Assaut::UNITES[$unite['type']]['places'], $unites));
+        return min(self::VAGUES_MAXIMUM, max(1, (int) ceil($places / $placesParVague)));
+    }
+
+    // The infantry fights in groups, a vehicle or a structure by itself.
+    protected function combatEnGroupe(string $type): bool {
+        return self::famille($type) === Assaut::INFANTERIE;
+    }
+
+    protected function nomDuType(string $type): string {
         return Assaut::nomDe($type);
+    }
+
+    protected function nomDuCombattant(string $type, array $unites): string {
+        return $this->nomDuType($type);
     }
 
     protected function vitesse(string $type, array $unites): int {
@@ -119,88 +142,20 @@ class CombatAuSol extends CombatParTours {
         return self::ARMES[$type] ?? self::ASSAUT;
     }
 
-    protected function aDesForces(string $cote): bool {
-        return count($this->presents($cote)) + count($this->camp($cote)['reserves']) > 0;
-    }
-
-    // Every reinforcement point the attacker takes opens the way to more of his troops; in training, to those of both sides.
-    private function places(string $cote): int {
-        // A battle opened before this rule does not carry it.
-        $parVagues = $cote === Combat::ATTAQUANT || !empty($this->etat['vaguesEgales']);
-        if($parVagues){
-            return Assaut::PLACES_ATTAQUANT + $this->etat['points'] * Assaut::PLACES_PAR_POINT;
-        }
-        return Assaut::PLACES_DEFENSEUR;
-    }
-
-    private function renforcer(string $cote): array {
-        $places = $this->places($cote);
+    // New troops join a group already in the fight, or form their own.
+    private function rallier(string $cote, int $nombre): string {
+        $ralliees = Assaut::unites(Vaisseau::TROUPE, $this->camp($cote)['id_camp'], $nombre, Assaut::SOURCE_GARNISON);
+        $unites = array_map(fn($unite) => self::engagee($unite), $ralliees);
         foreach($this->presents($cote) as $id){
             $combattant = $this->combattant($id);
-            $places -= count($combattant['unites']) * Assaut::UNITES[$combattant['type']]['places'];
-        }
-        $attente = array();
-        $entrantes = array();
-        foreach($this->camp($cote)['reserves'] as $unite){
-            $cout = Assaut::UNITES[$unite['type']]['places'];
-            if($cout > $places){
-                $attente[] = $unite;
-                continue;
-            }
-            $places -= $cout;
-            $entrantes[$unite['type']][] = $unite;
-        }
-        $this->etat['camps'][$cote]['reserves'] = $attente;
-        $ids = array();
-        foreach($entrantes as $type => $unites){
-            $ids = array_merge($ids, $this->ranger($cote, $type, $unites));
-        }
-        return $ids;
-    }
-
-    // The infantry fights in groups, a vehicle or a structure by itself.
-    private function ranger(string $cote, string $type, array $unites): array {
-        foreach($unites as $rang => $unite){
-            $unites[$rang]['bouclier'] = 0;
-            $unites[$rang]['bouclierMax'] = 0;
-        }
-        if(self::famille($type) !== Assaut::INFANTERIE){
-            return array_map(fn($unite) => $this->ajouter($cote, $type, array($unite)), $unites);
-        }
-        $ids = array();
-        foreach($this->presents($cote) as $id){
-            $combattant = $this->combattant($id);
-            $place = self::TAILLE_DE_GROUPE - count($combattant['unites']);
-            if($combattant['type'] === $type && $place > 0 && count($unites) > 0){
-                $this->completerLeGroupe($id, array_splice($unites, 0, $place));
-                $ids[] = $id;
+            if($combattant['type'] === Vaisseau::TROUPE){
+                $unites = array_merge($combattant['unites'], self::pretes($unites));
+                $this->etat['combattants'][$id]['unites'] = $unites;
+                $this->etat['combattants'][$id]['vieMax'] = max($combattant['vieMax'], array_sum(array_column($unites, 'maximum')));
+                return $id;
             }
         }
-        return array_merge($ids, $this->ajouterEnGroupes($cote, $type, $unites));
-    }
-
-    private function completerLeGroupe(string $id, array $unites): void {
-        $combattant = $this->combattant($id);
-        $unites = array_merge($combattant['unites'], self::pretes($unites));
-        $this->etat['combattants'][$id]['unites'] = $unites;
-        $this->etat['combattants'][$id]['vieMax'] = max($combattant['vieMax'], array_sum(array_column($unites, 'maximum')));
-    }
-
-    // A side with nobody left on the line calls in those who wait.
-    protected function completerLesLignes(): void {
-        foreach(Combat::ADVERSAIRE as $cote => $adversaire){
-            if(count($this->presents($cote)) === 0){
-                $this->faireEntrer($cote);
-            }
-        }
-    }
-
-    private function faireEntrer(string $cote): void {
-        $entres = $this->renforcer($cote);
-        if(count($entres) > 0){
-            $coups = array_map(fn($id) => $this->coup($id, array()), $entres);
-            $this->noterEffet(self::EVENEMENT_RENFORT, self::EFFET_RENFORT, 'Renforts de '.$this->camp($cote)['nom'], $cote, $coups);
-        }
+        return $this->ajouter($cote, Vaisseau::TROUPE, $unites);
     }
 
     protected function jouerLesPouvoirs(): void {
@@ -208,9 +163,8 @@ class CombatAuSol extends CombatParTours {
             $pouvoirs = Heros::pouvoirs($this->camp($cote)['heros']);
             if(isset($pouvoirs[Heros::DIRIGEANT])){
                 $coups = $this->retirerDeLInfanterie($adversaire, Heros::TROUPES_RALLIEES);
-                $ralliees = Assaut::unites(Vaisseau::TROUPE, $this->camp($cote)['id_camp'], count($coups), Assaut::SOURCE_GARNISON);
-                foreach($this->ranger($cote, Vaisseau::TROUPE, $ralliees) as $id){
-                    $coups[] = $this->coup($id, array());
+                if(count($coups) > 0){
+                    $coups[] = $this->coup($this->rallier($cote, count($coups)), array());
                 }
                 $this->noterPouvoir(Heros::DIRIGEANT, $pouvoirs[Heros::DIRIGEANT], $cote, $coups);
             }
@@ -248,8 +202,10 @@ class CombatAuSol extends CombatParTours {
             $this->bombarder($this->etat['assauts']);
             $this->soigner();
         }
-        $this->faireEntrer(Combat::ATTAQUANT);
-        $this->faireEntrer(Combat::DEFENSEUR);
+        $this->releverLesLignes();
+        foreach(Combat::ADVERSAIRE as $cote => $adversaire){
+            $this->repondreALAppel($cote);
+        }
         foreach($this->presents(Combat::DEFENSEUR) as $id){
             $this->etat['combattants'][$id]['bloque'] = $this->combattant($id)['type'] === Assaut::TOUR && !$this->etat['base']['energie'];
         }
@@ -260,17 +216,32 @@ class CombatAuSol extends CombatParTours {
         return $this->etat['temps'] >= Assaut::TOURS_MAXIMUM;
     }
 
-    // The attacker gains ground when he has hit harder than the defender.
+    // The side that has hit harder takes a reinforcement point: the attacker, or in training either of them.
     private function prendreUnPoint(): void {
-        $gagne = $this->camp(Combat::ATTAQUANT)['infliges'] > $this->camp(Combat::DEFENSEUR)['infliges'];
+        $attaquant = $this->camp(Combat::ATTAQUANT)['infliges'];
+        $defenseur = $this->camp(Combat::DEFENSEUR)['infliges'];
         $this->etat['camps'][Combat::ATTAQUANT]['infliges'] = 0;
         $this->etat['camps'][Combat::DEFENSEUR]['infliges'] = 0;
-        if(!$gagne || $this->etat['points'] >= Assaut::POINTS_DE_RENFORT){
-            return;
+        if($attaquant > $defenseur){
+            $this->appelerUneVague(Combat::ATTAQUANT);
         }
-        $this->etat['points']++;
-        if(count($this->camp(Combat::ATTAQUANT)['reserves']) > 0){
-            $this->noterEffet(self::EVENEMENT_LIEU, self::EFFET_POINT, 'Point de renfort pris', Combat::ATTAQUANT, array());
+        elseif($defenseur > $attaquant && $this->etat['vaguesEgales']){
+            $this->appelerUneVague(Combat::DEFENSEUR);
+        }
+    }
+
+    private function appelerUneVague(string $cote): void {
+        if(count($this->reserves($cote)) > 0){
+            $this->etat['camps'][$cote]['appels']++;
+            $this->noterEffet(self::EVENEMENT_LIEU, self::EFFET_POINT, $this->camp($cote)['nom'].' : point de renfort', $cote, array());
+        }
+    }
+
+    // A wave called by a reinforcement point only waits for some room, not for the fall of the one before.
+    private function repondreALAppel(string $cote): void {
+        if($this->camp($cote)['appels'] > 0 && count($this->reserves($cote)) > 0 && $this->placePourLaVagueSuivante($cote)){
+            $this->etat['camps'][$cote]['appels']--;
+            $this->envoyerLaVagueSuivante($cote);
         }
     }
 
@@ -533,12 +504,12 @@ class CombatAuSol extends CombatParTours {
         }
         if(!$this->aDesForces(Combat::ATTAQUANT)){
             $this->etat['camps'][Combat::ATTAQUANT]['pertes'][Vaisseau::TROUPE] = max(0, $this->camp(Combat::ATTAQUANT)['pertes'][Vaisseau::TROUPE] - 1);
-            $this->ranger(Combat::ATTAQUANT, Vaisseau::TROUPE, Assaut::unites(Vaisseau::TROUPE, $this->camp(Combat::ATTAQUANT)['id_camp'], 1, Assaut::SOURCE_GARNISON));
+            $this->rallier(Combat::ATTAQUANT, 1);
         }
         if(!$this->aDesForces(Combat::DEFENSEUR)){
             return;
         }
-        foreach($this->camp(Combat::DEFENSEUR)['reserves'] as $unite){
+        foreach(array_merge(...$this->reserves(Combat::DEFENSEUR)) as $unite){
             $this->etat['camps'][Combat::DEFENSEUR]['pertes'][$unite['type']]++;
         }
         $this->etat['camps'][Combat::DEFENSEUR]['reserves'] = array();
@@ -549,20 +520,9 @@ class CombatAuSol extends CombatParTours {
         $this->noterEffet(self::EVENEMENT_LIEU, self::EFFET_REDDITION, 'La garnison se rend', Combat::ATTAQUANT, $coups);
     }
 
-    // Every unit of a side still alive, those waiting in the barges included.
-    private function survivants(string $cote): array {
-        $survivants = array();
-        foreach($this->combattants() as $combattant){
-            if($combattant['cote'] === $cote){
-                $survivants = array_merge($survivants, $combattant['unites']);
-            }
-        }
-        return array_merge($survivants, $this->camp($cote)['reserves']);
-    }
-
     protected function etatDuCote(string $cote): array {
         $etat = array();
-        foreach($this->survivants($cote) as $unite){
+        foreach($this->survivants($cote, true) as $unite){
             $type = $unite['type'];
             if(!isset($etat[$type])){
                 $etat[$type] = array('nombre' => 0, 'vie' => $unite['vie'], 'maximum' => $unite['maximum']);
@@ -574,7 +534,7 @@ class CombatAuSol extends CombatParTours {
     }
 
     private function estConquise(): bool {
-        return count($this->survivants(Combat::DEFENSEUR)) === 0 && count($this->survivants(Combat::ATTAQUANT)) > 0;
+        return !$this->aDesForces(Combat::DEFENSEUR) && $this->aDesForces(Combat::ATTAQUANT);
     }
 
     public function issue(string $cote): string {
@@ -597,7 +557,7 @@ class CombatAuSol extends CombatParTours {
         $pertes = array();
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
             $survivants[$cote] = array();
-            foreach($this->survivants($cote) as $unite){
+            foreach($this->survivants($cote, true) as $unite){
                 unset($unite['depart'], $unite['bouclier'], $unite['bouclierMax']);
                 $survivants[$cote][] = $unite;
             }

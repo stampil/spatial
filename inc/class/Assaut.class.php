@@ -11,9 +11,8 @@ class Assaut {
     const TOURELLE_INFANTERIE = 'tourelle_infanterie';
     const TOURELLE_CHAR = 'tourelle_char';
     const HABITANTS = 'habitants';
-    const PLACES_ATTAQUANT = 10;
-    const PLACES_PAR_POINT = 5;
-    const POINTS_DE_RENFORT = 4;
+    // The barges land a few troops at a time, the defender already holds the ground.
+    const PLACES_PAR_VAGUE = 10;
     const PLACES_DEFENSEUR = 40;
     const BOUCLIER_POURCENT = 40;
     const SABOTAGE_PAR_COMMANDO_POURCENT = 30;
