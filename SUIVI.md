@@ -10,19 +10,27 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Images encore à générer : 2 prompts, 6 images
+### Bâtiments abîmés et en ruine : à intégrer
 
-« fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » (23/12) ; « fini les prompt qu'il reste a
-faire » ; « tu me les donne ici avec img de ref si besoin » ; « ref + prompt
-atomiqe dedouble mais je veux juste copoer img et prompt et avoir rsultat et apres tu poursuis ref prompt etc » (24/12) : une image, un prompt, et le
-suivant à chaque « k »
+« fini les prompt qu'il reste a faire » ; « ref + prompt atomiqe dedouble mais je veux juste copoer img et prompt et avoir rsultat et apres tu poursuis
+ref prompt etc » ; « k pour les prochain fait généra la transparenc eil le peut » (24/12)
 
-Les prompts sont donnés, et rangés dans `/home/sgd/Documents/prompts.txt` et `tools/prompts-a-generer.md`. Les 26 bâtiments tiennent sur trois
-planches de neuf (`/home/sgd/Téléchargements/references-combat/batiments-1.png` à `-3.png`) : six images au lieu de 52. Reste de mon côté : découper les
-planches et intégrer les images à leur arrivée.
+Les six planches sont reçues. Reste de mon côté : découper les 26 bâtiments abîmés et les 26 en ruine, et remplacer les miens.
 
-- bâtiments abîmés (130), trois planches : les miens servent en attendant ;
-- bâtiments en ruine (131), trois planches : les miens servent en attendant.
+### Unités abîmées : une image par vaisseau et par troupe
+
+« appres on revoi les img degat sur troupe, voir des flame sa me plait pas, et aussi pour chaque vaisseau on leur fait un rendu abimé pour voir ceux a
+reparer, pas de rendu detruit, eux disparaisse, donc degat visuel 50% endomagé pour donner un ordre d'idée, meme si reelement sa sera entre 1 et 99%
+d'endomagement » ; « idem pour les troupe » ; « pour les troupe c des ecalt de brisure
+d'armure et de sang et apres tu affichera leur asset blessé » (24/12)
+
+Compris : chaque vaisseau et chaque troupe des trois camps a une deuxième image, abîmée à moitié. Elle remplace l'image neuve dès le premier dégât, en
+combat comme dans les listes, jusqu'à la réparation. Pas d'image détruite. Au sol, un coup reçu par un soldat fait voler des éclats d'armure et du sang,
+puis le soldat passe à son image blessée ; un robot ou un véhicule n'a que des éclats. Les deux flammèches et la fumée posées sur une unité sous 35 % de vie
+disparaissent ; les bâtiments touchés gardent leur fumée.
+
+- 88 unités (29 Pirates, 30 Empire, 29 Rébellion), soit 10 planches de neuf à générer, puis une planche pour les éclats d'armure et le sang ;
+- de mon côté ensuite : découper, puis afficher l'image abîmée à la place de l'autre et retirer les flammes des unités.
 
 ### Pages hors jeu : tasse de café et publicité
 
