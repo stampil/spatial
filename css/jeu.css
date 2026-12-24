@@ -26,16 +26,29 @@
 /* On a phone the officer of the tutorial calls by radio, in a strip under the window; on a computer he has his boxes on the console. */
 @media (max-width: 799px) {
     .jeu:has(.guide) {
-        --guide-hauteur: 124px;
+        --guide-place: 124px;
     }
 
     .jeu:has(.guide__actions) {
-        --guide-hauteur: 154px;
+        --guide-place: 154px;
     }
 
     /* The arrow then stands between his words and the keys of the console. */
     .jeu:has(.guide--fleche-dessous) {
-        --guide-hauteur: 168px;
+        --guide-place: 168px;
+    }
+
+    .jeu--officier:has(.guide) {
+        --guide-hauteur: var(--guide-place);
+    }
+
+    /* While he is away the page keeps his place under its last line, or it would slide when he comes and goes. */
+    .jeu:has(.guide):not(.jeu--officier) {
+        --guide-absence: var(--guide-place);
+    }
+
+    .jeu:not(.jeu--officier) .guide {
+        display: none;
     }
 
     .jeu .guide {
@@ -86,6 +99,10 @@
 
     .guide--fleche-dessous .guide__bulle {
         margin-bottom: 44px;
+    }
+
+    .guide--fleche-dessous .guide__ecran {
+        margin-bottom: 52px;
     }
 
     .guide__bulle::before {

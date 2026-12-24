@@ -17,6 +17,9 @@
     const SELECTEUR_GUIDE = '.guide';
     const SELECTEUR_CONSIGNE = '.guide__consigne';
     const SELECTEUR_TEXTE = '.guide__texte';
+    const SELECTEUR_BOUTONS_DU_GUIDE = '.guide button';
+    const CLASSE_OFFICIER = 'jeu--officier';
+    const CLE_CONSIGNE_ENTENDUE = 'tutoConsigneEntendue';
     const SELECTEUR_ICONES = '.guide__icones';
     const SELECTEUR_BOUTON_ICONES = '.guide__icones button';
     const CLASSE_FLECHE_SOUS_LE_GUIDE = 'guide--fleche-dessous';
@@ -27,6 +30,8 @@
     const DEFILEMENTS_DU_JOUEUR = ['wheel', 'touchmove'];
     const GESTES_DU_JOUEUR = [...DEFILEMENTS_DU_JOUEUR, 'keydown', APPUI_SOURIS];
     const ACTIONS_DU_JOUEUR = ['keydown', APPUI_SOURIS, 'input'];
+    // The officer leaves once the click is over: earlier, the page would move under the finger.
+    const DEPARTS_DE_L_OFFICIER = [...DEFILEMENTS_DU_JOUEUR, 'keydown', 'click', 'input'];
     const SELECTEUR_RAPPORT = '.rapport';
     const SELECTEUR_FICHE_COLLEE = '.catalogue__fiche';
     const SELECTEUR_PROJECTION = '#projection';
@@ -344,19 +349,30 @@
         placer();
     }
 
+    // On a phone the officer takes a part of the screen: he only stands there while the player does nothing.
+    function appelerLOfficier() {
+        document.body.classList.add(CLASSE_OFFICIER);
+    }
+
+    function congedierLOfficier(evenement) {
+        if (!evenement.target.closest(SELECTEUR_BOUTONS_DU_GUIDE)) {
+            document.body.classList.remove(CLASSE_OFFICIER);
+        }
+    }
+
     function compterLInactivite() {
         window.clearTimeout(attente);
-        joueurInactif = false;
         attente = window.setTimeout(() => {
             joueurInactif = true;
+            appelerLOfficier();
             afficher();
         }, DELAI_INACTIVITE);
     }
 
     function noterUneAction() {
-        const flecheAffichee = fleche !== null;
+        joueurInactif = false;
         compterLInactivite();
-        if (flecheAffichee) {
+        if (fleche !== null) {
             afficher();
         }
     }
@@ -364,8 +380,9 @@
     // Scrolling delays the arrow, so the page is not pulled away from a reader, but never hides it.
     function noterUnDefilement() {
         if (fleche === null) {
-            compterLInactivite();
+            joueurInactif = false;
         }
+        compterLInactivite();
     }
 
     function reevaluer() {
@@ -446,11 +463,15 @@
 
     // A refresh that brings a new order gives the player time to read it.
     function relancer() {
-        const consigne = document.querySelector(SELECTEUR_TEXTE);
-        const texte = consigne === null ? '' : consigne.textContent;
+        const texte = document.querySelector(SELECTEUR_TEXTE)?.dataset.consigne ?? '';
         if (texte !== consigneAffichee) {
             consigneAffichee = texte;
+            joueurInactif = false;
             compterLInactivite();
+        }
+        if (texte !== window.Memoire.deLOnglet.lire(CLE_CONSIGNE_ENTENDUE)) {
+            window.Memoire.deLOnglet.ecrire(CLE_CONSIGNE_ENTENDUE, texte);
+            appelerLOfficier();
         }
         if (document.querySelector(SELECTEUR_ICONES) === null) {
             allerALIcone(0);
@@ -474,6 +495,7 @@
     GESTES_DU_JOUEUR.forEach((geste) => document.addEventListener(geste, laisserDefiler, {passive: true}));
     DEFILEMENTS_DU_JOUEUR.forEach((geste) => document.addEventListener(geste, noterUnDefilement, {passive: true}));
     ACTIONS_DU_JOUEUR.forEach((action) => document.addEventListener(action, noterUneAction, {passive: true}));
+    DEPARTS_DE_L_OFFICIER.forEach((geste) => document.addEventListener(geste, congedierLOfficier, {passive: true}));
     document.addEventListener('page-rafraichie', relancer);
     window.addEventListener('load', placer);
     window.addEventListener('resize', placer);

@@ -13,7 +13,7 @@ if($bulle['echeance'] !== null){
     <div class="guide__bulle" role="note">
         <strong class="guide__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
         <div class="guide__consigne">
-            <p class="guide__texte"><?= $consigne ?></p>
+            <p class="guide__texte" data-consigne="<?= htmlspecialchars($bulle['consigne']) ?>"><?= $consigne ?></p>
             <?php if($bulle['bouton'] !== null){ ?>
             <?= Vue::formulaire(Tuto::PAGES_DES_BOUTONS[$bulle['bouton']], array(), 'guide__actions') ?>
                 <button type="submit" class="md3-button <?= Vue::BOUTON_TONAL ?>"<?= Tuto::cible(Tuto::CLE_COMPRENDRE) ?>><?= $bulle['bouton'] ?></button>

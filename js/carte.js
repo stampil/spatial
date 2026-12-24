@@ -67,6 +67,7 @@
     const FORME_VAISSEAU = '0,-7 6,6 -6,6';
     const PREFIXE_DECOUPE = 'carte-decoupe-';
     const DEGRADE_OMBRE = 'carte-ombre';
+    const PLACE_DE_L_OFFICIER_ABSENT = '--guide-absence';
     const TAILLE_HEROS_EN_ROUTE = 18;
     const ECART_HEROS_EN_ROUTE = 4;
     // Around a planet, each kind of icon always keeps its corner.
@@ -273,14 +274,20 @@
         appliquerVue();
     }
 
+    // The officer of the tutorial comes back over the bottom of the map: nothing to touch may lie there.
+    function placeDeLOfficierAbsent() {
+        const place = getComputedStyle(document.body).getPropertyValue(PLACE_DE_L_OFFICIER_ABSENT);
+        return place === '' ? 0 : Number.parseFloat(place);
+    }
+
     // The height that the legend, or the banner of an order, takes at the bottom of the map: none when both are hidden.
     function hauteurPriseEnBas() {
         const legende = racine.querySelector('.carte__legende');
         const visible = [legende, bandeau].find((element) => element.offsetParent !== null);
         if (visible === undefined) {
-            return 0;
+            return placeDeLOfficierAbsent();
         }
-        return racine.clientHeight - visible.offsetTop;
+        return racine.clientHeight - visible.offsetTop + placeDeLOfficierAbsent();
     }
 
     function ajuster(points, echelleMax, margeLaterale = MARGE_AJUSTEMENT) {

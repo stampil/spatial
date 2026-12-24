@@ -18,7 +18,8 @@ arrêtés dès que l'essai est fini.
 
 « me demande plus rien fait tout en recommandé » (24/12) : les sons se font avec les IA dès que le temps gratuit revient, ce soir. Kenney reste en secours.
 
-État au 24/12, 13 h : aucun son généré. Le temps gratuit de Stable Audio 3 et de MOSS (licence Apache 2.0, une page faite pour les jeux) est commun, et il
+État au 24/12, 19 h 25 : aucun son généré, nouvel essai refusé, quota épuisé. Les 14 bruitages sont prêts à partir, en 7 prises de deux sons. La victoire et
+la défaite sont demandées à ACE-Step (licence MIT), qui a son propre temps gratuit : en file d'attente. Le temps gratuit de Stable Audio 3 et de MOSS (licence Apache 2.0, une page faite pour les jeux) est commun, et il
 revient 24 h après le premier essai de la veille, donc vers 20 h 15. Wubble (libre de droits) a épuisé son quota du mois. Overchat est écarté : ses
 conditions ne garantissent pas l'usage commercial. Les autres pages trouvées sont en panne ou demandent un compte.
 
@@ -190,6 +191,10 @@ d'unité regarde à gauche ; le jeu retourne les tiennes.
 « fait plutot parler un perso sur la gauche un tuto ou un perso te parle.. il te dit quoi faire, les fleches apparaisse apres 30 sec d'inactivitée »
 (23/12) ; « fait apparaitre la fleche d'aide tuto apres 5 secondes d'inactivité » (24/12) : pendant le tuto, un officier se tient à gauche et dit quoi faire et pourquoi, en une phrase. Il remplace les bulles. La flèche n'apparaît
 qu'après 5 secondes sans clic, ni frappe, ni défilement.
+
+« sr mobile le perso qui doinne instruction tuto prend trop de place, il doit apparaitre si on est inactif, et disparaitre et laisser l'ui utiles
+auxaction quand on est actif » (24/12) : sur téléphone, l'officier s'efface au premier geste et la page prend sa place. Il revient avec la flèche après
+5 secondes sans rien toucher, et tout de suite quand il a un nouvel ordre. Rien ne bouge avant la fin du toucher.
 
 « pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12) :
 soldats aux proportions humaines (tête casquée 1/7 du corps, entrejambe 48 %, genou 28 %), même échelle dans les deux camps, un soldat à genoux plus

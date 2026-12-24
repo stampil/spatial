@@ -508,7 +508,7 @@
         --fenetre-bas: var(--console);
         --titre-hauteur: 48px;
         --fenetre-marge: 12px;
-        --fenetre-pied: 16px;
+        --fenetre-pied: calc(16px + var(--guide-absence, 0px));
     }
 
     .passerelle {
