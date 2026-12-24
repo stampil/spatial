@@ -10,22 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Sons à compléter
-
-« tu doit avoir de nouveaut token pour generer des son tilise toutes les api dispo d'ia generative de son pour completer » (24/12)
-
-« Go sons » (24/12). Compris : générer les 16 sons encore faits par moi, avec les outils de son par IA gratuits.
-
-« me demande plus rien fait tout en recommandé » (24/12) : les sons se font avec les IA dès que le temps gratuit revient, ce soir. Kenney reste en secours.
-
-État au 24/12, 20 h 45 : le temps gratuit de MOSS (licence Apache 2.0) est revenu, mais il s'arrête après 3 prises par jour. Reçus : torpille, tir sur un
-bouclier, tir sur la coque, explosion d'un vaisseau, et par ACE-Step (licence MIT) la victoire et la défaite. Aucun n'est dans le jeu : les impacts et
-l'explosion démarrent trop mollement. Une page les compare aux sons actuels, à l'oreille. Restent sans prise : tir lourd, bouclier qui tombe, fusil, obus,
-impact au sol, explosion au sol, bâtiment en ruine, réparation, défense, tour.
-
-Autre piste, sans IA : les sons de Kenney (kenney.nl), 70 sons de science-fiction et 130 d'impacts, dans le domaine public, usage commercial permis. Le site
-refuse les programmes : c'est à toi de télécharger les deux packs, je les intègre ensuite.
-
 ### Pages hors jeu : publicité
 
 « prévoi au design l'ajout d'une baniere pub au format google adsense, sa sera un free to play mas je doit recup qq sous pour maintenir le
@@ -212,7 +196,7 @@ pub, aux formats standard de Google : 728 × 90, 468 × 60 sous 1100 px de large
 écran trop bas (moins de 640 px), les plaques restent en haut : la molette cacherait ce qu'il faut toucher. Sur ordinateur, rien ne change.
 
 « quel ia de son gratuite me conseille tu » ; « prend la commande sur navigateur et genere les son » ; « Oui, garde » (23/12) : les combats et le
-bombardement ont 17 sons, dans `audio/combat/`. Le tir de laser vient de Stable Audio 3, les 16 autres sont faits par moi. Le bouton de la musique
+bombardement ont 17 sons, dans `audio/combat/`. Le tir de laser vient de Stable Audio 3, la victoire et la défaite sont faites par moi, les 14 autres sont des mélanges de sons de Kenney. Le bouton de la musique
 les coupe aussi.
 
 « rework les ordre de batailles » ; « Go » (23/12) : le panneau « Ordres de bataille » montre tous les choix d'un coup, avec leur effet. L'énergie, la
@@ -269,3 +253,11 @@ context planete ou flotte » (22/12) : un clic sur une planète ouvre sa fiche, 
 voir detruire des batiments » (23/12) : au sol, un tir sur dix rate, des deux côtés. Ceux de l'attaquant finissent sur un bâtiment de la planète :
 abîmé au premier, détruit au deuxième. Un bâtiment abîmé se remet après le combat, un bâtiment détruit est perdu et n'aide plus la défense.
 Rien n'est abîmé à l'entraînement.
+
+« ok kenney » (24/12) : 14 bruitages des combats sont des mélanges de deux à onze couches, prises dans les packs « Sci-fi Sounds » et « Impact Sounds » de Kenney
+(kenney.nl), dans le domaine public (CC0), usage commercial permis.
+
+« prend A pour les 2 » (24/12) : la victoire et la défaite gardent leurs sons actuels, faits par moi, et non ceux de l'IA.
+
+« site les dans l'accueil de maniere subptil » (24/12) : « Sons : Kenney » en petit à droite du pupitre de l'accueil, en face du voyant du serveur, avec le
+lien vers leur site. Rien sur les autres pages.

@@ -296,6 +296,11 @@
         transform: none;
     }
 
+    .pupitre__credit {
+        top: 98px;
+        right: 32px;
+    }
+
     .reclame {
         padding: 0 8px 0 10px;
     }

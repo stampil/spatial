@@ -12,6 +12,7 @@ const CSRF_TOKEN_BYTES = 32;
 const CADRE_PARAMETRE = 'cadre';
 const CADRE_ACTIF = '1';
 const UNIVERS_ADRESSE_2099 = 'https://www.eckume2099.helioho.st/';
+const SONS_ADRESSE = 'https://kenney.nl';
 const UNIVERS_ANNEE_2099 = '2099';
 const UNIVERS_ANNEE_JEU = '3046';
 const MARQUE_LOGO = 'img/logo-eckume.webp';

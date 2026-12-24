@@ -241,6 +241,22 @@
     font-family: var(--cabine-texte);
 }
 
+.pupitre__credit {
+    position: absolute;
+    top: 40%;
+    right: 4%;
+    color: var(--cabine-lettre-douce);
+    font: 12px/16px var(--cabine-texte);
+    text-decoration: none;
+    opacity: 0.7;
+}
+
+.pupitre__credit:hover,
+.pupitre__credit:focus-visible {
+    opacity: 1;
+    text-decoration: underline;
+}
+
 @media (max-width: 1100px) {
     .guichet--large {
         margin: 12px auto 0;
@@ -261,12 +277,9 @@
         left: 2%;
         padding: 0;
     }
-}
 
-/* Under this width the window reaches the mug: the page keeps a band for it. */
-@media (max-width: 1319px) {
-    .dehors--inscription .md3-page {
-        padding-bottom: 150px;
+    .pupitre__credit {
+        right: 2%;
     }
 }
 
