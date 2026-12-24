@@ -13,7 +13,7 @@
     const DELAI_DEFILEMENT_FLUIDE = 1000;
     const SELECTEUR_PAGE = 'main.md3-page';
     // The officer tells what to do; the arrow only comes to the rescue of a player who does nothing.
-    const DELAI_INACTIVITE = 30000;
+    const DELAI_INACTIVITE = 5000;
     const SELECTEUR_GUIDE = '.guide';
     const SELECTEUR_CONSIGNE = '.guide__consigne';
     const SELECTEUR_TEXTE = '.guide__texte';
@@ -24,7 +24,8 @@
     const CLASSE_MONTRE = 'tuto-montre';
     const SELECTEUR_NOMBRE = '.curseur__valeur';
     const APPUI_SOURIS = 'mousedown';
-    const GESTES_DU_JOUEUR = ['wheel', 'touchmove', 'keydown', APPUI_SOURIS];
+    const DEFILEMENTS_DU_JOUEUR = ['wheel', 'touchmove'];
+    const GESTES_DU_JOUEUR = [...DEFILEMENTS_DU_JOUEUR, 'keydown', APPUI_SOURIS];
     const ACTIONS_DU_JOUEUR = ['keydown', APPUI_SOURIS, 'input'];
     const SELECTEUR_RAPPORT = '.rapport';
     const SELECTEUR_FICHE_COLLEE = '.catalogue__fiche';
@@ -360,6 +361,13 @@
         }
     }
 
+    // Scrolling delays the arrow, so the page is not pulled away from a reader, but never hides it.
+    function noterUnDefilement() {
+        if (fleche === null) {
+            compterLInactivite();
+        }
+    }
+
     function reevaluer() {
         if (miseAJourPrevue) {
             return;
@@ -464,6 +472,7 @@
         window.requestAnimationFrame(suivre);
     });
     GESTES_DU_JOUEUR.forEach((geste) => document.addEventListener(geste, laisserDefiler, {passive: true}));
+    DEFILEMENTS_DU_JOUEUR.forEach((geste) => document.addEventListener(geste, noterUnDefilement, {passive: true}));
     ACTIONS_DU_JOUEUR.forEach((action) => document.addEventListener(action, noterUneAction, {passive: true}));
     document.addEventListener('page-rafraichie', relancer);
     window.addEventListener('load', placer);

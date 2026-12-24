@@ -171,8 +171,8 @@ images pour quelle se fasse face » (23/12) : toi à gauche, l'adversaire à dro
 d'unité regarde à gauche ; le jeu retourne les tiennes.
 
 « fait plutot parler un perso sur la gauche un tuto ou un perso te parle.. il te dit quoi faire, les fleches apparaisse apres 30 sec d'inactivitée »
-(23/12) : pendant le tuto, un officier se tient à gauche et dit quoi faire et pourquoi, en une phrase. Il remplace les bulles. La flèche n'apparaît
-qu'après 30 secondes sans clic ni frappe.
+(23/12) ; « fait apparaitre la fleche d'aide tuto apres 5 secondes d'inactivité » (24/12) : pendant le tuto, un officier se tient à gauche et dit quoi faire et pourquoi, en une phrase. Il remplace les bulles. La flèche n'apparaît
+qu'après 5 secondes sans clic, ni frappe, ni défilement.
 
 « pour les combat terrestre soit tu refait des sprites soit tu place les perso tell qu'on vois pas que c coupé si sa va pas jusuq'au pied » (23/12) :
 soldats aux proportions humaines (tête casquée 1/7 du corps, entrejambe 48 %, genou 28 %), même échelle dans les deux camps, un soldat à genoux plus

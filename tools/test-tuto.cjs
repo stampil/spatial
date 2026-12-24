@@ -13,7 +13,7 @@ const AVANCES_SANS_FLECHE_MAXIMUM = 3;
 const REPETITIONS_MAXIMUM = 4;
 const ATTENTE_FLECHE_MS = 1500;
 // Same value as DELAI_INACTIVITE in js/tuto.js.
-const DELAI_INACTIVITE_MS = 30000;
+const DELAI_INACTIVITE_MS = 5000;
 const ATTENTE_STABLE_MS = 400;
 const PAUSE_ENTRE_DEUX_POSITIONS_MS = 100;
 const CONTEXTE_DETRUIT = 'Execution context was destroyed';
