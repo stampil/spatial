@@ -10,17 +10,19 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Images encore à générer : 3 prompts, 7 images
+### Images encore à générer : 2 prompts, 6 images
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » (23/12) ; « fini les prompt qu'il reste a
-faire » ; « tu me les donne ici avec img de ref si besoin » (24/12)
+faire » ; « tu me les donne ici avec img de ref si besoin » ; « ref + prompt
+atomiqe dedouble mais je veux juste copoer img et prompt et avoir rsultat et apres tu poursuis ref prompt etc » (24/12) : une image, un prompt, et le
+suivant à chaque « k »
 
 Les prompts sont donnés, et rangés dans `/home/sgd/Documents/prompts.txt` et `tools/prompts-a-generer.md`. Les 26 bâtiments tiennent sur trois
 planches de neuf (`/home/sgd/Téléchargements/references-combat/batiments-1.png` à `-3.png`) : six images au lieu de 52. Reste de mon côté : découper les
 planches et intégrer les images à leur arrivée.
 
-- garde planétaire de la Rébellion (102), avec `garde-rebellion.png` : l'unité montre son icône en attendant ;
-- bâtiments abîmés (130) et bâtiments en ruine (131) : les miens servent en attendant.
+- bâtiments abîmés (130), trois planches : les miens servent en attendant ;
+- bâtiments en ruine (131), trois planches : les miens servent en attendant.
 
 ### Pages hors jeu : tasse de café et publicité
 
