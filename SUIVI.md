@@ -10,6 +10,14 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
+### Passe critique : design et ergonomie
+
+« refait tout une passe avec un regard critique design, et ergonomie y a des choses qui vont pas chercher parmis toutes les construction c lon et
+chiant » (24/12)
+
+Compris : regarder chaque écran du jeu, sur ordinateur et sur téléphone, et relever ce qui est laid, long ou pénible. En premier, le choix d'une
+construction sur la fiche d'une planète : il faut parcourir toute la liste pour trouver la bonne.
+
 ### Images encore à générer : 3 prompts
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » ; « avant recupere le .tar téléchargé c toutes
@@ -55,11 +63,12 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-Infanterie : à l'entraînement, l'Empire gagne 88 % des combats contre la Rébellion et contre les Pirates, à unités et à prix égaux. Sa troupe d'assaut a
-60 points de vie et 7 de force, celle des deux autres camps 40 et 6, pour les mêmes 35 cr. Recommandé : les mêmes chiffres pour les trois camps
-(60 et 7).
+Aucune.
 
 ## Choix retenus
+
+« Oui, pareil » (24/12) : la troupe d'assaut est la même dans les trois camps : 60 de vie, 7 de force, 35 cr, et la même tenue sous les bombes. À
+l'entraînement, l'infanterie de chaque camp gagne environ une fois sur deux.
 
 « en mode laptop tu me refous le mec dans sa case, et tu continue a le faire parler dans la case juste a coté » ; « la case aura aussi en fond les onde
 d'emission » ; « les ondes d'emmision on jamais été circulaire inspire toi de reception video futurist de jeux video » (23/12) : sur ordinateur, l'officier
