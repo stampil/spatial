@@ -72,7 +72,7 @@ function scoreEnEspace(array $flottes, array $camps, int $batailles): int {
     return (int) round($points * POURCENT / $batailles);
 }
 
-function scoreAuSol(array $armees, array $camps, int $batailles): int {
+function scoreAuSol(array $armees, array $camps, int $batailles, bool $vaguesEgales = false): int {
     $victoires = 0;
     for($i = 0; $i < $batailles; $i++){
         $bataillons = array();
@@ -83,10 +83,15 @@ function scoreAuSol(array $armees, array $camps, int $batailles): int {
             }
             $bataillons[$cote] = Assaut::bataillon($cote, $camps[$rang], $unites, array(), 0, array());
         }
-        $combat = CombatAuSol::engager('', $bataillons, null, Assaut::SANS_BASE, array('raids' => 0, 'capitaux' => 0), false);
+        $combat = CombatAuSol::engager('', $bataillons, null, Assaut::SANS_BASE, array('raids' => 0, 'capitaux' => 0), false, $vaguesEgales);
         $victoires += resultatDe($combat)['conquete'] ? 1 : 0;
     }
     return (int) round($victoires * POURCENT / $batailles);
+}
+
+// In training, both sides land by the same waves.
+function scoreAuSolALEntrainement(array $armees, array $camps, int $batailles): int {
+    return scoreAuSol($armees, $camps, $batailles, true);
 }
 
 function ligne(array $cellules): void {
@@ -142,7 +147,7 @@ function entrainements(int $batailles): void {
     $rencontres = array('Empire contre Rébellion' => array(Camp::EMPIRE, Camp::REBELLION), 'Empire contre Pirates' => array(Camp::EMPIRE, Camp::PIRATES), 'Rébellion contre Pirates' => array(Camp::REBELLION, Camp::PIRATES));
     entete('Armées d\'entraînement, mêmes unités : victoires (%) du premier camp en attaque, puis en défense', array_merge(array(''), array_keys($rencontres)));
     foreach(Escarmouche::ARMEES as $armee){
-        $score = $armee['lieu'] === Escarmouche::ESPACE ? 'scoreEnEspace' : 'scoreAuSol';
+        $score = $armee['lieu'] === Escarmouche::ESPACE ? 'scoreEnEspace' : 'scoreAuSolALEntrainement';
         $cellules = array($armee['nom']);
         foreach($rencontres as $camps){
             $armees = array($armee['unites'], $armee['unites']);

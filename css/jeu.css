@@ -29,6 +29,10 @@
         --guide-hauteur: 124px;
     }
 
+    .jeu:has(.guide__actions) {
+        --guide-hauteur: 154px;
+    }
+
     /* The arrow then stands between his words and the keys of the console. */
     .jeu:has(.guide--fleche-dessous) {
         --guide-hauteur: 168px;

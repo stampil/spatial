@@ -55,7 +55,9 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-Aucune.
+Infanterie : à l'entraînement, l'Empire gagne 88 % des combats contre la Rébellion et contre les Pirates, à unités et à prix égaux. Sa troupe d'assaut a
+60 points de vie et 7 de force, celle des deux autres camps 40 et 6, pour les mêmes 35 cr. Recommandé : les mêmes chiffres pour les trois camps
+(60 et 7).
 
 ## Choix retenus
 
