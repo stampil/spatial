@@ -6,6 +6,7 @@ class Flotte {
     const ACTION_RENFLOUER = 'renflouer';
     const ACTION_TRANSFERER = 'transferer';
     const NOUVELLE = 0;
+    const ANCRE = 'flotte-';
     const RUBRIQUE_VAISSEAUX = 'vaisseaux';
     const RUBRIQUE_CHASSEURS = 'chasseurs';
     const RUBRIQUE_TROUPES = 'troupes';
@@ -20,8 +21,9 @@ class Flotte {
     public int $id_joueur;
     public string $nom;
 
+    // A fleet whose ships all left it in a retreat has nothing to show.
     public static function liste(int $joueurId): array {
-        $query = "SELECT * FROM flotte WHERE id_joueur=? ORDER BY id";
+        $query = "SELECT * FROM flotte WHERE id_joueur=? AND id IN (SELECT id_flotte FROM vaisseau) ORDER BY id";
         return MyPDO::getInstance()->query($query,$joueurId);
     }
 

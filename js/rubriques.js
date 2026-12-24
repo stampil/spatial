@@ -32,10 +32,13 @@ window.Rubriques = (function () {
         window.Memoire.deLOnglet.ecrire(CLE_MEMOIRE + bloc.dataset.rubriques, rubrique.dataset.rubrique);
     }
 
-    // The sheet of a catalogue comes up whole at the bottom of the window, a tab starts at its top.
+    // The sheet of a catalogue comes up whole at the bottom of the window, a tab starts at its top,
+    // and a panel stays under the row it was picked in.
     function amener(rubrique) {
         if (rubrique.matches(SELECTEUR_FICHE)) {
             rubrique.scrollIntoView({block: 'nearest'});
+        } else if (rubrique.matches(SELECTEUR_PANNEAU)) {
+            rubrique.closest(SELECTEUR_BLOC).scrollIntoView({block: 'start'});
         } else if (rubrique.closest(SELECTEUR_PANNEAU) === null) {
             rubrique.scrollIntoView({block: 'start'});
         }
@@ -73,6 +76,11 @@ window.Rubriques = (function () {
             const memorisee = rubriques.find((rubrique) => rubrique.dataset.rubrique === nomMemorise);
             ouvrir(memorisee || rubriques[0]);
         });
+    }
+
+    // The address names a section when the page opens; a refresh keeps the one the player has opened since.
+    function ouvrirLaPage() {
+        initialiser();
         const designee = designeeParLAdresse(location.hash);
         if (designee !== null) {
             montrer(designee);
@@ -96,7 +104,7 @@ window.Rubriques = (function () {
             montrer(rubrique);
         }
     });
-    document.addEventListener('DOMContentLoaded', initialiser);
+    document.addEventListener('DOMContentLoaded', ouvrirLaPage);
     document.addEventListener('page-rafraichie', initialiser);
 
     return {amener: amener, contenant: contenant, fermee: fermee, lien: lien, montrer: montrer};

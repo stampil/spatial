@@ -4,6 +4,7 @@ class Journal {
 
     const LONGUEUR_MAX = 500;
     const PAR_PAGE = 100;
+    const AU_QUARTIER = 6;
 
     // The perso is the one who acts or reports, if any.
     public static function ajouter(int $joueurId, string $message, ?int $idPerso = null): void {
@@ -17,9 +18,9 @@ class Journal {
         return MyPDO::getInstance()->query($query,$joueurId)[0] ?? null;
     }
 
-    public static function depuisHier(int $joueurId): array {
-        $query = "SELECT message, creato FROM journal WHERE id_joueur=? AND creato>=? ORDER BY id DESC";
-        return MyPDO::getInstance()->query($query,$joueurId,Tools::formatDate(strtotime('yesterday')));
+    public static function derniers(int $joueurId): array {
+        $query = "SELECT message, creato FROM journal WHERE id_joueur=? ORDER BY id DESC LIMIT " . self::AU_QUARTIER;
+        return MyPDO::getInstance()->query($query,$joueurId);
     }
 
     public static function page(int $joueurId, int $numero): array {

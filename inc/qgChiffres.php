@@ -7,25 +7,13 @@ foreach($colonies as $colonie){
 }
 ?>
 <div class="chiffres-cles">
-    <div class="panneau">
-        <span class="chiffres-cles__titre">Revenu net</span>
-        <span class="chiffres-cles__valeur chiffres-cles__valeur--positif"><?= Vue::signe($revenu['net']) ?> cr/h</span>
-        <?= Vue::note(Vue::detailDuRevenu($revenu)) ?>
-    </div>
-    <div class="panneau">
-        <span class="chiffres-cles__titre">Colonies</span>
-        <span class="chiffres-cles__valeur"><?= count($colonies) ?></span>
-        <?= Vue::note('dans '.quantite('systeme', 'systemes', count($systemes))) ?>
-    </div>
-    <div class="panneau">
-        <span class="chiffres-cles__titre">Force de frappe</span>
-        <span class="chiffres-cles__valeur"><?= $puissance['force'] ?></span>
-        <?= Vue::note(quantite('vaisseau', 'vaisseaux', $puissance['vaisseaux']).' · '.quantite('troupe', 'troupes', $puissance['troupes'])) ?>
-    </div>
-    <?php if(!$Joueur->enTuto()){ ?>
-    <div class="panneau">
-        <span class="chiffres-cles__titre">Places</span>
-        <span class="chiffres-cles__valeur"><?= Effectif::occupe($Joueur) ?>&nbsp;/&nbsp;<?= Effectif::maximum($Joueur) ?></span>
-    </div>
-    <?php } ?>
+    <?php
+    echo Vue::chiffreCle('Revenu net', Vue::signe($revenu['net']).' cr/h', Vue::note(Vue::detailDuRevenu($revenu)), 'chiffres-cles__valeur--positif');
+    echo Vue::chiffreCle('Colonies', count($colonies), Vue::note('dans '.quantite('systeme', 'systemes', count($systemes))));
+    $effectifs = quantite('vaisseau', 'vaisseaux', $puissance['vaisseaux']).' · '.quantite('troupe', 'troupes', $puissance['troupes']);
+    echo Vue::chiffreCle('Force de frappe', $puissance['force'], Vue::note($effectifs));
+    if(!$Joueur->enTuto()){
+        echo Vue::chiffreCle('Places', Vue::fraction(Effectif::occupe($Joueur), Effectif::maximum($Joueur)));
+    }
+    ?>
 </div>

@@ -9,17 +9,12 @@ $classement = Classement::du($joueurVu->id);
 <p class="titre-vue"><?= Page::TITRES[Page::JOUEUR] ?></p>
 <section class="panneau" style="--accent:<?= htmlspecialchars($camp->couleur) ?>">
     <div class="fiche__tete">
-        <?= Vue::emblemeCamp($camp->id, Vue::EMBLEME_GRAND) ?>
+        <div class="avatar" style="--accent:<?= htmlspecialchars($camp->couleur) ?>"><?= $joueurVu->giveMainPerso()->visuel() ?></div>
         <div>
             <h1 class="fiche__nom"><?= htmlspecialchars($joueurVu->nom) ?></h1>
-            <?= Vue::pastille($camp->nom) ?>
+            <p><?= Camp::libelle($camp->id) ?></p>
         </div>
     </div>
-    <p>Classement : <?= $classement['position'] ?></p>
-    <p><?= quantite('planete', 'planetes', $classement['planetes']) ?> · flotte <?= $classement['force'] ?></p>
-    <?php if($joueurVu->id === $Joueur->id){ ?>
-    <p>Crédits : <?= Vue::nombre($joueurVu->credits) ?></p>
-    <?php } ?>
     <?php
     if(Don::raisonDeRefus($Joueur, $joueurVu) === null){
         $montantMaximum = Don::restant($joueurVu);
@@ -31,3 +26,13 @@ $classement = Classement::du($joueurVu->id);
     </form>
     <?php } ?>
 </section>
+<div class="chiffres-cles">
+    <?= Vue::chiffreCle('Classement', Vue::rang($classement['position'])) ?>
+    <?= Vue::chiffreCle('Planètes', $classement['planetes']) ?>
+    <?= Vue::chiffreCle('Force de frappe', $classement['force']) ?>
+    <?php
+    if($joueurVu->id === $Joueur->id){
+        echo Vue::chiffreCle('Crédits', Vue::nombre($joueurVu->credits));
+    }
+    ?>
+</div>

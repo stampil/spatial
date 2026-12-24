@@ -65,6 +65,10 @@ famille, toutes visibles d'un coup. La fiche de la case choisie reste au bas de 
 Toutes les usines sont dans une seule grille. La planète donne son nom à la fenêtre, son premier onglet s'appelle « Planète » et porte le bonus et le
 récit. Les flottes ont trois onglets : « Flottes », « Ordres de bataille », « Entraînement ». Les bannières font 104 px de haut. Sur la carte, chaque
 système dont le nom a la place le montre, les tiens d'abord. Sur un écran large, les messages passent dans la barre de titre : ils ne cachent plus rien.
+« continue » (24/12), même passe sur les autres écrans : les flottes et les planètes qui ont des vaisseaux libres se choisissent dans une rangée de
+cases, une seule fiche ouverte à la fois. Les camps ont un onglet chacun, le tien d'abord. Le journal est rangé par jour, une ligne par événement ; le
+QG en montre les six derniers, la mission sur une ligne, et le récit du camp reste sur la page Camps. La fiche d'un joueur montre son portrait et ses
+chiffres en grand, celle d'un perso tient en un seul panneau. Sur téléphone, le portrait d'un perso est à gauche de ses étoiles.
 
 « Oui, pareil » (24/12) : la troupe d'assaut est la même dans les trois camps : 60 de vie, 7 de force, 35 cr, et la même tenue sous les bombes. À
 l'entraînement, l'infanterie de chaque camp gagne environ une fois sur deux.

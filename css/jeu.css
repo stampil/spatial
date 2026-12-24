@@ -237,6 +237,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 40px;
+    gap: 8px;
     padding: 0 16px;
     color: var(--md-sys-color-on-surface);
     font: 700 18px/1 var(--cabine-titre);
@@ -370,19 +371,6 @@
     margin-bottom: 16px;
 }
 
-.fiches--remplies {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-}
-
-/* The sheets of the camps side by side: each part starts at the same height in all of them. */
-.fiches--remplies > .panneau {
-    display: grid;
-    grid-row: span 9;
-    grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0;
-}
-
 .fiches .panneau {
     margin: 0;
 }
@@ -463,11 +451,22 @@
 }
 
 .banniere {
-    aspect-ratio: 16 / 9;
-    margin: -16px -16px 12px;
-    border-radius: var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium) 0 0;
+    height: 150px;
+    margin-bottom: 12px;
     background-position: center;
     background-size: cover;
+}
+
+.fiche-perso .fiche__tete p {
+    margin: 8px 0 0;
+}
+
+@media (min-width: 800px) {
+    .fiche-camp:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 24px;
+    }
 }
 
 .avatar--planete {
@@ -998,6 +997,11 @@
     gap: 6px;
 }
 
+/* A single family needs no name. */
+.catalogue__cases:only-child {
+    grid-column: 1 / -1;
+}
+
 /* The names of units and persos are longer. */
 .catalogue--large .catalogue__cases {
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -1034,13 +1038,25 @@
     height: 44px;
 }
 
+.catalogue__choix[hidden] {
+    display: none;
+}
+
 .catalogue__nom {
+    display: -webkit-box;
     max-width: 100%;
+    overflow: hidden;
     font-weight: 600;
     overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .catalogue__mention {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--md-sys-color-on-surface-variant);
     font-variant-numeric: tabular-nums;
 }
@@ -1065,7 +1081,8 @@
     line-height: 18px;
 }
 
-.rubrique {
+.rubrique,
+.rubrique > .catalogue {
     scroll-margin-top: 72px;
 }
 
@@ -1138,7 +1155,8 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .rubrique {
+    .rubrique,
+    .rubrique > .catalogue {
         scroll-margin-top: 96px;
     }
 
@@ -1229,24 +1247,58 @@
     list-style: none;
 }
 
+.journal__jour {
+    margin: 12px 0 2px;
+    color: var(--cabine-signal);
+    font: 700 17px/20px var(--cabine-titre);
+}
+
+.panneau > .journal__jour:first-child {
+    margin-top: 0;
+}
+
 .journal li {
-    padding: 8px 0;
+    display: flex;
+    gap: 12px;
+    padding: 6px 0;
     border-top: 1px solid var(--md-sys-color-outline-variant);
+    line-height: 20px;
 }
 
 .journal li:first-child {
     border-top: 0;
 }
 
+.journal + a {
+    display: inline-block;
+    margin-top: 8px;
+}
+
 .journal__date {
-    display: block;
+    flex: none;
     color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-sys-typescale-label-medium-size);
+    font-variant-numeric: tabular-nums;
+}
+
+.mission {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+.mission .panneau__titre {
+    margin: 0;
+}
+
+.mission p {
+    flex: 1 1 auto;
+    margin: 0;
 }
 
 .chiffres-cles {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 12px;
     margin-bottom: 16px;
 }
@@ -1295,10 +1347,6 @@
 
 .rangee > .rangee__large {
     flex: 2 1 520px;
-}
-
-.rangee--flottes > .panneau {
-    flex-basis: 440px;
 }
 
 .defilant {
@@ -1372,6 +1420,10 @@
     --taille: 32px;
 }
 
+.avatar--case {
+    --taille: 44px;
+}
+
 .repartition {
     display: flex;
     height: 16px;
@@ -1431,6 +1483,45 @@
     margin: 0;
 }
 
+/* On a phone the portrait stands beside the text: a list of persos stays short. */
+@media (max-width: 799px) {
+    .perso-carte {
+        flex-direction: row;
+    }
+
+    .perso-carte .portrait {
+        flex: none;
+        width: 96px;
+        height: auto;
+    }
+
+    .perso-carte .portrait__etat {
+        top: auto;
+        bottom: 4px;
+        left: 4px;
+    }
+
+    .perso-carte__corps {
+        flex: 1;
+        gap: 4px;
+        min-width: 0;
+        padding: 12px;
+    }
+
+    .perso-carte .etoiles {
+        margin: 0;
+    }
+
+    .perso-carte .etoiles__rangee {
+        gap: 2px;
+    }
+
+    .perso-carte .etoile {
+        width: 16px;
+        height: 16px;
+    }
+}
+
 .mes-colonies {
     display: flex;
     gap: 8px;
@@ -1472,6 +1563,10 @@
 @media (max-width: 1199px) {
     .chiffres-cles {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chiffres-cles > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
     }
 }
 

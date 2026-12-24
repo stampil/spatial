@@ -21,7 +21,6 @@ class Camp {
     public int $id;
     public string $nom;
     public string $histoire;
-    public bool $jouable;
     public string $couleur;
 
     // Players of a same faction are allies, except the pirates who prey on each other too.
@@ -93,7 +92,6 @@ class Camp {
         $this->id = $ligne->id;
         $this->nom = $ligne->nom;
         $this->histoire = $ligne->histoire;
-        $this->jouable = (bool) $ligne->jouable;
         $this->couleur = $ligne->couleur;
     }
 

@@ -89,7 +89,6 @@ class Icone {
     const DISSOUDRE = 'dissoudre';
     const FLOTTE = 'flotte';
     const ROUTE = 'route';
-    const INFO = 'info';
     const ACTIONS = 'actions';
     const QUARTIER = 'quartier';
     const JOURNAL = 'journal';
@@ -197,7 +196,6 @@ class Icone {
         self::DISSOUDRE => '<path d="M6 6l12 12M18 6L6 18"/>',
         self::FLOTTE => '<path d="M7 3c1.5 1.5 3 4 3 8v7H4v-7c0-4 1.5-6.5 3-8z"/><path d="M17 3c1.5 1.5 3 4 3 8v7h-6v-7c0-4 1.5-6.5 3-8z"/>',
         self::ROUTE => '<path d="M3 12h14M13 6l6 6-6 6"/>',
-        self::INFO => '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
         self::ACTIONS => '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
         self::QUARTIER => '<path d="M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z"/>',
         self::JOURNAL => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',

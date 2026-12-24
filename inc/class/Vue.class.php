@@ -15,6 +15,7 @@ class Vue {
     const DOSSIER_IMAGES = 'img';
     const VITRE_VAISSEAUX = 4;
     const AVATAR_PETIT = 'avatar--petit';
+    const AVATAR_CASE = 'avatar--case';
     const AVATAR_GRAND = 'avatar--planete-grand';
     const BOUTON_TONAL = 'md3-button--tonal';
     // The character itself: an entity would show as text in a label that is escaped.
@@ -27,7 +28,8 @@ class Vue {
     const EXTENSION_FOND = 'jpg';
     const REPLI_REDUIRE = 'Réduire';
     const EN_PAUSE = 'En pause';
-    const DATE_DU_JOURNAL = 'd/m/Y H:i';
+    const JOUR_DU_JOURNAL = 'd/m/Y';
+    const HEURE_DU_JOURNAL = 'H:i';
     const PERTES_DE_REVENU = array('blocus' => 'blocus', 'fraude' => 'contrebande des révoltés', 'vol' => 'contrebande et corruption ennemies');
     const GAINS_DE_REVENU = array(
         'contrebande' => 'contrebande',
@@ -104,11 +106,16 @@ class Vue {
         return '<span class="insigne-heros" role="img" aria-label="'.$nom.'">'.Insigne::dessin(Insigne::HEROS, 'insigne-heros__dessin').'</span>';
     }
 
-    // The ships seen through the glass, the heaviest first.
-    public static function vitre(array $types, int $idCamp): string {
+    // The heaviest first.
+    public static function duPlusGros(array $types): array {
         usort($types, fn(string $un, string $deux): int => Effectif::places($deux) <=> Effectif::places($un));
+        return $types;
+    }
+
+    // The ships seen through the glass.
+    public static function vitre(array $types, int $idCamp): string {
         $images = '';
-        foreach(array_slice($types, 0, self::VITRE_VAISSEAUX) as $type){
+        foreach(array_slice(self::duPlusGros($types), 0, self::VITRE_VAISSEAUX) as $type){
             $images .= self::imageVaisseau($type, $idCamp);
         }
         return '<div class="vitre" aria-hidden="true">'.$images.'</div>';
@@ -262,13 +269,29 @@ class Vue {
         return '<div class="md3-alert md3-alert--info" role="status">'.htmlspecialchars($texte).'</div>';
     }
 
-    // The events of a journal, the latest first.
+    // The events of a journal day by day, the latest first.
     public static function journal(array $evenements): string {
-        $lignes = '';
+        $jours = array();
         foreach($evenements as $evenement){
-            $lignes .= '<li><span class="journal__date">'.date(self::DATE_DU_JOURNAL, strtotime($evenement->creato)).'</span>'.htmlspecialchars($evenement->message).'</li>';
+            $instant = strtotime($evenement->creato);
+            $jour = date(self::JOUR_DU_JOURNAL, $instant);
+            $heure = '<span class="journal__date">'.date(self::HEURE_DU_JOURNAL, $instant).'</span>';
+            $jours[$jour][] = '<li>'.$heure.'<span>'.htmlspecialchars($evenement->message).'</span></li>';
         }
-        return '<ul class="journal">'.$lignes.'</ul>';
+        $html = '';
+        foreach($jours as $jour => $lignes){
+            $html .= '<h3 class="journal__jour">'.$jour.'</h3><ul class="journal">'.implode('', $lignes).'</ul>';
+        }
+        return $html;
+    }
+
+    public static function chiffreCle(string $titre, string $valeur, string $note = '', string $classe = ''): string {
+        return '<div class="panneau"><span class="chiffres-cles__titre">'.$titre.'</span>'
+            .'<span'.self::classes('chiffres-cles__valeur', $classe).'>'.$valeur.'</span>'.$note.'</div>';
+    }
+
+    public static function rang(int $position): string {
+        return $position === 1 ? '1er' : $position.'e';
     }
 
     public static function nombre(int $nombre): string {

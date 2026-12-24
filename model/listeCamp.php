@@ -6,10 +6,16 @@ $joueursParCamp = Classement::joueursParCamp();
 require 'inc/repartition.php';
 require 'inc/palmares.php';
 ?>
-<div class="fiches fiches--remplies">
+<div data-rubriques="camps">
 <?php
-foreach(Camp::liste() as $ligne){
-    $camp = new Camp($ligne->id);
+$campsDuSienAuxAutres = array_unique(array_merge(array($Joueur->id_camp), array_keys(Camp::VISUELS)));
+$ongletsDesCamps = array();
+foreach($campsDuSienAuxAutres as $idCamp){
+    $ongletsDesCamps[Camp::VISUELS[$idCamp]] = Vue::emblemeCamp($idCamp).htmlspecialchars(Camp::nomDe($idCamp));
+}
+echo Vue::onglets($ongletsDesCamps, 'Camps');
+foreach($campsDuSienAuxAutres as $idCamp){
+    $camp = new Camp($idCamp);
     require 'inc/ficheCamp.php';
 }
 ?>

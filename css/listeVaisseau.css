@@ -29,6 +29,33 @@
     animation-delay: -4s;
 }
 
+.catalogue__choix {
+    margin-bottom: 16px;
+}
+
+/* On a computer the ships stand on the left of the orders. */
+@media (min-width: 800px) {
+    .fiche-flotte:not([hidden]) {
+        display: grid;
+        grid-template-rows: auto auto auto 1fr;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: 20px;
+    }
+
+    .fiche-flotte > * {
+        grid-column: 2;
+    }
+
+    .fiche-flotte > .vitre {
+        grid-row: 1 / span 4;
+        grid-column: 1;
+    }
+
+    .fiche-flotte > [data-rubriques] {
+        grid-column: 1 / -1;
+    }
+}
+
 @media (max-width: 799px) {
     .vitre {
         height: 120px;

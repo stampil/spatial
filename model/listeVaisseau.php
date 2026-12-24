@@ -24,40 +24,22 @@ if(!$Joueur->enTuto()){
 }
 ?>
 <div class="rubrique" id="rubrique-flottes" data-rubrique="flottes">
-<div class="rangee rangee--flottes">
+<?php if(count($flottes) + count($posees) > 0){ ?>
+<div class="catalogue catalogue--large" data-rubriques="mes-flottes">
 <?php
+require 'inc/choixFlotte.php';
 foreach($flottes as $flotte){
-    $auRepos = $flotte->planeteAuRepos();
-    $trajet = $flotte->enRoute();
-?>
-<section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= htmlspecialchars($flotte->nom) ?><?= Vue::boutonRepli('flotte-'.$flotte->id) ?></h2>
-    <?= Vue::vitre(array_keys($flotte->composition()), $Joueur->id_camp) ?>
-    <?php
-    if($auRepos !== null){
-        require 'inc/flotteAuRepos.php';
-    }
-    else{
-        echo Vue::composition($flotte->composition(), $Joueur->id_camp, Vaisseau::viesParType($flotte->vaisseaux()));
-    }
-    if($auRepos === null && $trajet !== null){
-        $depart = new Planete($trajet->id_planete);
-        $destination = new Planete($trajet->id_destination);
-    ?>
-    <p class="md3-secondary">De <?= $depart->getNom() ?> vers <?= $destination->nomPour($Joueur) ?></p>
-    <?php if($trajet->depart !== null){ ?>
-    <?= Vue::trajet('Trajet', $trajet->depart, $trajet->arrivee, Icone::FUSEE) ?>
-    <?php } else { ?>
-    <p>Arrivée dans <?= Vue::decompte($trajet->arrivee) ?></p>
-    <?php } ?>
-    <?php } ?>
-</section>
-<?php
+    require 'inc/ficheFlotte.php';
 }
 foreach($posees as $idPlanete => $libres){
     $planete = new Planete($idPlanete);
     require 'inc/vaisseauxDePlanete.php';
 }
+?>
+</div>
+<?php } ?>
+<div class="rangee">
+<?php
 if(count($enRoute) > 0){
     require 'inc/vaisseauxEnRoute.php';
 }

@@ -3,9 +3,9 @@ $nommesPlanete = $nommes[$planete->id] ?? array();
 $creationPossible = count($nommesPlanete) >= Flotte::VAISSEAUX_MINIMUM;
 $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
 ?>
-<section class="panneau" id="<?= Page::ANCRE_PLANETE.$planete->id ?>" data-minimum="<?= Flotte::VAISSEAUX_MINIMUM ?>">
+<section class="panneau rubrique" id="<?= Page::ANCRE_PLANETE.$planete->id ?>" data-rubrique="<?= Page::ANCRE_PLANETE.$planete->id ?>" data-minimum="<?= Flotte::VAISSEAUX_MINIMUM ?>">
     <div class="panneau__tete">
-        <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= $planete->getNom() ?><?= Vue::boutonRepli('stock-'.$planete->id) ?></h2>
+        <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= $planete->getNom() ?></h2>
         <div class="panneau__outils">
             <?= Vue::lienVersLaCarte($planete->id_systeme) ?>
             <?php

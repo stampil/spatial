@@ -7,7 +7,7 @@ if(count($palmares) > 0){
     <ul class="journal">
         <?php foreach($palmares as $victoire){ ?>
         <li>
-            <span class="journal__date"><?= htmlspecialchars($victoire->creato) ?></span>
+            <span class="journal__date"><?= date(Vue::JOUR_DU_JOURNAL, strtotime($victoire->creato)) ?></span>
             <span><?= Camp::libelle((int) $victoire->id_camp) ?> · <?= htmlspecialchars(Victoire::resume($victoire)) ?></span>
         </li>
         <?php } ?>
