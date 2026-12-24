@@ -1147,6 +1147,22 @@ class Perso {
         return !Affrontement::enCoursSur($this->sur_planete->id);
     }
 
+    // The map with the ship that carries this perso ready to leave, its whole fleet when it has one.
+    public function lienDuVoyage(): string {
+        $parametres = array('ordre' => $this->sur_planete->id);
+        if($this->id_vaisseau === null){
+            // The first on board leave first: enough transports for this one to be among them.
+            $rang = array_search($this->id, array_column(self::embarques($this->joueur, $this->sur_planete), 'id'));
+            $transports = intdiv($rang, Vaisseau::CAPACITE_TRANSPORT_PERSO) + 1;
+            return Page::lien(Page::CARTE, $parametres + array('type' => Vaisseau::TRANSPORT_PERSO, 'nombre' => $transports));
+        }
+        $vaisseau = Vaisseau::ligne($this->id_vaisseau);
+        if($vaisseau->id_flotte !== null){
+            return Page::lien(Page::CARTE, $parametres + array('flotte' => $vaisseau->id_flotte));
+        }
+        return Page::lien(Page::CARTE, $parametres + array('vaisseau' => $vaisseau->id));
+    }
+
     public function canAct(): bool {
         if($this->fin_mort !== null || $this->isImprisoned() || $this->action_diplomatie !== null || $this->embarque || $this->arrivee !== null){
             return false;

@@ -51,6 +51,9 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
     elseif($niveau < Station::NIVEAU_MAX){
         $detail = 'Niveau '.$niveauSuivant.' · '.Vue::prix($planete->prixLocal($Joueur, Station::PRIX[$niveauSuivant]));
         $detail .= ' · '.Tools::chronoAvecHeures(Station::duree($planete));
+        if($niveau === 0){
+            $detail .= ' · recharge les munitions';
+        }
         $debloques = Station::debloquesAu($niveauSuivant, $Joueur->id_camp);
         if(count($debloques) > 0){
             $detail .= ' · débloque : '.implode(', ', $debloques);

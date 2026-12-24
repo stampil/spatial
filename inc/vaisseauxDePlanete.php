@@ -6,6 +6,12 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
 <section class="panneau rubrique" id="<?= Page::ANCRE_PLANETE.$planete->id ?>" data-rubrique="<?= Page::ANCRE_PLANETE.$planete->id ?>" data-minimum="<?= Flotte::VAISSEAUX_MINIMUM ?>">
     <div class="panneau__tete">
         <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= $planete->getNom() ?></h2>
+        <div class="actions-icones hors-creation">
+            <?php
+            require 'inc/operations.php';
+            require 'inc/reparation.php';
+            ?>
+        </div>
         <div class="panneau__outils">
             <?= Vue::lienVersLaCarte($planete->id_systeme) ?>
             <?php
@@ -18,13 +24,6 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
             <?= Vue::formulaire(Page::CREER_FLOTTE, array('planete' => $planete->id), '', 'id="creation-flotte-'.$planete->id.'" hidden') ?></form>
             <?php } ?>
         </div>
-    </div>
-    <div class="actions-icones hors-creation">
-        <?php
-        $reparationEnMenu = false;
-        require 'inc/reparation.php';
-        require 'inc/operations.php';
-        ?>
     </div>
     <?php
     if($transports > 0){

@@ -2030,6 +2030,17 @@
     margin: 0;
 }
 
+.panneau__tete .panneau__titre + .actions-icones:not(:has(*)) {
+    display: none;
+}
+
+@media (max-width: 799px) {
+    .panneau__tete .panneau__titre + .actions-icones {
+        order: 1;
+        width: 100%;
+    }
+}
+
 .panneau__outils {
     display: flex;
     flex: none;

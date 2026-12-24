@@ -33,22 +33,27 @@ class ActionPerso {
     // The ships he can board.
     public function embarquements(): array {
         $actions = array();
+        $champs = array('action' => Perso::ACTION_EMBARQUER);
         if(Perso::placesLibres($this->joueur, $this->lieu) > 0){
-            $bouton = $this->boutonEmbarquer('Monter dans un transport', Tuto::CLE_EMBARQUER_PERSO);
-            $actions[] = $this->action(Page::EMBARQUER_PERSO, array('action' => Perso::ACTION_EMBARQUER), $bouton, 'sur '.$this->lieu->getNom());
+            $bouton = $this->boutonEmbarquer('Monter dans un transport', Tuto::cible(Tuto::CLE_EMBARQUER_PERSO));
+            $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, 'sur '.$this->lieu->getNom());
+        }
+        else{
+            $bouton = $this->boutonEmbarquer('Monter dans un transport', ' disabled');
+            $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, 'Aucune place libre sur '.$this->lieu->getNom());
         }
         if(in_array($this->perso->role, Perso::ROLES_A_BORD, true)){
             foreach(Vaisseau::porteursDePersos($this->lieu->id, $this->joueur->id) as $porteur){
                 $champs = array('action' => Perso::ACTION_MONTER_A_BORD, 'vaisseau' => $porteur->id);
-                $bouton = $this->boutonEmbarquer('Monter à bord', Tuto::CLE_MONTER.$porteur->type);
+                $bouton = $this->boutonEmbarquer('Monter à bord', Tuto::cible(Tuto::CLE_MONTER.$porteur->type));
                 $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, htmlspecialchars($porteur->nom));
             }
         }
         return $actions;
     }
 
-    private function boutonEmbarquer(string $libelle, string $cleTuto): string {
-        return Vue::boutonTexte(Icone::EMBARQUER, $libelle, Vue::BOUTON_TONAL, Tuto::cible($cleTuto));
+    private function boutonEmbarquer(string $libelle, string $attributs): string {
+        return Vue::boutonTexte(Icone::EMBARQUER, $libelle, Vue::BOUTON_TONAL, $attributs);
     }
 
     private function action(string $page, array $champs, string $bouton, string $detail): string {

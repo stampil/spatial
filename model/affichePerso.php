@@ -42,7 +42,7 @@ $couleur = Camp::couleurDe($perso->joueur->id_camp);
         $actions = $actionsPerso->possibles();
         echo $actionsPerso->choixDuLeurre();
         if(count($actions) === 0){
-            echo 'Aucune action possible sur '.$perso->sur_planete->getNom().'.';
+            echo '<p class="md3-secondary">Aucune mission possible sur '.$perso->sur_planete->getNom().'.</p>';
         }
         echo implode('', $actions);
         echo implode('', $actionsPerso->embarquements());
@@ -50,9 +50,14 @@ $couleur = Camp::couleurDe($perso->joueur->id_camp);
     elseif($perso->peutDescendre()){
         $libelle = $perso->id_vaisseau === null ? 'Descendre du transport' : 'Descendre du vaisseau';
     ?>
-    <?= Vue::formulaire(Page::EMBARQUER_PERSO, array('perso' => $perso->id, 'action' => Perso::ACTION_DESCENDRE), '') ?>
-        <?= Vue::boutonTexte(Icone::DECHARGER, $libelle, Vue::BOUTON_TONAL) ?>
-    </form>
+    <div class="actions-icones">
+        <?php if(!$Joueur->enTuto()){ ?>
+        <?= Vue::lienTexte($perso->lienDuVoyage(), Icone::VOYAGER, 'Voyager') ?>
+        <?php } ?>
+        <?= Vue::formulaire(Page::EMBARQUER_PERSO, array('perso' => $perso->id, 'action' => Perso::ACTION_DESCENDRE), '') ?>
+            <?= Vue::boutonTexte(Icone::DECHARGER, $libelle, Vue::BOUTON_TONAL) ?>
+        </form>
+    </div>
     <?php } else { ?>
     <p class="md3-secondary">Aucune action possible pour l'instant.</p>
     <?php } ?>

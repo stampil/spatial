@@ -12,23 +12,22 @@ foreach($flotte->vaisseaux() as $membre){
 <div data-bloc>
     <div class="actions-icones actions-icones--flotte">
         <?= Vue::lienTexte($lienDuVoyage, Icone::VOYAGER, 'Voyager', '', Tuto::cible(Tuto::CLE_VOYAGER_FLOTTE)) ?>
-        <?php require 'inc/operations.php'; ?>
+        <?php
+        require 'inc/operations.php';
+        require 'inc/reparation.php';
+        if(count($besoins) > 0){
+            $libelleRenflouement = 'Renflouer la flotte ('.Vaisseau::coutRenflouement($Joueur, $besoins).ESPACE_INSECABLE.'cr)';
+        ?>
+        <?= Vue::formulaire(Page::GERER_FLOTTE, array('flotte' => $flotte->id, 'action' => Flotte::ACTION_RENFLOUER), '') ?>
+            <?= Vue::boutonTexte(Icone::RENFLOUER, $libelleRenflouement, Vue::BOUTON_TONAL, Tuto::cible(Tuto::CLE_RENFLOUER)) ?>
+        </form>
+        <?php } ?>
         <?php if(!$Joueur->enTuto()){ ?>
         <?= Vue::basculeTexte('transferer', Icone::EMBARQUER, 'Transférer') ?>
         <?php } ?>
         <details class="menu-plus">
             <summary class="md3-button md3-button--tonal"><?= Icone::html(Icone::MENU) ?><span>Plus</span></summary>
             <div class="menu-plus__liste" role="menu">
-                <?php
-                $reparationEnMenu = true;
-                require 'inc/reparation.php';
-                if(count($besoins) > 0){
-                    $libelleRenflouement = 'Renflouer la flotte ('.Vaisseau::coutRenflouement($Joueur, $besoins).ESPACE_INSECABLE.'cr)';
-                ?>
-                <?= Vue::formulaire(Page::GERER_FLOTTE, array('flotte' => $flotte->id, 'action' => Flotte::ACTION_RENFLOUER), '') ?>
-                    <?= Vue::entreeMenu('submit', Icone::RENFLOUER, $libelleRenflouement, Tuto::cible(Tuto::CLE_RENFLOUER)) ?>
-                </form>
-                <?php } ?>
                 <?= Vue::lienMenu(Page::lien(Page::CARTE, array('systeme' => $planete->id_systeme)), Icone::CARTE, 'Voir sur la carte') ?>
                 <?= Vue::entreeMenu('button', Icone::AJOUTER, 'Modifier la flotte', ' data-bascule="composer" aria-expanded="false"'.Tuto::cible(Tuto::CLE_MODIFIER_FLOTTE.$flotte->id)) ?>
                 <?= Vue::entreeMenu('button', Icone::RENOMMER, 'Renommer la flotte', ' data-bascule="'.Vue::PANNEAU_RENOMMER.'" aria-expanded="false"') ?>
