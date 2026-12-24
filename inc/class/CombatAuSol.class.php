@@ -107,7 +107,7 @@ class CombatAuSol extends CombatParTours {
 
     private static function nombreDeVagues(array $unites, int $placesParVague): int {
         $places = array_sum(array_map(fn($unite) => Assaut::UNITES[$unite['type']]['places'], $unites));
-        return min(self::VAGUES_MAXIMUM, max(1, (int) ceil($places / $placesParVague)));
+        return max(1, min(self::VAGUES_MAXIMUM, self::nombreDeTypes($unites), (int) ceil($places / $placesParVague)));
     }
 
     // The infantry fights in groups, a vehicle or a structure by itself.
@@ -473,6 +473,10 @@ class CombatAuSol extends CombatParTours {
         return count($voulues) > 0 ? $voulues : $cibles;
     }
 
+    protected function estMobile(string $type): bool {
+        return self::famille($type) !== Assaut::STRUCTURES && $type !== Assaut::HABITANTS;
+    }
+
     // Only the attacker has barges to go back to.
     public function peutSeReplier(string $cote): bool {
         return $cote === Combat::ATTAQUANT && !$this->etat['conqueteAssuree'];
@@ -561,7 +565,7 @@ class CombatAuSol extends CombatParTours {
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
             $survivants[$cote] = array();
             foreach($this->survivants($cote, true) as $unite){
-                unset($unite['depart'], $unite['bouclier'], $unite['bouclierMax']);
+                unset($unite['depart'], $unite['reparations'], $unite['bouclier'], $unite['bouclierMax']);
                 $survivants[$cote][] = $unite;
             }
             $pertes[$cote] = $this->camp($cote)['pertes'];

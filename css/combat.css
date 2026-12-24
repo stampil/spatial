@@ -463,8 +463,8 @@
     top: 77.9vh;
     left: 32.1vw;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.8vw;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.6vw;
     width: 35.8vw;
     height: 17.4vh;
 }
@@ -483,8 +483,8 @@
 }
 
 .combat-ordre svg {
-    width: 5.2vh;
-    height: 5.2vh;
+    width: 4.6vh;
+    height: 4.6vh;
 }
 
 .combat-ordre:disabled {
@@ -495,11 +495,9 @@
 .combat-ordre__reste {
     position: absolute;
     top: 1.6vh;
-    right: 12px;
-    padding: 0 6px;
-    background: rgba(9, 10, 12, 0.8);
+    right: 8px;
     color: #ffe27a;
-    font: 700 16px/20px var(--cabine-texte);
+    font: 700 15px/20px var(--cabine-texte);
 }
 
 .combat-equipe {
@@ -745,16 +743,15 @@
     }
 
     .combat-ordre svg {
-        width: 34px;
-        height: 34px;
+        width: 28px;
+        height: 28px;
     }
 
     .combat-ordre__reste {
-        top: 8px;
-        right: 8px;
-        padding: 0 4px;
-        font-size: 13px;
-        line-height: 16px;
+        top: 9px;
+        right: 3px;
+        font-size: 12px;
+        line-height: 14px;
     }
 
     .combat-equipe,

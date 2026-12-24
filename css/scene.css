@@ -77,6 +77,14 @@
     transform: translateX(-34px);
 }
 
+.unite--moi.unite--recule .unite__corps {
+    transform: translateX(-34px);
+}
+
+.unite--adverse.unite--recule .unite__corps {
+    transform: translateX(34px);
+}
+
 .unite__corps--touche .visuel {
     animation: encaisser 0.35s linear;
 }

@@ -29,7 +29,9 @@
     const ORDRE_ATTAQUE = 'attaque';
     const ORDRE_SPECIAL = 'special';
     const ORDRE_DEFENSE = 'defense';
+    const ORDRE_RELEVE = 'releve';
     const ORDRE_RETRAITE = 'retraite';
+    const EFFET_VAGUE = 'vague';
     const ACTION_COMMANDES = 'commandes';
     const ACTION_AUTO = 'auto';
     const ACTION_ORDRE = 'ordre';
@@ -43,7 +45,8 @@
         special: 'M12 1.5l2.4 6.3L20.5 5l-2.8 6 4.8 3-5.8 1L17 21l-5-4-5 4 .3-6-5.8-1 4.8-3-2.8-6 6.1 2.8z',
         defense: 'M12 2.5l8 3v6c0 5-3.4 8.4-8 10c-4.6-1.6-8-5-8-10v-6z',
         reparation: 'M20.5 7.5a5 5 0 0 1-6.6 5L6.8 19.6a2.2 2.2 0 0 1-3.1-3.1l7.1-7.1a5 5 0 0 1 6.3-6.3l-3 3 .7 2.7 2.7.7z',
-        soin: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'
+        soin: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+        releve: 'M3 8h16M14.5 3.5L19 8l-4.5 4.5M21 16H5M9.5 11.5L5 16l4.5 4.5'
     };
 
     // Milliseconds; a whole event must stay under the two seconds the server grants it.
@@ -188,8 +191,23 @@
         }
     }
 
+    // Those who are relieved step back behind their line, all together.
+    async function quitterLaLigne(evenement) {
+        const relevees = evenement.releves.map((coup) => unites.get(coup.cible));
+        annoncer(evenement.nom, false);
+        noter(relevees[0].donnees.nom + DEUX_POINTS + 'relève');
+        relevees.forEach((unite) => {
+            unite.element.classList.add('unite--recule');
+            unite.donnees.present = false;
+            scene.afficherUnite(unite);
+        });
+        await pause(DUREE_ARRIVEE);
+    }
+
     async function jouerEvenement(evenement, combattants) {
-        if (evenement.genre === GENRE_ORDRE) {
+        if (evenement.ordre === ORDRE_RELEVE) {
+            await quitterLaLigne(evenement);
+        } else if (evenement.genre === GENRE_ORDRE) {
             const acteur = unites.get(evenement.acteur);
             acteur.element.classList.add('unite--avance');
             annoncer(evenement.nom, false);
@@ -205,9 +223,9 @@
             acteur.donnees.munitions = evenement.munitions;
             acteur.element.classList.remove('unite--avance');
         } else if (evenement.genre === GENRE_RENFORT) {
-            const nouvelleVague = Boolean(evenement.vague);
+            const nouvelleVague = evenement.cle === EFFET_VAGUE;
             annoncer(evenement.nom, nouvelleVague);
-            if (nouvelleVague) {
+            if (evenement.vague) {
                 afficherVague(evenement.cote, evenement.vague);
             }
             evenement.coups.forEach((coup) => {
@@ -242,7 +260,7 @@
             if (evenement.genre === GENRE_ORDRE && evenement.batiment !== null) {
                 touches[evenement.batiment.rang]--;
             }
-            (evenement.coups || []).forEach((coup) => {
+            [...(evenement.coups || []), ...(evenement.releves || [])].forEach((coup) => {
                 if (premiers.has(coup.cible)) {
                     return;
                 }

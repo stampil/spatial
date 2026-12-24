@@ -14,6 +14,9 @@ class Tactique {
         if($combat->peutSeReplier($cote) && $combat->veutSeReplier($cote)){
             return self::ordre(CombatParTours::RETRAITE, null);
         }
+        if($combat->refus(CombatParTours::RELEVE, null) === null && self::releveUtile($combat)){
+            return self::ordre(CombatParTours::RELEVE, null);
+        }
         $tir = self::tirer($combat, $cote);
         $blesse = self::plusAbime($combat, $id, $cote);
         if($blesse !== null && $combat->refus(CombatParTours::REPARATION, $blesse) === null && $combat->reparationPossible($id, $blesse) > $tir['effet']){
@@ -24,6 +27,16 @@ class Tactique {
 
     private static function ordre(string $ordre, ?string $cible): array {
         return array('ordre' => $ordre, 'cible' => $cible);
+    }
+
+    // A worn-out type gives its place to one in better shape.
+    private static function releveUtile(CombatParTours $combat): bool {
+        $part = self::partDeVie($combat->unitesRelevees());
+        return $part < self::BLESSE_POURCENT / CombatParTours::PERCENT && $part < self::partDeVie($combat->unitesDeReleve());
+    }
+
+    private static function partDeVie(array $unites): float {
+        return array_sum(array_column($unites, 'vie')) / array_sum(array_column($unites, 'maximum'));
     }
 
     // The best shot of the combatant: its target, then the weapon that hurts it most.

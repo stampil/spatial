@@ -97,10 +97,17 @@ commando pirate, intact et abîmé, était de travers.
 des engins. En haut, « Résoudre » à la place de « Passer ».
 
 « prend en compte dans les combat qu'on peut avoir bcp d'unité qui y prene part, peut etre faire un systeme de vague faut que sa soit clair... », « Go
-vagues » (24/12) : 8 cases au plus par camp à l'écran et 3 vagues au plus, les gros en dernier ; une très grosse flotte se range en groupes de même type.
+vagues » (24/12) : 8 cases au plus par camp à l'écran et 3 vagues au plus ; une très grosse flotte se range en groupes de même type.
 La vague suivante entre quand la précédente est tombée. Dans l'espace, les deux camps ont le même nombre de vagues. Au sol, le camp qui frappe le plus fort
 gagne un point de renfort, qui appelle sa vague suivante sans attendre : l'attaquant seulement, ou les deux camps à l'entraînement. Une vague de plus de 8
 types différents montre une case par type. La retraite emmène aussi la réserve.
+« pour les vagues priviligie les chasseur, fait une action pour que l'unité se retranche ( et permette d'en faire jouer une qui etait en attente ) l'ia
+peut faire cela aussi » ; « si c le meme type c pas séparable si on a 4 fregates c tout ou rien dans le combat, on choisi pas d'n retranche 2 » (24/12) :
+un type combat toujours en entier, jamais partagé entre deux vagues. Les chasseurs ouvrent, puis les vaisseaux du plus petit au plus gros ; au sol,
+l'infanterie, puis les engins. L'ordre « Relève » retire du combat tout le type dont c'est le tour, et le premier type en attente prend sa place et joue
+aussitôt, avec les tours qui restaient à ceux qui partent. Le type retiré attend la vague suivante et garde ses dégâts, ses munitions et ses réparations.
+Pas de relève pour la station, les tourelles et les habitants, pour un vaisseau sans moteurs ou pris dans un rayon tracteur, ni pour un type entré
+pendant ce tour. L'IA relève un type tombé sous 35 % de sa vie quand celui qui attend est en meilleur état.
 
 « refait tout une passe avec un regard critique design, et ergonomie y a des choses qui vont pas chercher parmis toutes les construction c lon et
 chiant » ; « ne me demande rien go en recommandé et publie » (24/12) : bâtiments, unités et persos se choisissent dans une grille de cases rangées par
@@ -117,6 +124,10 @@ chiffres en grand, celle d'un perso tient en un seul panneau. Sur téléphone, l
 affiche egalité, non sa c pas possible » (24/12) : un bouclier touché pendant un tour ne se recharge plus ; il remonte seulement si personne ne l'a
 visé. Tout combat entre vaisseaux armés a un vainqueur, en 5 à 10 tours. Pour compenser, la frégate et le bombardier tirent plus fort, et la station a
 plus de vie, de bouclier et de tir.
+« avec le materiel de base j'espere que tu a bien fait en sorte que les combat se resolve, qu edes bouclier ne sois pas plus puissant que des tir et que
+chaque equipe n'arrive pas a se battre hein y a aucun fun dans cette situation » (24/12) : chaque tour vaut au moins 18 % du temps qu'il faut au plus
+rapide pour détruire ceux qui restent en face. Avec le matériel de base (chasseurs, torpilleurs, corvettes, frégates), aucun combat nul, 7 à 13 tours
+au lieu de 8 à 19, et jamais deux tours de suite sans toucher une coque, contre cinq avant.
 
 « chaque vaisseau on leur fait un rendu abimé pour voir ceux a reparer, pas de rendu detruit, eux disparaisse » ; « idem pour les troupe » ; « pour les
 troupe c des ecalt de brisure d'armure et de sang et apres tu affichera leur asset blessé » ; « tant qu'on est au 2/3 de vie affiche pas les unité

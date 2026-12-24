@@ -72,7 +72,7 @@ class CombatSpatial extends CombatParTours {
         foreach($flottes as $cote => $unites){
             $nombre = max($nombre, $this->vaguesNecessaires($cote, $unites));
         }
-        return max(1, min($nombre, ...array_values(array_map('count', $flottes))));
+        return max(1, min($nombre, ...array_values(array_map(fn($unites) => self::nombreDeTypes($unites), $flottes))));
     }
 
     // What the battle keeps on each ship: the vital points already lost.
@@ -150,7 +150,7 @@ class CombatSpatial extends CombatParTours {
     private function chasseursEmbarques(string $cote, array $unites): int {
         $nombre = 0;
         foreach($unites as $unite){
-            if(in_array(Bataille::HANGAR, $unite['perdus'], true)){
+            if(isset($unite['hangarVide']) || in_array(Bataille::HANGAR, $unite['perdus'], true)){
                 continue;
             }
             if($unite['type'] === Vaisseau::STATION){
@@ -180,8 +180,18 @@ class CombatSpatial extends CombatParTours {
             $chasseur['lance'] = true;
             $chasseurs[] = self::engagee($chasseur);
         }
+        foreach($entres as $entre){
+            $this->viderLesHangars($entre);
+        }
         $id = $this->ajouter($cote, Vaisseau::CHASSEUR, $chasseurs);
         $this->noterEffet(self::EVENEMENT_RENFORT, self::EFFET_HANGAR, 'Hangars : '.quantite('chasseur', 'chasseurs', $nombre), $cote, array($this->coup($id, array())));
+    }
+
+    // A ship that comes back from the reserve has no other fighters to launch.
+    private function viderLesHangars(string $id): void {
+        foreach(array_keys($this->combattant($id)['unites']) as $rang){
+            $this->etat['combattants'][$id]['unites'][$rang]['hangarVide'] = true;
+        }
     }
 
     // The harmless fleet of the tutorial has none of the traits of its camp.
@@ -547,6 +557,18 @@ class CombatSpatial extends CombatParTours {
         return $this->camp($cote)['ordres']['formation'] === Ordres::ENCERCLER;
     }
 
+    protected function estMobile(string $type): bool {
+        return $type !== Vaisseau::STATION;
+    }
+
+    private function estSansMoteurs(array $unite): bool {
+        return in_array(Bataille::MOTEURS, $unite['perdus'], true);
+    }
+
+    protected function estRetenu(string $id): bool {
+        return parent::estRetenu($id) || count(array_filter($this->combattant($id)['unites'], fn($unite) => $this->estSansMoteurs($unite))) > 0;
+    }
+
     public function peutSeReplier(string $cote): bool {
         $adversaire = Combat::ADVERSAIRE[$cote];
         if($this->camp($cote)['repli'] || !$this->camp($cote)['fuite']){
@@ -577,7 +599,7 @@ class CombatSpatial extends CombatParTours {
         $retenues = array();
         $partantes = array();
         foreach($combattant['unites'] as $unite){
-            if($unite['type'] === Vaisseau::STATION || in_array(Bataille::MOTEURS, $unite['perdus'], true)){
+            if(!$this->estMobile($unite['type']) || $this->estSansMoteurs($unite)){
                 $retenues[] = $unite;
             }
             else{
@@ -660,7 +682,7 @@ class CombatSpatial extends CombatParTours {
         $gardees = array();
         foreach($unites as $unite){
             if(!$unite['lance']){
-                unset($unite['depart'], $unite['perdusAuDepart']);
+                unset($unite['depart'], $unite['perdusAuDepart'], $unite['reparations'], $unite['hangarVide']);
                 $gardees[] = $unite;
             }
         }
