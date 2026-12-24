@@ -10,28 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Ordres de combat : un compteur clair
-
-« revoi les wording, en combat spacial y a piqué aucune idée, meiux vaux que sa reste torpille ( c plus clair ) le petit 8 au dessus j'imagine que c'est
-cb y en as mais sa décompte pas, bref refait une repasse moteur logique derriere » ; « pour les torpilles, il faut etre sur une planete qui nous
-appartien qui a une station spatiale pour les recharger auto, d'ailleur il me semble que dans les starwars rebellion c les station spaciale qui font le
-vaisseaux, c bien le cas ici aussi ? » ; « go pour tout en recommandé , ne t'arrete pas » (24/12)
-
-Compris, et validé :
-
-- plus d'énergie du tout ; le chiffre sur le bouton est ce qu'il reste, il baisse à chaque tir, et à 0 le bouton s'éteint ;
-- torpilles, bombes, salves : 1 pour un chasseur, 2 pour un vaisseau moyen, 3 pour un gros ; au sol, 2 par unité et 1 par tour ou tourelle ;
-- ce qu'un vaisseau a tiré reste tiré après le combat ; il recharge tout seul, d'un coup, dès qu'il est posé sur une planète à toi qui a une station ;
-- un vaisseau neuf sort de l'usine avec son plein ; la fiche de la flotte montre ce qu'il reste ; l'IA suit la même règle ;
-- au sol, rien à recharger : chaque débarquement commence avec son plein ;
-- réparer ou soigner : son propre compteur, 1 pour les petits, 2 pour les autres, remis à neuf à chaque combat ;
-- une torpille fait toujours presque deux fois les dégâts d'une attaque, bouclier compris ;
-- dans le tableau de droite, la colonne « Énergie » devient « Munitions » ;
-- l'équilibre est remesuré après.
-
-Qui construit les vaisseaux, chez nous : les trois usines au sol (légère, moyenne, lourde). La station ouvre les plus gros : niveau 1 pour la corvette,
-la frégate, le croiseur léger et le porte-chasseurs, 2 pour le bombardier, 3 à 5 pour les suivants. Rien à changer.
-
 ### Sons à compléter
 
 « tu doit avoir de nouveaut token pour generer des son tilise toutes les api dispo d'ia generative de son pour completer » (24/12)
@@ -44,15 +22,12 @@ conditions ne garantissent pas l'usage commercial. Les autres pages trouvées so
 
 Autre piste, sans IA : les sons de Kenney (kenney.nl), 70 sons de science-fiction et 130 d'impacts, dans le domaine public, usage commercial permis.
 
-### Passe d'essai : tuto, équilibrage, ergonomie
+### Passe d'essai : tuto, ergonomie
 
 « tu refera passe teste tuto + equilibrage jeu + ergonomie a faire les action » (24/12)
 
-Compris : une fois les sons en place, rejouer le tuto en entier sur ordinateur et téléphone, repasser l'équilibrage (coûts, durées, force
-des unités et de l'IA), puis refaire chaque action du jeu en cherchant celles qui demandent trop de clics ou qui ne se trouvent pas.
-
-Déjà mesuré, à corriger à l'équilibrage : à flottes égales jouées par la machine, celui qui tire le premier gagne 83 à 94 combats sur 100 (98 avant les
-vagues) ; à l'entraînement, la flotte de ligne de l'Empire ne gagne que 4 fois sur 10 contre celle de la Rébellion, au même prix.
+Compris : rejouer le tuto en entier sur ordinateur et téléphone, puis refaire chaque action du jeu en cherchant celles qui demandent trop de clics ou
+qui ne se trouvent pas. L'équilibrage est fait.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -91,6 +66,19 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 - Sons : je prends ceux de Kenney tout de suite (téléchargement de deux archives), ou j'attends le temps gratuit des IA ce soir ?
 
 ## Choix retenus
+
+« le petit 8 au dessus j'imagine que c'est cb y en as mais sa décompte pas, bref refait une repasse moteur logique derriere » ; « pour les torpilles, il
+faut etre sur une planete qui nous appartien qui a une station spatiale pour les recharger auto » ; « go pour tout en recommandé , ne t'arrete pas »
+(24/12) : plus d'énergie en combat. Le chiffre sur le bouton est ce qu'il reste, il baisse à chaque tir et le bouton s'éteint à 0. Torpilles, bombes,
+salves : 1 pour un chasseur, 2 pour un vaisseau moyen, 3 pour un gros ; au sol 2 par unité, 1 par tour ou tourelle, et le plein à chaque débarquement. Ce
+qu'un vaisseau a tiré reste tiré ; il recharge d'un coup, posé sur une planète à toi qui a une station. La fiche de la flotte montre ce qu'il reste.
+Réparer ou soigner : 1 fois pour les petits, 2 pour les autres, remis à neuf à chaque combat. L'IA suit la même règle ; les chasseurs de garnison des
+planètes neutres, comptés par nombre, partent toujours avec leur plein. Les vaisseaux sortent des trois usines au sol ; la station ouvre les plus gros.
+
+« equilibrage jeu » (24/12) : un tir enlève au plus 65 % de la vie d'une cible, le reste va aux autres du même type : elle a toujours le temps de
+répondre. Le camp qui ouvre est tiré au sort à chaque tour, et les duels s'ouvrent à tour de rôle : à flottes égales, celui qui commence gagne 45 à 65 fois
+sur 100, contre 83 à 94 avant. Un même vaisseau a le même prix à l'Empire et à la Rébellion (de la corvette au supercuirassé) ; les coques sont recalées
+pour que les deux camps se valent à l'entraînement.
 
 « je t'ai dit de split les images en fonction d esi c a gauche ou a droite pour que sa fasse tjrs face, le cmd du bbas tourne literallement le dos »
 (24/12) : toutes les images d'unité regardent à gauche, corps et tête, et le jeu retourne les nôtres. Les 176 images ont été contrôlées : seul le

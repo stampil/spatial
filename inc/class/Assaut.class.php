@@ -81,7 +81,12 @@ class Assaut {
     public static function unite(string $type, ?int $idCamp, ?int $id, string $source): array {
         $valeurs = self::LOCAUX[$type] ?? Modele::de($type, $idCamp);
         $vie = $valeurs['defense'] * Vaisseau::VIE_PAR_POINT;
-        return array('id' => $id, 'type' => $type, 'force' => $valeurs['attaque'], 'vie' => $vie, 'maximum' => $vie, 'source' => $source);
+        return array('id' => $id, 'type' => $type, 'force' => $valeurs['attaque'], 'vie' => $vie, 'maximum' => $vie, 'munitions' => self::munitionsMax($type), 'source' => $source);
+    }
+
+    // Every landing starts with a full load.
+    public static function munitionsMax(string $type): int {
+        return self::UNITES[$type]['famille'] === self::STRUCTURES ? self::MUNITIONS_STRUCTURE : self::MUNITIONS_UNITE;
     }
 
     public static function unites(string $type, ?int $idCamp, int $nombre, string $source): array {
@@ -118,6 +123,8 @@ class Assaut {
         );
     }
 
+    const MUNITIONS_UNITE = 2;
+    const MUNITIONS_STRUCTURE = 1;
     const SANS_BASE = array('energie' => false, 'bouclier' => false, 'soin' => false, 'atelier' => false, 'capteur' => false, 'antiaeriens' => 0, 'batiments' => array());
     // The building behind each help of the base.
     const AIDES = array(

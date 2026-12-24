@@ -12,20 +12,25 @@ abstract class CombatParTours {
     const RETRAITE = 'retraite';
     // Plays nothing: the harmless fleet of the tutorial.
     const ATTENTE = 'attente';
-    const NOMS_DES_GESTES = array(self::REPARATION => 'Réparer', self::SOIN => 'Soigner');
-    const ORDRES = array(
-        self::ATTAQUE => array('nom' => 'Attaque', 'cout' => 0),
-        self::SPECIAL => array('cout' => 8),
-        self::DEFENSE => array('nom' => 'Défense', 'cout' => 0),
-        self::REPARATION => array('cout' => 6),
-        self::RETRAITE => array('nom' => 'Retraite', 'cout' => 0),
+    const ORDRES = array(self::ATTAQUE, self::SPECIAL, self::DEFENSE, self::REPARATION, self::RETRAITE);
+    // The special weapon has the name of what it fires.
+    const NOMS_DES_ORDRES = array(
+        self::ATTAQUE => 'Attaque',
+        self::DEFENSE => 'Défense',
+        self::REPARATION => 'Réparer',
+        self::SOIN => 'Soigner',
+        self::RETRAITE => 'Retraite',
+        self::ATTENTE => 'Attente',
     );
     const ORDRES_AVEC_CIBLE = array(self::ATTAQUE, self::SPECIAL, self::REPARATION);
     // What a hit throws out of a unit, by the name of its picture.
     const IMPACT_COQUE = 'coque';
     const IMPACT_BLESSURE = 'blessure';
     const IMPACT_ECLATS = 'eclats';
-    const ENERGIE_PAR_TOUR = 2;
+    const REPARATIONS_EN_GROUPE = 1;
+    const REPARATIONS = 2;
+    // The most one shot takes off a target: it always has the time to answer.
+    const COUP_MAXIMUM_POURCENT = 65;
     const SPECIAL_POURCENT = 190;
     // Shared between all the targets it hits.
     const SPECIAL_DE_ZONE_POURCENT = 250;
@@ -71,6 +76,27 @@ abstract class CombatParTours {
             }
         }
         $this->etat = $etat;
+        $this->armerLesAnciens();
+    }
+
+    // A battle opened before the ammunition was counted goes on with a full load.
+    private function armerLesAnciens(): void {
+        foreach($this->etat['combattants'] as $id => $combattant){
+            if(isset($combattant['reparations'])){
+                continue;
+            }
+            $this->etat['combattants'][$id]['reparations'] = $this->reparationsMax($combattant['type']);
+            foreach($combattant['unites'] as $rang => $unite){
+                $this->etat['combattants'][$id]['unites'][$rang]['munitions'] = static::munitionsMax($unite['type']);
+            }
+        }
+        foreach($this->etat['camps'] as $cote => $camp){
+            foreach($camp['reserves'] as $vague => $unites){
+                foreach($unites as $rang => $unite){
+                    $this->etat['camps'][$cote]['reserves'][$vague][$rang]['munitions'] ??= static::munitionsMax($unite['type']);
+                }
+            }
+        }
     }
 
     abstract protected function jouerLesPouvoirs(): void;
@@ -116,7 +142,7 @@ abstract class CombatParTours {
             'releve' => 0,
             'temps' => 0,
             'duree' => 0,
-            'premier' => random_int(0, 1) === 0 ? Combat::ATTAQUANT : Combat::DEFENSEUR,
+            'premier' => self::tirerLePremier(),
             'file' => array(),
             'coups' => 0,
             'evenements' => 0,
@@ -140,6 +166,10 @@ abstract class CombatParTours {
         if($this->estFini()){
             $this->terminer();
         }
+    }
+
+    private static function tirerLePremier(): string {
+        return random_int(0, 1) === 0 ? Combat::ATTAQUANT : Combat::DEFENSEUR;
     }
 
     public function exporter(): array {
@@ -273,15 +303,29 @@ abstract class CombatParTours {
         return min($perdue, intdiv($taille * self::REPARATION_POURCENT, self::PERCENT));
     }
 
+    // How many shots a combatant has left: as many as the best supplied of its units.
+    public function munitions(string $id): int {
+        return max(array(0, ...array_column($this->combattant($id)['unites'], 'munitions')));
+    }
+
+    // How many times an order can still be played, null when nothing limits it.
+    private function reste(string $id, string $ordre): ?int {
+        return match($ordre){
+            self::SPECIAL => $this->munitions($id),
+            self::REPARATION => $this->combattant($id)['reparations'],
+            default => null,
+        };
+    }
+
     // Null when the order can be played.
     public function refus(string $ordre, ?string $cible): ?string {
-        if(!isset(self::ORDRES[$ordre])){
+        if(!in_array($ordre, self::ORDRES, true)){
             return 'Ordre inconnu.';
         }
         $id = $this->acteur();
         $cote = $this->coteQuiJoue();
-        if($this->combattant($id)['energie'] < self::ORDRES[$ordre]['cout']){
-            return 'Énergie insuffisante.';
+        if($this->reste($id, $ordre) === 0){
+            return $ordre === self::SPECIAL ? 'Plus de munitions.' : 'Plus de quoi réparer.';
         }
         if($ordre === self::RETRAITE){
             return $this->peutSeReplier($cote) ? null : 'Retraite impossible.';
@@ -291,7 +335,7 @@ abstract class CombatParTours {
             if(!$legale){
                 return 'Cible impossible.';
             }
-            return $this->reparationPossible($id, $cible) > 0 ? null : 'Rien à '.mb_strtolower(self::NOMS_DES_GESTES[$this->gesteDeRemiseEnEtat(array($cible))]).'.';
+            return $this->reparationPossible($id, $cible) > 0 ? null : 'Rien à '.mb_strtolower(self::NOMS_DES_ORDRES[$this->gesteDeRemiseEnEtat(array($cible))]).'.';
         }
         if($ordre === self::DEFENSE){
             return null;
@@ -311,7 +355,7 @@ abstract class CombatParTours {
         $id = $this->acteur();
         $arme = $this->arme($this->combattant($id)['type']);
         $ordres = array();
-        foreach(self::ORDRES as $ordre => $infos){
+        foreach(self::ORDRES as $ordre){
             $deZone = $ordre === self::SPECIAL && $arme['zone'];
             $viseUneCible = !$deZone && in_array($ordre, self::ORDRES_AVEC_CIBLE, true);
             $cibles = array();
@@ -326,7 +370,7 @@ abstract class CombatParTours {
                 'cle' => $ordre,
                 'icone' => $geste,
                 'nom' => $this->nomDeLOrdre($geste, $arme),
-                'cout' => $infos['cout'],
+                'reste' => $this->reste($id, $ordre),
                 'cibles' => $viseUneCible ? $cibles : null,
                 'possible' => $viseUneCible ? count($cibles) > 0 : $this->refus($ordre, null) === null,
             );
@@ -335,12 +379,7 @@ abstract class CombatParTours {
     }
 
     private function nomDeLOrdre(string $geste, array $arme): string {
-        return match($geste){
-            self::SPECIAL => $arme['nom'],
-            self::REPARATION, self::SOIN => self::NOMS_DES_GESTES[$geste],
-            self::ATTENTE => 'Attente',
-            default => self::ORDRES[$geste]['nom'],
-        };
+        return $geste === self::SPECIAL ? $arme['nom'] : self::NOMS_DES_ORDRES[$geste];
     }
 
     // What the page draws of each combatant.
@@ -358,8 +397,7 @@ abstract class CombatParTours {
                 'vieMax' => $combattant['vieMax'],
                 'bouclier' => $this->bouclier($id),
                 'bouclierMax' => $combattant['bouclierMax'],
-                'energie' => $combattant['energie'],
-                'energieMax' => $combattant['energieMax'],
+                'munitions' => $this->munitions($id),
                 'garde' => $combattant['garde'],
                 'present' => $this->estPresent($id),
                 'visuel' => static::visuel($combattant['type'], $idCamp),
@@ -399,7 +437,8 @@ abstract class CombatParTours {
             $coups = $this->tirer($id, $cible, self::PERCENT);
         }
         elseif($ordre === self::SPECIAL){
-            $coups = $arme['zone'] ? $this->tirerSurTous($id) : $this->tirer($id, $cible, self::SPECIAL_POURCENT);
+            $coups = $arme['zone'] ? $this->tirerSurTous($id) : $this->tirer($id, $cible, $this->pourcentDuSpecial($id));
+            $this->depenserUneMunition($id);
         }
         elseif($ordre === self::DEFENSE){
             $this->etat['combattants'][$id]['garde'] = true;
@@ -407,22 +446,35 @@ abstract class CombatParTours {
         }
         elseif($ordre === self::REPARATION){
             $coups = array($this->reparer($id, $cible));
+            $this->etat['combattants'][$id]['reparations']--;
         }
         elseif($ordre === self::RETRAITE){
             $this->replier($this->coteQuiJoue());
         }
-        $this->etat['combattants'][$id]['energie'] -= self::ORDRES[$ordre]['cout'] ?? 0;
         $this->etat['camps'][$this->coteQuiJoue()]['infliges'] += array_sum(array_column($coups, 'coque'));
         $this->noterEvenement(self::EVENEMENT_ORDRE, array(
             'acteur' => $id,
             'ordre' => $ordre,
             'nom' => $this->nomDeLOrdre($ordre, $arme),
             'son' => $arme['sons'][$ordre] ?? null,
-            'energie' => $this->combattant($id)['energie'],
+            'munitions' => $this->munitions($id),
             'coups' => $coups,
             'batiment' => in_array(true, array_column($coups, 'manque'), true) ? $this->perdreLeTir() : null,
         ));
         $this->passerAuSuivant();
+    }
+
+    // The units of a group that have nothing left to fire only attack.
+    private function pourcentDuSpecial(string $id): float {
+        $unites = $this->combattant($id)['unites'];
+        $armees = count(array_filter($unites, fn($unite) => $unite['munitions'] > 0));
+        return self::PERCENT + (self::SPECIAL_POURCENT - self::PERCENT) * $armees / count($unites);
+    }
+
+    private function depenserUneMunition(string $id): void {
+        foreach($this->combattant($id)['unites'] as $rang => $unite){
+            $this->etat['combattants'][$id]['unites'][$rang]['munitions'] = max(0, $unite['munitions'] - 1);
+        }
     }
 
     public function jouerParIa(): void {
@@ -433,19 +485,28 @@ abstract class CombatParTours {
     // What an order would take off its targets, luck aside.
     public function effetPrevu(string $ordre, array $tir, ?string $cible): float {
         if($ordre === self::ATTAQUE){
-            return min($this->resistance($cible), $this->degatsAttendus($tir, $cible));
+            return $this->plafonner($cible, $this->degatsAttendus($tir, $cible));
         }
-        $arme = $this->arme($this->combattant($this->acteur())['type']);
-        if(!$arme['zone']){
-            return min($this->resistance($cible), $this->renforcer($cible, $this->degatsAttendus($tir, $cible), self::SPECIAL_POURCENT));
+        $acteur = $this->acteur();
+        if(!$this->arme($this->combattant($acteur)['type'])['zone']){
+            return $this->plafonner($cible, $this->degatsAttendus($tir, $cible) * $this->pourcentDuSpecial($acteur) / self::PERCENT);
         }
         $effet = 0;
         $cibles = $this->presents(Combat::ADVERSAIRE[$this->coteQuiJoue()]);
         foreach($cibles as $touchee){
             $degats = $this->degatsAttendus($tir, $touchee) * self::SPECIAL_DE_ZONE_POURCENT / self::PERCENT / count($cibles);
-            $effet += min($this->resistance($touchee), $degats);
+            $effet += $this->plafonner($touchee, $degats);
         }
         return $effet;
+    }
+
+    private function coupMaximum(string $cible): int {
+        $combattant = $this->combattant($cible);
+        return intdiv(($combattant['vieMax'] + $combattant['bouclierMax']) * self::COUP_MAXIMUM_POURCENT, self::PERCENT);
+    }
+
+    private function plafonner(string $cible, float $degats): float {
+        return min($this->resistance($cible), $this->coupMaximum($cible), $degats);
     }
 
     // What one shot takes off a target in this round, its guard included, luck aside.
@@ -453,33 +514,29 @@ abstract class CombatParTours {
         return $this->surLaGarde($cible, $this->degatsPrevus($tir, $cible, $this->duree()));
     }
 
-    // The bonus of a special weapon only counts past the shield, as torpedoes do.
-    private function renforcer(string $cible, float $degats, int $pourcent): float {
-        $bouclier = $this->bouclier($cible);
-        return $degats <= $bouclier ? $degats : $bouclier + ($degats - $bouclier) * $pourcent / self::PERCENT;
-    }
-
     private function surLaGarde(string $cible, float $degats): float {
         return $this->combattant($cible)['garde'] ? $degats * self::GARDE_POURCENT / self::PERCENT : $degats;
     }
 
     // What the first target cannot take goes to the others of its kind, the closest to their end first.
-    private function tirer(string $id, string $cible, int $pourcent): array {
+    private function tirer(string $id, string $cible, float $pourcent): array {
         $tir = $this->tir($id);
         $chance = $this->chance($id);
         $coups = array();
-        $reste = self::PERCENT;
+        $reste = $pourcent;
         foreach(array_merge(array($cible), $this->semblables($cible)) as $touchee){
-            $degats = (int) round($this->renforcer($touchee, $this->degatsTires($tir, $touchee, $chance, $reste), $pourcent));
+            $degats = $this->degatsTires($tir, $touchee, $chance, $reste);
             if($touchee !== $cible && $degats === 0){
                 break;
             }
-            $coup = $this->encaisser($touchee, $degats);
+            $portes = min($degats, $this->coupMaximum($touchee));
+            $coup = $this->encaisser($touchee, $portes);
             $coups[] = $this->coup($touchee, $coup + $chance);
-            if($coup['reste'] === 0){
+            $perdus = $degats - $portes + $coup['reste'];
+            if($perdus === 0){
                 break;
             }
-            $reste = $reste * $coup['reste'] / $degats;
+            $reste = $reste * $perdus / $degats;
         }
         return $coups;
     }
@@ -491,7 +548,7 @@ abstract class CombatParTours {
         $cibles = $this->presents(Combat::ADVERSAIRE[$this->combattant($id)['cote']]);
         foreach($cibles as $cible){
             $degats = $this->degatsTires($tir, $cible, $chance, self::SPECIAL_DE_ZONE_POURCENT / count($cibles));
-            $coups[] = $this->coup($cible, $this->encaisser($cible, $degats) + $chance);
+            $coups[] = $this->coup($cible, $this->encaisser($cible, min($degats, $this->coupMaximum($cible))) + $chance);
         }
         return $coups;
     }
@@ -598,7 +655,7 @@ abstract class CombatParTours {
             $this->commencerUnTour();
         }
         elseif(!$this->estFini()){
-            $this->reposer($this->acteur());
+            $this->baisserLaGarde($this->acteur());
         }
         if($this->estFini()){
             $this->terminer();
@@ -608,7 +665,7 @@ abstract class CombatParTours {
     protected function finirLeTour(): void {
         $this->etat['temps'] += $this->etat['duree'];
         $this->etat['duree'] = $this->etat['duree'] * (self::PERCENT + self::ALLONGEMENT_POURCENT) / self::PERCENT;
-        $this->etat['premier'] = Combat::ADVERSAIRE[$this->etat['premier']];
+        $this->etat['premier'] = self::tirerLePremier();
         $this->noterEtape('Tour '.$this->etat['tour']);
     }
 
@@ -622,32 +679,41 @@ abstract class CombatParTours {
         $this->ouvrirLeTour();
         if(!$this->estFini()){
             $this->etat['file'] = $this->ordreDeJeu();
-            $this->reposer($this->acteur());
+            $this->baisserLaGarde($this->acteur());
         }
     }
 
-    // By speed; at the same speed the sides take turns, and the first one changes every round.
+    // By speed, one of each side at a time: they take turns to open these duels, and the first one is drawn every round.
     public function ordreDeJeu(): array {
-        $rangs = array();
+        $duels = array();
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
             $dejaVus = array();
             foreach($this->presents($cote) as $id){
                 $vitesse = $this->combattant($id)['vitesse'];
                 $dejaVus[$vitesse] = ($dejaVus[$vitesse] ?? 0) + 1;
-                $rangs[$id] = array(-$vitesse, $dejaVus[$vitesse], $cote === $this->etat['premier'] ? 0 : 1);
+                $duels[$vitesse][$dejaVus[$vitesse]][$cote] = $id;
             }
         }
-        asort($rangs);
-        return array_keys($rangs);
+        krsort($duels);
+        $file = array();
+        $ouvre = $this->etat['premier'];
+        foreach(array_merge(...array_values($duels)) as $duel){
+            $repond = Combat::ADVERSAIRE[$ouvre];
+            foreach(array($ouvre, $repond) as $cote){
+                if(isset($duel[$cote])){
+                    $file[] = $duel[$cote];
+                }
+            }
+            if(count($duel) > 1){
+                $ouvre = $repond;
+            }
+        }
+        return $file;
     }
 
-    // The combatant gets some energy back and lowers its guard when its turn comes.
-    protected function reposer(string $id): void {
-        $combattant = $this->combattant($id);
+    // A guard lasts until the next turn of the one who took it.
+    private function baisserLaGarde(string $id): void {
         $this->etat['combattants'][$id]['garde'] = false;
-        if($this->etat['tour'] > 1){
-            $this->etat['combattants'][$id]['energie'] = min($combattant['energieMax'], $combattant['energie'] + self::ENERGIE_PAR_TOUR);
-        }
     }
 
     private function terminer(): void {
@@ -761,6 +827,7 @@ abstract class CombatParTours {
         $groupes = array();
         foreach($cases as $type => $nombre){
             $semblables = array_values(array_filter($unites, fn($unite) => $unite['type'] === $type));
+            usort($semblables, fn($premiere, $seconde) => $seconde['munitions'] <=> $premiere['munitions']);
             $taille = (int) ceil(count($semblables) / $nombre);
             if($this->combatEnGroupe($type)){
                 $taille = max(self::TAILLE_DE_GROUPE, $taille);
@@ -836,8 +903,7 @@ abstract class CombatParTours {
             'vieMax' => array_sum(array_column($unites, 'maximum')),
             'bouclierMax' => array_sum(array_column($unites, 'bouclierMax')),
             'vitesse' => $this->vitesse($type, $unites),
-            'energie' => $this->energieMax($type),
-            'energieMax' => $this->energieMax($type),
+            'reparations' => $this->reparationsMax($type),
             'garde' => false,
             'bloque' => false,
             'enFuite' => false,
@@ -845,12 +911,16 @@ abstract class CombatParTours {
         return $id;
     }
 
+    private function reparationsMax(string $type): int {
+        return $this->combatEnGroupe($type) ? self::REPARATIONS_EN_GROUPE : self::REPARATIONS;
+    }
+
     abstract protected function nomDuType(string $type): string;
     abstract protected function nomDuCombattant(string $type, array $unites): string;
     // The small ones fight in groups, each of the others by itself.
     abstract protected function combatEnGroupe(string $type): bool;
     abstract protected function vitesse(string $type, array $unites): int;
-    abstract protected function energieMax(string $type): int;
+    abstract protected static function munitionsMax(string $type): int;
     abstract protected function taille(array $combattant): float;
 
 }

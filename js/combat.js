@@ -202,7 +202,7 @@
                 toucherLeBatiment(evenement.batiment);
             }
             await pause(DUREE_CHOC);
-            acteur.donnees.energie = evenement.energie;
+            acteur.donnees.munitions = evenement.munitions;
             acteur.element.classList.remove('unite--avance');
         } else if (evenement.genre === GENRE_RENFORT) {
             const nouvelleVague = Boolean(evenement.vague);
@@ -328,7 +328,7 @@
     function afficherEquipe() {
         const entete = creer('div', 'combat-equipe__ligne combat-equipe__ligne--titres');
         const aDesBoucliers = [...unites.values()].some((unite) => unite.donnees.bouclierMax > 0);
-        entete.append(creer('span', ''), creer('span', '', 'Vie'), creer('span', '', aDesBoucliers ? 'Bouclier' : ''), creer('span', '', 'Énergie'));
+        entete.append(creer('span', ''), creer('span', '', 'Vie'), creer('span', '', aDesBoucliers ? 'Bouclier' : ''), creer('span', '', 'Munitions'));
         const lignes = [];
         unites.forEach((unite, id) => {
             const donnees = unite.donnees;
@@ -345,7 +345,7 @@
                 creer('span', 'combat-equipe__nom', donnees.nom),
                 creer('span', 'combat-equipe__vie', donnees.vie + ' / ' + donnees.vieMax),
                 bouclier,
-                creer('span', 'combat-equipe__energie', donnees.energie)
+                creer('span', 'combat-equipe__munitions', donnees.munitions)
             );
             lignes.push(ligne);
         });
@@ -365,8 +365,8 @@
             bouton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'
                 + ICONES[ordre.icone] + '"></path></svg>';
             bouton.append(creer('span', 'combat-ordre__nom', ordre.nom));
-            if (ordre.cout > 0) {
-                bouton.append(creer('span', 'combat-ordre__cout', ordre.cout));
+            if (ordre.reste !== null) {
+                bouton.append(creer('span', 'combat-ordre__reste', '×' + ordre.reste));
             }
             bouton.addEventListener('click', () => choisir(ordre));
             return bouton;

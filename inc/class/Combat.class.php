@@ -78,6 +78,7 @@ class Combat {
 
     public static function armeeDuJoueur(Joueur $joueur, Planete $planete, int $bonus): array {
         $chezLui = $planete->gouverneur === $joueur->id;
+        Vaisseau::recharger($joueur->id);
         $flotte = $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id);
         $armee = self::armee($joueur->nom, $joueur->id_camp, $flotte, $bonus, Heros::enOrbite($joueur, $planete));
         $armee['vie'] = Perso::vieDeFlotte($joueur, $planete);

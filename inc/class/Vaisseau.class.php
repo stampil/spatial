@@ -78,6 +78,10 @@ class Vaisseau {
     // What a fleet refit brings back on board by itself.
     const RENFLOUABLES = array(self::TROUPE, self::CHASSEUR);
     const VIE_PAR_POINT = 10;
+    // Torpedoes, bombs or salvos on board.
+    const MUNITIONS_ESCADRON = 1;
+    const MUNITIONS_MOYEN = 2;
+    const MUNITIONS_GROS = 3;
     const REPARATION_DIVISEUR = 2;
     const CLE_REPARATION = 'reparation-';
 
@@ -243,6 +247,36 @@ class Vaisseau {
         return $modele['coque'] ?? $modele['defense'] * self::VIE_PAR_POINT;
     }
 
+    public static function munitionsMax(string $type): int {
+        if(in_array($type, Combat::LEGERS, true)){
+            return self::MUNITIONS_ESCADRON;
+        }
+        if(in_array($type, Bataille::TRACTABLES, true)){
+            return self::MUNITIONS_MOYEN;
+        }
+        return in_array($type, Combat::LOURDS, true) ? self::MUNITIONS_GROS : 0;
+    }
+
+    // What some ships have left to fire, out of all they can carry.
+    public static function munitions(array $vaisseaux): array {
+        $reste = 0;
+        $maximum = 0;
+        foreach($vaisseaux as $vaisseau){
+            $plein = self::munitionsMax($vaisseau->type);
+            $reste += $plein - (int) $vaisseau->munitions_tirees;
+            $maximum += $plein;
+        }
+        return array('reste' => $reste, 'maximum' => $maximum);
+    }
+
+    // A ship reloads by itself, at once, on a planet of its owner that has a station.
+    public static function recharger(int $joueurId): void {
+        $query = "UPDATE vaisseau v JOIN planete p ON p.id=v.id_planete
+            SET v.munitions_tirees=0
+            WHERE v.id_joueur=? AND v.munitions_tirees>0 AND v.arrivee IS NULL AND p.gouverneur=v.id_joueur AND p.station_niveau>0";
+        MyPDO::getInstance()->query($query,$joueurId);
+    }
+
     // What the life bar of a ship shows.
     public static function sante(object $vaisseau): array {
         return array('vie' => self::vie($vaisseau), 'maximum' => self::vieMaxDe($vaisseau));
@@ -301,6 +335,7 @@ class Vaisseau {
             'tirEscadrons' => $modele['tirEscadrons'],
             'torpilles' => $modele['torpilles'],
             'agilite' => $modele['agilite'],
+            'munitions' => self::munitionsMax($type),
             'perdus' => array(),
             'hote' => null,
             'lance' => false,
@@ -313,6 +348,7 @@ class Vaisseau {
         $unite['nom'] = $ligne->nom ?? $unite['nom'];
         $unite['vie'] = self::vie($ligne);
         $unite['perdus'] = $ligne->points_perdus === '' ? array() : explode(',', $ligne->points_perdus);
+        $unite['munitions'] -= (int) $ligne->munitions_tirees;
         $unite['hote'] = $ligne->id_hote === null ? null : (int) $ligne->id_hote;
         return $unite;
     }
@@ -329,8 +365,9 @@ class Vaisseau {
         foreach($flotte as $type => $vaisseaux){
             foreach($vaisseaux as $vaisseau){
                 if($vaisseau['id'] !== null){
-                    $query = "UPDATE vaisseau SET degats=?, points_perdus=? WHERE id=?";
-                    $db->query($query,$vaisseau['maximum'] - $vaisseau['vie'],implode(',', $vaisseau['perdus']),$vaisseau['id']);
+                    $tirees = self::munitionsMax($type) - $vaisseau['munitions'];
+                    $query = "UPDATE vaisseau SET degats=?, points_perdus=?, munitions_tirees=? WHERE id=?";
+                    $db->query($query,$vaisseau['maximum'] - $vaisseau['vie'],implode(',', $vaisseau['perdus']),$tirees,$vaisseau['id']);
                 }
             }
         }
@@ -376,13 +413,17 @@ class Vaisseau {
         return MyPDO::getInstance()->compter($query,$joueurId);
     }
 
-    public static function degatsMaximaux(int $joueurId): array {
-        $query = "SELECT id_planete, type, MAX(degats) AS degats FROM vaisseau WHERE id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL GROUP BY id_planete, type";
-        $degats = array();
+    // The ships without a name of each planet, by type: the most damaged one, and all they have fired.
+    public static function usureDesPiles(int $joueurId): array {
+        $query = "SELECT id_planete, type, MAX(degats) AS degats, SUM(munitions_tirees) AS munitions_tirees
+            FROM vaisseau
+            WHERE id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL
+            GROUP BY id_planete, type";
+        $usure = array();
         foreach(MyPDO::getInstance()->query($query,$joueurId) as $ligne){
-            $degats[$ligne->id_planete][$ligne->type] = (int) $ligne->degats;
+            $usure[$ligne->id_planete][$ligne->type] = $ligne;
         }
-        return $degats;
+        return $usure;
     }
 
     public static function posees(int $joueurId): array {
@@ -1040,7 +1081,10 @@ class Vaisseau {
 
     public static function nommesAuRepos(int $joueurId): array {
         $marques = MyPDO::marques(self::typesNommes());
-        $query = "SELECT id, id_joueur, id_planete, type, nom, degats FROM vaisseau WHERE id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND type IN ($marques) ORDER BY id";
+        $query = "SELECT id, id_joueur, id_planete, type, nom, degats, munitions_tirees
+            FROM vaisseau
+            WHERE id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND type IN ($marques)
+            ORDER BY id";
         $parPlanete = array();
         foreach(MyPDO::getInstance()->query($query,$joueurId,...self::typesNommes()) as $ligne){
             $parPlanete[$ligne->id_planete][] = $ligne;
@@ -1099,6 +1143,7 @@ class Vaisseau {
             $arrivees[$planete->id]['parties'][] = $nombre.' × '.self::CATALOGUE[$ligne->type]['nom'];
         }
         Perso::suivreLeurVaisseau($joueur);
+        self::recharger($joueur->id);
         $combats = self::combattreALArrivee($joueur, $planetesArmees);
         self::annoncerArrivees($joueur, $arrivees, $combats);
         // An escort that fights opens the way; troops alone run the blockade.

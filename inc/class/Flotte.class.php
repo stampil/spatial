@@ -141,7 +141,13 @@ class Flotte {
     }
 
     public function vaisseaux(): array {
-        return $this->bdd->query("SELECT id, id_joueur, id_planete, type, nom, degats FROM vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
+        return $this->bdd->query("SELECT id, id_joueur, id_planete, type, nom, degats, munitions_tirees FROM vaisseau WHERE id_flotte=? ORDER BY id",$this->id);
+    }
+
+    // Every ship that takes part in its battles, the fighters on board included.
+    public function armement(): array {
+        $query = "SELECT v.type, v.munitions_tirees FROM vaisseau v LEFT JOIN vaisseau hote ON hote.id=v.id_hote WHERE v.id_flotte=? OR hote.id_flotte=?";
+        return $this->bdd->query($query,$this->id,$this->id);
     }
 
     public function planeteAuRepos(): ?int {

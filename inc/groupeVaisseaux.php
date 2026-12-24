@@ -25,6 +25,7 @@ foreach($embarquables as $typeEmbarque => $capacite){
     $chargeables[$typeEmbarque] = $aBord[$typeEmbarque] + min($places[$capacite], $libres[$typeEmbarque] ?? 0);
 }
 $chargeables = array_filter($chargeables);
+$porteurs = $membres;
 $santeDuGroupe = array('vie' => $vieMinimum, 'maximum' => $vieMaximale);
 ?>
 <div class="vaisseau-nomme" data-bloc>

@@ -90,6 +90,7 @@ class Station {
             'tirEscadrons' => $planete->station_niveau * self::TIR_ESCADRONS_PAR_NIVEAU,
             'torpilles' => 0,
             'agilite' => 2,
+            'munitions' => Vaisseau::munitionsMax(Vaisseau::STATION),
             'perdus' => self::pointsPerdus($planete),
             'hote' => null,
             'lance' => false,

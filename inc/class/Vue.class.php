@@ -424,6 +424,14 @@ class Vue {
         return '<span class="md3-secondary">'.$html.'</span>';
     }
 
+    // Nothing for a ship that has no weapon to load.
+    public static function munitions(array $munitions): string {
+        if($munitions['maximum'] === 0){
+            return '';
+        }
+        return self::note('Munitions '.self::fraction($munitions['reste'], $munitions['maximum']));
+    }
+
     // "+12" or "-3".
     public static function signe(int $nombre): string {
         return sprintf('%+d', $nombre);

@@ -1,7 +1,7 @@
 <h1 class="titre-vue"><?= Icone::html(Icone::FUSEE) ?>Flottes</h1>
 <?php
 $posees = Vaisseau::posees($Joueur->id);
-$degatsMaximaux = Vaisseau::degatsMaximaux($Joueur->id);
+$usureDesPiles = Vaisseau::usureDesPiles($Joueur->id);
 $herosABord = Perso::herosParVaisseau($Joueur);
 $nommes = Vaisseau::nommesAuRepos($Joueur->id);
 $enRoute = Vaisseau::enRoute($Joueur->id);

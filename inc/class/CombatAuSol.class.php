@@ -3,8 +3,6 @@
 // The turn-based landing, with the same units, grounds, base and support from orbit as Assaut.
 class CombatAuSol extends CombatParTours {
 
-    const ENERGIE_TROUPE = 16;
-    const ENERGIE_STRUCTURE = 8;
     const SONS_FUSIL = array(self::ATTAQUE => Son::TIR_FUSIL, self::SPECIAL => Son::TIR_FUSIL);
     const RAFALE = array('nom' => 'Rafale', 'zone' => true, 'sons' => self::SONS_FUSIL);
     const OBUS = array('nom' => 'Obus', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::TIR_OBUS, self::SPECIAL => Son::TIR_OBUS));
@@ -133,8 +131,8 @@ class CombatAuSol extends CombatParTours {
         return self::TAILLES[$combattant['type']];
     }
 
-    protected function energieMax(string $type): int {
-        return self::famille($type) === Assaut::STRUCTURES ? self::ENERGIE_STRUCTURE : self::ENERGIE_TROUPE;
+    protected static function munitionsMax(string $type): int {
+        return Assaut::munitionsMax($type);
     }
 
     public function arme(string $type): array {

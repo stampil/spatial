@@ -492,13 +492,14 @@
     cursor: default;
 }
 
-.combat-ordre__cout {
+.combat-ordre__reste {
     position: absolute;
-    top: 1.4vh;
+    top: 1.6vh;
     right: 12px;
+    padding: 0 6px;
+    background: rgba(9, 10, 12, 0.8);
     color: #ffe27a;
-    font: 700 15px/16px var(--cabine-texte);
-    text-shadow: 0 1px 2px #000;
+    font: 700 16px/20px var(--cabine-texte);
 }
 
 .combat-equipe {
@@ -516,7 +517,7 @@
 
 .combat-equipe__ligne {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 96px minmax(0, 0.8fr) 50px;
+    grid-template-columns: minmax(0, 1fr) 96px minmax(0, 0.6fr) 70px;
     align-items: center;
     gap: 8px;
     height: 3.5vh;
@@ -553,7 +554,7 @@
     background: #bfe6ff;
 }
 
-.combat-equipe__energie {
+.combat-equipe__munitions {
     color: #ffe27a;
     font-weight: 700;
     text-align: right;
@@ -748,10 +749,12 @@
         height: 34px;
     }
 
-    .combat-ordre__cout {
-        top: 6px;
+    .combat-ordre__reste {
+        top: 8px;
         right: 8px;
+        padding: 0 4px;
         font-size: 13px;
+        line-height: 16px;
     }
 
     .combat-equipe,

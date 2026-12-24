@@ -5,9 +5,6 @@ class CombatSpatial extends CombatParTours {
 
     const SECONDES_PAR_MINUTE = 60;
     const BOUCLIER_RENDU_POURCENT = 40;
-    const ENERGIE_ESCADRON = 8;
-    const ENERGIE_MOYEN = 16;
-    const ENERGIE_GROS = 24;
     const SONS_MISSILE = array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::MISSILE);
     const TORPILLE = array('nom' => 'Torpille', 'zone' => false, 'sons' => self::SONS_MISSILE);
     const SALVE = array('nom' => 'Salve', 'zone' => true, 'sons' => array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::TIR_LOURD));
@@ -104,11 +101,8 @@ class CombatSpatial extends CombatParTours {
         return $combattant['vieMax'] / $combattant['nombre'];
     }
 
-    protected function energieMax(string $type): int {
-        if(in_array($type, Combat::LEGERS, true)){
-            return self::ENERGIE_ESCADRON;
-        }
-        return in_array($type, Bataille::TRACTABLES, true) ? self::ENERGIE_MOYEN : self::ENERGIE_GROS;
+    protected static function munitionsMax(string $type): int {
+        return Vaisseau::munitionsMax($type);
     }
 
     public function arme(string $type): array {

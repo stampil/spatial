@@ -10,6 +10,7 @@ foreach($embarquables as $typeEmbarque => $capacite){
 }
 $chargeables = array_filter($chargeables);
 $aUnHeros = isset($herosABord[(int) $vaisseau->id]);
+$porteurs = array($vaisseau);
 $balise = $avecCase ? 'label' : 'div';
 $demontable = $avecVoyage && !$aUnHeros && count($aBord) === 0 && !$Joueur->enTuto();
 $lienDuVoyage = Page::lien(Page::CARTE, array('ordre' => $vaisseau->id_planete, 'vaisseau' => $vaisseau->id));

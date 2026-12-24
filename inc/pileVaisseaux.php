@@ -2,7 +2,11 @@
 // Ships without a name, piled up by type: they travel by number.
 $infos = Vaisseau::CATALOGUE[$type];
 $vieMaximale = Vaisseau::vieMax($type, $Joueur->id_camp);
-$santeDeLaPile = array('vie' => $vieMaximale - $degatsMaximaux[$planete->id][$type], 'maximum' => $vieMaximale);
+$usure = $usureDesPiles[$planete->id][$type];
+$santeDeLaPile = array('vie' => $vieMaximale - (int) $usure->degats, 'maximum' => $vieMaximale);
+$chargeComplete = $nombre * Vaisseau::munitionsMax($type);
+$munitions = Vue::munitions(array('reste' => $chargeComplete - (int) $usure->munitions_tirees, 'maximum' => $chargeComplete));
+$nomDeLaPile = $infos['nom'].($munitions === '' ? '' : '<br>'.$munitions);
 $demontable = !$Joueur->enTuto();
 $visuelPile = Vue::visuelVaisseau($type, $Joueur->id_camp, $santeDeLaPile, $nombre);
 ?>
@@ -37,7 +41,7 @@ else{
     <input type="hidden" name="p" value="<?= Page::CARTE ?>" />
     <input type="hidden" name="ordre" value="<?= $planete->id ?>" />
     <input type="hidden" name="type" value="<?= $type ?>" />
-    <span class="ligne-jeu__info"><?= $visuelPile ?><?= $infos['nom'] ?></span>
+    <span class="ligne-jeu__info"><?= $visuelPile ?><span><?= $nomDeLaPile ?></span></span>
     <?php if($minimumVoyage < $nombre){ ?>
     <?= Vue::curseur('nombre', $minimumVoyage, $nombre, $minimumVoyage, 'Nombre à faire voyager : '.$infos['nom']) ?>
     <?php } else { ?>
