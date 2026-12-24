@@ -241,76 +241,6 @@
     font-family: var(--cabine-texte);
 }
 
-.tasse {
-    position: absolute;
-    top: -135px;
-    left: min(86%, 100% - 144px);
-    width: 128px;
-    height: 148px;
-    pointer-events: none;
-}
-
-.tasse__ombre {
-    position: absolute;
-    right: 4%;
-    bottom: -5%;
-    left: -4%;
-    height: 13%;
-    border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(0, 0, 0, 0.8), transparent 68%);
-}
-
-.tasse__objet {
-    position: absolute;
-    inset: 0;
-    background: url('../img/cabine/tasse.webp') center / contain no-repeat;
-}
-
-.tasse__vapeur {
-    position: absolute;
-    top: -63%;
-    width: 62%;
-    height: 80%;
-    background: url('../img/cabine/vapeur-1.webp') center / 100% 100% no-repeat;
-    transform-origin: 50% 100%;
-    animation: vapeur 5.4s ease-out infinite;
-}
-
-.tasse__vapeur:nth-child(3) {
-    left: 10%;
-}
-
-.tasse__vapeur:nth-child(4) {
-    left: 19%;
-    background-image: url('../img/cabine/vapeur-2.webp');
-    animation-delay: -1.8s;
-}
-
-.tasse__vapeur:nth-child(5) {
-    left: 28%;
-    animation-delay: -3.6s;
-}
-
-@keyframes vapeur {
-    0% {
-        opacity: 0;
-        transform: translateY(12%) scale(0.5, 0.45);
-    }
-
-    22% {
-        opacity: 0.95;
-    }
-
-    60% {
-        opacity: 0.6;
-    }
-
-    100% {
-        opacity: 0;
-        transform: translateY(-46%) scale(1.45, 1.3) rotate(5deg);
-    }
-}
-
 @media (max-width: 1100px) {
     .guichet--large {
         margin: 12px auto 0;
@@ -418,19 +348,5 @@
 
     .pupitre .sante__texte {
         display: inline;
-    }
-
-    .tasse {
-        top: -90px;
-        left: 69%;
-        width: 88px;
-        height: 102px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .tasse__vapeur {
-        animation: none;
-        opacity: 0.6;
     }
 }

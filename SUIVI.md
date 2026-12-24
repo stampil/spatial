@@ -24,17 +24,15 @@ conditions ne garantissent pas l'usage commercial. Les autres pages trouvées so
 
 Autre piste, sans IA : les sons de Kenney (kenney.nl), 70 sons de science-fiction et 130 d'impacts, dans le domaine public, usage commercial permis.
 
-### Pages hors jeu : tasse de café et publicité
+### Pages hors jeu : publicité
 
 « prévoi au design l'ajout d'une baniere pub au format google adsense, sa sera un free to play mas je doit recup qq sous pour maintenir le
-serveur » ; « avant d'integrer fait une prop d'integration pour la baniere publicitaire et le buy me a cofee, que je valide ou non » ; « la pub
-et café, on fait que sur lespage hors jeu, accueil, ecran login et inscription, on epure le jeu » ; « garde la tasse a caffé integré j'aime
-l'idée, fait une animation de fumée chaude » (23/12)
+serveur » ; « on fait que sur lespage hors jeu [...] on epure le jeu » ; « accueil seul » (23/12)
 
-« accueil seul » ; « garde juste la tasse et son effet on la rendra cliquable plus tard » (23/12)
+« enleve le café c trop contriangnat a config un compte annonyme » (24/12) : plus de tasse ni de don, la publicité reste le seul revenu.
 
 Compris : rien dans le jeu. L'écran du pupitre de l'accueil porte déjà nos pubs maison. Reste, une fois tout le jeu bon (« met de coté on fera une fois
-tout ok ») : l'annonce de Google à leur place, avec le bandeau de consentement, et le lien sur la tasse.
+tout ok ») : l'annonce de Google à leur place, avec le bandeau de consentement.
 
 Règles de Google pour la bannière : pas d'annonce sur un écran sans contenu, ni juste à côté des boutons (150 px conseillés autour d'un jeu) ; seuls
 libellés permis « Publicités » ou « Liens commerciaux » ; un bandeau de consentement certifié pour les annonces personnalisées en Europe.
@@ -265,15 +263,3 @@ context planete ou flotte » (22/12) : un clic sur une planète ouvre sa fiche, 
 voir detruire des batiments » (23/12) : au sol, un tir sur dix rate, des deux côtés. Ceux de l'attaquant finissent sur un bâtiment de la planète :
 abîmé au premier, détruit au deuxième. Un bâtiment abîmé se remet après le combat, un bâtiment détruit est perdu et n'aide plus la défense.
 Rien n'est abîmé à l'entraînement.
-
-## Mis en pause
-
-Don : « met de coté on fera une fois tout ok, garde juste la tasse et son effet on la rendra cliquable plus tard » (23/12)
-
-« etudie quels api possible de buy me a coffee, je veux pas donnée mes info personnel, j'ai par ex un compte paypal avec email secondaire » (23/12)
-
-Étudié : Buy Me a Coffee ne paie que par Stripe, avec pièce d'identité, et prend 5 %. Ko-fi accepte PayPal, sans vrai nom, 0 % sur les dons
-uniques avec l'offre gratuite. Un compte PayPal personnel montre le nom et l'adresse au donateur, même secondaire ; un compte PayPal Business
-montre un nom de marque et l'adresse choisie. Aucune API à coder : la tasse sera un lien. Recommandé : Ko-fi relié à un compte PayPal
-Business avec l'adresse secondaire. À vérifier avant avec PayPal : ses conditions françaises demandent à un professionnel une société enregistrée
-en France.
