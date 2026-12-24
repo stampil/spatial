@@ -38,10 +38,14 @@ function nomCourt(string $type): string {
     return Vaisseau::CATALOGUE[$type]['nom'];
 }
 
+function prixPaye(string $type, int $idCamp): int {
+    return Camp::prixUnite(Modele::de($type, $idCamp)['prix'], $idCamp);
+}
+
 function flotteDuBudget(array $parts, int $idCamp, int $budget): array {
     $nombres = array();
     foreach($parts as $type => $part){
-        $nombres[$type] = max(1, (int) round($budget * $part / POURCENT / Modele::de($type, $idCamp)['prix']));
+        $nombres[$type] = max(1, (int) round($budget * $part / POURCENT / prixPaye($type, $idCamp)));
     }
     return $nombres;
 }
@@ -126,7 +130,7 @@ function duelsEntreCamps(array $types, int $budget, callable $score, int $batail
     entete('Empire contre Rébellion, même type : victoires (%) de l\'Empire', array('', 'Prix E / R', 'À prix égal'));
     foreach($types as $type){
         $armees = array(flotteDuBudget(array($type => POURCENT), Camp::EMPIRE, $budget), flotteDuBudget(array($type => POURCENT), Camp::REBELLION, $budget));
-        $prix = Modele::de($type, Camp::EMPIRE)['prix'].' / '.Modele::de($type, Camp::REBELLION)['prix'];
+        $prix = prixPaye($type, Camp::EMPIRE).' / '.prixPaye($type, Camp::REBELLION);
         ligne(array(nomCourt($type), $prix, $score($armees, array(Camp::EMPIRE, Camp::REBELLION), $batailles)));
     }
 }
@@ -163,8 +167,8 @@ function couts(): void {
         if($type === Vaisseau::STATION){
             continue;
         }
-        $prixEmpire = Modele::de($type, Camp::EMPIRE)['prix'];
-        $prixRebellion = Modele::de($type, Camp::REBELLION)['prix'];
+        $prixEmpire = prixPaye($type, Camp::EMPIRE);
+        $prixRebellion = prixPaye($type, Camp::REBELLION);
         $rythme = round($prixEmpire / $infos['duree'], 2).' / '.round($prixRebellion / $infos['duree'], 2);
         ligne(array($infos['nom'], $prixEmpire.' / '.$prixRebellion, $infos['places'], $infos['duree'], $rythme));
     }

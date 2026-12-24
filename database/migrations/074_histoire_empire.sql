@@ -1,0 +1,1 @@
+UPDATE `camp` SET `histoire` = 'Issu des seigneurs féodaux qui se partageaient les systèmes, l''Empire a été corrompu par Ostravane, qui s''en est proclamé empereur. Son industrie de masse bâtit à moindre coût des vaisseaux géants aux vastes hangars, mais ses bannières flottent sur chaque planète conquise : l''Empire est toujours visible sur la carte.' WHERE `id` = 2;

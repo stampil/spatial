@@ -146,8 +146,8 @@ class CombatSpatial extends CombatParTours {
         $this->noterEffet(self::EVENEMENT_POUVOIR, $archetype, Heros::ARCHETYPES[$archetype]['pouvoir'].' : '.$heros, $cote, $coups);
     }
 
-    // The hangars still working send out their fighters: one per station level, two per capital ship of the Empire.
-    private function chasseursEmbarques(string $cote, array $unites): int {
+    // The hangars still working send out their fighters: one per station level.
+    private function chasseursEmbarques(array $unites): int {
         $nombre = 0;
         foreach($unites as $unite){
             if(isset($unite['hangarVide']) || in_array(Bataille::HANGAR, $unite['perdus'], true)){
@@ -156,21 +156,18 @@ class CombatSpatial extends CombatParTours {
             if($unite['type'] === Vaisseau::STATION){
                 $nombre += $unite['niveau'];
             }
-            elseif($unite['type'] === Vaisseau::CAPITAL && $this->combatComme($cote, Camp::EMPIRE)){
-                $nombre += Bataille::CHASSEURS_PAR_CAPITAL;
-            }
         }
         return $nombre;
     }
 
     protected function casesReservees(string $cote, array $unites): int {
-        return $this->chasseursEmbarques($cote, $unites) > 0 ? 1 : 0;
+        return $this->chasseursEmbarques($unites) > 0 ? 1 : 0;
     }
 
     // The fighters of a wave take off as soon as it arrives.
     protected function accueillirLaVague(string $cote, array $entres): void {
         $unites = array_merge(...array_map(fn($id) => $this->combattant($id)['unites'], $entres));
-        $nombre = $this->chasseursEmbarques($cote, $unites);
+        $nombre = $this->chasseursEmbarques($unites);
         if($nombre === 0){
             return;
         }
@@ -192,11 +189,6 @@ class CombatSpatial extends CombatParTours {
         foreach(array_keys($this->combattant($id)['unites']) as $rang){
             $this->etat['combattants'][$id]['unites'][$rang]['hangarVide'] = true;
         }
-    }
-
-    // The harmless fleet of the tutorial has none of the traits of its camp.
-    private function combatComme(string $cote, int $idCamp): bool {
-        return $this->camp($cote)['id_camp'] === $idCamp && !$this->camp($cote)['inoffensif'];
     }
 
     protected function ouvrirLeTour(): void {

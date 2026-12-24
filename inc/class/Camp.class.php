@@ -7,10 +7,11 @@ class Camp {
     const REBELLION = 3;
     const DISCRETS = array(self::PIRATES, self::REBELLION);
     const BONUS_INSCRIPTION = 250;
+    const EMPIRE_REMISE_POURCENT = 10;
     const PERCENT = 100;
     const AVANTAGES = array(
         self::PIRATES => 'Détourne les ressources des planètes sans les conquérir.',
-        self::EMPIRE => 'Toujours visible sur la carte. Chaque vaisseau capital lance '.Bataille::CHASSEURS_PAR_CAPITAL.' chasseurs au début du combat.',
+        self::EMPIRE => 'Unités à -'.self::EMPIRE_REMISE_POURCENT.ESPACE_INSECABLE.'%, mais toujours visible sur la carte. Ses plus gros vaisseaux embarquent bien plus de chasseurs.',
         self::REBELLION => 'Invisible sur la carte tant qu\'on ne l\'a pas découverte. Ses escadrons ont un bouclier et voyagent seuls.',
     );
     const VISUELS = array(self::PIRATES => 'pirates', self::EMPIRE => 'empire', self::REBELLION => 'rebellion');
@@ -110,6 +111,14 @@ class Camp {
     // The coloured dot that stands before the name of a camp.
     public static function point(string $couleur): string {
         return '<span class="md3-camp-dot" style="background-color:'.htmlspecialchars($couleur).'"></span>';
+    }
+
+    // What a camp pays for a ship, a troop or a perso.
+    public static function prixUnite(int $prix, ?int $idCamp): int {
+        if($idCamp !== self::EMPIRE){
+            return $prix;
+        }
+        return intdiv($prix * (self::PERCENT - self::EMPIRE_REMISE_POURCENT), self::PERCENT);
     }
 
     public function avantage(): string {

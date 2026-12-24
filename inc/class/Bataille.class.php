@@ -1,6 +1,6 @@
 <?php
 
-// What rules a space battle: its places, the vital points of the ships, and what sets each camp apart.
+// What rules a space battle: its places and the vital points of the ships.
 class Bataille {
 
     const ARMES_PERDUES_POURCENT = 50;
@@ -9,8 +9,6 @@ class Bataille {
     const BROUILLEUR_POURCENT = 10;
     const BROUILLEUR_MAXIMUM_POURCENT = 50;
     const COQUE_MINIMUM = 1;
-    // What sets each camp apart in space.
-    const CHASSEURS_PAR_CAPITAL = 2;
     const MOTEURS = 'moteurs';
     const BOUCLIERS = 'boucliers';
     const ARMES = 'armes';

@@ -406,7 +406,7 @@ class Joueur {
     }
 
     public function prixVaisseau(string $type): int {
-        $prix = Modele::de($type, $this->id_camp)['prix'];
+        $prix = Camp::prixUnite(Modele::de($type, $this->id_camp)['prix'], $this->id_camp);
         foreach(Bonus::REMISES_VAISSEAU as $bonus => $typesRemises){
             if(in_array($type, $typesRemises, true) && $this->aBonus($bonus)){
                 $prix = Bonus::reduire($bonus, $prix);
@@ -416,7 +416,7 @@ class Joueur {
     }
 
     public function prixRole(string $role): int {
-        $prix = Perso::ROLES[$role]['prix'];
+        $prix = Camp::prixUnite(Perso::ROLES[$role]['prix'], $this->id_camp);
         return $this->aBonus(Bonus::RESEAU) ? Bonus::reduire(Bonus::RESEAU, $prix) : $prix;
     }
 

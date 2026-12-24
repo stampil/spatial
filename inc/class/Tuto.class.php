@@ -42,7 +42,6 @@ class Tuto {
     const FLOTTE_REDUITE = 2;
     const GOUVERNEUR_ETOILES = 1;
     const ORBITE_CHASSEURS = 1;
-    const CHASSEURS_REQUIS = 2;
     const TROUPES_REQUISES = 3;
     const FREGATES_REQUISES = 1;
     const BARGES_REQUISES = 1;
@@ -388,7 +387,7 @@ class Tuto {
             }
             $role = self::suffixe($cle, self::CLE_RECRUTER);
             if(isset(Perso::ROLES[$role])){
-                return Perso::ROLES[$role]['prix'];
+                return $joueur->prixRole($role);
             }
             if($cle === self::CLE_REPARER || $cle === self::CLE_RENFLOUER){
                 return self::coutDeRemiseEnEtat($joueur);
@@ -705,7 +704,7 @@ class Tuto {
             return null;
         }
         $stock = Vaisseau::stock($mere->id, $joueur->id);
-        foreach(self::requis() as $type => $minimum){
+        foreach(self::requis($joueur) as $type => $minimum){
             $manquants = $minimum - ($stock[$type] ?? 0) - self::nombreEnProduction($mere, $type);
             if($manquants > 0){
                 $cle = self::CLE_CURSEUR.self::CLE_PRODUIRE.$type.' '.self::CLE_PRODUIRE.$type;
@@ -1296,7 +1295,7 @@ class Tuto {
                 return (int) $db->query("SELECT tuto_aneantie FROM joueur WHERE id=?",$joueur->id)[0]->tuto_aneantie === 1;
             case self::ETAPE_PREPARATION:
                 $query = "SELECT type, COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? GROUP BY type";
-                return self::atteint($db->query($query,$joueur->id), self::requis());
+                return self::atteint($db->query($query,$joueur->id), self::requis($joueur));
             case self::ETAPE_ENVOI:
                 $cible = self::planeteCible($joueur);
                 $query = "SELECT type, COUNT(*) AS nombre FROM vaisseau WHERE id_joueur=? AND id_planete=? AND arrivee IS NULL GROUP BY type";
@@ -1333,7 +1332,7 @@ class Tuto {
         if(!$joueur->enTuto()){
             return 0;
         }
-        $demandes = self::vaisseauxDemandes($joueur->etape_tuto);
+        $demandes = self::vaisseauxDemandes($joueur);
         if(!isset($demandes[$type])){
             return 0;
         }
@@ -1368,7 +1367,7 @@ class Tuto {
 
     public static function voyageImpose(Joueur $joueur, string $type): ?int {
         if($joueur->enTuto() && $joueur->etape_tuto === self::ETAPE_ORBITE && $type === Vaisseau::CHASSEUR){
-            return self::CHASSEURS_REQUIS;
+            return self::chasseursRequis($joueur);
         }
         return null;
     }
@@ -1385,12 +1384,12 @@ class Tuto {
         return MyPDO::getInstance()->compter($query,$joueur->id) === 0;
     }
 
-    private static function vaisseauxDemandes(int $etape): array {
-        switch($etape){
+    private static function vaisseauxDemandes(Joueur $joueur): array {
+        switch($joueur->etape_tuto){
             case self::ETAPE_RECONNAISSANCE:
                 return array(Vaisseau::RECONNAISSANCE => 1);
             case self::ETAPE_PREPARATION:
-                return self::requis();
+                return self::requis($joueur);
             case self::ETAPE_BOMBARDEMENT:
                 return array(Vaisseau::BOMBARDIER => 1);
             case self::ETAPE_ASSASSIN:
@@ -1419,9 +1418,14 @@ class Tuto {
         return MyPDO::getInstance()->compter($query,$joueur->id,$role) > 0;
     }
 
-    private static function requis(): array {
+    // A full frigate, whatever its camp puts in it.
+    private static function chasseursRequis(Joueur $joueur): int {
+        return Vaisseau::capacite(Vaisseau::FREGATE, Vaisseau::CAPACITE_CHASSEURS, $joueur->id_camp);
+    }
+
+    private static function requis(Joueur $joueur): array {
         return array(
-            Vaisseau::CHASSEUR => self::CHASSEURS_REQUIS,
+            Vaisseau::CHASSEUR => self::chasseursRequis($joueur),
             Vaisseau::TROUPE => self::TROUPES_REQUISES,
             Vaisseau::FREGATE => self::FREGATES_REQUISES,
             Vaisseau::BARGE => self::BARGES_REQUISES,

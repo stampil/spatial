@@ -31,9 +31,7 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 
 ## Questions en suspens
 
-« d'ailleur je joue l'empire en combat je suis pas sencé en avoir 2 de plus en "bonus" ? » (24/12) : aujourd'hui, seul le « Vaisseau capital » de
-l'Empire lance 2 chasseurs de plus au début du combat. La frégate n'en lance pas, et le Cuirassé et le Supercuirassé, pourtant plus gros, non plus.
-Quels vaisseaux doivent les lancer ? Conseillé : le capital, le Cuirassé et le Supercuirassé.
+Aucune.
 
 ## Choix retenus
 
@@ -235,7 +233,7 @@ vers elle, un clic y amène. Pendant la charge, un anneau se referme avec le com
 - les noms des camps restent : « empire et rebelle sa reste du terme generique, sa on garde » (23/12) ;
 - au sol, on garde nos tours avec véhicules et tourelles, avec leurs valeurs d'attaque et de défense ;
 - les Pirates ont les mêmes valeurs que la Rébellion ;
-- les deux bonus de camp (−20 % de l'Empire, bouclier des escadrons de la Rébellion) sont retirés ;
+- le bonus « bouclier des escadrons » de la Rébellion est retiré : leur bouclier est dans leurs chiffres ;
 - le Reset reste sans code : « moi j'ai juste demander que le reset all supprime aussi le joueur, tu l'a deja fait », « y a que moi sur le site
   pour l'instant » (23/12).
 
@@ -265,7 +263,7 @@ Rien n'est abîmé à l'entraînement.
 lien vers leur site. Rien sur les autres pages.
 
 « tu ma fait le tuto plein de fois et jamais ta tilter que pour le debarquement des chasseurs tu le fait sur une fregate qui n'en a qu'un ? » (24/12) :
-la frégate a 2 places, le tutoriel la remplit. On produit, embarque, débarque et envoie 2 chasseurs, et l'officier dit le nombre exact. Le Restrictor ne
+la frégate a 2 places (3 pour l'Empire), le tutoriel la remplit. On produit, embarque, débarque et envoie ce nombre, et l'officier le dit. Le Restrictor ne
 porte aucun chasseur : l'officier n'en parle plus et l'envoie droit sur la flotte ennemie, qu'il empêche de fuir.
 
 « comment tu gere l'envoi de plusieurs chasseur? si on envoi 1 par 1 sa va resoudre plein de combat » (24/12) : dans « Flottes », le nombre à faire voyager
@@ -277,3 +275,14 @@ qu'un joueur est connecté, en tuto ou non. Celle qui attend depuis le plus long
 « oui l'ia de cherche pas de nouveau systeme, mais peut envoyer leur vaissseau de reco sonder les planetes, et leur aider a prendre decision si expension ou
 pas » (24/12) : les éclaireurs passent sur chaque planète connue sans fiche à jour. Diplomates, assassins et flottes ne partent que vers une planète sondée ;
 rien à prendre d'après les fiches : l'IA bâtit, garnit et patrouille entre ses systèmes.
+
+« au final pour l'empire fait juste une capacité supérieur d'emport de chasseur, a nous de les créé et de les emabarqué, +2 pour les 3 gros et +1 pour les
+autres vaisseau qui embarque chasseur » (24/12) : plus aucun chasseur offert au début du combat, sauf ceux de la station en défense, un par niveau, pour tous
+les camps. Places de l'Empire : frégate 3, porte-chasseurs 9, bombardier 2, croiseur lourd 3, vaisseau capital 7, Cuirassé 9, Supercuirassé 16, arme
+ultime 31. Les places de la Rébellion et des Pirates ne changent pas.
+« tu a modifier l'inscription qui presente le bonus de l'empire ? » ; « fait aussi le moindre cout » ; « Garder −10 % » (24/12) : l'Empire paie ses vaisseaux, ses troupes et ses
+persos 10 % moins cher ; bâtiments, station et recherche restent au même prix pour tous. Au même budget, hangars remplis, il gagne 59 % des batailles
+mesurées, contre 40 % sans rabais et 82 % avec l'ancien −20 %. Hangars vides et mêmes flottes, il gagne 80 à 100 % des batailles : le rabais lui en paie de
+plus grosses. L'inscription, la fiche du camp et le QG annoncent les deux avantages.
+
+« non pas de retrocompat je reset » (24/12) : aucun code pour les parties déjà commencées, l'univers est remis à zéro.
