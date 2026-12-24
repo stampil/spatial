@@ -373,12 +373,11 @@ abstract class CombatParTours {
         if(!$arme['zone']){
             return min($this->resistance($cible), $this->renforcer($cible, $this->degatsAttendus($tir, $cible), self::SPECIAL_POURCENT));
         }
-        // Spread over a whole fleet, what the shields stop comes back before the next shot.
         $effet = 0;
         $cibles = $this->presents(Combat::ADVERSAIRE[$this->coteQuiJoue()]);
         foreach($cibles as $touchee){
             $degats = $this->degatsAttendus($tir, $touchee) * self::SPECIAL_DE_ZONE_POURCENT / self::PERCENT / count($cibles);
-            $effet += min($this->vie($touchee), max(0, $degats - $this->bouclierDuTour($touchee)));
+            $effet += min($this->resistance($touchee), $degats);
         }
         return $effet;
     }
@@ -390,7 +389,7 @@ abstract class CombatParTours {
 
     // The bonus of a special weapon only counts past the shield, as torpedoes do.
     private function renforcer(string $cible, float $degats, int $pourcent): float {
-        $bouclier = $this->bouclierDuTour($cible);
+        $bouclier = $this->bouclier($cible);
         return $degats <= $bouclier ? $degats : $bouclier + ($degats - $bouclier) * $pourcent / self::PERCENT;
     }
 
@@ -458,15 +457,6 @@ abstract class CombatParTours {
     // The building a missed shot ends on, if any.
     protected function perdreLeTir(): ?array {
         return null;
-    }
-
-    // What the shields of a combatant give back each second, then all they can stop in this round.
-    protected function recharge(string $id): float {
-        return 0;
-    }
-
-    protected function bouclierDuTour(string $id): int {
-        return $this->bouclier($id);
     }
 
     protected function tempsEcoule(): bool {
@@ -652,8 +642,7 @@ abstract class CombatParTours {
         foreach($tirs as $tir){
             $degats += $this->degatsPrevus($tir, $cible, $this->dureeTemoin());
         }
-        $utiles = $degats / $this->dureeTemoin() - $this->recharge($cible);
-        return $utiles > 0 ? $this->resistance($cible) / $utiles : INF;
+        return $degats > 0 ? $this->resistance($cible) * $this->dureeTemoin() / $degats : INF;
     }
 
     // Same type, same group: a few of them whatever the number of units, so that a turn stays readable.

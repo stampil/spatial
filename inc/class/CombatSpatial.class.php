@@ -65,10 +65,9 @@ class CombatSpatial extends CombatParTours {
         }
     }
 
-    // What the battle keeps on each ship: the vital points already lost, and what its shield can still produce in the round.
+    // What the battle keeps on each ship: the vital points already lost.
     private static function engagee(array $unite): array {
         $unite['perdusAuDepart'] = count($unite['perdus']);
-        $unite['reserve'] = 0;
         return $unite;
     }
 
@@ -210,33 +209,21 @@ class CombatSpatial extends CombatParTours {
         }
     }
 
-    // A shield recharges while it is fired at: its reserve is what it produces before the round ends, or the ship falls under all the guns.
+    // A shield hit during a round does not recharge at the end of it: every shot counts, and a battle always moves on.
     private function rechargerLesBoucliers(string $cote): void {
         foreach($this->presents($cote) as $id){
-            foreach($this->combattant($id)['unites'] as $rang => $unite){
-                $unite['bouclier'] = min($unite['bouclierMax'], $unite['bouclier'] + $unite['reserve']);
-                $unite['reserve'] = 0;
-                $this->etat['combattants'][$id]['unites'][$rang] = $unite;
+            $combattant = $this->combattant($id);
+            if(isset($combattant['touche'])){
+                unset($this->etat['combattants'][$id]['touche']);
+                continue;
+            }
+            foreach($combattant['unites'] as $rang => $unite){
+                if(!in_array(Bataille::BOUCLIERS, $unite['perdus'], true)){
+                    $rendu = (int) round($unite['recharge'] * $this->duree());
+                    $this->etat['combattants'][$id]['unites'][$rang]['bouclier'] = min($unite['bouclierMax'], $unite['bouclier'] + $rendu);
+                }
             }
         }
-        $tirs = array_map(fn($id) => $this->tir($id), $this->presents(Combat::ADVERSAIRE[$cote]));
-        foreach($this->presents($cote) as $id){
-            $recharge = $this->recharge($id);
-            if($recharge > 0){
-                $sousLeFeu = min($this->duree(), $this->dureePourAbattre($tirs, $id));
-                $this->etat['combattants'][$id]['unites'][0]['reserve'] = (int) round($recharge * $sousLeFeu);
-            }
-        }
-    }
-
-    // Only big ships recharge, and each one fights by itself; a damaged one recharges less.
-    protected function recharge(string $id): float {
-        $unite = $this->combattant($id)['unites'][0];
-        return in_array(Bataille::BOUCLIERS, $unite['perdus'], true) ? 0 : $unite['recharge'] * $unite['vie'] / $unite['maximum'];
-    }
-
-    protected function bouclierDuTour(string $id): int {
-        return $this->bouclier($id) + array_sum(array_column($this->combattant($id)['unites'], 'reserve'));
     }
 
     // One beam per big ship whose weapons still work, none in a nebula.
@@ -351,15 +338,16 @@ class CombatSpatial extends CombatParTours {
             if($degats === 0){
                 break;
             }
-            $absorbes = min($unite['bouclier'] + $unite['reserve'], $degats);
+            $absorbes = min($unite['bouclier'], $degats);
             $portes = min($unite['vie'], $degats - $absorbes);
-            $parLaReserve = min($unite['reserve'], $absorbes);
-            $unites[$rang]['reserve'] -= $parLaReserve;
-            $unites[$rang]['bouclier'] -= $absorbes - $parLaReserve;
+            $unites[$rang]['bouclier'] -= $absorbes;
             $unites[$rang]['vie'] -= $portes;
             $bouclier += $absorbes;
             $coque += $portes;
             $degats -= $absorbes + $portes;
+        }
+        if($bouclier + $coque > 0){
+            $this->etat['combattants'][$id]['touche'] = true;
         }
         return array('bouclier' => $bouclier, 'coque' => $coque, 'reste' => $degats) + $this->compterLesPertes($id, $unites);
     }
@@ -382,7 +370,6 @@ class CombatSpatial extends CombatParTours {
             }
             if(in_array(Bataille::BOUCLIERS, $unite['perdus'], true)){
                 $unite['bouclier'] = 0;
-                $unite['reserve'] = 0;
             }
             $gardees[] = $unite;
         }
@@ -527,7 +514,7 @@ class CombatSpatial extends CombatParTours {
             return $tir['escadrons'] * $duree / $combattant['vitesse'] * $encaissement;
         }
         $lasers = $tir['gros'] * $duree * $encaissement;
-        if($this->bouclierDuTour($cible) > 0){
+        if($this->bouclier($cible) > 0){
             return $lasers;
         }
         return $lasers + $tir['torpilles'] * $duree * $encaissement;

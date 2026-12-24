@@ -10,17 +10,21 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Combats : boucliers impossibles à percer, et combats nombreux
+### Combats nombreux : des vagues (à valider avant de coder)
 
-« prend en compte dans les combat qu'on peut avoir bcp d'unité qui y prene part, peut etre faire un systeme de vague faut que sa soit clair... et revoi
-l'equilibrage, j'ai fait un combat 2 corvette vs 2 corvette, et on percais pas les bouclier, c t chaint a mourrir j'ai du resoudre pour que sa affiche
-egalité, non sa c pas possible » (24/12)
+« prend en compte dans les combat qu'on peut avoir bcp d'unité qui y prene part, peut etre faire un systeme de vague faut que sa soit clair... » (24/12)
 
-Compris :
+Mesuré : dans l'espace, tout le monde entre d'un coup. 35 vaisseaux par camp font 16 cases à l'écran et 68 ordres à donner ; 122 vaisseaux font 44 cases
+et 153 ordres. Au sol, les renforts existent déjà, mais rien ne dit combien il en reste.
 
-- défaut : un combat à forces égales doit toujours avancer et finir par un vainqueur. Deux corvettes contre deux corvettes ne doivent plus tourner en
-  rond contre des boucliers qui se rechargent plus vite qu'ils ne baissent ; à vérifier pour tous les vaisseaux, un type contre lui-même ;
-- à concevoir : quand beaucoup d'unités participent, les faire entrer par vagues, avec un écran qui dit clairement combien il en reste de chaque côté.
+Proposé :
+
+- au plus 8 cases par camp à l'écran, les autres attendent en réserve ; la vague suivante entre quand la précédente est tombée, chaque camp à son rythme ;
+- au plus 3 vagues : une très grosse flotte se range en groupes de même type (« Frégate ×3 ») au lieu d'allonger le combat ;
+- chaque vague mélange gros et petits vaisseaux, les plus gros en dernier ;
+- à l'écran, de chaque côté : « Vague 1 / 3 » et, dessous, les vaisseaux en réserve en petites icônes avec leur nombre. Une nouvelle vague s'annonce au
+  milieu de la vitre ;
+- la même chose au sol, avec les renforts qui existent déjà.
 
 ### Sons à compléter
 
@@ -69,7 +73,7 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-Aucune.
+- Vagues : la proposition ci-dessus te va-t-elle ?
 
 ## Choix retenus
 
@@ -83,6 +87,11 @@ système dont le nom a la place le montre, les tiens d'abord. Sur un écran larg
 cases, une seule fiche ouverte à la fois. Les camps ont un onglet chacun, le tien d'abord. Le journal est rangé par jour, une ligne par événement ; le
 QG en montre les six derniers, la mission sur une ligne, et le récit du camp reste sur la page Camps. La fiche d'un joueur montre son portrait et ses
 chiffres en grand, celle d'un perso tient en un seul panneau. Sur téléphone, le portrait d'un perso est à gauche de ses étoiles.
+
+« revoi l'equilibrage, j'ai fait un combat 2 corvette vs 2 corvette, et on percais pas les bouclier, c t chaint a mourrir j'ai du resoudre pour que sa
+affiche egalité, non sa c pas possible » (24/12) : un bouclier touché pendant un tour ne se recharge plus ; il remonte seulement si personne ne l'a
+visé. Tout combat entre vaisseaux armés a un vainqueur, en 5 à 10 tours. Pour compenser, la frégate et le bombardier tirent plus fort, et la station a
+plus de vie, de bouclier et de tir.
 
 « chaque vaisseau on leur fait un rendu abimé pour voir ceux a reparer, pas de rendu detruit, eux disparaisse » ; « idem pour les troupe » ; « pour les
 troupe c des ecalt de brisure d'armure et de sang et apres tu affichera leur asset blessé » ; « tant qu'on est au 2/3 de vie affiche pas les unité

@@ -8,10 +8,10 @@ class Station {
     const ACTION_REPARER = 'reparer';
 
     const NIVEAU_MAX = 5;
-    const VIE_PAR_NIVEAU = 1000;
-    const BOUCLIER_PAR_NIVEAU = 300;
+    const VIE_PAR_NIVEAU = 1200;
+    const BOUCLIER_PAR_NIVEAU = 600;
     const RECHARGE_PAR_NIVEAU = 15;
-    const TIR_PAR_NIVEAU = 10;
+    const TIR_PAR_NIVEAU = 13;
     const TIR_ESCADRONS_PAR_NIVEAU = 5;
     const PRIX_REPARATION_PAR_NIVEAU = 25;
     const SECONDES_PAR_NIVEAU = 240;
