@@ -39,18 +39,6 @@ tout ok ») : l'annonce de Google à leur place, avec le bandeau de consentement
 Règles de Google pour la bannière : pas d'annonce sur un écran sans contenu, ni juste à côté des boutons (150 px conseillés autour d'un jeu) ; seuls
 libellés permis « Publicités » ou « Liens commerciaux » ; un bandeau de consentement certifié pour les annonces personnalisées en Europe.
 
-### Images à reprendre plus tard en haute qualité
-
-« je suis limité en génération d'image donc tu fait toi et tu note les asset a reprendre et on les rempacera a ma demande » (23/12)
-
-Faites par moi, à remplacer sur demande, prompts donnés à ce moment-là :
-
-- fenêtre et boutons neutres, hors jeu ;
-- ciel étoilé, vitre, traînées du saut, 9 planètes réalistes ;
-- escouades au sol, montées à partir d'un soldat seul ; troupe d'assaut, jambes refaites ; commandos, tête reprise de l'antichar ;
-- pages hors jeu : pupitre, tasse, vapeur ;
-- six soleils et leurs couronnes de lave.
-
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
@@ -61,6 +49,11 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 Aucune.
 
 ## Choix retenus
+
+« pour les images a reprendre arrete les planetes on en a suffisement » ; « t sur pour les soleil ? t  ajour on en a deja la ? d'ailleur sa s'appele de
+seoiles hein » ; « vite de me faire refaire du travail deja fait je suis limité gaspille pas les prompt » (24/12) : toutes les images du jeu sont faites,
+aucune n'est à refaire. Un prompt ne se donne que pour une image demandée, après avoir vérifié dans le dépôt qu'elle n'existe pas déjà. On dit
+« étoile », pas « soleil ».
 
 « non sa doit etre des icones autour des planete tres simplifier reste comme le materiaux d'origine » ; « Go icônes simples » ; « espace le mieux arrange
 les mieux autour de la planete » (24/12) : quatre icônes plates, d'une seule couleur, celle du camp, avec nos propres dessins. Deux colonnes et deux
@@ -166,9 +159,9 @@ tire avec. L'ordinateur ne tire plus, et ses tirs en cours sont arrêtés. Une p
 « la vue carte galaxye je n'aime pas la representation des ssyteme en pastille bleu, represente putot les soleil avec leur couleur et des halo de
 lave, avec 3 type de taille » ; « repercue ses etoiles dans la vue systeme solaire » ; « Go » ; « au final dans la vue carte galactique affiche les
 etoiles de la meme taille » ; « dans la vue systeme planetaire le soleil est trop gros c pas lui qui est mis en valeur » ; « peut etre fait une
-taille fix qui sot bien integré a cette vue au final » (23/12) : chaque système est un soleil de sa couleur d'étoile, à couronne de lave animée.
+taille fix qui sot bien integré a cette vue au final » (23/12) : chaque système est une étoile de sa couleur, à couronne de lave animée.
 Une seule taille sur la carte galaxie, une seule taille au centre de la vue système, plus discrète que les planètes. Le camp se lit à l'arc sous
-le soleil.
+l'étoile.
 
 « dans la carte systeme ne fait le détour bleu de la planaete qu'au survol souris » (23/12) : dans la vue système, le contour d'une planète (couleur du
 camp, cercle clair des tiennes) n'apparaît qu'au survol, à la sélection ou au clavier.
@@ -265,5 +258,3 @@ uniques avec l'offre gratuite. Un compte PayPal personnel montre le nom et l'adr
 montre un nom de marque et l'adresse choisie. Aucune API à coder : la tasse sera un lien. Recommandé : Ko-fi relié à un compte PayPal
 Business avec l'adresse secondaire. À vérifier avant avec PayPal : ses conditions françaises demandent à un professionnel une société enregistrée
 en France.
-
-« les prompt planete tu met tout en pose arrete d'en parler » (06/12) : textures à régénérer plus tard, soit tout le reste de la section « à reformuler » de tools/prompts-images.md, plus les 14 prompts jamais intégrés (planete-110b, 173, 182, 184, 189, 191, 197, 212, 226, 232, 242, 251, 256, 268).
