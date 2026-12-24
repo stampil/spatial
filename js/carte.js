@@ -38,7 +38,9 @@
     const INCREMENT_ALEATOIRE = 12345;
     const MODULE_ALEATOIRE = 2147483648;
     const DELAI_RECHARGE_MIN = 5000;
+    const INTERVALLE_DES_AUTRES = 6000;
     const MILLISECONDES = window.Duree.MILLISECONDES;
+    const ADRESSE_DES_AUTRES = 'trajets.php';
     const ADRESSE_FLOTTES = '?p=listeVaisseau';
     const ADRESSE_CARTE = '?p=carte';
     const ADRESSE_DEPART = '?p=deplacer';
@@ -143,6 +145,7 @@
     const adaptablesPlanetes = [];
     const compteurs = [];
     const marqueurs = [];
+    const marqueursDesAutres = [];
     const marqueursSysteme = [];
     const armes = [];
     let vue = {x: 0, y: 0, echelle: 1};
@@ -333,8 +336,13 @@
     const calqueLignes = creerSvg('g');
     const calqueSystemes = creerSvg('g');
     const calqueMarqueurs = creerSvg('g');
-    monde.append(calqueEtoiles, calqueLignes, calqueSystemes, calqueMarqueurs);
+    // The trips of the others change while the map is open: they have layers of their own.
+    const calqueLignesDesAutres = creerSvg('g');
+    const calqueMarqueursDesAutres = creerSvg('g');
+    monde.append(calqueEtoiles, calqueLignes, calqueLignesDesAutres, calqueSystemes, calqueMarqueursDesAutres, calqueMarqueurs);
     const calquePlanetes = creerSvg('g', {'class': CLASSE_CACHEE});
+    const calqueRoutesDuSysteme = creerSvg('g');
+    const calqueVaisseauxDuSysteme = creerSvg('g');
     // Drawn in screen pixels, above everything: the weapons keep their size and never leave the frame.
     const calqueArmes = creerSvg('g');
     svgRacine.append(monde, calquePlanetes, calqueArmes);
@@ -547,17 +555,28 @@
         liste.push({trajet: trajet, fleche: fleche, compte: compte, heros: heros, depart: depart, arrivee: arrivee});
     }
 
-    function dessinerTrajet(trajet) {
+    function dessinerTrajet(trajet, calqueRoutes, calqueVaisseaux, liste) {
         if (trajet.expedition || trajet.vers === trajet.de) {
             return;
         }
         const depart = {x: trajet.deX, y: trajet.deY};
         const arrivee = {x: trajet.versX, y: trajet.versY};
-        tracerTrajet(trajet, depart, arrivee, calqueLignes, calqueMarqueurs, marqueurs);
+        tracerTrajet(trajet, depart, arrivee, calqueRoutes, calqueVaisseaux, liste);
     }
 
-    function dessinerTrajetsDuSysteme(systemeId, calqueRoutes, calqueVaisseaux) {
+    function dessinerTrajetsDesAutres() {
+        marqueursDesAutres.length = 0;
+        calqueLignesDesAutres.replaceChildren();
+        calqueMarqueursDesAutres.replaceChildren();
+        DONNEES.autresTrajets.forEach((trajet) => {
+            dessinerTrajet(trajet, calqueLignesDesAutres, calqueMarqueursDesAutres, marqueursDesAutres);
+        });
+    }
+
+    function dessinerTrajetsDuSysteme(systemeId) {
         marqueursSysteme.length = 0;
+        calqueRoutesDuSysteme.replaceChildren();
+        calqueVaisseauxDuSysteme.replaceChildren();
         DONNEES.enRoute.concat(DONNEES.autresTrajets).forEach((trajet) => {
             if (trajet.expedition || trajet.de !== systemeId || trajet.vers !== systemeId) {
                 return;
@@ -567,7 +586,7 @@
             if (!depart || !arrivee) {
                 return;
             }
-            tracerTrajet(trajet, depart, arrivee, calqueRoutes, calqueVaisseaux, marqueursSysteme);
+            tracerTrajet(trajet, depart, arrivee, calqueRoutesDuSysteme, calqueVaisseauxDuSysteme, marqueursSysteme);
         });
     }
 
@@ -601,7 +620,7 @@
     }
 
     function placerMarqueurs() {
-        marqueurs.concat(marqueursSysteme).forEach(placerMarqueur);
+        marqueurs.concat(marqueursDesAutres, marqueursSysteme).forEach(placerMarqueur);
         armes.forEach(placerArme);
     }
 
@@ -1028,19 +1047,17 @@
         vider(noeudsPlanetes);
         positionsPlanetes[CLE_ETOILE] = centre;
         const definitions = creerDefinitions(DONNEES.soleils[systeme.etoile].lumiere);
-        const routes = creerSvg('g');
-        const vaisseaux = creerSvg('g');
         calquePlanetes.append(definitions, creerCercle('carte__lumiere', centre, {r: RAYON_LUMIERE, fill: 'url(#' + DEGRADE_LUMIERE + ')'}));
         systeme.planetes.forEach((planete) => {
             calquePlanetes.append(creerCercle('carte__orbite', centre, {r: Math.hypot(planete.x, planete.y)}));
         });
-        calquePlanetes.append(creerSoleil(systeme, RAYON_SOLEIL_OUVERT), routes);
+        calquePlanetes.append(creerSoleil(systeme, RAYON_SOLEIL_OUVERT), calqueRoutesDuSysteme);
         systeme.planetes.forEach((planete) => {
             dessinerPlanete(planete, systeme, definitions);
         });
         viserLesPlanetesMenacees();
-        calquePlanetes.append(vaisseaux);
-        dessinerTrajetsDuSysteme(systeme.id, routes, vaisseaux);
+        calquePlanetes.append(calqueVaisseauxDuSysteme);
+        dessinerTrajetsDuSysteme(systeme.id);
     }
 
     // The sun, the planets, and the room that several fleets take beside a same planet.
@@ -1135,6 +1152,29 @@
         if (DONNEES.enRoute.some((trajet) => trajet.arrivee + 1 <= maintenant())) {
             recharger();
         }
+    }
+
+    // Nothing is drawn again when nothing moved: the tooltip under the pointer stays.
+    function montrerLesAutres(trajets) {
+        if (JSON.stringify(trajets) === JSON.stringify(DONNEES.autresTrajets)) {
+            return;
+        }
+        DONNEES.autresTrajets = trajets;
+        dessinerTrajetsDesAutres();
+        if (systemeOuvert !== null) {
+            dessinerTrajetsDuSysteme(systemeOuvert);
+        }
+        placerMarqueurs();
+    }
+
+    async function demanderLesAutres() {
+        try {
+            const reponse = await window.Requete.lire(ADRESSE_DES_AUTRES);
+            montrerLesAutres(await reponse.json());
+        } catch (erreur) {
+            window.Requete.signalerUnePanne();
+        }
+        setTimeout(demanderLesAutres, INTERVALLE_DES_AUTRES);
     }
 
     // ---- The gestures: one finger drags the map, two fingers zoom, a tap opens what is under it
@@ -1314,7 +1354,10 @@
     function dessinerLaGalaxie() {
         dessinerEtoiles();
         DONNEES.routes.forEach(dessinerRouteCommerciale);
-        DONNEES.enRoute.concat(DONNEES.autresTrajets).forEach(dessinerTrajet);
+        DONNEES.enRoute.forEach((trajet) => {
+            dessinerTrajet(trajet, calqueLignes, calqueMarqueurs, marqueurs);
+        });
+        dessinerTrajetsDesAutres();
         DONNEES.systemes.forEach(dessinerSysteme);
         noms.sort((premier, second) => Number(Boolean(second.systeme.moi)) - Number(Boolean(premier.systeme.moi)));
         dessinerArmes();
@@ -1352,4 +1395,5 @@
     cadrerAuDepart();
     tic();
     setInterval(tic, MILLISECONDES);
+    setTimeout(demanderLesAutres, INTERVALLE_DES_AUTRES);
 })();

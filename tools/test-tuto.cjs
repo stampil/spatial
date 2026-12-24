@@ -42,7 +42,7 @@ const ETAPE_EXPLORATION = 4;
 const SELECTEUR_ACTION_LOCALE = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, [data-tuto-decocher], .carte__systeme, .carte__zone, #carte-retour';
 const PLANETES_PAR_ETAPE = {
     7: ['cible'], 9: ['deux'], 10: ['deux'], 11: ['deux'], 12: ['mere'],
-    13: ['deux'], 14: ['deux'], 20: ['deux'], 21: ['deux', 'trois'], 22: ['deux', 'trois'],
+    13: ['deux'], 14: ['deux'], 20: ['deux'], 21: ['trois'], 22: ['deux', 'trois'],
 };
 const TYPES_PAR_ETAPE = {
     4: ['reconnaissance'],
@@ -54,7 +54,7 @@ const TYPES_PAR_ETAPE = {
     13: ['transport_perso'],
     14: ['transport_perso'],
     20: ['transport_perso'],
-    21: ['restrictor', 'chasseur'],
+    21: ['restrictor'],
     22: ['barge', 'troupe_assaut'],
 };
 

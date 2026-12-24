@@ -10,9 +10,9 @@ class StrategieIa {
     const AVANTAGE_POURCENT = 150;
     const FICHE_PERIMEE_SECONDES = 3600;
     const GARNISON_MINIMUM = 2;
-    const FERMES_AU_DEPART = 2;
     const FERMES_PAR_COLONIE = 3;
-    const COLONIES_PAR_DIPLOMATE = 4;
+    const PLANETES_PAR_DIPLOMATE = 4;
+    const COLONIES_PAR_ECLAIREUR = 5;
     const DIPLOMATES_MAXIMUM = 3;
     const COLONIES_PAR_BARGE = 4;
     const COLONIES_PAR_NIVEAU_DE_STATION = 3;
@@ -24,6 +24,8 @@ class StrategieIa {
     const ELOIGNEMENT_SANS_GOUVERNEUR = 2;
     const LIGNE = array(Vaisseau::CORVETTE, Vaisseau::FREGATE, Vaisseau::BOMBARDIER, Vaisseau::CROISEUR_LEGER, Vaisseau::CROISEUR_LOURD, Vaisseau::CAPITAL, Vaisseau::CUIRASSE, Vaisseau::SUPERCUIRASSE);
     const CONTRE_LE_CANON = array(Vaisseau::FREGATE, Vaisseau::CAPITAL);
+    // It looks before it decides: a planet that no scout has seen is no candidate for anything.
+    const SQL_SONDEE = "p.id IN (SELECT id_planete FROM analyse_planete WHERE id_joueur=?)";
     const BATIMENT = 'batiment';
     const UNITE = 'unite';
     const PERSO = 'perso';
@@ -49,12 +51,11 @@ class StrategieIa {
         foreach(Perso::liste($this->ia) as $ligne){
             $this->diriger(new Perso((int) $ligne->id));
         }
-        $cible = $this->choisirUneCible();
-        foreach(Flotte::flottesDe($this->ia->id) as $flotte){
-            $this->mener($flotte, $cible);
-        }
         $this->rassembler();
-        $this->eclairer($cible);
+        foreach(Flotte::flottesDe($this->ia->id) as $flotte){
+            $this->mener($flotte);
+        }
+        $this->eclairer();
         $this->depenser();
     }
 
@@ -99,10 +100,22 @@ class StrategieIa {
         return array_map(fn($ligne) => new Planete((int) $ligne->id), $lignes);
     }
 
-    // The planets held by a rival, player or machine.
+    // The planets held by a rival, player or machine, that a scout has seen.
     private function planetesRivales(Planete $depuis): array {
-        $rivales = $this->planetesConnues($depuis, "p.id_camp IS NOT NULL AND (p.gouverneur<>0 OR p.id_camp<>?)", array($this->ia->id_camp));
+        $rivales = $this->planetesConnues($depuis, "p.id_camp IS NOT NULL AND (p.gouverneur<>0 OR p.id_camp<>?) AND " . self::SQL_SONDEE, array($this->ia->id_camp, $this->ia->id));
         return array_values(array_filter($rivales, fn($planete) => $planete->raisonInattaquable($this->ia) === null));
+    }
+
+    private function planetesARallier(Planete $depuis): array {
+        return $this->planetesConnues($depuis, "p.gouverneur=0 AND p.id_camp IS NULL AND p.pnj_endurance IS NULL AND " . self::SQL_SONDEE, array($this->ia->id));
+    }
+
+    // The governors the easiest to remove first.
+    private function planetesAGouverneur(Planete $depuis): array {
+        $condition = "p.pnj_endurance IS NOT NULL AND (p.id_camp IS NULL OR p.id_camp<>?) AND " . self::SQL_SONDEE;
+        $planetes = $this->planetesConnues($depuis, $condition, array($this->ia->id_camp, $this->ia->id));
+        usort($planetes, fn($premiere, $seconde) => $premiere->pnj_endurance <=> $seconde->pnj_endurance);
+        return $planetes;
     }
 
     // ---- The characters
@@ -153,6 +166,10 @@ class StrategieIa {
         return $planete->perc_revolte >= Planete::REVOLTE_ALERTE;
     }
 
+    private function coloniesARassurer(): array {
+        return array_filter($this->colonies, fn($colonie) => $this->estARassurer($colonie));
+    }
+
     private function prochaineEscale(Perso $perso): ?Planete {
         $visees = $this->bdd->query("SELECT DISTINCT COALESCE(id_destination, sur_planete) AS id FROM perso WHERE id_joueur=? AND id<>?",$this->ia->id,$perso->id);
         $occupees = array_map('intval', array_column($visees, 'id'));
@@ -169,11 +186,11 @@ class StrategieIa {
         $escales = array();
         $depart = $perso->sur_planete;
         if($perso->peut(Perso::ROLE_DIPLOMATE)){
-            $escales = array_filter($this->colonies, fn($colonie) => $this->estARassurer($colonie));
-            array_push($escales, ...$this->planetesConnues($depart, "p.gouverneur=0 AND p.id_camp IS NULL AND p.pnj_endurance IS NULL", array()));
+            $escales = $this->coloniesARassurer();
+            array_push($escales, ...$this->planetesARallier($depart));
         }
         if($perso->peut(Perso::ROLE_ASSASSIN)){
-            array_push($escales, ...$this->planetesConnues($depart, "p.pnj_endurance IS NOT NULL AND (p.id_camp IS NULL OR p.id_camp<>?)", array($this->ia->id_camp)));
+            array_push($escales, ...$this->planetesAGouverneur($depart));
         }
         if($perso->peut(Perso::ROLE_INFILTRATEUR) && Technologie::vole($this->ia)){
             array_push($escales, ...array_filter($this->planetesRivales($depart), fn($planete) => $perso->volPossible($planete)));
@@ -186,9 +203,10 @@ class StrategieIa {
 
     // ---- The fleets
 
-    private function choisirUneCible(): ?Planete {
+    // The nearest planet that this fleet would win, on the word of the scouts.
+    private function choisirUneCible(Flotte $flotte): ?Planete {
         foreach($this->planetesRivales($this->capitale) as $planete){
-            if($planete->pnj_endurance === null && $planete->nb_bouclier_planetaire === 0){
+            if($planete->pnj_endurance === null && $planete->nb_bouclier_planetaire === 0 && $this->peutVaincre($flotte, $planete)){
                 return $planete;
             }
         }
@@ -196,13 +214,13 @@ class StrategieIa {
     }
 
     // A fleet strikes where it stands as long as it can, then comes home to load the next assault.
-    private function mener(Flotte $flotte, ?Planete $cible): void {
+    private function mener(Flotte $flotte): void {
         $idPlanete = $flotte->planeteAuRepos();
         if($idPlanete === null || Affrontement::enCoursSur($idPlanete)){
             return;
         }
         if($idPlanete === $this->capitale->id){
-            $this->lancerLAssaut($flotte, $cible);
+            $this->lancerLAssaut($flotte);
             return;
         }
         $planete = new Planete($idPlanete);
@@ -222,10 +240,22 @@ class StrategieIa {
         return Combat::debarquer($this->ia, $planete) === null;
     }
 
-    private function lancerLAssaut(Flotte $flotte, ?Planete $cible): void {
+    private function lancerLAssaut(Flotte $flotte): void {
         $this->chargerLesBarges($flotte);
-        if($cible !== null && $this->peutVaincre($flotte, $cible)){
-            $flotte->deplacer($this->ia, $cible);
+        $cible = $this->choisirUneCible($flotte);
+        if($cible === null){
+            $this->patrouiller($flotte);
+            return;
+        }
+        $flotte->deplacer($this->ia, $cible);
+    }
+
+    // A fleet with nobody to beat goes and guards a colony of another system; a damaged one stays at the yard.
+    private function patrouiller(Flotte $flotte): void {
+        $lointaines = array_values(array_filter($this->colonies, fn($colonie) => $colonie->id_systeme !== $this->capitale->id_systeme));
+        $degats = array_sum(array_column($flotte->vaisseaux(), 'degats'));
+        if(count($lointaines) > 0 && $degats === 0){
+            $flotte->deplacer($this->ia, $lointaines[random_int(0, count($lointaines) - 1)]);
         }
     }
 
@@ -291,14 +321,16 @@ class StrategieIa {
         if(count($nouveaux) === 0){
             return;
         }
-        foreach(Flotte::flottesDe($this->ia->id) as $flotte){
+        $flottes = Flotte::flottesDe($this->ia->id);
+        foreach($flottes as $flotte){
             if($flotte->planeteAuRepos() === $this->capitale->id){
                 $anciens = array_map('intval', array_column($flotte->vaisseaux(), 'id'));
                 $flotte->recomposer(array_merge($anciens, $nouveaux));
                 return;
             }
         }
-        if(count($nouveaux) >= Flotte::VAISSEAUX_MINIMUM){
+        // The new ships wait for the fleet that is out: a single large fleet storms better than several small ones.
+        if(count($flottes) === 0 && count($nouveaux) >= Flotte::VAISSEAUX_MINIMUM){
             Flotte::creer($this->ia, $this->capitale, $nouveaux);
         }
     }
@@ -307,24 +339,26 @@ class StrategieIa {
         return array_merge(self::LIGNE, array(Vaisseau::BARGE));
     }
 
-    // One scout at a time looks at the target, or for new systems when nobody is left to fight.
-    private function eclairer(?Planete $cible): void {
-        $query = "SELECT id_planete FROM vaisseau WHERE id_joueur=? AND type=? AND arrivee IS NULL ORDER BY id LIMIT 1";
-        $eclaireurs = $this->bdd->query($query,$this->ia->id,Vaisseau::RECONNAISSANCE);
-        if(count($eclaireurs) === 0){
-            return;
+    // Each scout goes from planet to planet; it comes home when every report is up to date.
+    private function eclairer(): void {
+        $query = "SELECT id_planete FROM vaisseau WHERE id_joueur=? AND type=? AND arrivee IS NULL ORDER BY id";
+        foreach($this->bdd->query($query,$this->ia->id,Vaisseau::RECONNAISSANCE) as $eclaireur){
+            $depart = new Planete((int) $eclaireur->id_planete);
+            $destination = $this->planeteASonder($depart) ?? $this->capitale;
+            if($destination->id !== $depart->id){
+                Vaisseau::ordonner($this->ia, $depart, $destination, array(Vaisseau::RECONNAISSANCE => 1), array(), array());
+            }
         }
-        $depart = new Planete((int) $eclaireurs[0]->id_planete);
-        if($cible === null){
-            Vaisseau::explorer($this->ia, $depart, 1);
-            return;
-        }
-        if($this->ficheAJour($cible) !== null){
-            return;
-        }
-        // It has to leave the target to look at it again.
-        $destination = $depart->id === $cible->id ? $this->capitale : $cible;
-        Vaisseau::ordonner($this->ia, $depart, $destination, array(Vaisseau::RECONNAISSANCE => 1), array(), array());
+    }
+
+    // A free planet is looked at once, the others again when their report gets old. Two scouts never go to the same one.
+    private function planeteASonder(Planete $depart): ?Planete {
+        $condition = "p.id<>? AND (p.id_camp IS NULL OR p.gouverneur<>0 OR p.id_camp<>?)
+            AND p.id NOT IN (SELECT id_planete FROM analyse_planete WHERE id_joueur=? AND (p.id_camp IS NULL OR analyse_le>?))
+            AND p.id NOT IN (SELECT id_destination FROM vaisseau WHERE id_joueur=? AND type=? AND id_destination IS NOT NULL)";
+        $limite = Tools::formatDate(time() - dureeDuJeu(self::FICHE_PERIMEE_SECONDES));
+        $valeurs = array($depart->id, $this->ia->id_camp, $this->ia->id, $limite, $this->ia->id, Vaisseau::RECONNAISSANCE);
+        return $this->planetesConnues($depart, $condition, $valeurs)[0] ?? null;
     }
 
     // ---- The purse
@@ -363,8 +397,9 @@ class StrategieIa {
         $colonies = count($this->colonies);
         return array_merge(
             $this->souhaitsDeDepart(),
-            $this->souhaitsDeFermes(1),
+            $this->souhaitsDEscorte(),
             $this->souhaitsDEquipage(),
+            $this->souhaitsDeFermes(1),
             $this->souhaitsDeFlotte(1, 1, self::PREMIERE_FLOTTE),
             $this->souhaitsDeFermes(self::FERMES_PAR_COLONIE),
             $this->souhaitsDeGarnison(),
@@ -373,15 +408,26 @@ class StrategieIa {
         );
     }
 
-    // The first credits go to what brings more of them: a farm, then a transport to rally the free planets around.
+    // The first credits go to what brings more of them: a farm, then a scout and a transport to rally the free planets around.
     private function souhaitsDeDepart(): array {
         return array_merge(
             $this->batir($this->capitale, Batiment::USINE_LEGERE, 1),
             $this->batir($this->capitale, Batiment::FERME, 1),
-            $this->armer(Vaisseau::TRANSPORT_PERSO, 1),
-            $this->batir($this->capitale, Batiment::FERME, self::FERMES_AU_DEPART),
-            $this->armer(Vaisseau::RECONNAISSANCE, 1)
+            $this->armer(Vaisseau::RECONNAISSANCE, 1),
+            $this->armer(Vaisseau::TRANSPORT_PERSO, 1)
         );
+    }
+
+    // The smallest fleet there is, to be seen between its systems long before it can storm anybody.
+    private function souhaitsDEscorte(): array {
+        return array_merge($this->souhaitsDeStation(1), $this->armer(Vaisseau::CORVETTE, Flotte::VAISSEAUX_MINIMUM));
+    }
+
+    private function souhaitsDeStation(int $niveau): array {
+        if($this->capitale->station_niveau < min(Station::NIVEAU_MAX, $niveau)){
+            return array(self::souhait(self::STATION, $this->capitale));
+        }
+        return array();
     }
 
     private function souhaitsDeFermes(int $parColonie): array {
@@ -392,13 +438,18 @@ class StrategieIa {
         return $souhaits;
     }
 
+    // What the scouts have found decides who is hired: nobody to rally or to remove, no expansion.
     private function souhaitsDEquipage(): array {
-        $diplomates = min(self::DIPLOMATES_MAXIMUM, 1 + intdiv(count($this->colonies), self::COLONIES_PAR_DIPLOMATE));
+        $aConvaincre = count($this->planetesARallier($this->capitale)) + count($this->coloniesARassurer());
+        $diplomates = min(self::DIPLOMATES_MAXIMUM, (int) ceil($aConvaincre / self::PLANETES_PAR_DIPLOMATE));
         $souhaits = array_merge(
+            $this->armer(Vaisseau::RECONNAISSANCE, 1 + intdiv(count($this->colonies), self::COLONIES_PAR_ECLAIREUR)),
             $this->batir($this->capitale, Batiment::ACADEMIE, 1),
-            $this->engager(Perso::ROLE_DIPLOMATE, $diplomates),
-            $this->engager(Perso::ROLE_ASSASSIN, 1)
+            $this->engager(Perso::ROLE_DIPLOMATE, $diplomates)
         );
+        if(count($this->planetesAGouverneur($this->capitale)) > 0){
+            array_push($souhaits, ...$this->engager(Perso::ROLE_ASSASSIN, 1));
+        }
         if(Technologie::vole($this->ia)){
             array_push($souhaits, ...$this->engager(Perso::ROLE_INFILTRATEUR, 1));
         }
@@ -417,10 +468,7 @@ class StrategieIa {
     }
 
     private function souhaitsDeFlotte(int $niveauDeStation, int $barges, int $navires): array {
-        $souhaits = array();
-        if($this->capitale->station_niveau < min(Station::NIVEAU_MAX, $niveauDeStation)){
-            $souhaits[] = self::souhait(self::STATION, $this->capitale);
-        }
+        $souhaits = $this->souhaitsDeStation($niveauDeStation);
         $troupes = $barges * Vaisseau::capacite(Vaisseau::BARGE, Vaisseau::CAPACITE_TROUPES, $this->ia->id_camp);
         array_push($souhaits, ...$this->armer(Vaisseau::BARGE, $barges));
         array_push($souhaits, ...$this->entrainer($this->capitale, $troupes + $this->garnisonVoulue($this->capitale)));

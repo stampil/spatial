@@ -13,10 +13,7 @@ class Carte {
         foreach(Camp::liste() as $camp){
             $camps[$camp->id] = $camp;
         }
-        $systemes = array();
-        foreach(Systeme::listeVisibles($joueur->id) as $systeme){
-            $systemes[$systeme->id] = $systeme;
-        }
+        $systemes = self::systemesVisibles($joueur);
 
         $analyses = Analyse::toutes($joueur->id);
         $insigne = new Insigne($joueur, $analyses);
@@ -42,6 +39,14 @@ class Carte {
             array_push($donnees['systemes'], self::systeme($joueur, $systeme, $camps, $analyses, $insigne));
         }
         return $donnees;
+    }
+
+    private static function systemesVisibles(Joueur $joueur): array {
+        $systemes = array();
+        foreach(Systeme::listeVisibles($joueur->id) as $systeme){
+            $systemes[$systeme->id] = $systeme;
+        }
+        return $systemes;
     }
 
     private static function soleils(): array {
@@ -282,6 +287,11 @@ class Carte {
             }
         }
         return array_values($trajets);
+    }
+
+    // What the map asks for again while it is open.
+    public static function trajetsDesAutres(Joueur $joueur): array {
+        return self::autresTrajets($joueur, self::systemesVisibles($joueur));
     }
 
     private static function autresTrajets(Joueur $joueur, array $destinations): array {

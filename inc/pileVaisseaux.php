@@ -36,6 +36,8 @@ if($type === Vaisseau::RECONNAISSANCE){
 }
 else{
     $minimumVoyage = min($nombre, Tuto::voyageImpose($Joueur, $type) ?? 1);
+    // Fighters sent one at a time would each fight alone on arrival.
+    $nombrePropose = in_array($type, Combat::LEGERS, true) ? $nombre : $minimumVoyage;
 ?>
 <form class="ligne-jeu" method="GET" action="index.php">
     <input type="hidden" name="p" value="<?= Page::CARTE ?>" />
@@ -43,7 +45,7 @@ else{
     <input type="hidden" name="type" value="<?= $type ?>" />
     <span class="ligne-jeu__info"><?= $visuelPile ?><span><?= $nomDeLaPile ?></span></span>
     <?php if($minimumVoyage < $nombre){ ?>
-    <?= Vue::curseur('nombre', $minimumVoyage, $nombre, $minimumVoyage, 'Nombre à faire voyager : '.$infos['nom']) ?>
+    <?= Vue::curseur('nombre', $minimumVoyage, $nombre, $nombrePropose, 'Nombre à faire voyager : '.$infos['nom']) ?>
     <?php } else { ?>
     <input type="hidden" name="nombre" value="<?= $nombre ?>" />
     <?php } ?>

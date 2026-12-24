@@ -1,20 +1,11 @@
 <?php
 // What the battle screen and the call to battle ask the server between two pages of the game.
-require_once 'inc/header.php';
+require_once 'inc/reponseJson.php';
 
-const HTTP_NON_CONNECTE = 403;
 const ACTION_COMMANDES = 'commandes';
 const ACTION_AUTO = 'auto';
 const ACTION_ORDRE = 'ordre';
 
-header('Content-Type: application/json');
-header('Cache-Control: no-store');
-if(empty($_SESSION[SESSION_JOUEUR])){
-    http_response_code(HTTP_NON_CONNECTE);
-    exit();
-}
-$Joueur = new Joueur($_SESSION[SESSION_JOUEUR]);
-Joueur::observer($Joueur);
 Presence::signaler($Joueur);
 Affrontement::avancerTout();
 
@@ -22,10 +13,8 @@ $id = (int) ($_GET['id'] ?? 0);
 if($id === 0){
     echo json_encode(array('appel' => Affrontement::appel($Joueur)));
     // The machines live only while somebody plays, and never make the pages of that player wait.
-    if(!$Joueur->enTuto()){
-        session_write_close();
-        CampIa::jouer();
-    }
+    session_write_close();
+    CampIa::jouer();
     exit();
 }
 $erreur = null;

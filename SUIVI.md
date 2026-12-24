@@ -31,7 +31,9 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 
 ## Questions en suspens
 
-Aucune.
+« d'ailleur je joue l'empire en combat je suis pas sencé en avoir 2 de plus en "bonus" ? » (24/12) : aujourd'hui, seul le « Vaisseau capital » de
+l'Empire lance 2 chasseurs de plus au début du combat. La frégate n'en lance pas, et le Cuirassé et le Supercuirassé, pourtant plus gros, non plus.
+Quels vaisseaux doivent les lancer ? Conseillé : le capital, le Cuirassé et le Supercuirassé.
 
 ## Choix retenus
 
@@ -261,3 +263,17 @@ Rien n'est abîmé à l'entraînement.
 
 « site les dans l'accueil de maniere subptil » (24/12) : « Sons : Kenney » en petit à droite du pupitre de l'accueil, en face du voyant du serveur, avec le
 lien vers leur site. Rien sur les autres pages.
+
+« tu ma fait le tuto plein de fois et jamais ta tilter que pour le debarquement des chasseurs tu le fait sur une fregate qui n'en a qu'un ? » (24/12) :
+la frégate a 2 places, le tutoriel la remplit. On produit, embarque, débarque et envoie 2 chasseurs, et l'officier dit le nombre exact. Le Restrictor ne
+porte aucun chasseur : l'officier n'en parle plus et l'envoie droit sur la flotte ennemie, qu'il empêche de fuir.
+
+« comment tu gere l'envoi de plusieurs chasseur? si on envoi 1 par 1 sa va resoudre plein de combat » (24/12) : dans « Flottes », le nombre à faire voyager
+part de tous les chasseurs de la pile. Partis ensemble, ils arrivent ensemble et livrent un seul combat.
+
+« meme en tuto l'ia doit jouer » ; « des qu'un joueur va faire un tuto sa va bloquer pour ttlm ? soit coherent » (24/12) : les IA des trois camps jouent dès
+qu'un joueur est connecté, en tuto ou non. Celle qui attend depuis le plus longtemps joue d'abord. La carte ouverte montre leurs trajets sans recharger.
+
+« oui l'ia de cherche pas de nouveau systeme, mais peut envoyer leur vaissseau de reco sonder les planetes, et leur aider a prendre decision si expension ou
+pas » (24/12) : les éclaireurs passent sur chaque planète connue sans fiche à jour. Diplomates, assassins et flottes ne partent que vers une planète sondée ;
+rien à prendre d'après les fiches : l'IA bâtit, garnit et patrouille entre ses systèmes.
