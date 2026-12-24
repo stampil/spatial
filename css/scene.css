@@ -93,8 +93,14 @@
     animation: planche 1.3s steps(14, jump-none) infinite;
 }
 
-.unite--abimee .fumee {
-    display: block;
+/* The damaged picture lies over the intact one, loaded before it is needed. */
+.unite__corps .visuel + .visuel,
+.unite--abimee .visuel {
+    visibility: hidden;
+}
+
+.unite--abimee .visuel + .visuel {
+    visibility: visible;
 }
 
 .unite__etiquette {
@@ -191,6 +197,21 @@
     background-image: url('../img/combat/coque.webp');
     background-size: 1400% 100%;
     animation-timing-function: steps(14, jump-none);
+}
+
+.effet--blessure,
+.effet--eclats {
+    background-size: 800% 100%;
+    animation-duration: 0.8s;
+    animation-timing-function: steps(8, jump-none);
+}
+
+.effet--blessure {
+    background-image: url('../img/combat/blessure.webp');
+}
+
+.effet--eclats {
+    background-image: url('../img/combat/eclats.webp');
 }
 
 .effet--destruction {

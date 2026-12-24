@@ -429,7 +429,12 @@ class Combat {
     }
 
     private static function vueDuBombardement(Joueur $joueur, array $heros, array $lourds): array {
-        $attaquant = array('nom' => $joueur->nom, 'visuels' => self::visuels($lourds, $joueur->id_camp), 'heros' => $heros);
+        $attaquant = array(
+            'nom' => $joueur->nom,
+            'visuels' => self::visuels($lourds, $joueur->id_camp, false),
+            'visuelsAbimes' => self::visuels($lourds, $joueur->id_camp, true),
+            'heros' => $heros,
+        );
         return array(
             'gauche' => self::ATTAQUANT,
             'camps' => array(self::ATTAQUANT => $attaquant),
@@ -1031,11 +1036,11 @@ class Combat {
         return $noms;
     }
 
-    public static function visuels(array $flotte, ?int $idCamp): array {
+    private static function visuels(array $flotte, ?int $idCamp, bool $abime): array {
         $visuels = array();
         foreach(self::ESCADRE as $type){
             if(count($flotte[$type]) > 0){
-                $visuels[$type] = Vue::visuelVaisseau($type, $idCamp);
+                $visuels[$type] = Vue::imageVaisseau($type, $idCamp, $abime);
             }
         }
         return $visuels;

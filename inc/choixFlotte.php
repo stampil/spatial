@@ -3,7 +3,9 @@
         <?php
         foreach($flottes as $flotte){
             $composition = $flotte->composition();
-            $visuelFlotte = Vue::visuelVaisseau(Vue::duPlusGros(array_keys($composition))[0], $Joueur->id_camp);
+            $plusGros = Vue::duPlusGros(array_keys($composition))[0];
+            $vies = Vaisseau::viesParType($flotte->vaisseaux());
+            $visuelFlotte = Vue::imageVaisseau($plusGros, $Joueur->id_camp, Vaisseau::estAbime($vies[$plusGros]));
             $auRepos = $flotte->planeteAuRepos();
             $lieu = $auRepos === null ? 'En route' : htmlspecialchars((new Planete($auRepos))->nom);
             echo Vue::caseDeCatalogue(Flotte::ANCRE.$flotte->id, $visuelFlotte, $flotte->nom, $lieu, array_sum($composition), false);

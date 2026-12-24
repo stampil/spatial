@@ -13,6 +13,8 @@ class Vue {
     const ETOILE_DESSIN = 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z';
     const ETOILE_MOITIE_DESSIN = 'M12 3L9.4 8.6 3.3 9.3 7.8 13.5 6.6 19.5 12 16.5z';
     const DOSSIER_IMAGES = 'img';
+    const DOSSIER_ABIME = 'abime';
+    const DOSSIER_RUINE = 'ruine';
     const VITRE_VAISSEAUX = 4;
     const AVATAR_PETIT = 'avatar--petit';
     const AVATAR_CASE = 'avatar--case';
@@ -85,10 +87,10 @@ class Vue {
     }
 
     public static function visuelVaisseau(string $type, ?int $idCamp, ?array $vie = null, int $nombre = 1, bool $heros = false): string {
-        $image = self::imageVaisseau($type, $idCamp);
         if($vie === null){
-            return $image;
+            return self::imageVaisseau($type, $idCamp);
         }
+        $image = self::imageVaisseau($type, $idCamp, Vaisseau::estAbime($vie));
         $compteur = $nombre >= self::PILE_MINIMUM ? '<span class="combat__compteur">'.$nombre.'</span>' : '';
         $insigne = $heros ? self::insigneHeros() : '';
         return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).$image.$compteur.$insigne.'</span>';
@@ -113,16 +115,20 @@ class Vue {
     }
 
     // The ships seen through the glass.
-    public static function vitre(array $types, int $idCamp): string {
+    public static function vitre(array $types, int $idCamp, array $vies): string {
         $images = '';
         foreach(array_slice(self::duPlusGros($types), 0, self::VITRE_VAISSEAUX) as $type){
-            $images .= self::imageVaisseau($type, $idCamp);
+            $images .= self::imageVaisseau($type, $idCamp, Vaisseau::estAbime($vies[$type]));
         }
         return '<div class="vitre" aria-hidden="true">'.$images.'</div>';
     }
 
-    public static function cheminVaisseau(string $type, int $idCamp): string {
-        return self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp].'/'.$type.'.'.self::EXTENSION_OBJET;
+    public static function cheminVaisseau(string $type, int $idCamp, bool $abime = false): string {
+        $dossier = self::DOSSIER_IMAGES.'/vaisseau/'.Camp::VISUELS[$idCamp];
+        if($abime){
+            $dossier .= '/'.self::DOSSIER_ABIME;
+        }
+        return $dossier.'/'.$type.'.'.self::EXTENSION_OBJET;
     }
 
     public static function cheminBatiment(string $icone): string {
@@ -133,9 +139,9 @@ class Vue {
         return self::DOSSIER_IMAGES.'/soleil/'.$nom.'.'.self::EXTENSION_OBJET;
     }
 
-    private static function imageVaisseau(string $type, ?int $idCamp): string {
+    public static function imageVaisseau(string $type, ?int $idCamp, bool $abime = false): string {
         if($idCamp !== null && isset(Camp::VISUELS[$idCamp])){
-            $chemin = self::cheminVaisseau($type, $idCamp);
+            $chemin = self::cheminVaisseau($type, $idCamp, $abime);
             // The pictures of the newest units are still to come: their icon stands in until then.
             if(is_file($chemin)){
                 return '<span class="visuel visuel--image" style="background-image:url('.$chemin.')" aria-hidden="true"></span>';

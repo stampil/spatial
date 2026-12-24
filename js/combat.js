@@ -20,7 +20,7 @@
     const CLASSE_SOL = 'combat--sol';
     const CLASSE_CHEZ_MOI = 'combat--chez-moi';
     const AU_SOL = racine.classList.contains(CLASSE_SOL);
-    const {creer, part, DUREE_VOL, EFFET_COQUE} = window.Scene;
+    const {creer, part, estAbime, DUREE_VOL, EFFET_COQUE, EFFET_IMPACT_AU_SOL} = window.Scene;
     const Sons = window.Sons;
     const DEFENSEUR = 'defenseur';
     const GENRE_ORDRE = 'ordre';
@@ -33,7 +33,6 @@
     const ACTION_AUTO = 'auto';
     const ACTION_ORDRE = 'ordre';
     const COMMANDE_JOUEUR = 'joueur';
-    const EFFET_IMPACT_SOL = 'impact-sol';
     const TITRES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite', egalite: 'Égalité'};
     const SONS_DE_FIN = {victoire: Sons.VICTOIRE, defaite: Sons.DEFAITE};
     const ICONES = {
@@ -113,7 +112,7 @@
         scene.poserNombre('Raté', 'degats--manque', lieu.x, lieu.y - lieu.largeur / 5);
         if (AU_SOL && batiment === null) {
             const chute = arriveeDuTir(scene.centre(acteur), coup, batiment);
-            scene.poserEffet(EFFET_IMPACT_SOL, chute.x, chute.y, lieu.largeur);
+            scene.poserEffet(EFFET_IMPACT_AU_SOL, chute.x, chute.y, lieu.largeur);
             Sons.jouer(Sons.IMPACT_SOL);
         }
     }
@@ -286,7 +285,7 @@
             const donnees = unites.get(id).donnees;
             const place = creer('span', 'combat__place');
             place.classList.add(donnees.cote === scene.monCote ? 'combat__place--moi' : 'combat__place--adverse');
-            place.innerHTML = donnees.visuel;
+            place.innerHTML = estAbime(donnees.vie, donnees.vieMax) ? donnees.visuelAbime : donnees.visuel;
             return place;
         }));
         const actif = ecran.fini ? null : ecran.file[0];

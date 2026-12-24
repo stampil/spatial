@@ -11,13 +11,21 @@ window.Scene = (function () {
     const LIGNES_EN_HAUTEUR = 5;
     const ECART_DES_NOMBRES = 42;
     const TAILLE_MINIMUM = 0.45;
-    const PART_CRITIQUE = 0.35;
     const PERCENT = 100;
+    // The same share as Vaisseau::estAbime.
+    const VIE_SANS_DEGAT_VISIBLE = 2 / 3;
     const DEGRES_PAR_RADIAN = 180 / Math.PI;
     const EFFET_BOUCLIER = 'bouclier';
+    const EFFET_COQUE = 'coque';
     const EFFET_DESTRUCTION = 'destruction';
     const EFFET_DESTRUCTION_AU_SOL = 'destruction-sol';
+    const EFFET_BLESSURE = 'blessure';
+    const EFFET_ECLATS = 'eclats';
+    const EFFET_IMPACT_AU_SOL = 'impact-sol';
     const EFFET_SOIN = 'soin';
+    const FUMEE = 'fumee';
+    const IMAGES_AU_SOL = [EFFET_BLESSURE, EFFET_ECLATS, EFFET_IMPACT_AU_SOL, EFFET_DESTRUCTION_AU_SOL, EFFET_SOIN, FUMEE];
+    const IMAGES_DANS_L_ESPACE = [EFFET_BOUCLIER, EFFET_COQUE, EFFET_DESTRUCTION, EFFET_SOIN, FUMEE];
 
     function angle(depart, arrivee) {
         return Math.atan2(arrivee.y - depart.y, arrivee.x - depart.x) * DEGRES_PAR_RADIAN;
@@ -25,7 +33,8 @@ window.Scene = (function () {
 
     class Scene {
         static DUREE_VOL = 380;
-        static EFFET_COQUE = 'coque';
+        static EFFET_COQUE = EFFET_COQUE;
+        static EFFET_IMPACT_AU_SOL = EFFET_IMPACT_AU_SOL;
 
         static creer(nom, classe, texte) {
             const element = document.createElement(nom);
@@ -40,6 +49,17 @@ window.Scene = (function () {
             return maximum === 0 ? 0 : Math.max(0, valeur) * PERCENT / maximum;
         }
 
+        static estAbime(vie, maximum) {
+            return vie < maximum * VIE_SANS_DEGAT_VISIBLE;
+        }
+
+        // Loaded before the first shot: an effect lasts less than the time its picture can take to come.
+        static chargerLesImages(noms) {
+            noms.forEach((nom) => {
+                new Image().src = 'img/combat/' + nom + '.webp';
+            });
+        }
+
         // The units stand in the first element, their shots fly in the second one, laid over it.
         constructor(plateau, calque, auSol) {
             this.plateau = plateau;
@@ -50,6 +70,7 @@ window.Scene = (function () {
             this.unites = new Map();
             this.monCote = null;
             Sons.preparer();
+            Scene.chargerLesImages(auSol ? IMAGES_AU_SOL : IMAGES_DANS_L_ESPACE);
         }
 
         // ---- The units
@@ -60,8 +81,7 @@ window.Scene = (function () {
             element.disabled = true;
             element.classList.add(combattant.cote === this.monCote ? 'unite--moi' : 'unite--adverse');
             const corps = Scene.creer('span', 'unite__corps');
-            corps.innerHTML = combattant.visuel;
-            corps.append(Scene.creer('span', 'fumee'));
+            corps.innerHTML = combattant.visuel + combattant.visuelAbime;
             const etiquette = Scene.creer('span', 'unite__etiquette');
             const nom = Scene.creer('span', 'unite__nom');
             const bouclier = Scene.creer('span', 'unite__jauge unite__jauge--bouclier');
@@ -85,7 +105,7 @@ window.Scene = (function () {
             unite.element.querySelector('.unite__nom').textContent = nom;
             unite.element.querySelector('.unite__jauge--bouclier .unite__niveau').style.width = Scene.part(donnees.bouclier, donnees.bouclierMax) + '%';
             unite.element.querySelector('.unite__jauge--coque .unite__niveau').style.width = Scene.part(donnees.vie, donnees.vieMax) + '%';
-            unite.element.classList.toggle('unite--abimee', donnees.present && donnees.vie < donnees.vieMax * PART_CRITIQUE);
+            unite.element.classList.toggle('unite--abimee', Scene.estAbime(donnees.vie, donnees.vieMax));
             unite.element.classList.toggle('unite--garde', donnees.garde);
             unite.element.classList.toggle('unite--absente', !donnees.present);
         }
@@ -219,15 +239,17 @@ window.Scene = (function () {
         montrerLeCoup(coup, source) {
             this.jouerLeSonDuCoup(coup);
             const lieu = this.centre(coup.cible);
-            const corps = this.unites.get(coup.cible).corps;
+            const {corps, donnees} = this.unites.get(coup.cible);
             const haut = lieu.y - lieu.largeur / 5;
             if (coup.bouclier > 0 || coup.rendu > 0) {
                 this.poserBouclier(lieu, source, lieu.largeur);
             }
             if (coup.detruit) {
-                this.poserEffet(this.effetDeDestruction, lieu.x, lieu.y, lieu.largeur * 1.4);
+                // A soldier does not blow up.
+                const effet = donnees.impact === EFFET_BLESSURE ? EFFET_BLESSURE : this.effetDeDestruction;
+                this.poserEffet(effet, lieu.x, lieu.y, lieu.largeur * 1.4);
             } else if (coup.coque > 0) {
-                this.poserEffet(Scene.EFFET_COQUE, lieu.x, lieu.y, lieu.largeur * 1.1);
+                this.poserEffet(donnees.impact, lieu.x, lieu.y, lieu.largeur * 1.1);
             }
             if (coup.coque > 0) {
                 corps.classList.add('unite__corps--touche');

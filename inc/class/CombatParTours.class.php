@@ -19,6 +19,10 @@ abstract class CombatParTours {
         self::RETRAITE => array('nom' => 'Retraite', 'cout' => 0),
     );
     const ORDRES_AVEC_CIBLE = array(self::ATTAQUE, self::SPECIAL, self::REPARATION);
+    // What a hit throws out of a unit, by the name of its picture.
+    const IMPACT_COQUE = 'coque';
+    const IMPACT_BLESSURE = 'blessure';
+    const IMPACT_ECLATS = 'eclats';
     const ENERGIE_PAR_TOUR = 2;
     const SPECIAL_POURCENT = 190;
     // Shared between all the targets it hits.
@@ -72,7 +76,8 @@ abstract class CombatParTours {
     abstract public function resultat(): array;
     abstract public function issue(string $cote): string;
     abstract public function nomDeLaReparation(): string;
-    abstract public static function visuel(string $type, ?int $idCamp): string;
+    abstract public static function visuel(string $type, ?int $idCamp, bool $abime = false): string;
+    abstract public static function impact(string $type): string;
 
     protected static function etatInitial(string $titre, string $gauche, array $camps): array {
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
@@ -297,6 +302,7 @@ abstract class CombatParTours {
     public function vueDesCombattants(): array {
         $vue = array();
         foreach($this->combattants() as $id => $combattant){
+            $idCamp = $this->camp($combattant['cote'])['id_camp'];
             $vue[] = array(
                 'id' => $id,
                 'cote' => $combattant['cote'],
@@ -311,7 +317,9 @@ abstract class CombatParTours {
                 'energieMax' => $combattant['energieMax'],
                 'garde' => $combattant['garde'],
                 'present' => $this->estPresent($id),
-                'visuel' => static::visuel($combattant['type'], $this->camp($combattant['cote'])['id_camp']),
+                'visuel' => static::visuel($combattant['type'], $idCamp),
+                'visuelAbime' => static::visuel($combattant['type'], $idCamp, true),
+                'impact' => static::impact($combattant['type']),
             );
         }
         return $vue;

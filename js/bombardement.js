@@ -16,8 +16,6 @@ window.Bombardement = (function () {
     const CLASSE_CANON_DETRUIT = 'bombardement__canon--detruit';
     const CLASSE_BOUCLIER_TOUCHE = 'bombardement__bouclier--touche';
     const CLASSE_BOUCLIER_TOMBE = 'bombardement__bouclier--tombe';
-    // Loaded before the first shot: an effect lasts less than the time its picture can take to come.
-    const IMAGES = ['bouclier', 'coque', 'destruction', 'fumee'];
 
     const DUREE_ARRIVEE = 1000;
     const DUREE_AVANCE = 300;
@@ -43,9 +41,6 @@ window.Bombardement = (function () {
             this.construire(rapport.scene);
             rapport.barres.forEach((barre) => this.ajouterUneDefense(barre));
             this.aligner(rapport.combat);
-            IMAGES.forEach((nom) => {
-                new Image().src = 'img/combat/' + nom + '.webp';
-            });
         }
 
         // ---- The planet and the ships
@@ -96,6 +91,8 @@ window.Bombardement = (function () {
         aligner(combat) {
             const camp = combat.camps[COTE];
             const etats = combat.initial[COTE];
+            // The reports from before the damaged pictures only hold the intact ones.
+            const abimes = camp.visuelsAbimes || camp.visuels;
             Object.keys(etats).forEach((type) => {
                 const etat = etats[type];
                 this.scene.creerUnite({
@@ -103,6 +100,8 @@ window.Bombardement = (function () {
                     cote: COTE,
                     nom: combat.noms[type],
                     visuel: camp.visuels[type],
+                    visuelAbime: abimes[type],
+                    impact: Scene.EFFET_COQUE,
                     vie: etat.vie,
                     vieMax: etat.maximum,
                     bouclier: etat.bouclier,

@@ -51,6 +51,8 @@ class Vaisseau {
     const TRANSPORT_PERSO = 'transport_perso';
     const CAPACITE_TRANSPORT_PERSO = 2;
     const NOM_LONGUEUR_MAX = 32;
+    const ABIME_SOUS_TIERS = 2;
+    const TIERS_DE_LA_VIE = 3;
     const CLE_PREFIXE = 'prefixe';
     const CAPACITE_TROUPES = 'troupes';
     const CAPACITE_CHASSEURS = 'chasseurs';
@@ -244,6 +246,11 @@ class Vaisseau {
     // What the life bar of a ship shows.
     public static function sante(object $vaisseau): array {
         return array('vie' => self::vie($vaisseau), 'maximum' => self::vieMaxDe($vaisseau));
+    }
+
+    // Below two thirds of its life, a unit shows its damage: the same share as in js/scene.js.
+    public static function estAbime(array $vie): bool {
+        return $vie['vie'] * self::TIERS_DE_LA_VIE < $vie['maximum'] * self::ABIME_SOUS_TIERS;
     }
 
     public static function vie(object $vaisseau): int {

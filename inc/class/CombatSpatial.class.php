@@ -666,8 +666,12 @@ class CombatSpatial extends CombatParTours {
         return 'Réparer';
     }
 
-    public static function visuel(string $type, ?int $idCamp): string {
-        return Vue::visuelVaisseau($type, $idCamp);
+    public static function visuel(string $type, ?int $idCamp, bool $abime = false): string {
+        return Vue::imageVaisseau($type, $idCamp, $abime);
+    }
+
+    public static function impact(string $type): string {
+        return self::IMPACT_COQUE;
     }
 
     // Nobody wins while both sides still hold the orbit.
@@ -688,12 +692,14 @@ class CombatSpatial extends CombatParTours {
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
             $camp = $this->camp($cote);
             $visuels = array();
+            $visuelsAbimes = array();
             foreach($this->combattants() as $combattant){
                 if($combattant['cote'] === $cote){
                     $visuels[$combattant['type']] = self::visuel($combattant['type'], $camp['id_camp']);
+                    $visuelsAbimes[$combattant['type']] = self::visuel($combattant['type'], $camp['id_camp'], true);
                 }
             }
-            $vue['camps'][$cote] = array('nom' => $camp['nom'], 'visuels' => $visuels, 'heros' => $camp['heros']);
+            $vue['camps'][$cote] = array('nom' => $camp['nom'], 'visuels' => $visuels, 'visuelsAbimes' => $visuelsAbimes, 'heros' => $camp['heros']);
             $vue['issue'][$cote] = $this->issue($cote);
         }
         return $vue;

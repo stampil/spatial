@@ -2,16 +2,17 @@
 $auRepos = $flotte->planeteAuRepos();
 $trajet = $flotte->enRoute();
 $ancreFlotte = Flotte::ANCRE.$flotte->id;
+$viesDeLaFlotte = Vaisseau::viesParType($flotte->vaisseaux());
 ?>
 <section class="panneau rubrique fiche-flotte" id="<?= $ancreFlotte ?>" data-rubrique="<?= $ancreFlotte ?>">
-    <?= Vue::vitre(array_keys($flotte->composition()), $Joueur->id_camp) ?>
+    <?= Vue::vitre(array_keys($flotte->composition()), $Joueur->id_camp, $viesDeLaFlotte) ?>
     <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= htmlspecialchars($flotte->nom) ?></h2>
     <?php
     if($auRepos !== null){
         require 'inc/flotteAuRepos.php';
     }
     else{
-        echo Vue::composition($flotte->composition(), $Joueur->id_camp, Vaisseau::viesParType($flotte->vaisseaux()));
+        echo Vue::composition($flotte->composition(), $Joueur->id_camp, $viesDeLaFlotte);
     }
     if($auRepos === null && $trajet !== null){
         $depart = new Planete($trajet->id_planete);

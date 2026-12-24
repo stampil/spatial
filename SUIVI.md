@@ -10,27 +10,30 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Bâtiments abîmés et en ruine : à intégrer
+### Combats : boucliers impossibles à percer, et combats nombreux
 
-« fini les prompt qu'il reste a faire » ; « ref + prompt atomiqe dedouble mais je veux juste copoer img et prompt et avoir rsultat et apres tu poursuis
-ref prompt etc » ; « k pour les prochain fait généra la transparenc eil le peut » (24/12)
+« prend en compte dans les combat qu'on peut avoir bcp d'unité qui y prene part, peut etre faire un systeme de vague faut que sa soit clair... et revoi
+l'equilibrage, j'ai fait un combat 2 corvette vs 2 corvette, et on percais pas les bouclier, c t chaint a mourrir j'ai du resoudre pour que sa affiche
+egalité, non sa c pas possible » (24/12)
 
-Les six planches sont reçues. Reste de mon côté : découper les 26 bâtiments abîmés et les 26 en ruine, et remplacer les miens.
+Compris :
 
-### Unités abîmées : une image par vaisseau et par troupe
+- défaut : un combat à forces égales doit toujours avancer et finir par un vainqueur. Deux corvettes contre deux corvettes ne doivent plus tourner en
+  rond contre des boucliers qui se rechargent plus vite qu'ils ne baissent ; à vérifier pour tous les vaisseaux, un type contre lui-même ;
+- à concevoir : quand beaucoup d'unités participent, les faire entrer par vagues, avec un écran qui dit clairement combien il en reste de chaque côté.
 
-« appres on revoi les img degat sur troupe, voir des flame sa me plait pas, et aussi pour chaque vaisseau on leur fait un rendu abimé pour voir ceux a
-reparer, pas de rendu detruit, eux disparaisse, donc degat visuel 50% endomagé pour donner un ordre d'idée, meme si reelement sa sera entre 1 et 99%
-d'endomagement » ; « idem pour les troupe » ; « pour les troupe c des ecalt de brisure
-d'armure et de sang et apres tu affichera leur asset blessé » (24/12)
+### Sons à compléter
 
-Compris : chaque vaisseau et chaque troupe des trois camps a une deuxième image, abîmée à moitié. Elle remplace l'image neuve dès le premier dégât, en
-combat comme dans les listes, jusqu'à la réparation. Pas d'image détruite. Au sol, un coup reçu par un soldat fait voler des éclats d'armure et du sang,
-puis le soldat passe à son image blessée ; un robot ou un véhicule n'a que des éclats. Les deux flammèches et la fumée posées sur une unité sous 35 % de vie
-disparaissent ; les bâtiments touchés gardent leur fumée.
+« tu doit avoir de nouveaut token pour generer des son tilise toutes les api dispo d'ia generative de son pour completer » (24/12)
 
-- 88 unités (29 Pirates, 30 Empire, 29 Rébellion), soit 10 planches de neuf à générer, puis une planche pour les éclats d'armure et le sang ;
-- de mon côté ensuite : découper, puis afficher l'image abîmée à la place de l'autre et retirer les flammes des unités.
+Compris : reprendre la génération des sons qui manquent, avec les outils de son par IA gratuits qui ont retrouvé du crédit.
+
+### Passe d'essai : tuto, équilibrage, ergonomie
+
+« tu refera passe teste tuto + equilibrage jeu + ergonomie a faire les action » (24/12)
+
+Compris : une fois les sons en place, rejouer le tuto en entier sur ordinateur et téléphone, repasser l'équilibrage (coûts, durées, force
+des unités et de l'IA), puis refaire chaque action du jeu en cherchant celles qui demandent trop de clics ou qui ne se trouvent pas.
 
 ### Pages hors jeu : tasse de café et publicité
 
@@ -80,6 +83,13 @@ système dont le nom a la place le montre, les tiens d'abord. Sur un écran larg
 cases, une seule fiche ouverte à la fois. Les camps ont un onglet chacun, le tien d'abord. Le journal est rangé par jour, une ligne par événement ; le
 QG en montre les six derniers, la mission sur une ligne, et le récit du camp reste sur la page Camps. La fiche d'un joueur montre son portrait et ses
 chiffres en grand, celle d'un perso tient en un seul panneau. Sur téléphone, le portrait d'un perso est à gauche de ses étoiles.
+
+« chaque vaisseau on leur fait un rendu abimé pour voir ceux a reparer, pas de rendu detruit, eux disparaisse » ; « idem pour les troupe » ; « pour les
+troupe c des ecalt de brisure d'armure et de sang et apres tu affichera leur asset blessé » ; « tant qu'on est au 2/3 de vie affiche pas les unité
+endomagée » (24/12) : sous les deux tiers de sa vie, une unité montre son image abîmée, en combat, au bombardement, dans les rapports et dans les
+flottes, jusqu'à la réparation. L'image suit toujours la barre de vie affichée ; un groupe montre son vaisseau le plus touché. Au sol, un soldat touché
+perd des éclats d'armure et du sang, un robot, un véhicule ou une tourelle des éclats et des étincelles. Plus de flammes sur les unités ; les bâtiments
+et le canon touchés gardent leur fumée.
 
 « Oui, pareil » (24/12) : la troupe d'assaut est la même dans les trois camps : 60 de vie, 7 de force, 35 cr, et la même tenue sous les bombes. À
 l'entraînement, l'infanterie de chaque camp gagne environ une fois sur deux.

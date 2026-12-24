@@ -24,8 +24,8 @@ $nombreDeBatiments = count($decor['batiments']);
         ?>
         <span class="batiment" style="--rang:<?= $rang ?>" data-touches="0">
             <?= Vue::visuel('batiment', $icone, $icone) ?>
-            <?= Vue::visuel('batiment/abime', $icone, $icone) ?>
-            <?= Vue::visuel('batiment/ruine', $icone, $icone) ?>
+            <?= Vue::visuel('batiment/'.Vue::DOSSIER_ABIME, $icone, $icone) ?>
+            <?= Vue::visuel('batiment/'.Vue::DOSSIER_RUINE, $icone, $icone) ?>
             <span class="fumee"></span>
         </span>
         <?php } ?>

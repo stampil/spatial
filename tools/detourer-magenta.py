@@ -167,4 +167,5 @@ def main():
     print('%d image(s) préparée(s), %d ignorée(s)' % (faits, refuses))
 
 
-main()
+if __name__ == '__main__':
+    main()

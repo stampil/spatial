@@ -53,7 +53,11 @@
 
     // The ships of one type in one camp: their shield, their life and how many are left.
     class Groupe {
-        constructor(visuel) {
+        constructor(camp, type) {
+            // The reports from before the damaged pictures only hold the intact ones.
+            const abimes = camp.visuelsAbimes || camp.visuels;
+            this.intact = depuisHtml(camp.visuels[type]).firstElementChild;
+            this.abime = depuisHtml(abimes[type]).firstElementChild;
             this.remplissageBouclier = creer('span', 'vie__remplissage');
             this.bouclier = creer('span', 'vie vie--bouclier');
             this.bouclier.append(this.remplissageBouclier);
@@ -62,7 +66,7 @@
             vie.append(this.remplissageVie);
             this.compteur = creer('span', CLASSE_COMPTEUR);
             this.noeud = creer('span', CLASSE_GROUPE);
-            this.noeud.append(this.bouclier, vie, depuisHtml(visuel), this.compteur);
+            this.noeud.append(this.bouclier, vie, this.intact, this.abime, this.compteur);
         }
 
         compter(nombre) {
@@ -73,6 +77,9 @@
 
         montrer(etat) {
             this.remplissageVie.style.width = largeur(etat.vie, etat.maximum);
+            const estAbime = window.Scene.estAbime(etat.vie, etat.maximum);
+            this.intact.hidden = estAbime;
+            this.abime.hidden = !estAbime;
             // Ground troops carry no shield at all.
             const sansBouclier = !etat.bouclierMaximum;
             this.bouclier.hidden = sansBouclier;
@@ -263,7 +270,7 @@
                 if (groupes[type]) {
                     return;
                 }
-                groupes[type] = new Groupe(this.combat.camps[camp].visuels[type]);
+                groupes[type] = new Groupe(this.combat.camps[camp], type);
                 groupes[type].montrer(etat[type]);
                 this.camps[camp].vaisseaux.append(groupes[type].noeud);
             });

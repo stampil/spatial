@@ -625,20 +625,31 @@ class CombatAuSol extends CombatParTours {
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
             $camp = $this->camp($cote);
             $visuels = array();
+            $visuelsAbimes = array();
             foreach(array_keys(Assaut::UNITES) as $type){
                 $visuels[$type] = self::visuel($type, $camp['id_camp']);
+                $visuelsAbimes[$type] = self::visuel($type, $camp['id_camp'], true);
             }
-            $vue['camps'][$cote] = array('nom' => $camp['nom'], 'visuels' => $visuels, 'heros' => $camp['heros']);
+            $vue['camps'][$cote] = array('nom' => $camp['nom'], 'visuels' => $visuels, 'visuelsAbimes' => $visuelsAbimes, 'heros' => $camp['heros']);
         }
         return $vue;
     }
 
-    public static function visuel(string $type, ?int $idCamp): string {
+    public static function visuel(string $type, ?int $idCamp, bool $abime = false): string {
         if(isset(Assaut::LOCAUX[$type])){
             $icone = Assaut::LOCAUX[$type]['icone'];
-            return Vue::visuel('batiment', $icone, $icone);
+            $dossier = $abime ? 'batiment/'.Vue::DOSSIER_ABIME : 'batiment';
+            return Vue::visuel($dossier, $icone, $icone);
         }
-        return Vue::visuelVaisseau($type, $idCamp);
+        return Vue::imageVaisseau($type, $idCamp, $abime);
+    }
+
+    // Only flesh bleeds: a robot breaks like a vehicle or a turret.
+    public static function impact(string $type): string {
+        if(Assaut::UNITES[$type]['famille'] === Assaut::INFANTERIE && $type !== Vaisseau::ANDROIDE){
+            return self::IMPACT_BLESSURE;
+        }
+        return self::IMPACT_ECLATS;
     }
 
 }
