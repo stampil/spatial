@@ -105,7 +105,7 @@ class Vue {
     // One icon however many heroes: it only tells that a hero is there.
     private static function insigneHeros(): string {
         $nom = Perso::ROLES[Perso::ROLE_HEROS]['nom'];
-        return '<span class="insigne-heros" role="img" aria-label="'.$nom.'">'.Insigne::dessin(Insigne::HEROS, 'insigne-heros__dessin').'</span>';
+        return '<span class="insigne-heros" role="img" aria-label="'.$nom.'">'.Insigne::dessin(Insigne::FORMES[Insigne::HEROS], 'insigne-heros__dessin').'</span>';
     }
 
     // The heaviest first.

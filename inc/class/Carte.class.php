@@ -155,7 +155,7 @@ class Carte {
             'diametre' => Planete::diametreAffiche($planete->slot),
             'texture' => Planete::cheminTextureDe($planete->id, (bool) $planete->detruite),
             'exploree' => $moi || isset($analyses[$planete->id]),
-            'insignes' => $insigne->autourDe($planete, $couleur),
+            'insignes' => $insigne->autourDe($planete, $campPlanete),
         );
     }
 
@@ -264,6 +264,7 @@ class Carte {
     private static function enRoute(Joueur $joueur, array $destinations): array {
         $trajets = array();
         $heros = Perso::herosEnRoute($joueur);
+        $couleurDuHeros = Insigne::couleurDe($joueur->id_camp);
         foreach(Vaisseau::enRoute($joueur->id) as $ligne){
             $cle = self::cleDeTrajet($ligne);
             $libelle = $ligne->nombre.' × '.Vaisseau::CATALOGUE[$ligne->type]['nom'];
@@ -271,12 +272,13 @@ class Carte {
                 $trajets[$cle]['libelle'] .= ', '.$libelle;
                 continue;
             }
-            $trajets[$cle] = self::trajet($destinations, $libelle, $ligne, (bool) $ligne->exploration, isset($heros[$cle]));
+            $trajets[$cle] = self::trajet($destinations, $libelle, $ligne, (bool) $ligne->exploration, isset($heros[$cle]) ? $couleurDuHeros : null);
         }
         foreach(Flotte::flottesDe($joueur->id) as $flotte){
             $ligneFlotte = $flotte->enRoute();
             if($ligneFlotte !== null){
-                $trajets['flotte|'.$flotte->id] = self::trajet($destinations, $flotte->nom, $ligneFlotte, false, isset($heros[self::cleDeTrajet($ligneFlotte)]));
+                $aUnHeros = isset($heros[self::cleDeTrajet($ligneFlotte)]);
+                $trajets['flotte|'.$flotte->id] = self::trajet($destinations, $flotte->nom, $ligneFlotte, false, $aUnHeros ? $couleurDuHeros : null);
             }
         }
         return array_values($trajets);
@@ -311,7 +313,8 @@ class Carte {
             $identifiee = $scanner || self::estEcoute($ecoutes, (int) $trajetIa->id_depart, (int) $trajetIa->id_destination);
             $camp = new Camp((int) $trajetIa->id_camp);
             $libelle = self::libelleDeFlotte($identifiee, (int) $trajetIa->chasseurs, $camp->nom);
-            $trajets[] = self::trajet($destinations, $libelle, $ligne, false, $identifiee && $trajetIa->heros !== null);
+            $couleurDuHeros = $identifiee && $trajetIa->heros !== null ? Insigne::couleurDe($camp->id) : null;
+            $trajets[] = self::trajet($destinations, $libelle, $ligne, false, $couleurDuHeros);
         }
         return $trajets;
     }
@@ -346,14 +349,14 @@ class Carte {
         return in_array((new Planete($idDepart))->id_systeme, $ecoutes, true) || in_array((new Planete($idDestination))->id_systeme, $ecoutes, true);
     }
 
-    private static function trajet(array $destinations, string $libelle, object $ligne, bool $expedition = false, bool $heros = false): array {
+    private static function trajet(array $destinations, string $libelle, object $ligne, bool $expedition = false, ?string $couleurDuHeros = null): array {
         $depart = new Planete((int) $ligne->id_planete);
         $destination = new Planete((int) $ligne->id_destination);
         $vers = $destination->id_systeme;
         return array(
             'libelle' => elider($libelle),
             'expedition' => $expedition,
-            'heros' => $heros,
+            'heros' => $couleurDuHeros,
             'de' => $depart->id_systeme,
             'vers' => isset($destinations[$vers]) ? $vers : null,
             'deX' => $depart->systeme->x,

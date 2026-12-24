@@ -223,24 +223,18 @@
     pointer-events: none;
 }
 
-/* The colours of the camps are too dark for a shape this small on the night of space. */
-.carte__insigne path {
-    fill: color-mix(in srgb, var(--camp) 60%, white);
-}
-
 .carte__insigne path,
 .carte__legende-insigne path {
-    stroke: var(--md-sys-color-surface);
-    stroke-width: 3;
-    stroke-linejoin: round;
-    paint-order: stroke;
+    fill: var(--camp);
 }
 
-.carte__legende-insigne {
-    width: 16px;
-    height: 16px;
-    overflow: visible;
-    fill: currentColor;
+/* Whatever the size of the icon, one pixel of dark edge. */
+.carte__insigne path {
+    stroke: var(--md-sys-color-surface);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    vector-effect: non-scaling-stroke;
 }
 
 .carte__arme {

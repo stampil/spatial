@@ -17,6 +17,12 @@
         box-shadow: inset 9vh 2vh 16vh 2vh #000, inset -1vh 0 2vh rgba(255, 255, 255, 0.25), 0 0 7vh color-mix(in srgb, var(--accent, var(--cabine-signal)) 35%, transparent);
     }
 
+    /* On the edge of the big disc, not in the corner of its square: at 45 degrees, half of the badge inside. */
+    .hublot .insigne-heros {
+        left: calc(14.6% - 9px);
+        bottom: calc(14.6% - 9px);
+    }
+
     .jeu--affichePlanete {
         --fenetre-gauche: 37vw;
     }

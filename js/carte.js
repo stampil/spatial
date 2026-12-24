@@ -18,6 +18,7 @@
     const ECART_ENTRE_NOMS = 4;
     const DESCENTE_NOM = 4;
     const MARGE_AJUSTEMENT = 70;
+    const MARGE_LATERALE_SYSTEME = 60;
     const ETENDUE_MIN = 300;
     const RAYON_TOUCHER = 24;
     const RAYON_SOLEIL = 15;
@@ -68,21 +69,25 @@
     const DEGRADE_OMBRE = 'carte-ombre';
     const TAILLE_HEROS_EN_ROUTE = 18;
     const ECART_HEROS_EN_ROUTE = 4;
-    const COULEUR_DU_JOUEUR = 'var(--cabine-signal)';
     // Around a planet, each kind of icon always keeps its corner.
+    const PLACE_FLOTTES = 'flottes';
     const PLACE_HEROS = 'heros';
     const PLACES = {
         usines: {cote: -1, hauteur: -1},
-        flottes: {cote: 1, hauteur: -1},
+        [PLACE_FLOTTES]: {cote: 1, hauteur: -1},
         defenses: {cote: -1, hauteur: 1},
         [PLACE_HEROS]: {cote: 1, hauteur: 1}
     };
     const FORMES = DONNEES.formes;
-    const ANGLE_INSIGNE = Math.PI / 6;
-    const VUE_INSIGNE = 24;
-    const TAILLE_INSIGNE_MIN = 16;
-    const TAILLE_INSIGNE_MAX = 26;
-    const ECART_INSIGNE = 2;
+    // How much the drawings are enlarged: the same around every planet, following the zoom between two limits.
+    const GROSSISSEMENT_MIN = 0.58;
+    const GROSSISSEMENT_MAX = 1.05;
+    const GROSSISSEMENT_SUR_LA_CARTE = 1.22;
+    // In the scale of the drawings: the height of a row of icons, and the same gap everywhere.
+    const HAUTEUR_DE_RANGEE = 24;
+    const ECART_INSIGNE = 6;
+    // From the centre of the planet to the middle of a row, in radii.
+    const DISTANCE_DES_RANGEES = 0.6;
     const DEGRADE_LUMIERE = 'carte-lumiere';
     const COULEUR_OMBRE = '#000000';
     const OMBRE_CENTRE_X = 0.68;
@@ -103,6 +108,8 @@
     const COTE_IMAGE_ARME = 60;
     const HAUTEUR_TEXTE_ARME = 27;
     const ECART_ARME = 28;
+    // Further from a planet than from a sun: the fleets stand between the two.
+    const ECART_ARME_PLANETE = 36;
     const PAS_ENTRE_ARMES = 46;
     const MARGE_ARME = 42;
     const POINTE_ARME = '0,-34 8,-24 -8,-24';
@@ -266,23 +273,24 @@
         appliquerVue();
     }
 
-    // The height that the legend takes at the bottom of the map: none when it is hidden.
-    function hauteurSousLaLegende() {
+    // The height that the legend, or the banner of an order, takes at the bottom of the map: none when both are hidden.
+    function hauteurPriseEnBas() {
         const legende = racine.querySelector('.carte__legende');
-        if (legende.offsetParent === null) {
+        const visible = [legende, bandeau].find((element) => element.offsetParent !== null);
+        if (visible === undefined) {
             return 0;
         }
-        return racine.clientHeight - legende.offsetTop;
+        return racine.clientHeight - visible.offsetTop;
     }
 
-    function ajuster(points, echelleMax) {
+    function ajuster(points, echelleMax, margeLaterale = MARGE_AJUSTEMENT) {
         const dimensions = taille();
         const cadre = cadreDe(points);
         const largeur = Math.max(cadre.droite - cadre.gauche, ETENDUE_MIN);
         const hauteur = Math.max(cadre.bas - cadre.haut, ETENDUE_MIN);
-        const hauteurPrise = hauteurSousLaLegende();
+        const hauteurPrise = hauteurPriseEnBas();
         const echelle = Math.min(
-            (dimensions.largeur - 2 * MARGE_AJUSTEMENT) / largeur,
+            (dimensions.largeur - 2 * margeLaterale) / largeur,
             (dimensions.hauteur - hauteurPrise - 2 * MARGE_AJUSTEMENT) / hauteur,
             echelleMax
         );
@@ -351,35 +359,61 @@
         heros.setAttribute('y', bas - cote);
     }
 
-    function creerInsigne(insigne) {
-        const dessin = creerSvg('svg', {'class': 'carte__insigne', viewBox: [0, 0, VUE_INSIGNE, VUE_INSIGNE].join(' ')});
-        dessin.append(creerSvg('path', {d: FORMES[insigne.place], style: '--camp:' + insigne.couleur}));
+    function creerInsigne(forme, couleur) {
+        const dessin = creerSvg('svg', {'class': 'carte__insigne', viewBox: [0, 0, forme.largeur, forme.hauteur].join(' ')});
+        dessin.append(creerSvg('path', {d: forme.trace, 'fill-rule': 'evenodd', style: '--camp:' + couleur}));
         return dessin;
     }
 
-    // Two icons of the same corner stand side by side, the second one further out.
+    // Two fleets stand side by side, the second one further out.
     function creerInsignes(insignes) {
         const nombres = {};
         return insignes.map((insigne) => {
             const rang = nombres[insigne.place] || 0;
             nombres[insigne.place] = rang + 1;
-            const noeud = creerInsigne(insigne);
+            const forme = FORMES[insigne.forme];
+            const noeud = creerInsigne(forme, insigne.couleur);
             noeud.setAttribute('data-infobulle', insigne.libelle);
-            return {noeud: noeud, place: insigne.place, rang: rang};
+            return {noeud: noeud, forme: forme, place: insigne.place, rang: rang};
         });
     }
 
-    // The radius is in screen pixels. An icon is never larger than it, or it would cover the name.
-    function placerInsigne(insigne, centre, rayon, echelle) {
-        const taille = Math.min(TAILLE_INSIGNE_MAX, Math.max(TAILLE_INSIGNE_MIN, rayon));
-        const coin = PLACES[insigne.place];
-        const distance = rayon + ECART_INSIGNE + taille / 2;
-        const x = coin.cote * (distance * Math.cos(ANGLE_INSIGNE) + insigne.rang * taille);
-        const y = coin.hauteur * distance * Math.sin(ANGLE_INSIGNE);
-        insigne.noeud.setAttribute('width', taille / echelle);
-        insigne.noeud.setAttribute('height', taille / echelle);
-        insigne.noeud.setAttribute('x', centre.x + (x - taille / 2) / echelle);
-        insigne.noeud.setAttribute('y', centre.y + (y - taille / 2) / echelle);
+    function grossissementDesInsignes(echelle) {
+        return Math.min(GROSSISSEMENT_MAX, Math.max(GROSSISSEMENT_MIN, GROSSISSEMENT_SUR_LA_CARTE * echelle));
+    }
+
+    // Two rows and two columns around the planet, from its centre and in screen pixels: the gap to its edge is always the same.
+    // Around a small planet, the two rows move apart so as not to touch.
+    function rangementDesInsignes(rayon, echelle) {
+        const grossissement = grossissementDesInsignes(echelle);
+        const ecart = ECART_INSIGNE * grossissement;
+        const demiRangee = HAUTEUR_DE_RANGEE * grossissement / 2;
+        const rangee = Math.max(rayon * DISTANCE_DES_RANGEES, demiRangee + ecart / 2);
+        const bordInterieur = Math.min(rayon, rangee - demiRangee);
+        const colonne = Math.sqrt(rayon * rayon - bordInterieur * bordInterieur) + ecart;
+        return {grossissement: grossissement, ecart: ecart, demiRangee: demiRangee, rangee: rangee, colonne: colonne};
+    }
+
+    function placerInsigne(insigne, centre, rangement, echelle) {
+        const place = PLACES[insigne.place];
+        const largeur = insigne.forme.largeur * rangement.grossissement;
+        const hauteur = insigne.forme.hauteur * rangement.grossissement;
+        const distance = rangement.colonne + insigne.rang * (largeur + rangement.ecart);
+        const gauche = place.cote > 0 ? distance : -distance - largeur;
+        const haut = place.hauteur * rangement.rangee - hauteur / 2;
+        insigne.noeud.setAttribute('width', largeur / echelle);
+        insigne.noeud.setAttribute('height', hauteur / echelle);
+        insigne.noeud.setAttribute('x', centre.x + gauche / echelle);
+        insigne.noeud.setAttribute('y', centre.y + haut / echelle);
+    }
+
+    // Under the planet, and under the lower row when it goes past a small one.
+    function hauteurDuNom(insignes, rayon, rangement) {
+        const sousLaPlanete = rayon + DECALAGE_NOM;
+        if (!insignes.some((insigne) => PLACES[insigne.place].hauteur > 0)) {
+            return sousLaPlanete;
+        }
+        return Math.max(sousLaPlanete, rangement.rangee + rangement.demiRangee + TAILLE_POLICE_NOM);
     }
 
     // Zoomed out, the suns shrink with the map so that neighbours never cover each other.
@@ -498,8 +532,8 @@
         const compte = creerSvg('text', {'class': 'carte__nom', 'text-anchor': 'middle'});
         calqueVaisseaux.append(fleche, compte);
         let heros = null;
-        if (trajet.heros) {
-            heros = creerInsigne({place: PLACE_HEROS, couleur: COULEUR_DU_JOUEUR});
+        if (trajet.heros !== null) {
+            heros = creerInsigne(FORMES[PLACE_HEROS], trajet.heros);
             heros.classList.add('carte__insigne--en-route');
             calqueVaisseaux.append(heros);
         }
@@ -623,7 +657,7 @@
         let ecart = ECART_ARME;
         if (systemeOuvert !== null) {
             const planete = systemes[systemeOuvert].planetes.find((candidate) => candidate.id === arme.versPlanete);
-            ecart += planete.diametre / 2 * vue.echelle * Math.SQRT1_2;
+            ecart = ECART_ARME_PLANETE + planete.diametre / 2 * vue.echelle * Math.SQRT1_2;
         } else if (systemes[arme.vers]) {
             ecart += RAYON_SOLEIL * reductionDesSoleils(vue.echelle) * Math.SQRT1_2;
         }
@@ -951,9 +985,10 @@
             halo.setAttribute('r', rayon + ECART_HALO / echelle);
             anneau.setAttribute('r', rayon + ECART_ANNEAU / echelle);
             zone.setAttribute('r', Math.max(rayon, RAYON_TOUCHER_PLANETE / echelle));
-            nom.setAttribute('y', planete.y + rayon + DECALAGE_NOM / echelle);
+            const rangement = rangementDesInsignes(rayon * echelle, echelle);
+            nom.setAttribute('y', planete.y + hauteurDuNom(insignes, rayon * echelle, rangement) / echelle);
             dimensionnerNom(nom, echelle);
-            insignes.forEach((insigne) => placerInsigne(insigne, planete, rayon * echelle, echelle));
+            insignes.forEach((insigne) => placerInsigne(insigne, planete, rangement, echelle));
         }, adaptablesPlanetes);
     }
 
@@ -1001,6 +1036,19 @@
         dessinerTrajetsDuSysteme(systeme.id, routes, vaisseaux);
     }
 
+    // The sun, the planets, and the room that several fleets take beside a same planet.
+    function pointsDuSysteme(systeme) {
+        const points = Object.values(positionsPlanetes);
+        systeme.planetes.forEach((planete) => {
+            const flottes = planete.insignes.filter((insigne) => insigne.place === PLACE_FLOTTES);
+            if (flottes.length > 1) {
+                const pas = (FORMES[flottes[0].forme].largeur + ECART_INSIGNE) * GROSSISSEMENT_SUR_LA_CARTE;
+                points.push({x: planete.x + (flottes.length - 1) * pas, y: planete.y});
+            }
+        });
+        return points;
+    }
+
     function ouvrirSysteme(systemeId) {
         vueGalaxie = {x: vue.x, y: vue.y, echelle: vue.echelle};
         fermerFeuille();
@@ -1011,7 +1059,7 @@
         racine.classList.add(CLASSE_SYSTEME_OUVERT);
         boutonRetour.hidden = false;
         boutonRetour.dataset.infobulle = systemes[systemeId].nom;
-        ajuster(Object.values(positionsPlanetes), ECHELLE_SYSTEME_MAX);
+        ajuster(pointsDuSysteme(systemes[systemeId]), ECHELLE_SYSTEME_MAX, MARGE_LATERALE_SYSTEME);
     }
 
     function fermerSysteme() {

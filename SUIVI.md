@@ -10,25 +10,13 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Icônes autour des planètes
-
-« revoi les icones autour des planete inspire toi de star wars rebellion et empire at war, au pire fiat des prompt popur généré par gemini » (24/12)
-
-Compris : redessiner les icônes posées autour des planètes. De Rebellion, je garde les quatre places fixes et la couleur du camp ; d'Empire at War, je
-reprends les miniatures posées sur un socle lumineux, avec nos propres dessins. Maquette prête, à valider avant de coder :
-https://claude.ai/artifact/VKNHd1C3ouUjYUjQufcWAQ
-
-- Chaque icône devient une miniature sur un socle à la couleur du camp : 42 px sur ordinateur (26 aujourd'hui), 30 px sur téléphone.
-- La flotte montre son plus gros vaisseau, avec le nombre de vaisseaux ; une flotte ennemie se pose à côté, sur un socle à sa couleur.
-- La station quitte les défenses et prend sa place, au-dessus de la planète.
-- Usines en haut à gauche, défenses en bas à gauche, héros en bas à droite : inchangé. La légende prend les mêmes miniatures.
-- Le héros reste un buste dessiné par moi, et l'usine est chargée en petit : un prompt Gemini (une planche de quatre) les remplace.
-
 ### Sons à compléter
 
 « tu doit avoir de nouveaut token pour generer des son tilise toutes les api dispo d'ia generative de son pour completer » (24/12)
 
 « Go sons » (24/12). Compris : générer les 16 sons encore faits par moi, avec les outils de son par IA gratuits.
+
+« me demande plus rien fait tout en recommandé » (24/12) : les sons se font avec les IA dès que le temps gratuit revient, ce soir. Kenney reste en secours.
 
 État au 24/12, 13 h : aucun son généré. Le temps gratuit de Stable Audio 3 et de MOSS (licence Apache 2.0, une page faite pour les jeux) est commun, et il
 revient 24 h après le premier essai de la veille, donc vers 20 h 15. Wubble (libre de droits) a épuisé son quota du mois. Overchat est écarté : ses
@@ -70,10 +58,15 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 
 ## Questions en suspens
 
-- Icônes autour des planètes : la maquette te va, je code ?
-- Sons : je prends ceux de Kenney tout de suite (téléchargement de deux archives), ou j'attends le temps gratuit des IA ce soir ?
+Aucune.
 
 ## Choix retenus
+
+« non sa doit etre des icones autour des planete tres simplifier reste comme le materiaux d'origine » ; « Go icônes simples » ; « espace le mieux arrange
+les mieux autour de la planete » (24/12) : quatre icônes plates, d'une seule couleur, celle du camp, avec nos propres dessins. Deux colonnes et deux
+rangées alignées : usines en haut à gauche, flotte en haut à droite, défenses (station comprise) en bas à gauche, héros en bas à droite, toujours au même
+écart du bord de la planète. Une silhouette de vaisseau par camp, sans nombre : il est dans la bulle. L'arme ultime garde son repère à elle et ne compte
+plus dans la flotte. Un héros en route porte la couleur de son camp. La même pastille de héros sert sur toutes les pages.
 
 « le petit 8 au dessus j'imagine que c'est cb y en as mais sa décompte pas, bref refait une repasse moteur logique derriere » ; « pour les torpilles, il
 faut etre sur une planete qui nous appartien qui a une station spatiale pour les recharger auto » ; « go pour tout en recommandé , ne t'arrete pas »
@@ -218,7 +211,7 @@ Pirates, impérial pour la Rébellion.
 les disposition de ce jeu, » (23/12) : chaque planète porte ses icônes aux places de Rebellion : usines en haut à gauche, flottes en haut à droite,
 défenses en bas à gauche, héros en bas à droite, à la couleur du camp, avec nos propres dessins. « me fait pas d'icone d'avion bordel ! et pour les
 hero, fait des icone hero de couleur la c trop petit pour profiter de la tronche et ces detail c pas sur les etoile ici on affiche pas sa, c sur les
-planetes ! » ; « ta les jeu de reference bordel ! » (23/12) : rien autour des étoiles ; la flotte est la fusée de la touche « Flottes », le héros un
+planetes ! » ; « ta les jeu de reference bordel ! » (23/12) : rien autour des étoiles ; le héros est un
 buste en couleur, aussi dans les listes et les combats. Chez les autres, elles viennent de ta dernière analyse ; une planète jamais analysée n'en porte pas.
 
 « je comprend pas ce detour d'étoiles » ; « Au survol seulement » (23/12) : sur la carte de la galaxie, le cercle clair des systèmes où tu as une
