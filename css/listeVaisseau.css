@@ -29,6 +29,16 @@
     animation-delay: -4s;
 }
 
+@media (max-width: 799px) {
+    .vitre {
+        height: 120px;
+    }
+
+    .vitre .visuel:first-child {
+        height: 112px;
+    }
+}
+
 @keyframes derive {
     from {
         transform: translateY(-4px);

@@ -6,17 +6,18 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
 <section class="panneau" id="<?= Page::ANCRE_PLANETE.$planete->id ?>" data-minimum="<?= Flotte::VAISSEAUX_MINIMUM ?>">
     <div class="panneau__tete">
         <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= $planete->getNom() ?><?= Vue::boutonRepli('stock-'.$planete->id) ?></h2>
-        <?php
-        if($creationPossible){
-            $attributsEnregistrer = ' form="creation-flotte-'.$planete->id.'" data-flotte-enregistrer'.Tuto::cible(Tuto::CLE_ENREGISTRER_FLOTTE).' disabled';
-        ?>
         <div class="panneau__outils">
+            <?= Vue::lienVersLaCarte($planete->id_systeme) ?>
+            <?php
+            if($creationPossible){
+                $attributsEnregistrer = ' form="creation-flotte-'.$planete->id.'" data-flotte-enregistrer'.Tuto::cible(Tuto::CLE_ENREGISTRER_FLOTTE).' disabled';
+            ?>
             <?= Vue::commandeIcone(Icone::CREER_FLOTTE, 'Créer une flotte', Vue::BOUTON_TONAL, ' data-flotte-creer'.Tuto::cible(Tuto::CLE_CREER_FLOTTE)) ?>
             <?= Vue::boutonIcone(Icone::VALIDER, 'Enregistrer la flotte', false, '', $attributsEnregistrer) ?>
             <?= Vue::commandeIcone(Icone::FERMER, 'Annuler', Vue::BOUTON_TONAL, ' data-flotte-annuler') ?>
+            <?= Vue::formulaire(Page::CREER_FLOTTE, array('planete' => $planete->id), '', 'id="creation-flotte-'.$planete->id.'" hidden') ?></form>
+            <?php } ?>
         </div>
-        <?= Vue::formulaire(Page::CREER_FLOTTE, array('planete' => $planete->id), '', 'id="creation-flotte-'.$planete->id.'" hidden') ?></form>
-        <?php } ?>
     </div>
     <div class="actions-icones hors-creation">
         <?php
@@ -24,7 +25,6 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
         require 'inc/reparation.php';
         require 'inc/operations.php';
         ?>
-        <?= Vue::lienVersLaCarte($planete->id_systeme) ?>
     </div>
     <?php
     if($transports > 0){

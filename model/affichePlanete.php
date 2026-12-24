@@ -11,21 +11,15 @@ $campApparent = $planete->campPour($Joueur);
 $couleur = Camp::couleurDe($campApparent);
 $herosSurPlanete = Perso::herosParPlanete($Joueur);
 ?>
-<p class="titre-vue"><?= Page::TITRES[Page::PLANETE] ?></p>
+<h1 class="titre-vue"><span class="titre-vue__nom"><?= htmlspecialchars($planete->nom) ?></span></h1>
 <div class="hublot"><?= Vue::avatarPlanete($planete, isset($herosSurPlanete[$planete->id]), Vue::AVATAR_GRAND) ?></div>
 <?php
 if($proprietaire){
 ?>
-<div class="colonies">
 <?php require 'inc/mesColonies.php'; ?>
-<div class="colonies__detail" data-rubriques="planete">
+<div data-rubriques="planete">
 <?php
 }
-echo Vue::filAriane(array(
-    array(Page::TITRES[Page::CARTE], Page::systemeSurLaCarte($planete->id_systeme)),
-    array($planete->systeme->nom, Page::systeme($planete->id_systeme)),
-    array($planete->nom, null),
-));
 require 'inc/planeteEntete.php';
 if($proprietaire){
     require 'inc/planeteOnglets.php';
@@ -53,6 +47,9 @@ if($planete->corruption !== null && ($proprietaire || $planete->corrupteur === $
 if($proprietaire && !$Joueur->enTuto() && QuartierRebelle::estSur($planete)){
     require 'inc/quartierRebelle.php';
 }
+if(!$planete->detruite || $planete->bonus !== null || $zone !== null){
+    require 'inc/planeteRecit.php';
+}
 ?>
 </div>
 <?php
@@ -66,6 +63,5 @@ if($proprietaire){
     }
     require 'inc/planeteGestion.php';
 ?>
-</div>
 </div>
 <?php } ?>

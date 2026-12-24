@@ -37,33 +37,43 @@ class Batiment {
     const FERME_INCOME = 25;
     const REFUND_PERCENT = 50;
     const MAX_PERCENT = 100;
+    const ECONOMIE = 'economie';
+    const PRODUCTION = 'production';
+    const DEFENSE = 'defense';
+    const AU_SOL = 'sol';
+    const FAMILLES = array(
+        self::ECONOMIE => 'Économie',
+        self::PRODUCTION => 'Production',
+        self::DEFENSE => 'Défense',
+        self::AU_SOL => 'Défense au sol',
+    );
     const CATALOGUE = array(
-        self::USINE_LEGERE => array('nom' => 'Usine de vaisseaux légers', 'court' => 'Usine légère', 'icone' => Icone::USINE_LEGERE, 'prix' => 100, 'duree' => 60),
-        self::USINE_MOYENNE => array('nom' => 'Usine de vaisseaux moyens', 'court' => 'Usine moyenne', 'icone' => Icone::USINE_MOYENNE, 'prix' => 200, 'duree' => 120),
-        self::USINE_LOURDE => array('nom' => 'Usine de vaisseaux lourds', 'court' => 'Usine lourde', 'icone' => Icone::USINE_LOURDE, 'prix' => 400, 'duree' => 240),
-        self::FERME => array('nom' => 'Ferme', 'court' => 'Ferme', 'icone' => Icone::FERME, 'prix' => 150, 'duree' => 60),
-        self::ACADEMIE => array('nom' => 'Académie', 'court' => 'Académie', 'icone' => Icone::ACADEMIE, 'prix' => 250, 'duree' => 120),
-        self::BOUCLIER_PLANETAIRE => array('nom' => 'Bouclier planétaire', 'court' => 'Bouclier', 'icone' => Icone::BOUCLIER, 'prix' => 300, 'duree' => 180),
-        self::CANON_ORBITAL => array('nom' => 'Canon orbital', 'court' => 'Canon', 'icone' => Icone::CANON, 'prix' => 300, 'duree' => 180),
-        self::CANON_IONS => array('nom' => 'Canon à ions', 'court' => 'Ions', 'icone' => Icone::CANON_IONS, 'prix' => 600, 'duree' => 300, 'maximum' => 1, 'palier' => 2),
-        self::CANON_HYPERVITESSE => array('nom' => 'Canon hypervitesse', 'court' => 'Hypervitesse', 'icone' => Icone::CANON_HYPERVITESSE, 'prix' => 800, 'duree' => 360, 'maximum' => 1, 'palier' => 3),
-        self::CASERNE => array('nom' => 'Caserne', 'court' => 'Caserne', 'icone' => Icone::CASERNE, 'prix' => 200, 'duree' => 100),
-        self::USINE_VEHICULES => array('nom' => 'Usine de véhicules légers', 'court' => 'Véhicules', 'icone' => Icone::USINE_VEHICULES, 'prix' => 300, 'duree' => 150),
-        self::USINE_CHARS => array('nom' => 'Usine de chars', 'court' => 'Chars', 'icone' => Icone::USINE_CHARS, 'prix' => 500, 'duree' => 240, 'palier' => 2),
-        self::GENERATEUR_ENERGIE => array('nom' => 'Générateur d\'énergie', 'court' => 'Énergie', 'icone' => Icone::GENERATEUR_ENERGIE, 'prix' => 200, 'duree' => 120, 'maximum' => 1),
-        self::GENERATEUR_BOUCLIER => array('nom' => 'Bouclier de base', 'court' => 'Bouclier de base', 'icone' => Icone::GENERATEUR_BOUCLIER, 'prix' => 400, 'duree' => 180, 'maximum' => 1),
-        self::CENTRE_RECHERCHE => array('nom' => 'Centre de recherche', 'court' => 'Recherche', 'icone' => Icone::CENTRE_RECHERCHE, 'prix' => 600, 'duree' => 240, 'maximum' => 1),
-        self::AVANT_POSTE => array('nom' => 'Avant-poste', 'court' => 'Avant-poste', 'icone' => Icone::AVANT_POSTE, 'prix' => 350, 'duree' => 150, 'maximum' => 1),
-        self::POSTE_ECOUTE => array('nom' => 'Poste d\'écoute', 'court' => 'Écoute', 'icone' => Icone::POSTE_ECOUTE, 'prix' => 250, 'duree' => 120, 'maximum' => 1),
-        self::CANTINA => array('nom' => 'Cantina', 'court' => 'Cantina', 'icone' => Icone::CANTINA, 'prix' => 300, 'duree' => 120, 'maximum' => 1, 'site' => Planete::SITE_CANTINA),
-        self::PALAIS => array('nom' => 'Palais', 'court' => 'Palais', 'icone' => Icone::PALAIS, 'prix' => 400, 'duree' => 150, 'maximum' => 1, 'site' => Planete::SITE_PALAIS),
-        self::TOUR_LASER => array('nom' => 'Tour laser', 'court' => 'Tour', 'icone' => Icone::TOUR_LASER, 'prix' => 180, 'duree' => 100, 'terrain' => true),
-        self::TOURELLE_INFANTERIE => array('nom' => 'Tourelle anti-infanterie', 'court' => 'Anti-infanterie', 'icone' => Icone::TOURELLE_INFANTERIE, 'prix' => 100, 'duree' => 60, 'terrain' => true),
-        self::TOURELLE_CHAR => array('nom' => 'Tourelle antichar', 'court' => 'Antichar', 'icone' => Icone::TOURELLE_CHAR, 'prix' => 120, 'duree' => 60, 'terrain' => true),
-        self::TOURELLE_AIR => array('nom' => 'Tourelle antiaérienne', 'court' => 'Antiaérienne', 'icone' => Icone::TOURELLE_AIR, 'prix' => 120, 'duree' => 60, 'terrain' => true),
-        self::STATION_SOIN => array('nom' => 'Station de soin', 'court' => 'Soin', 'icone' => Icone::STATION_SOIN, 'prix' => 150, 'duree' => 60, 'terrain' => true, 'maximum' => 1),
-        self::ATELIER => array('nom' => 'Atelier', 'court' => 'Atelier', 'icone' => Icone::ATELIER, 'prix' => 150, 'duree' => 60, 'terrain' => true, 'maximum' => 1),
-        self::CAPTEUR => array('nom' => 'Capteur', 'court' => 'Capteur', 'icone' => Icone::CAPTEUR, 'prix' => 100, 'duree' => 60, 'terrain' => true, 'maximum' => 1),
+        self::USINE_LEGERE => array('famille' => self::PRODUCTION, 'nom' => 'Usine de vaisseaux légers', 'court' => 'Usine légère', 'icone' => Icone::USINE_LEGERE, 'prix' => 100, 'duree' => 60),
+        self::USINE_MOYENNE => array('famille' => self::PRODUCTION, 'nom' => 'Usine de vaisseaux moyens', 'court' => 'Usine moyenne', 'icone' => Icone::USINE_MOYENNE, 'prix' => 200, 'duree' => 120),
+        self::USINE_LOURDE => array('famille' => self::PRODUCTION, 'nom' => 'Usine de vaisseaux lourds', 'court' => 'Usine lourde', 'icone' => Icone::USINE_LOURDE, 'prix' => 400, 'duree' => 240),
+        self::FERME => array('famille' => self::ECONOMIE, 'nom' => 'Ferme', 'court' => 'Ferme', 'icone' => Icone::FERME, 'prix' => 150, 'duree' => 60),
+        self::ACADEMIE => array('famille' => self::PRODUCTION, 'nom' => 'Académie', 'court' => 'Académie', 'icone' => Icone::ACADEMIE, 'prix' => 250, 'duree' => 120),
+        self::BOUCLIER_PLANETAIRE => array('famille' => self::DEFENSE, 'nom' => 'Bouclier planétaire', 'court' => 'Bouclier', 'icone' => Icone::BOUCLIER, 'prix' => 300, 'duree' => 180),
+        self::CANON_ORBITAL => array('famille' => self::DEFENSE, 'nom' => 'Canon orbital', 'court' => 'Canon', 'icone' => Icone::CANON, 'prix' => 300, 'duree' => 180),
+        self::CANON_IONS => array('famille' => self::DEFENSE, 'nom' => 'Canon à ions', 'court' => 'Ions', 'icone' => Icone::CANON_IONS, 'prix' => 600, 'duree' => 300, 'maximum' => 1, 'palier' => 2),
+        self::CANON_HYPERVITESSE => array('famille' => self::DEFENSE, 'nom' => 'Canon hypervitesse', 'court' => 'Hypervitesse', 'icone' => Icone::CANON_HYPERVITESSE, 'prix' => 800, 'duree' => 360, 'maximum' => 1, 'palier' => 3),
+        self::CASERNE => array('famille' => self::PRODUCTION, 'nom' => 'Caserne', 'court' => 'Caserne', 'icone' => Icone::CASERNE, 'prix' => 200, 'duree' => 100),
+        self::USINE_VEHICULES => array('famille' => self::PRODUCTION, 'nom' => 'Usine de véhicules légers', 'court' => 'Véhicules', 'icone' => Icone::USINE_VEHICULES, 'prix' => 300, 'duree' => 150),
+        self::USINE_CHARS => array('famille' => self::PRODUCTION, 'nom' => 'Usine de chars', 'court' => 'Chars', 'icone' => Icone::USINE_CHARS, 'prix' => 500, 'duree' => 240, 'palier' => 2),
+        self::GENERATEUR_ENERGIE => array('famille' => self::DEFENSE, 'nom' => 'Générateur d\'énergie', 'court' => 'Énergie', 'icone' => Icone::GENERATEUR_ENERGIE, 'prix' => 200, 'duree' => 120, 'maximum' => 1),
+        self::GENERATEUR_BOUCLIER => array('famille' => self::DEFENSE, 'nom' => 'Bouclier de base', 'court' => 'Bouclier de base', 'icone' => Icone::GENERATEUR_BOUCLIER, 'prix' => 400, 'duree' => 180, 'maximum' => 1),
+        self::CENTRE_RECHERCHE => array('famille' => self::ECONOMIE, 'nom' => 'Centre de recherche', 'court' => 'Recherche', 'icone' => Icone::CENTRE_RECHERCHE, 'prix' => 600, 'duree' => 240, 'maximum' => 1),
+        self::AVANT_POSTE => array('famille' => self::ECONOMIE, 'nom' => 'Avant-poste', 'court' => 'Avant-poste', 'icone' => Icone::AVANT_POSTE, 'prix' => 350, 'duree' => 150, 'maximum' => 1),
+        self::POSTE_ECOUTE => array('famille' => self::ECONOMIE, 'nom' => 'Poste d\'écoute', 'court' => 'Écoute', 'icone' => Icone::POSTE_ECOUTE, 'prix' => 250, 'duree' => 120, 'maximum' => 1),
+        self::CANTINA => array('famille' => self::ECONOMIE, 'nom' => 'Cantina', 'court' => 'Cantina', 'icone' => Icone::CANTINA, 'prix' => 300, 'duree' => 120, 'maximum' => 1, 'site' => Planete::SITE_CANTINA),
+        self::PALAIS => array('famille' => self::ECONOMIE, 'nom' => 'Palais', 'court' => 'Palais', 'icone' => Icone::PALAIS, 'prix' => 400, 'duree' => 150, 'maximum' => 1, 'site' => Planete::SITE_PALAIS),
+        self::TOUR_LASER => array('famille' => self::AU_SOL, 'nom' => 'Tour laser', 'court' => 'Tour', 'icone' => Icone::TOUR_LASER, 'prix' => 180, 'duree' => 100),
+        self::TOURELLE_INFANTERIE => array('famille' => self::AU_SOL, 'nom' => 'Tourelle anti-infanterie', 'court' => 'Anti-infanterie', 'icone' => Icone::TOURELLE_INFANTERIE, 'prix' => 100, 'duree' => 60),
+        self::TOURELLE_CHAR => array('famille' => self::AU_SOL, 'nom' => 'Tourelle antichar', 'court' => 'Antichar', 'icone' => Icone::TOURELLE_CHAR, 'prix' => 120, 'duree' => 60),
+        self::TOURELLE_AIR => array('famille' => self::AU_SOL, 'nom' => 'Tourelle antiaérienne', 'court' => 'Anti-air', 'icone' => Icone::TOURELLE_AIR, 'prix' => 120, 'duree' => 60),
+        self::STATION_SOIN => array('famille' => self::AU_SOL, 'nom' => 'Station de soin', 'court' => 'Soin', 'icone' => Icone::STATION_SOIN, 'prix' => 150, 'duree' => 60, 'maximum' => 1),
+        self::ATELIER => array('famille' => self::AU_SOL, 'nom' => 'Atelier', 'court' => 'Atelier', 'icone' => Icone::ATELIER, 'prix' => 150, 'duree' => 60, 'maximum' => 1),
+        self::CAPTEUR => array('famille' => self::AU_SOL, 'nom' => 'Capteur', 'court' => 'Capteur', 'icone' => Icone::CAPTEUR, 'prix' => 100, 'duree' => 60, 'maximum' => 1),
     );
     const DESCRIPTIONS = array(
         self::CENTRE_RECHERCHE => 'Paliers '.Technologie::PALIER_DU_CENTRE.' et plus, améliorations des unités.',
@@ -128,7 +138,7 @@ class Batiment {
 
     // Ground defences have their own slots, apart from those of the city.
     public static function estSurLeTerrain(string $batiment): bool {
-        return self::CATALOGUE[$batiment]['terrain'] ?? false;
+        return self::CATALOGUE[$batiment]['famille'] === self::AU_SOL;
     }
 
     public static function surLeTerrain(bool $terrain): array {
@@ -139,6 +149,10 @@ class Batiment {
             }
         }
         return $batiments;
+    }
+
+    public static function deLaFamille(string $famille): array {
+        return array_keys(array_filter(self::CATALOGUE, fn(array $infos): bool => $infos['famille'] === $famille));
     }
 
     // The SQL that leaves a planet bare when it changes hands.

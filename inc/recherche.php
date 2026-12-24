@@ -15,9 +15,6 @@
             $palierInsuffisant = $palierAmelioration > $Joueur->palier;
             $detail = 'Niveau '.$niveauSuivant.' : '.Amelioration::effet($cleAmelioration, $niveauSuivant);
             $detail .= ' · '.Vue::prixEtDuree($prixAmelioration, $dureeAmelioration);
-            if($palierInsuffisant){
-                $detail .= ' · palier '.$palierAmelioration.' requis';
-            }
         }
     ?>
     <div class="tuile">
@@ -35,9 +32,11 @@
         </div>
         <?php if($recherche !== null){ ?>
         <?= Commande::progression($recherche) ?>
+        <?php } elseif(!$auMaximum && $palierInsuffisant){ ?>
+        <div class="tuile__refus"><?= Vue::pastille('Palier '.$palierAmelioration.' requis.', Vue::PASTILLE_ALERTE) ?></div>
         <?php } elseif(!$auMaximum){ ?>
         <?= Vue::formulaire(Page::RECHERCHER, array('planete' => $planete->id, 'amelioration' => $cleAmelioration)) ?>
-            <?= Vue::boutonIcone(Icone::TECHNOLOGIE, 'Améliorer : '.$infosAmelioration['nom'], false, Vue::BOUTON_TONAL, $palierInsuffisant ? ' disabled' : '') ?>
+            <?= Vue::boutonTexte(Icone::TECHNOLOGIE, 'Améliorer', Vue::BOUTON_TONAL) ?>
         </form>
         <?php } ?>
     </div>

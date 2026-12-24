@@ -19,6 +19,6 @@
                 <?php } ?>
             </select>
         </label>
-        <?= Vue::boutonIcone(Icone::ATTAQUE, 'Combattre') ?>
+        <?= Vue::boutonTexte(Icone::ATTAQUE, 'Combattre') ?>
     </form>
 </section>

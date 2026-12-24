@@ -3,13 +3,15 @@ window.Rubriques = (function () {
     'use strict';
 
     const SELECTEUR_BLOC = '[data-rubriques]';
-    const SELECTEUR_NAVIGATION = '.onglets-fiche';
-    const SELECTEUR_RUBRIQUE = '.rubrique';
+    const SELECTEUR_NAVIGATION = '.onglets-fiche, .catalogue__choix';
+    const SELECTEUR_RUBRIQUE = SELECTEUR_BLOC + ' .rubrique';
+    const SELECTEUR_FICHE = '.catalogue__fiche';
+    const SELECTEUR_PANNEAU = '.panneau';
     const ATTRIBUT_ACTIF = 'aria-current';
     const CLE_MEMOIRE = 'rubrique-';
 
     function rubriquesDe(bloc) {
-        return Array.from(bloc.querySelectorAll(SELECTEUR_RUBRIQUE));
+        return Array.from(bloc.querySelectorAll(SELECTEUR_RUBRIQUE)).filter((rubrique) => rubrique.closest(SELECTEUR_BLOC) === bloc);
     }
 
     function contenant(noeud) {
@@ -30,6 +32,36 @@ window.Rubriques = (function () {
         window.Memoire.deLOnglet.ecrire(CLE_MEMOIRE + bloc.dataset.rubriques, rubrique.dataset.rubrique);
     }
 
+    // The sheet of a catalogue comes up whole at the bottom of the window, a tab starts at its top.
+    function amener(rubrique) {
+        if (rubrique.matches(SELECTEUR_FICHE)) {
+            rubrique.scrollIntoView({block: 'nearest'});
+        } else if (rubrique.closest(SELECTEUR_PANNEAU) === null) {
+            rubrique.scrollIntoView({block: 'start'});
+        }
+    }
+
+    // A catalogue stands inside a tab: both have to open.
+    function montrer(rubrique) {
+        const parente = contenant(rubrique.closest(SELECTEUR_BLOC));
+        if (parente !== null) {
+            montrer(parente);
+        }
+        ouvrir(rubrique);
+        amener(rubrique);
+    }
+
+    // The outermost closed section around an element, the one the player has to open first.
+    function fermee(noeud) {
+        let trouvee = null;
+        for (let rubrique = contenant(noeud); rubrique !== null; rubrique = contenant(rubrique.parentElement)) {
+            if (rubrique.hidden) {
+                trouvee = rubrique;
+            }
+        }
+        return trouvee;
+    }
+
     function designeeParLAdresse(adresse) {
         return contenant(document.getElementById(decodeURIComponent(adresse.slice(1))));
     }
@@ -43,7 +75,7 @@ window.Rubriques = (function () {
         });
         const designee = designeeParLAdresse(location.hash);
         if (designee !== null) {
-            ouvrir(designee);
+            montrer(designee);
         }
     }
 
@@ -54,16 +86,18 @@ window.Rubriques = (function () {
         }
         if (ancre.closest(SELECTEUR_NAVIGATION) !== null) {
             evenement.preventDefault();
-            ouvrir(rubriquesDe(ancre.closest(SELECTEUR_BLOC)).find((rubrique) => rubrique.dataset.rubrique === ancre.dataset.rubrique));
+            const choisie = rubriquesDe(ancre.closest(SELECTEUR_BLOC)).find((rubrique) => rubrique.dataset.rubrique === ancre.dataset.rubrique);
+            ouvrir(choisie);
+            amener(choisie);
             return;
         }
         const rubrique = designeeParLAdresse(ancre.hash);
         if (rubrique !== null) {
-            ouvrir(rubrique);
+            montrer(rubrique);
         }
     });
     document.addEventListener('DOMContentLoaded', initialiser);
     document.addEventListener('page-rafraichie', initialiser);
 
-    return {contenant: contenant, lien: lien, ouvrir: ouvrir};
+    return {amener: amener, contenant: contenant, fermee: fermee, lien: lien, montrer: montrer};
 })();

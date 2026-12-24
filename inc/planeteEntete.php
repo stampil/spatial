@@ -5,33 +5,33 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
 <section class="panneau fiche-planete" style="--accent:<?= htmlspecialchars($couleur) ?>">
     <div class="fiche-planete__entete">
         <?= Vue::avatarPlanete($planete, isset($herosSurPlanete[$planete->id]), Vue::AVATAR_GRAND) ?>
-        <div class="fiche-planete__infos">
-            <div class="fiche-planete__titre" data-bloc>
-                <div class="fiche-planete__nom">
-                    <h1 class="fiche__nom"><?= htmlspecialchars($planete->nom) ?></h1>
-                    <?php
-                    if($proprietaire){
-                        require 'inc/planeteRenommer.php';
-                    }
-                    ?>
-                </div>
-                <?php if($proprietaire && $raisonRenommage === null){ ?>
-                <?= Vue::panneauRenommer(
-                    Page::RENOMMER_PLANETE,
-                    array('planete' => $planete->id),
-                    $planete->nom,
-                    Planete::NOM_LONGUEUR_MAX,
-                    'Nom de la planète',
-                    'Renommer la planète',
-                    Tuto::cible(Tuto::CLE_RENOMMER_VALIDER)
-                ) ?>
-                <?php } ?>
-                <p class="md3-secondary">Système <?= $planete->systeme->getNom() ?></p>
+        <div class="fiche-planete__infos" data-bloc>
+            <div class="fiche-planete__nom">
+                <?= Vue::filAriane(array(
+                    array(Page::TITRES[Page::CARTE], Page::systemeSurLaCarte($planete->id_systeme)),
+                    array($planete->systeme->nom, Page::systeme($planete->id_systeme)),
+                    array($planete->nom, null),
+                )) ?>
+                <?php
+                if($proprietaire){
+                    require 'inc/planeteRenommer.php';
+                }
+                ?>
             </div>
+            <?php if($proprietaire && $raisonRenommage === null){ ?>
+            <?= Vue::panneauRenommer(
+                Page::RENOMMER_PLANETE,
+                array('planete' => $planete->id),
+                $planete->nom,
+                Planete::NOM_LONGUEUR_MAX,
+                'Nom de la planète',
+                'Renommer la planète',
+                Tuto::cible(Tuto::CLE_RENOMMER_VALIDER)
+            ) ?>
+            <?php } ?>
             <?php if($planete->detruite){ ?>
             <div class="pastilles"><?= Vue::pastille(ArmeUltime::mentionDe($planete), Vue::PASTILLE_ALERTE) ?></div>
             <?php } else { ?>
-            <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($planete)) ?></p>
             <div class="pastilles">
                 <?php
                 echo Vue::pastille(quantite('emplacement', 'emplacements', $planete->slot));
@@ -61,17 +61,7 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
                 }
                 ?>
             </div>
-            <p>Gouverneur : <?= $sembleLibre ? 'voir la fiche de défense' : $planete->getGouverneurNom() ?></p>
             <?php } ?>
         </div>
     </div>
-    <?php if($zone !== null){ ?>
-    <p class="md3-secondary"><?= $zone['nom'] ?> : <?= $zone['effet'] ?></p>
-    <?php } ?>
-    <?php if($planete->bonus !== null){ ?>
-    <div class="ligne-jeu__info">
-        <?= Vue::visuel('bonus', $planete->bonus, Bonus::CATALOGUE[$planete->bonus]['icone']) ?>
-        <p><strong>Bonus : <?= Bonus::libelle($planete->bonus) ?>.</strong> <?= Vue::note(htmlspecialchars(Bonus::description($planete->bonus))) ?></p>
-    </div>
-    <?php } ?>
 </section>

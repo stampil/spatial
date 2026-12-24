@@ -1,5 +1,5 @@
 <?php
-$onglets = array('defense' => 'Défense');
+$onglets = array('defense' => 'Planète');
 if(!$Joueur->enTuto()){
     $onglets['station'] = 'Station';
 }

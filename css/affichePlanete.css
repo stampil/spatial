@@ -24,32 +24,6 @@
     .jeu--affichePlanete .fiche-planete__entete > .avatar {
         display: none;
     }
-
-    .jeu--affichePlanete .fiche-planete__titre {
-        text-align: left;
-    }
-
-    .jeu--affichePlanete .fiche-planete__nom {
-        justify-content: flex-start;
-    }
-
-    .jeu--affichePlanete .colonies {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .jeu--affichePlanete .mes-colonies {
-        position: static;
-        flex-direction: row;
-        overflow-x: auto;
-    }
-
-    .jeu--affichePlanete .mes-colonies .panneau__titre {
-        display: none;
-    }
-
-    .jeu--affichePlanete .colonie {
-        flex: none;
-    }
 }
 
 @keyframes approche {

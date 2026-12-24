@@ -18,7 +18,12 @@ if(count($posees) === 0 && count($enRoute) === 0 && count($flottes) === 0){
 <p class="md3-secondary">Vous n'avez aucun vaisseau. Construisez une usine sur une planète que vous gouvernez pour en produire.</p>
 <?php
 }
+if(!$Joueur->enTuto()){
+    echo '<div data-rubriques="flottes">';
+    echo Vue::onglets(array('flottes' => 'Flottes', 'ordres' => 'Ordres de bataille', 'escarmouche' => 'Entraînement'), 'Sections des flottes');
+}
 ?>
+<div class="rubrique" id="rubrique-flottes" data-rubrique="flottes">
 <div class="rangee rangee--flottes">
 <?php
 foreach($flottes as $flotte){
@@ -66,9 +71,13 @@ if(count($productionsEnCours) > 0){
 </section>
 <?php } ?>
 </div>
-<?php
-if(!$Joueur->enTuto()){
-    require 'inc/ordres.php';
-    require 'inc/escarmouche.php';
-}
-?>
+</div>
+<?php if(!$Joueur->enTuto()){ ?>
+<div class="rubrique" id="rubrique-ordres" data-rubrique="ordres">
+<?php require 'inc/ordres.php'; ?>
+</div>
+<div class="rubrique" id="rubrique-escarmouche" data-rubrique="escarmouche">
+<?php require 'inc/escarmouche.php'; ?>
+</div>
+</div>
+<?php } ?>

@@ -6,10 +6,8 @@ class Vue {
     const EMBLEME_TAILLE = 32;
     const EMBLEME_GRAND = 48;
     const EMBLEME_VUE = 48;
-    const EMBLEME_TRAIT = 3;
     const ICONE_VAISSEAU_TAILLE = 24;
     const ICONE_FLOTTE_TAILLE = 32;
-    const ICONE_TEXTE_TAILLE = 20;
     const ICONE_STRUCTURE_TAILLE = 28;
     const ETOILE_VUE = 24;
     const ETOILE_DESSIN = 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z';
@@ -289,6 +287,13 @@ class Vue {
             $liens .= '<a href="#rubrique-'.$rubrique.'" data-rubrique="'.$rubrique.'">'.$libelle.'</a>';
         }
         return '<nav'.self::classes('onglets-fiche', $classes).' aria-label="'.$description.'">'.$liens.'</nav>';
+    }
+
+    // One thing to pick in a catalogue: the sheet it opens carries the same name.
+    public static function caseDeCatalogue(string $fiche, string $visuel, string $nom, string $mention, int $nombre, bool $verrouillee): string {
+        $compte = $nombre > 0 ? '<span class="catalogue__nombre">×'.$nombre.'</span>' : '';
+        return '<a'.self::classes('catalogue__case', $verrouillee ? 'catalogue__case--verrouillee' : '').' href="#'.$fiche.'" data-rubrique="'.$fiche.'">'
+            .$visuel.'<span class="catalogue__nom">'.htmlspecialchars($nom).'</span><span class="catalogue__mention">'.$mention.'</span>'.$compte.'</a>';
     }
 
     public static function composition(array $nombres, ?int $idCamp = null, array $vies = array()): string {

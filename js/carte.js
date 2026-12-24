@@ -15,7 +15,8 @@
     const ECHELLE_BASE = 1;
     const ECHELLE_LISIBLE = 0.6;
     const ECHELLE_DEPART = 0.8;
-    const ECHELLE_NOMS = 0.7;
+    const ECART_ENTRE_NOMS = 4;
+    const DESCENTE_NOM = 4;
     const MARGE_AJUSTEMENT = 70;
     const ETENDUE_MIN = 300;
     const RAYON_TOUCHER = 24;
@@ -130,6 +131,7 @@
     const noeuds = {};
     const noeudsPlanetes = {};
     const adaptables = [];
+    const noms = [];
     const adaptablesPlanetes = [];
     const compteurs = [];
     const marqueurs = [];
@@ -137,6 +139,7 @@
     const armes = [];
     let vue = {x: 0, y: 0, echelle: 1};
     let vueGalaxie = null;
+    let echelleDesNoms = null;
     let systemeOuvert = null;
     let ordre = null;
     let envoiEnCours = false;
@@ -234,6 +237,7 @@
         (systemeOuvert === null ? adaptables : adaptablesPlanetes).forEach((fonction) => {
             fonction(vue.echelle);
         });
+        choisirLesNoms();
         placerMarqueurs();
     }
 
@@ -407,6 +411,49 @@
         return creerSvg('path', {'class': 'carte__arc', d: trace, stroke: couleur});
     }
 
+    function seRecouvrent(premier, second) {
+        return premier.gauche < second.droite && second.gauche < premier.droite && premier.haut < second.bas && second.haut < premier.bas;
+    }
+
+    // The room a star takes on screen, and the room its name takes under it.
+    function cadreDuSoleil(systeme, rayon) {
+        const x = systeme.x * vue.echelle;
+        const y = systeme.y * vue.echelle;
+        return {id: systeme.id, gauche: x - rayon, droite: x + rayon, haut: y - rayon, bas: y + rayon};
+    }
+
+    function cadreDuNom(nom, decalage) {
+        const x = nom.systeme.x * vue.echelle;
+        const base = nom.systeme.y * vue.echelle + decalage;
+        const demi = nom.largeur / 2 + ECART_ENTRE_NOMS;
+        return {id: nom.systeme.id, decalage: decalage, gauche: x - demi, droite: x + demi, haut: base - TAILLE_POLICE_NOM, bas: base + DESCENTE_NOM};
+    }
+
+    // Every name that has room is shown, under its star or else above it, the systems of the player first.
+    function choisirLesNoms() {
+        if (systemeOuvert !== null || echelleDesNoms === vue.echelle) {
+            return;
+        }
+        echelleDesNoms = vue.echelle;
+        const rayon = RAYON_FLAMMES * reductionDesSoleils(vue.echelle);
+        const occupes = DONNEES.systemes.map((systeme) => cadreDuSoleil(systeme, rayon));
+        noms.forEach((nom) => {
+            nom.noeud.style.display = '';
+            if (nom.largeur === 0) {
+                nom.largeur = nom.noeud.getComputedTextLength() * vue.echelle;
+            }
+            const cadres = [cadreDuNom(nom, rayon + DECALAGE_NOM), cadreDuNom(nom, -rayon - DESCENTE_NOM)];
+            const libre = cadres.find((cadre) => !occupes.some((autre) => autre.id !== cadre.id && seRecouvrent(autre, cadre)));
+            if (libre === undefined && !nom.systeme.moi) {
+                nom.noeud.style.display = 'none';
+                return;
+            }
+            const retenu = libre || cadres[0];
+            occupes.push(retenu);
+            nom.noeud.setAttribute('y', nom.systeme.y + retenu.decalage / vue.echelle);
+        });
+    }
+
     function dessinerSysteme(systeme) {
         const groupe = creerSvg('g', {
             'class': 'carte__systeme',
@@ -428,12 +475,11 @@
         surValidation(groupe, () => toucherSysteme(systeme.id));
         calqueSystemes.append(groupe);
         noeuds[systeme.id] = groupe;
+        noms.push({systeme: systeme, noeud: nom, largeur: 0});
         adapter((echelle) => {
             const reduction = reductionDesSoleils(echelle);
             astre.setAttribute('transform', 'translate(' + systeme.x + ' ' + systeme.y + ') scale(' + reduction / echelle + ')');
             zone.setAttribute('r', Math.max(RAYON_TOUCHER, RAYON_FLAMMES * reduction) / echelle);
-            nom.setAttribute('y', systeme.y + (RAYON_FLAMMES * reduction + DECALAGE_NOM) / echelle);
-            nom.style.display = systeme.moi || echelle >= ECHELLE_NOMS ? '' : 'none';
             dimensionnerNom(nom, echelle);
         });
     }
@@ -1215,6 +1261,7 @@
         DONNEES.routes.forEach(dessinerRouteCommerciale);
         DONNEES.enRoute.concat(DONNEES.autresTrajets).forEach(dessinerTrajet);
         DONNEES.systemes.forEach(dessinerSysteme);
+        noms.sort((premier, second) => Number(Boolean(second.systeme.moi)) - Number(Boolean(premier.systeme.moi)));
         dessinerArmes();
     }
 

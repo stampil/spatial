@@ -10,15 +10,21 @@ $idCamp = $systeme->getIdCampPour($Joueur);
 $vaisseauxPoses = Vaisseau::posees($Joueur->id);
 $flottesAuRepos = Flotte::auReposParPlanete($Joueur->id);
 $herosSurPlanete = Perso::herosParPlanete($Joueur);
-echo Vue::filAriane(array(
-    array(Page::TITRES[Page::CARTE], Page::systemeSurLaCarte($systeme->id)),
-    array($systeme->nom, null),
-));
+$voisinsConnus = array();
+foreach(Route::voisins($systeme->id) as $idVoisin){
+    $voisin = new Systeme($idVoisin);
+    if($voisin->estConnuDe($Joueur->id)){
+        $voisinsConnus[] = $voisin;
+    }
+}
 ?>
 <h1 class="titre-vue" style="--accent:<?= htmlspecialchars(Camp::couleurDe($idCamp)) ?>"><?= Vue::emblemeCamp($idCamp) ?><?= htmlspecialchars($systeme->nom) ?></h1>
 <div class="entete-systeme" data-bloc>
     <div class="actions-icones">
-        <?= Vue::lienVersLaCarte($systeme->id) ?>
+        <?= Vue::filAriane(array(
+            array(Page::TITRES[Page::CARTE], Page::systemeSurLaCarte($systeme->id)),
+            array($systeme->nom, null),
+        )) ?>
         <?php if($systeme->gouverneTout($Joueur)){ ?>
         <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer le système', false, Vue::BOUTON_TONAL) ?>
         <?php } ?>
@@ -29,14 +35,16 @@ echo Vue::filAriane(array(
     <?= Vue::panneauRenommer(Page::NOMMER_SYSTEME, array('systeme' => $systeme->id), $systeme->nom, Planete::NOM_LONGUEUR_MAX, 'Nom du système', 'Renommer le système') ?>
     <?php } ?>
 </div>
-<?php
-foreach(Route::voisins($systeme->id) as $idVoisin){
-    $voisin = new Systeme($idVoisin);
-    if($voisin->estConnuDe($Joueur->id)){
+<?php if(count($voisinsConnus) > 0){ ?>
+<p class="routes-commerciales">
+    <?= Icone::html(Icone::ROUTE_COMMERCIALE) ?>Routes commerciales
+    <?php
+    foreach($voisinsConnus as $voisin){
         require 'inc/routeCommerciale.php';
     }
-}
-?>
+    ?>
+</p>
+<?php } ?>
 <div class="fiches">
 <?php
 foreach($systeme->planetes as $ligne){

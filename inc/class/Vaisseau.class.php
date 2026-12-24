@@ -217,11 +217,6 @@ class Vaisseau {
         return $stock;
     }
 
-    public static function nombreSurPlanete(int $planeteId, int $joueurId, string $type): int {
-        $query = "SELECT COUNT(*) AS nombre FROM vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND type=?";
-        return MyPDO::getInstance()->compter($query,$planeteId,$joueurId,$type);
-    }
-
     public static function stockLibre(int $planeteId, int $joueurId): array {
         $query = "SELECT type, COUNT(*) AS nombre FROM vaisseau WHERE id_planete=? AND id_joueur=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL GROUP BY type";
         $stock = array();
@@ -721,15 +716,6 @@ class Vaisseau {
         return Modele::de($typeHote, $idCamp)[$capacite];
     }
 
-    public static function peutEmbarquer(string $type, ?int $idCamp): bool {
-        foreach(array_unique(self::CAPACITES_EMBARQUABLES) as $capacite){
-            if(self::capacite($type, $capacite, $idCamp) > 0){
-                return true;
-            }
-        }
-        return false;
-    }
-
     // Room left for a capacity once everything on board that shares it is counted.
     public static function placeLibre(string $typeHote, string $capacite, ?int $idCamp, array $aBord): int {
         $place = self::capacite($typeHote, $capacite, $idCamp);
@@ -1169,6 +1155,25 @@ class Vaisseau {
         }
     }
 
+    public static function obstacleALaProduction(Joueur $joueur, Planete $planete, string $type, int $nombre): ?string {
+        if($planete->sousBlocus()){
+            return 'Planète sous blocus : aucune unité ne peut être produite.';
+        }
+        if(Technologie::palierRequis($type) > $joueur->palier){
+            return 'Palier '.Technologie::palierRequis($type).' requis.';
+        }
+        if(Station::niveauRequis($joueur, $type) > $planete->station_niveau){
+            return 'Station de niveau '.Station::niveauRequis($joueur, $type).' requise.';
+        }
+        if(Effectif::limiter($joueur, $type, $nombre) < $nombre){
+            return Effectif::COMPLET;
+        }
+        if($joueur->credits < $nombre * $planete->prixLocal($joueur, $joueur->prixVaisseau($type))){
+            return 'Crédits insuffisants.';
+        }
+        return null;
+    }
+
     public static function produire(Joueur $joueur, Planete $planete, string $type, int $nombre): ?string {
         if(!isset(self::CATALOGUE[$type]) || self::CATALOGUE[$type]['usine'] === null || !self::estPermis($type, $joueur->id_camp)){
             return 'Type de vaisseau inconnu.';
@@ -1184,22 +1189,11 @@ class Vaisseau {
         if($planete->nombre($usine) < 1){
             return "Cette planète n'a pas l'usine nécessaire.";
         }
-        if($planete->sousBlocus()){
-            return 'Planète sous blocus : aucune unité ne peut être produite.';
-        }
-        if(Technologie::palierRequis($type) > $joueur->palier){
-            return 'Palier '.Technologie::palierRequis($type).' requis.';
-        }
-        if(Station::niveauRequis($joueur, $type) > $planete->station_niveau){
-            return 'Station de niveau '.Station::niveauRequis($joueur, $type).' requise.';
-        }
-        if(Effectif::limiter($joueur, $type, $nombre) < $nombre){
-            return Effectif::COMPLET;
+        $obstacle = self::obstacleALaProduction($joueur, $planete, $type, $nombre);
+        if($obstacle !== null){
+            return $obstacle;
         }
         $prix = $planete->prixLocal($joueur, $joueur->prixVaisseau($type));
-        if($joueur->credits < $nombre * $prix){
-            return 'Crédits insuffisants.';
-        }
         $duree = $planete->dureeProduction($infos['duree']);
         $demo = min($nombre, Tuto::vaisseauxDeDemo($joueur, $type));
         self::mettreEnFile($joueur, $planete, $type, $demo, Tuto::accelerer($duree), $prix);

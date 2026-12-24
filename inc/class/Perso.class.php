@@ -359,6 +359,20 @@ class Perso {
         return !isset(self::ROLES[$role]['camps']) || in_array($idCamp, self::ROLES[$role]['camps'], true);
     }
 
+    // The roles a planet trains: those of its academy, and those of each place that has its own.
+    public static function rolesARecruter(Planete $planete, int $idCamp): array {
+        $roles = array();
+        foreach(self::ROLES as $role => $infos){
+            $lieu = $infos['lieu'] ?? null;
+            $parLAcademie = $role !== self::ROLE_HEROS && self::recrutable($role, $idCamp) && $planete->nombre(Batiment::ACADEMIE) > 0;
+            $parSonLieu = $lieu !== null && $planete->nombre($lieu) > 0;
+            if($parLAcademie || $parSonLieu){
+                $roles[] = $role;
+            }
+        }
+        return $roles;
+    }
+
     public function peut(string $role): bool {
         return $this->role === $role || $this->polyvalent();
     }

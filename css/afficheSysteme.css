@@ -8,28 +8,46 @@
     animation: approche 0.9s cubic-bezier(0.2, 0, 0, 1);
 }
 
-.jeu--afficheSysteme .fiche__tete {
-    position: relative;
-    flex-direction: column;
-    text-align: center;
-}
-
 .jeu--afficheSysteme .fiche__tete .avatar {
-    --taille: 170px;
+    --taille: 88px;
 }
 
 .jeu--afficheSysteme .fiche__tete .repli {
-    position: absolute;
-    top: 0;
-    right: 0;
+    margin-left: auto;
 }
 
-.jeu--afficheSysteme .pastilles {
-    justify-content: center;
+@media (min-width: 800px) {
+    .jeu--afficheSysteme .fiche__tete {
+        position: relative;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .jeu--afficheSysteme .fiche__tete .avatar {
+        --taille: 150px;
+    }
+
+    .jeu--afficheSysteme .fiche__tete .repli {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+
+    .jeu--afficheSysteme .fiches .pastilles {
+        justify-content: center;
+    }
 }
 
-.entete-systeme {
-    margin: 12px 0 16px;
+.entete-systeme .fil ol {
+    margin: 0;
+}
+
+.routes-commerciales {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 8px 0 12px;
 }
 
 @keyframes approche {

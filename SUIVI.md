@@ -10,14 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Passe critique : design et ergonomie
-
-« refait tout une passe avec un regard critique design, et ergonomie y a des choses qui vont pas chercher parmis toutes les construction c lon et
-chiant » (24/12)
-
-Compris : regarder chaque écran du jeu, sur ordinateur et sur téléphone, et relever ce qui est laid, long ou pénible. En premier, le choix d'une
-construction sur la fiche d'une planète : il faut parcourir toute la liste pour trouver la bonne.
-
 ### Images encore à générer : 3 prompts
 
 « fait moi faire les prompt terrain de combat et asset sprite du combat terrestre et extraplanetaire » ; « avant recupere le .tar téléchargé c toutes
@@ -66,6 +58,13 @@ Recoupé avec le guide des vaisseaux impériaux de Sashanan (cheatbook.de) et le
 Aucune.
 
 ## Choix retenus
+
+« refait tout une passe avec un regard critique design, et ergonomie y a des choses qui vont pas chercher parmis toutes les construction c lon et
+chiant » ; « ne me demande rien go en recommandé et publie » (24/12) : bâtiments, unités et persos se choisissent dans une grille de cases rangées par
+famille, toutes visibles d'un coup. La fiche de la case choisie reste au bas de la fenêtre, avec ses boutons en toutes lettres ou la raison du refus.
+Toutes les usines sont dans une seule grille. La planète donne son nom à la fenêtre, son premier onglet s'appelle « Planète » et porte le bonus et le
+récit. Les flottes ont trois onglets : « Flottes », « Ordres de bataille », « Entraînement ». Les bannières font 104 px de haut. Sur la carte, chaque
+système dont le nom a la place le montre, les tiens d'abord. Sur un écran large, les messages passent dans la barre de titre : ils ne cachent plus rien.
 
 « Oui, pareil » (24/12) : la troupe d'assaut est la même dans les trois camps : 60 de vie, 7 de force, 35 cr, et la même tenue sous les bombes. À
 l'entraînement, l'infanterie de chaque camp gagne environ une fois sur deux.

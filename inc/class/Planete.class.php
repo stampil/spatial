@@ -845,6 +845,15 @@ class Planete {
         return null;
     }
 
+    // What keeps the player from ordering even one of them.
+    public function obstacleALaConstruction(Joueur $joueur, string $batiment): ?string {
+        $raison = $this->raisonPasDeConstruction($joueur, $batiment, 1);
+        if($raison === null && $joueur->credits < $this->prixLocal($joueur, Batiment::CATALOGUE[$batiment]['prix'])){
+            return 'Crédits insuffisants.';
+        }
+        return $raison;
+    }
+
     private function raisonPasDeConstruction(Joueur $joueur, string $batiment, int $nombre): ?string {
         if(!isset(Batiment::CATALOGUE[$batiment])){
             return 'Bâtiment inconnu.';

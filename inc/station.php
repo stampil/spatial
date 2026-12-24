@@ -31,7 +31,7 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
             continue;
         }
         $champs = array('planete' => $planete->id, 'action' => Station::ACTION_REPARER, 'cible' => $point);
-        $bouton = Vue::boutonIcone(Icone::REPARER, 'Réparer : '.Bataille::POINTS[$point], false, Vue::BOUTON_TONAL);
+        $bouton = Vue::boutonTexte(Icone::REPARER, 'Réparer', Vue::BOUTON_TONAL);
         echo Vue::action(Page::GERER_STATION, $champs, $bouton, ucfirst(Bataille::POINTS[$point]).' hors service · '.$coutReparation);
     }
     if($reparationCoque !== null){
@@ -39,7 +39,7 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
     }
     elseif(count($pointsPerdus) === 0 && $planete->station_degats > 0){
         $champs = array('planete' => $planete->id, 'action' => Station::ACTION_REPARER);
-        $bouton = Vue::boutonIcone(Icone::REPARER, 'Réparer la coque', false, Vue::BOUTON_TONAL);
+        $bouton = Vue::boutonTexte(Icone::REPARER, 'Réparer', Vue::BOUTON_TONAL);
         echo Vue::action(Page::GERER_STATION, $champs, $bouton, 'Coque · '.$coutReparation);
     }
     ?>
@@ -56,7 +56,7 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
             $detail .= ' · débloque : '.implode(', ', $debloques);
         }
         $champs = array('planete' => $planete->id, 'action' => Station::ACTION_AMELIORER);
-        $bouton = Vue::boutonIcone(Icone::CONSTRUIRE, $niveau === 0 ? 'Construire la station' : 'Passer au niveau '.$niveauSuivant);
+        $bouton = Vue::boutonTexte(Icone::CONSTRUIRE, $niveau === 0 ? 'Construire' : 'Améliorer');
         echo Vue::action(Page::GERER_STATION, $champs, $bouton, $detail);
     }
     foreach(Station::MODULES as $module => $infosModule){
@@ -72,7 +72,7 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
         $dureeModule = Commande::duree($Joueur, $planete, Commande::MODULE);
         $detail = $infosModule['nom'].' · '.Vue::prixEtDuree($prixModule, $dureeModule).' · '.$infosModule['effet'];
         $champs = array('planete' => $planete->id, 'action' => Station::ACTION_MODULE, 'cible' => $module);
-        $bouton = Vue::boutonIcone($infosModule['icone'], 'Installer : '.$infosModule['nom'], false, Vue::BOUTON_TONAL);
+        $bouton = Vue::boutonTexte($infosModule['icone'], 'Installer', Vue::BOUTON_TONAL);
         echo Vue::action(Page::GERER_STATION, $champs, $bouton, $detail);
     }
     ?>

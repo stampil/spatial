@@ -2,9 +2,13 @@
 $aBord = Vaisseau::embarques((int) $vaisseau->id);
 $embarquables = Vaisseau::embarquablesSur($vaisseau->type, $Joueur->id_camp, $aBord, $libres);
 $capacites = array();
+$chargeables = array();
 foreach($embarquables as $typeEmbarque => $capacite){
     $capacites[$typeEmbarque] = Vaisseau::capacite($vaisseau->type, $capacite, $Joueur->id_camp);
+    $ajoutables = min(Vaisseau::placeLibre($vaisseau->type, $capacite, $Joueur->id_camp, $aBord), $libres[$typeEmbarque] ?? 0);
+    $chargeables[$typeEmbarque] = ($aBord[$typeEmbarque] ?? 0) + $ajoutables;
 }
+$chargeables = array_filter($chargeables);
 $aUnHeros = isset($herosABord[(int) $vaisseau->id]);
 $balise = $avecCase ? 'label' : 'div';
 $demontable = $avecVoyage && !$aUnHeros && count($aBord) === 0 && !$Joueur->enTuto();
@@ -37,14 +41,13 @@ $cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VA
             <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer', false, Vue::BOUTON_TONAL) ?>
         </div>
     </div>
-    <?php if(Vaisseau::peutEmbarquer($vaisseau->type, $Joueur->id_camp)){ ?>
+    <?php if(count($chargeables) > 0){ ?>
     <?= Vue::formulaire(Page::EMBARQUER, array('vaisseau' => $vaisseau->id), 'chargement hors-creation', 'data-curseurs-modifies') ?>
         <div class="chargement__lignes">
             <?php
-            foreach($embarquables as $typeEmbarque => $capacite){
+            foreach($chargeables as $typeEmbarque => $chargeMaximale){
                 $infosEmbarque = Vaisseau::CATALOGUE[$typeEmbarque];
                 $dejaABord = $aBord[$typeEmbarque] ?? 0;
-                $ajoutables = min(Vaisseau::placeLibre($vaisseau->type, $capacite, $Joueur->id_camp, $aBord), $libres[$typeEmbarque] ?? 0);
                 $cibleDuCurseur = Tuto::cible(
                     Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER.$vaisseau->type.'-'.$typeEmbarque,
                     Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'-'.$typeEmbarque
@@ -52,7 +55,7 @@ $cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VA
             ?>
             <div class="ligne-jeu">
                 <span class="ligne-jeu__info"><?= Icone::html($infosEmbarque['icone']) ?><?= $infosEmbarque['nom'] ?></span>
-                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $dejaABord + $ajoutables, $dejaABord, 'À bord de '.$vaisseau->nom.' : '.$infosEmbarque['nom'], $cibleDuCurseur) ?>
+                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $chargeMaximale, $dejaABord, 'À bord de '.$vaisseau->nom.' : '.$infosEmbarque['nom'], $cibleDuCurseur) ?>
             </div>
             <?php } ?>
         </div>

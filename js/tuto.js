@@ -27,6 +27,7 @@
     const GESTES_DU_JOUEUR = ['wheel', 'touchmove', 'keydown', APPUI_SOURIS];
     const ACTIONS_DU_JOUEUR = ['keydown', APPUI_SOURIS, 'input'];
     const SELECTEUR_RAPPORT = '.rapport';
+    const SELECTEUR_FICHE_COLLEE = '.catalogue__fiche';
     const SELECTEUR_PROJECTION = '#projection';
     const SELECTEUR_APPEL = '#appel';
     // While a report, a notice or a call to battle is open, the next step waits behind it.
@@ -138,7 +139,7 @@
     // Shown once by itself; if the player leaves the tab, the arrow points at it.
     function dansUneRubriqueFermee(selecteurs) {
         for (const selecteur of selecteurs) {
-            const cachee = chercherTout(selecteur).find((noeud) => noeud.closest('.rubrique[hidden]') !== null);
+            const cachee = chercherTout(selecteur).find((noeud) => window.Rubriques.fermee(noeud) !== null);
             if (cachee) {
                 return window.Rubriques.contenant(cachee);
             }
@@ -153,11 +154,11 @@
         let trouve = premierVisible(selecteurs);
         const rubrique = trouve ? null : dansUneRubriqueFermee(selecteurs);
         if (rubrique !== null && rubrique === rubriqueOuverte) {
-            return window.Rubriques.lien(rubrique);
+            return window.Rubriques.lien(window.Rubriques.fermee(rubrique));
         }
         if (rubrique !== null) {
             rubriqueOuverte = rubrique;
-            window.Rubriques.ouvrir(rubrique);
+            window.Rubriques.montrer(rubrique);
             trouve = premierVisible(selecteurs);
         }
         const page = document.querySelector(SELECTEUR_PAGE);
@@ -170,10 +171,9 @@
     function basVisible() {
         const messages = document.querySelector('.messages');
         const basDeLaPage = document.querySelector(SELECTEUR_PAGE).getBoundingClientRect().bottom - MARGE_ECRAN;
-        if (messages && messages.children.length > 0) {
-            return Math.min(basDeLaPage, messages.getBoundingClientRect().top);
-        }
-        return basDeLaPage;
+        const hautDesMessages = messages && messages.children.length > 0 ? messages.getBoundingClientRect().top : basDeLaPage;
+        // Messages above the middle of the screen hide the top of the page, not its bottom.
+        return hautDesMessages > window.innerHeight / 2 ? Math.min(basDeLaPage, hautDesMessages) : basDeLaPage;
     }
 
     // The page scrolls inside its window, under its title bar.
@@ -374,6 +374,11 @@
     // Panels open and close above the target: it is brought back until the player scrolls or clicks.
     function garderEnVue() {
         if (defilementLibre || defilementEnCours) {
+            return;
+        }
+        const fiche = cible.closest(SELECTEUR_FICHE_COLLEE);
+        if (fiche !== null) {
+            window.Rubriques.amener(fiche);
             return;
         }
         if (!cible.closest(SELECTEUR_PAGE) || !horsDeVue(cible.getBoundingClientRect())) {

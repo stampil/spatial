@@ -1,5 +1,4 @@
 <nav class="panneau mes-colonies" aria-label="Mes colonies">
-    <h2 class="panneau__titre">Mes colonies</h2>
     <?php
     foreach(Planete::coloniesDe($Joueur->id) as $colonie){
         $revenuColonie = $colonie->revenuNet();

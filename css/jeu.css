@@ -270,7 +270,6 @@
     }
 }
 
-/* Six tabs on one line. */
 @media (max-width: 959px) {
     .onglets-fiche {
         flex-wrap: nowrap;
@@ -287,14 +286,26 @@
 
 @media (max-width: 799px) {
     .onglets-fiche {
-        padding: 8px 0;
-    }
-
-    .onglets-fiche--panneau {
+        flex-wrap: wrap;
         padding: 0;
     }
 
     .onglets-fiche a {
+        flex: 1 0 30%;
+        justify-content: center;
+    }
+
+    /* Four tabs go two by two. */
+    .onglets-fiche:not(.onglets-fiche--panneau):has(> :nth-child(4):last-child) a {
+        flex-basis: 45%;
+    }
+
+    .onglets-fiche--panneau {
+        flex-wrap: nowrap;
+    }
+
+    .onglets-fiche--panneau a {
+        flex: 1 1 auto;
         padding: 0 3px;
         font-size: 14px;
     }
@@ -309,6 +320,14 @@
     display: flex;
     align-items: center;
     gap: 12px;
+}
+
+/* Clear of the buttons on the right of the title bar. */
+.titre-vue__nom {
+    margin-right: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .titre-vue .icone {
@@ -479,64 +498,49 @@
 }
 
 .fiche-planete {
-    container-type: inline-size;
+    padding-block: 10px;
 }
 
 .fiche-planete__entete {
     display: flex;
-    flex-direction: column;
     align-items: center;
     gap: 16px;
-    margin-bottom: 8px;
+}
+
+.fiche-planete__entete > .avatar {
+    --taille: 72px;
 }
 
 .fiche-planete__infos {
-    align-self: stretch;
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 24px;
     min-width: 0;
-}
-
-.fiche-planete__titre {
-    text-align: center;
 }
 
 .fiche-planete__nom {
     display: flex;
     align-items: center;
-    justify-content: center;
     gap: 12px;
 }
 
-.fiche-planete__nom .fiche__nom {
+.fiche-planete .fil ol,
+.fiche-planete .pastilles {
     margin: 0;
 }
 
-.fiche-planete__infos .fiche__description {
-    max-width: 65ch;
-    margin: 12px 0;
+.fiche-planete .panneau-action {
+    flex-basis: 100%;
 }
 
-@container (min-width: 600px) {
-    .fiche-planete__entete {
-        flex-direction: row;
-        align-items: flex-start;
-        gap: 24px;
-    }
-
-    .fiche-planete__infos {
-        flex: 1;
-    }
-
-    .fiche-planete__titre {
-        text-align: left;
-    }
-
-    .fiche-planete__nom {
-        justify-content: flex-start;
-    }
+.fiche__description {
+    max-width: 65ch;
 }
 
 .illustration-page {
-    height: 200px;
+    height: 104px;
     margin: 0 0 16px;
     border-radius: var(--md-sys-shape-corner-large);
     background-position: center;
@@ -967,42 +971,191 @@
     text-align: right;
 }
 
-.emplacements {
+.jauges-cote-a-cote {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0 24px;
+}
+
+/* Everything that can be ordered at a glance; the sheet of the chosen one waits at the bottom of the window. */
+.catalogue__choix {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 12px;
+}
+
+.catalogue__famille {
+    margin: 0;
+    color: var(--cabine-signal);
+    padding-top: 6px;
+    font: 700 17px/20px var(--cabine-titre);
+}
+
+.catalogue__cases {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+    gap: 6px;
+}
+
+/* The names of units and persos are longer. */
+.catalogue--large .catalogue__cases {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.md3-page .catalogue__case {
+    position: relative;
+    display: grid;
+    grid-template-rows: 44px 28px 16px;
+    justify-items: center;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 2px;
+    box-shadow: inset 0 0 0 1px var(--cabine-filet);
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-size: 12px;
+    line-height: 14px;
+    text-align: center;
+    text-decoration: none;
+    scroll-margin: 100px 0 200px;
+}
+
+.md3-page .catalogue__case:hover {
+    background: var(--md-sys-color-surface-container-highest);
+}
+
+.md3-page .catalogue__case[aria-current] {
+    box-shadow: inset 0 0 0 2px var(--cabine-signal);
+}
+
+.catalogue__case .visuel {
+    width: 44px;
+    height: 44px;
+}
+
+.catalogue__nom {
+    max-width: 100%;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.catalogue__mention {
+    color: var(--md-sys-color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+}
+
+.catalogue__case--verrouillee .visuel,
+.catalogue__case--verrouillee .catalogue__nom {
+    opacity: 0.5;
+}
+
+.catalogue__case--verrouillee .catalogue__mention {
+    color: var(--cabine-alerte);
+}
+
+.catalogue__nombre {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 0 4px;
+    background: var(--cabine-fond);
+    color: var(--cabine-signal);
+    font-weight: 700;
+    line-height: 18px;
+}
+
+.rubrique {
+    scroll-margin-top: 72px;
+}
+
+.catalogue__fiche {
+    position: sticky;
+    bottom: calc(-1 * var(--fenetre-pied));
+    z-index: var(--plan-onglets);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) fit-content(340px);
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 12px;
+    padding: 12px;
+    border-top: 2px solid var(--cabine-signal);
+    background: var(--cabine-fond);
+}
+
+.catalogue__texte p {
+    margin: 2px 0;
+    font-size: 14px;
+    line-height: 18px;
+}
+
+.catalogue__texte .md3-secondary {
+    display: block;
+}
+
+.catalogue__ordres {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
 }
 
-.emplacement {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-height: 76px;
-    padding: 4px;
-    border: 1px solid var(--md-sys-color-outline-variant);
-    border-radius: var(--md-sys-shape-corner-small);
-    background: var(--md-sys-color-surface-container-high);
-    color: var(--md-sys-color-on-surface);
-    font-size: var(--md-sys-typescale-label-medium-size);
-    font-style: normal;
-    line-height: 1.2;
-    text-align: center;
+.catalogue__ordres form {
+    margin: 0;
 }
 
-.emplacement .icone {
-    color: var(--md-sys-color-primary);
+.catalogue__ordres .md3-button {
+    flex: none;
 }
 
-.emplacement--vide {
-    border-style: dashed;
-    background: transparent;
-    color: var(--md-sys-color-on-surface-variant);
+.catalogue__ordres .pastille {
+    justify-self: end;
+    height: auto;
+    padding: 4px 8px;
+    line-height: 16px;
 }
 
-.emplacement--vide .icone {
-    color: var(--md-sys-color-on-surface-variant);
+.catalogue__ordres .action {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+}
+
+.catalogue__ordres .curseur,
+.catalogue__ordres .curseur__piste {
+    flex: 1 1 auto;
+}
+
+@media (max-width: 799px) {
+    .catalogue__choix {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    .catalogue__cases {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .catalogue--large .catalogue__cases {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .rubrique {
+        scroll-margin-top: 96px;
+    }
+
+    .catalogue__fiche {
+        grid-template-columns: auto minmax(0, 1fr);
+        margin-inline: -8px;
+        padding: 8px;
+    }
+
+    .catalogue__fiche .visuel {
+        width: 56px;
+        height: 56px;
+    }
+
+    .catalogue__ordres {
+        grid-column: 1 / -1;
+    }
 }
 
 .md3-row,
@@ -1278,24 +1431,16 @@
     margin: 0;
 }
 
-.colonies {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 1fr);
-    align-items: start;
-    gap: 16px;
-}
-
 .mes-colonies {
-    position: sticky;
-    top: 28px;
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin: 0;
+    gap: 8px;
+    padding: 0;
+    overflow-x: auto;
 }
 
 .md3-page .colonie {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 10px;
     min-height: 48px;
@@ -1344,24 +1489,7 @@
         gap: 10px;
     }
 
-    .colonies {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .mes-colonies {
-        position: static;
-        flex-direction: row;
-        gap: 8px;
-        padding: 8px;
-        overflow-x: auto;
-    }
-
-    .mes-colonies .panneau__titre {
-        display: none;
-    }
-
     .md3-page .colonie {
-        flex: none;
         min-height: 40px;
         background: var(--md-sys-color-surface-container-high);
     }
@@ -1438,8 +1566,6 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -1727,9 +1853,8 @@
     justify-content: flex-end;
 }
 
-.tuile .curseur,
-.tuile .curseur__piste {
-    flex: 1 1 auto;
+.tuile__refus {
+    text-align: right;
 }
 
 .vaisseau-nomme .ligne-jeu {
@@ -1744,6 +1869,13 @@
 
 .vaisseau-nomme > .ligne-jeu > .actions-icones {
     align-self: flex-end;
+}
+
+/* A single button fits beside the name. */
+.vaisseau-nomme > .ligne-jeu:not(:has(> .actions-icones > :nth-child(2))) {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
 }
 
 .actions-icones {
@@ -1768,6 +1900,11 @@
         position: relative;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: dense;
+    }
+
+    .actions-icones--flotte > form {
+        grid-column: 1 / -1;
     }
 
     .actions-icones--flotte .md3-button {

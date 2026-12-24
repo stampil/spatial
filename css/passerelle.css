@@ -8,6 +8,7 @@
     --fenetre-bas: 25.4vh;
     --titre-hauteur: 52px;
     --fenetre-marge: 16px;
+    --fenetre-pied: 20px;
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
@@ -433,7 +434,7 @@
     box-sizing: border-box;
     max-width: none;
     margin: 0;
-    padding: var(--fenetre-marge) 20px 20px;
+    padding: var(--fenetre-marge) 20px var(--fenetre-pied);
     overflow: hidden auto;
     border-style: solid;
     border-width: var(--titre-hauteur) 14px 14px;
@@ -505,6 +506,7 @@
         --fenetre-bas: var(--console);
         --titre-hauteur: 48px;
         --fenetre-marge: 12px;
+        --fenetre-pied: 16px;
     }
 
     .passerelle {
@@ -680,7 +682,7 @@
     }
 
     .jeu > .md3-page {
-        padding: var(--fenetre-marge) 8px 16px;
+        padding: var(--fenetre-marge) 8px var(--fenetre-pied);
         border-width: var(--titre-hauteur) 8px 8px;
         border-image-width: var(--titre-hauteur) 16px 8px 16px;
     }
@@ -688,6 +690,30 @@
     .jeu .titre-vue {
         padding: 0 28px;
         font-size: 22px;
+    }
+}
+
+/* On a wide screen messages take the free part of the title bar, where they hide nothing. */
+@media (min-width: 1300px) {
+    .jeu:has(.titre-vue) .messages {
+        top: calc(var(--fenetre-haut) + 5px);
+        right: calc(var(--fenetre-cote) + 150px);
+        bottom: auto;
+        left: calc(var(--fenetre-gauche, var(--fenetre-cote)) + 240px);
+    }
+
+    .jeu:has(.titre-vue) .messages .md3-alert {
+        padding: 8px 14px;
+        font-size: 14px;
+        line-height: 18px;
+    }
+}
+
+/* On a narrower one the sheet of a catalogue holds the bottom of the window: they pass under the tabs. */
+@media (max-width: 1299px) {
+    .jeu:has([data-rubriques] > .rubrique:not([hidden]) > .panneau > .catalogue) .messages {
+        top: calc(var(--fenetre-haut) + var(--titre-hauteur) + 88px);
+        bottom: auto;
     }
 }
 

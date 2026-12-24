@@ -1,24 +1,25 @@
 <?php
+$infosRole = Perso::ROLES[$role];
 $recrutement = Commande::enCours($Joueur, Commande::PERSO, $role, $planete);
 $prixRole = $planete->prixLocal($Joueur, $Joueur->prixRole($role));
 $dureeRecrutement = Commande::duree($Joueur, $planete, Commande::PERSO);
 ?>
-<div class="tuile">
-    <div class="ligne-jeu__info">
-        <?= Vue::visuel('role', $role, $infosRole['icone']) ?>
-        <div>
-            <strong><?= $infosRole['nom'] ?></strong><br>
-            <?= Vue::note(Vue::prixEtDuree($prixRole, $dureeRecrutement)) ?>
-            <?php if(isset($infosRole['effet'])){ ?>
-            <br><?= Vue::note($infosRole['effet']) ?>
-            <?php } ?>
-        </div>
+<div class="rubrique catalogue__fiche" id="role-<?= $role ?>" data-rubrique="role-<?= $role ?>">
+    <?= Vue::visuel('role', $role, $infosRole['icone']) ?>
+    <div class="catalogue__texte">
+        <strong><?= $infosRole['nom'] ?></strong>
+        <?php if(isset($infosRole['effet'])){ ?>
+        <p><?= $infosRole['effet'] ?></p>
+        <?php } ?>
+        <?= Vue::note(Vue::prixEtDuree($prixRole, $dureeRecrutement)) ?>
     </div>
-    <?php if($recrutement !== null){ ?>
-    <?= Commande::progression($recrutement) ?>
-    <?php } else { ?>
-    <?= Vue::formulaire(Page::RECRUTER, array('planete' => $planete->id, 'role' => $role)) ?>
-        <?= Vue::boutonIcone(Icone::RECRUTER, 'Recruter : '.$infosRole['nom'], false, '', Tuto::cible(Tuto::CLE_RECRUTER.$role)) ?>
-    </form>
-    <?php } ?>
+    <div class="catalogue__ordres">
+        <?php if($recrutement !== null){ ?>
+        <?= Commande::progression($recrutement) ?>
+        <?php } else { ?>
+        <?= Vue::formulaire(Page::RECRUTER, array('planete' => $planete->id, 'role' => $role)) ?>
+            <?= Vue::boutonTexte(Icone::RECRUTER, 'Recruter', '', Tuto::cible(Tuto::CLE_RECRUTER.$role)) ?>
+        </form>
+        <?php } ?>
+    </div>
 </div>

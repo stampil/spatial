@@ -20,6 +20,11 @@ foreach($membres as $membre){
     }
 }
 $embarquables = Vaisseau::embarquablesSur($type, $Joueur->id_camp, $aBord, $libres);
+$chargeables = array();
+foreach($embarquables as $typeEmbarque => $capacite){
+    $chargeables[$typeEmbarque] = $aBord[$typeEmbarque] + min($places[$capacite], $libres[$typeEmbarque] ?? 0);
+}
+$chargeables = array_filter($chargeables);
 $santeDuGroupe = array('vie' => $vieMinimum, 'maximum' => $vieMaximale);
 ?>
 <div class="vaisseau-nomme" data-bloc>
@@ -35,21 +40,19 @@ $santeDuGroupe = array('vie' => $vieMinimum, 'maximum' => $vieMaximale);
             <?= Vue::basculeIcone('liste', Icone::CHERCHER, 'Voir les '.count($membres).' vaisseaux', false, Vue::BOUTON_TONAL) ?>
         </div>
     </div>
-    <?php if(Vaisseau::peutEmbarquer($type, $Joueur->id_camp)){ ?>
+    <?php if(count($chargeables) > 0){ ?>
     <?= Vue::formulaire(Page::EMBARQUER, array(), 'chargement', 'data-curseurs-modifies') ?>
         <?php foreach($membres as $membre){ ?>
         <input type="hidden" name="vaisseaux[]" value="<?= $membre->id ?>" />
         <?php } ?>
         <div class="chargement__lignes">
             <?php
-            foreach($embarquables as $typeEmbarque => $capacite){
+            foreach($chargeables as $typeEmbarque => $chargeMaximale){
                 $infosEmbarque = Vaisseau::CATALOGUE[$typeEmbarque];
-                $dejaABord = $aBord[$typeEmbarque];
-                $ajoutables = min($places[$capacite], $libres[$typeEmbarque] ?? 0);
             ?>
             <div class="ligne-jeu">
                 <span class="ligne-jeu__info"><?= Icone::html($infosEmbarque['icone']) ?><?= $infosEmbarque['nom'] ?></span>
-                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $dejaABord + $ajoutables, $dejaABord, 'À bord du groupe : '.$infosEmbarque['nom']) ?>
+                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $chargeMaximale, $aBord[$typeEmbarque], 'À bord du groupe : '.$infosEmbarque['nom']) ?>
             </div>
             <?php } ?>
         </div>
