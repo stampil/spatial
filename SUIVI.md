@@ -18,12 +18,13 @@ arrêtés dès que l'essai est fini.
 
 « me demande plus rien fait tout en recommandé » (24/12) : les sons se font avec les IA dès que le temps gratuit revient, ce soir. Kenney reste en secours.
 
-État au 24/12, 19 h 25 : aucun son généré, nouvel essai refusé, quota épuisé. Les 14 bruitages sont prêts à partir, en 7 prises de deux sons. La victoire et
-la défaite sont demandées à ACE-Step (licence MIT), qui a son propre temps gratuit : en file d'attente. Le temps gratuit de Stable Audio 3 et de MOSS (licence Apache 2.0, une page faite pour les jeux) est commun, et il
-revient 24 h après le premier essai de la veille, donc vers 20 h 15. Wubble (libre de droits) a épuisé son quota du mois. Overchat est écarté : ses
-conditions ne garantissent pas l'usage commercial. Les autres pages trouvées sont en panne ou demandent un compte.
+État au 24/12, 20 h 45 : le temps gratuit de MOSS (licence Apache 2.0) est revenu, mais il s'arrête après 3 prises par jour. Reçus : torpille, tir sur un
+bouclier, tir sur la coque, explosion d'un vaisseau, et par ACE-Step (licence MIT) la victoire et la défaite. Aucun n'est dans le jeu : les impacts et
+l'explosion démarrent trop mollement. Une page les compare aux sons actuels, à l'oreille. Restent sans prise : tir lourd, bouclier qui tombe, fusil, obus,
+impact au sol, explosion au sol, bâtiment en ruine, réparation, défense, tour.
 
-Autre piste, sans IA : les sons de Kenney (kenney.nl), 70 sons de science-fiction et 130 d'impacts, dans le domaine public, usage commercial permis.
+Autre piste, sans IA : les sons de Kenney (kenney.nl), 70 sons de science-fiction et 130 d'impacts, dans le domaine public, usage commercial permis. Le site
+refuse les programmes : c'est à toi de télécharger les deux packs, je les intègre ensuite.
 
 ### Pages hors jeu : publicité
 
