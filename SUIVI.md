@@ -12,7 +12,10 @@ arrêtés dès que l'essai est fini.
 
 ### Images
 
-« fait prompt pour généré sprite habitant » (25/12) : le prompt du sprite d'habitant est à donner dans la conversation, puis l'image à intégrer.
+« fait prompt pour généré sprite habitant » (25/12) : l'image de l'habitant est à intégrer, puis celle de l'habitant blessé.
+
+« non sa fait dessin tout le jeu est photorealiste » (25/12) : tout prompt d'image reprend la formule photoréaliste des prompts déjà validés, jamais
+« painting », « sprite » ni « illustration ».
 
 ### Pages hors jeu : publicité
 
