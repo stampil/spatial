@@ -143,9 +143,9 @@ class Affrontement {
 
     // Where a battle is fought, for its scenery: no planet for a training battle.
     public static function decor(int $id): array {
-        $lignes = MyPDO::getInstance()->query("SELECT lieu, id_planete FROM affrontement WHERE id=?",$id);
+        $lignes = MyPDO::getInstance()->query("SELECT lieu, id_planete, suite FROM affrontement WHERE id=?",$id);
         if(count($lignes) === 0){
-            return array('lieu' => self::ESPACE, 'planete' => null, 'zone' => null, 'batiments' => array());
+            return array('lieu' => self::ESPACE, 'planete' => null, 'zone' => null, 'batiments' => array(), 'entrainement' => false);
         }
         $idPlanete = $lignes[0]->id_planete;
         $combat = self::lire($id, true)->combat;
@@ -154,6 +154,7 @@ class Affrontement {
             'planete' => $idPlanete === null ? null : new Planete((int) $idPlanete),
             'zone' => $combat->zone(),
             'batiments' => array_column($combat->batiments(), 'type'),
+            'entrainement' => $lignes[0]->suite === self::ENTRAINEMENT,
         );
     }
 

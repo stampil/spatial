@@ -10,18 +10,15 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Entraînement
-
-« redisign l'entrainement, des vieux select de faignant ? c quoi un jeu vidéo ou une ihm de gestio nweb? » (25/12) : plus aucune liste déroulante dans
-l'entraînement. On choisit en touchant des portraits et des cartes, comme dans le reste du jeu.
-
-« pour l'entrainement l'ennemi doit apparaitre comme une sorte d'ologramme, pour montrer que c du fictif » (25/12) : pendant un entraînement, les unités
-adverses s'affichent en hologramme.
-
 ### Vue Camps
 
 - « redisign la vue camps, c trop brouillon l'espace est mal utilisé » (25/12) : compris : la page Camps garde toutes ses informations et toutes ses
   actions, mais rangées en blocs clairs qui remplissent la largeur, sans défiler quand l'écran le permet.
+
+### Vue QG sur écran large
+
+- « redisign aussi la vue QG espacement pour les ecran long wide mal utilisé geré » (25/12) : compris : la page QG remplit toute la largeur d'un grand
+  écran, blocs côte à côte, sans rien retirer.
 
 ### Vue Flottes sur écran large
 
@@ -39,6 +36,14 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« redisign l'entrainement, des vieux select de faignant ? c quoi un jeu vidéo ou une ihm de gestio nweb? » (25/12) : plus aucune liste déroulante à
+l'entraînement. On touche une carte d'unités (deux dans l'espace, deux au sol, avec les images et le nombre de chaque unité), puis le portrait de
+l'adversaire, et « Combattre » est toujours en vue. Le choix reste en place quand la page se rafraîchit.
+
+« pour l'entrainement l'ennemi doit apparaitre comme une sorte d'ologramme, pour montrer que c du fictif » (25/12) : à l'entraînement, les unités ennemies
+sont des hologrammes bleus à lignes, sur le terrain, dans la file des tours et dans les vagues, comme les portraits des adversaires. Le scintillement
+s'arrête quand le navigateur demande moins d'animations.
 
 « fait que la taille de la planete impact ce plus 10, petit +5 moyen +10 grand +15 » (25/12) : le revenu de base d'une planète suit sa taille, celle de sa
 fiche : petite jusqu'à 5 emplacements (+5 cr/h), moyenne de 6 à 11 (+10), grande dès 12 (+15). La planète de départ, à 8 emplacements, reste à +10.

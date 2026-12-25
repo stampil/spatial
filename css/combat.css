@@ -205,7 +205,7 @@
     animation: attirer 1.4s ease-in-out infinite;
 }
 
-.unite--visee:hover .visuel {
+.combat:not(.combat--entrainement) .unite--visee:hover .visuel {
     filter: brightness(1.35);
 }
 

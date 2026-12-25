@@ -62,6 +62,7 @@
     'use strict';
 
     const SELECTEUR_ORDRES = '#ordres form';
+    const SELECTEUR_CHOIX = '.bataille';
     const LIBELLE_A_DONNER = 'Donner ces ordres';
     const LIBELLE_DONNES = 'Ordres donnés';
     const choisis = new Map();
@@ -79,16 +80,19 @@
         bouton.textContent = dejaDonnes ? LIBELLE_DONNES : LIBELLE_A_DONNER;
     }
 
-    // A refresh brings back the orders of the server: the choices not sent yet are put back over them.
+    // A refresh brings back the choices of the server: those of the player are put back over them, unless his opponent has left.
     function remettreLesChoix() {
         choisis.forEach((valeur, champ) => {
-            document.querySelector(SELECTEUR_ORDRES + ' [name="' + champ + '"][value="' + valeur + '"]').checked = true;
+            const touche = document.querySelector(SELECTEUR_CHOIX + ' [name="' + champ + '"][value="' + valeur + '"]');
+            if (touche !== null) {
+                touche.checked = true;
+            }
         });
         majBouton();
     }
 
     document.addEventListener('change', (evenement) => {
-        if (evenement.target.closest(SELECTEUR_ORDRES)) {
+        if (evenement.target.closest(SELECTEUR_CHOIX)) {
             choisis.set(evenement.target.name, evenement.target.value);
             majBouton();
         }

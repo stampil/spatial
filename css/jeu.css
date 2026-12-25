@@ -562,20 +562,6 @@
     background: var(--md-sys-color-primary);
 }
 
-.ordres {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 16px;
-}
-
-.ordres__champ {
-    display: flex;
-    flex: 1 1 240px;
-    flex-direction: column;
-    gap: 4px;
-}
-
 .combat {
     display: grid;
     grid-template-columns: 1fr 2px 1fr;

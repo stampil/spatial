@@ -10,6 +10,9 @@ if($decor['lieu'] === Affrontement::SOL){
 if($decor['zone'] !== null){
     $classes .= ' combat--'.$decor['zone'];
 }
+if($decor['entrainement']){
+    $classes .= ' combat--entrainement';
+}
 $nombreDeBatiments = count($decor['batiments']);
 ?>
 <div class="<?= $classes ?>" id="combat" data-adresse="combat.php" data-id="<?= $idAffrontement ?>" data-sortie="<?= $sortie ?>"
