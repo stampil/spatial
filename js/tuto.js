@@ -12,7 +12,7 @@
     // Some embedded browsers drop long smooth scrolls: past this delay the page jumps to the target.
     const DELAI_DEFILEMENT_FLUIDE = 1000;
     const SELECTEUR_PAGE = 'main.md3-page';
-    // The officer tells what to do; the arrow only comes to the rescue of a player who does nothing.
+    // A new order comes with its arrow; once the player acts, it only comes back if he then does nothing.
     const DELAI_INACTIVITE = 5000;
     const SELECTEUR_GUIDE = '.guide';
     const SELECTEUR_CONSIGNE = '.guide__consigne';
@@ -22,8 +22,9 @@
     const CLE_CONSIGNE_ENTENDUE = 'tutoConsigneEntendue';
     const SELECTEUR_ICONES = '.guide__icones';
     const SELECTEUR_BOUTON_ICONES = '.guide__icones button';
-    const CLASSE_FLECHE_SOUS_LE_GUIDE = 'guide--fleche-dessous';
     const SELECTEUR_CONSOLE = '.rail';
+    // Over a key of the console, the point of the arrow goes into the key: higher, it would hide the words of the officer.
+    const ENTREE_DANS_LA_TOUCHE = 20;
     const CLASSE_MONTRE = 'tuto-montre';
     const SELECTEUR_NOMBRE = '.curseur__valeur';
     const APPUI_SOURIS = 'mousedown';
@@ -42,6 +43,7 @@
     const CLASSE_FLECHE_VERS_LE_HAUT = 'tuto-fleche--vers-le-haut';
     const CLASSE_FLECHE_VERS_LA_GAUCHE = 'tuto-fleche--vers-la-gauche';
     const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
+    const CLASSE_FLECHE_SUR_CONSOLE = 'tuto-fleche--sur-console';
     const SELECTEUR_FENETRE_OUVERTE = 'dialog[open]';
     const ATTRIBUT_A_DECOCHER = 'data-tuto-decocher';
     const ATTRIBUT_DEPLIE = 'aria-expanded';
@@ -176,7 +178,10 @@
 
     function basVisible() {
         const messages = document.querySelector('.messages');
-        const basDeLaPage = document.querySelector(SELECTEUR_PAGE).getBoundingClientRect().bottom - MARGE_ECRAN;
+        const basDeLaFenetre = document.querySelector(SELECTEUR_PAGE).getBoundingClientRect().bottom;
+        const officier = chercherTout(SELECTEUR_GUIDE).find(visible);
+        const hautDeLOfficier = officier ? officier.getBoundingClientRect().top : basDeLaFenetre;
+        const basDeLaPage = Math.min(basDeLaFenetre, hautDeLOfficier) - MARGE_ECRAN;
         const hautDesMessages = messages && messages.children.length > 0 ? messages.getBoundingClientRect().top : basDeLaPage;
         // Messages above the middle of the screen hide the top of the page, not its bottom.
         return hautDesMessages > window.innerHeight / 2 ? Math.min(basDeLaPage, hautDesMessages) : basDeLaPage;
@@ -202,6 +207,8 @@
             return;
         }
         const rectangle = cible.getBoundingClientRect();
+        const surLaConsole = cible.closest(SELECTEUR_CONSOLE) !== null;
+        fleche.classList.toggle(CLASSE_FLECHE_SUR_CONSOLE, surLaConsole);
         const hauteurFleche = fleche.offsetHeight;
         // Above a button of the officer, the arrow would hide his words.
         const boutonDuGuide = cible.closest(SELECTEUR_GUIDE) !== null;
@@ -216,7 +223,8 @@
         const sousLaCible = boutonDuGuide || rectangle.top - hauteurFleche < 0;
         fleche.classList.toggle(CLASSE_FLECHE_VERS_LE_HAUT, sousLaCible);
         fleche.style.left = (abscisse(rectangle) - fleche.offsetWidth / 2) + 'px';
-        fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche) + 'px';
+        const entree = surLaConsole ? ENTREE_DANS_LA_TOUCHE : 0;
+        fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche + entree) + 'px';
     }
 
     function allerALIcone(indice) {
@@ -270,7 +278,6 @@
             fleche.remove();
         }
         chercherTout('.' + CLASSE_MONTRE).forEach((noeud) => noeud.classList.remove(CLASSE_MONTRE));
-        chercherTout(SELECTEUR_GUIDE).forEach((noeud) => noeud.classList.remove(CLASSE_FLECHE_SOUS_LE_GUIDE));
         fleche = null;
         cible = null;
     }
@@ -343,9 +350,6 @@
             defilementLibre = false;
         }
         derniereCible = cible;
-        if (cible.closest(SELECTEUR_CONSOLE)) {
-            document.querySelector(SELECTEUR_GUIDE).classList.add(CLASSE_FLECHE_SOUS_LE_GUIDE);
-        }
         placer();
     }
 
@@ -461,16 +465,15 @@
         }
     }
 
-    // A refresh that brings a new order gives the player time to read it.
     function relancer() {
         const texte = document.querySelector(SELECTEUR_TEXTE)?.dataset.consigne ?? '';
         if (texte !== consigneAffichee) {
             consigneAffichee = texte;
-            joueurInactif = false;
             compterLInactivite();
         }
         if (texte !== window.Memoire.deLOnglet.lire(CLE_CONSIGNE_ENTENDUE)) {
             window.Memoire.deLOnglet.ecrire(CLE_CONSIGNE_ENTENDUE, texte);
+            joueurInactif = true;
             appelerLOfficier();
         }
         if (document.querySelector(SELECTEUR_ICONES) === null) {

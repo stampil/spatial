@@ -1,4 +1,4 @@
 <?php
 Page::exigerJeton();
-Tuto::valider($Joueur);
+Tuto::quitter($Joueur);
 Page::aller(Page::lien(Page::ACCUEIL_JOUEUR));

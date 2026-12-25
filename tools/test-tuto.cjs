@@ -7,7 +7,7 @@
 const {chromium} = require('playwright-core');
 const {execFileSync} = require('child_process');
 
-const ETAPE_FIN = 25;
+const ETAPE_FIN = 20;
 const ACTIONS_MAXIMUM = 400;
 const AVANCES_SANS_FLECHE_MAXIMUM = 3;
 const REPETITIONS_MAXIMUM = 4;
@@ -42,7 +42,7 @@ const ETAPE_EXPLORATION = 4;
 const SELECTEUR_ACTION_LOCALE = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, [data-tuto-decocher], .carte__systeme, .carte__zone, #carte-retour';
 const PLANETES_PAR_ETAPE = {
     7: ['cible'], 9: ['deux'], 10: ['deux'], 11: ['deux'], 12: ['mere'],
-    13: ['deux'], 14: ['deux'], 20: ['deux'], 21: ['trois'], 22: ['deux', 'trois'],
+    13: ['deux'], 14: ['deux'], 17: ['deux'], 18: ['trois'], 19: ['deux', 'trois'],
 };
 const TYPES_PAR_ETAPE = {
     4: ['reconnaissance'],
@@ -53,9 +53,9 @@ const TYPES_PAR_ETAPE = {
     12: ['fregate', 'barge', 'troupe_assaut', 'chasseur'],
     13: ['transport_perso'],
     14: ['transport_perso'],
-    20: ['transport_perso'],
-    21: ['restrictor'],
-    22: ['barge', 'troupe_assaut'],
+    17: ['transport_perso'],
+    18: ['restrictor'],
+    19: ['barge', 'troupe_assaut'],
 };
 
 const [base, commandeSql, ...options] = process.argv.slice(2);
@@ -344,7 +344,7 @@ function douteuse(fleche) {
 async function lireBulle(page) {
     return lireLaPage(page, () => {
         const visible = (noeud) => noeud.getBoundingClientRect().width > 0;
-        const bouton = [...document.querySelectorAll('.guide button')].find(visible);
+        const bouton = [...document.querySelectorAll('.guide button:not(.guide__quitter)')].find(visible);
         if (!bouton) {
             return null;
         }
@@ -353,7 +353,7 @@ async function lireBulle(page) {
     });
 }
 
-// Every order of the officer is written down once: it must stay readable, clear of the window of the page.
+// Every order of the officer is written down once: it must stay whole, and he only stands over the window of the page on a phone.
 async function ecouterLOfficier(page, etape, entendues) {
     const parole = await lireLaPage(page, () => {
         const texte = [...document.querySelectorAll('.guide__texte')].find((noeud) => noeud.getBoundingClientRect().width > 0);
@@ -362,10 +362,11 @@ async function ecouterLOfficier(page, etape, entendues) {
         }
         const bulle = document.querySelector('.guide__bulle').getBoundingClientRect();
         const fenetre = document.querySelector('main').getBoundingClientRect();
-        const horsDeLaFenetre = bulle.right <= fenetre.left || bulle.top >= fenetre.bottom;
+        const surTelephone = window.matchMedia('(max-width: 799px)').matches;
+        const aSaPlace = surTelephone || bulle.right <= fenetre.left || bulle.top >= fenetre.bottom;
         const guide = document.querySelector('.guide');
         const entier = guide.scrollHeight <= guide.clientHeight;
-        return {texte: texte.textContent.trim(), lisible: horsDeLaFenetre && bulle.top > fenetre.top && entier};
+        return {texte: texte.textContent.trim(), lisible: aSaPlace && bulle.top > fenetre.top && entier};
     });
     if (parole === null || entendues.has(parole.texte)) {
         return;

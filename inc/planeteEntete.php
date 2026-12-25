@@ -25,8 +25,7 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
                 $planete->nom,
                 Planete::NOM_LONGUEUR_MAX,
                 'Nom de la planète',
-                'Renommer la planète',
-                Tuto::cible(Tuto::CLE_RENOMMER_VALIDER)
+                'Renommer la planète'
             ) ?>
             <?php } ?>
             <?php if($planete->detruite){ ?>

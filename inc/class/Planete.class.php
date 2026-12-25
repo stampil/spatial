@@ -1093,11 +1093,10 @@ class Planete {
         if($this->gouverneur !== $joueur->id){
             return 'Il faut gouverner la planète pour la renommer.';
         }
-        $demo = Tuto::renommageDeDemo($joueur, $this);
-        if(!$demo && $this->occupee){
+        if($this->occupee){
             return 'La planète doit être pleinement acquise : apaisez sa révolte jusqu\'à 0'.ESPACE_INSECABLE.'% avec un diplomate.';
         }
-        if(!$demo && $this->perc_revolte > 0){
+        if($this->perc_revolte > 0){
             return 'La révolte doit être à 0'.ESPACE_INSECABLE.'% pour renommer la planète.';
         }
         $query = "SELECT COUNT(*) AS nombre FROM perso WHERE id_joueur=? AND sur_planete=? AND fin_mort IS NULL AND embarque=0 AND arrivee IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";

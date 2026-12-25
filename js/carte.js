@@ -69,7 +69,7 @@
     const FORME_VAISSEAU = '0,-7 6,6 -6,6';
     const PREFIXE_DECOUPE = 'carte-decoupe-';
     const DEGRADE_OMBRE = 'carte-ombre';
-    const PLACE_DE_L_OFFICIER_ABSENT = '--guide-absence';
+    const PLACE_DE_L_OFFICIER = '--guide-place';
     const TAILLE_HEROS_EN_ROUTE = 18;
     const ECART_HEROS_EN_ROUTE = 4;
     // Around a planet, each kind of icon always keeps its corner.
@@ -277,9 +277,9 @@
         appliquerVue();
     }
 
-    // The officer of the tutorial comes back over the bottom of the map: nothing to touch may lie there.
-    function placeDeLOfficierAbsent() {
-        const place = getComputedStyle(document.body).getPropertyValue(PLACE_DE_L_OFFICIER_ABSENT);
+    // On a phone the officer of the tutorial comes over the bottom of the map: nothing to touch may lie there.
+    function placeDeLOfficier() {
+        const place = getComputedStyle(document.body).getPropertyValue(PLACE_DE_L_OFFICIER);
         return place === '' ? 0 : Number.parseFloat(place);
     }
 
@@ -288,9 +288,9 @@
         const legende = racine.querySelector('.carte__legende');
         const visible = [legende, bandeau].find((element) => element.offsetParent !== null);
         if (visible === undefined) {
-            return placeDeLOfficierAbsent();
+            return placeDeLOfficier();
         }
-        return racine.clientHeight - visible.offsetTop + placeDeLOfficierAbsent();
+        return racine.clientHeight - visible.offsetTop;
     }
 
     function ajuster(points, echelleMax, margeLaterale = MARGE_AJUSTEMENT) {

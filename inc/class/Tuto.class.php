@@ -19,15 +19,9 @@ class Tuto {
     const ETAPE_SABOTAGE = 14;
     const ETAPE_CHASSEUR = 15;
     const ETAPE_HEROS = 16;
-    const ETAPE_BONUS = 17;
-    const ETAPE_DEMOLITION = 18;
-    const ETAPE_MENACE_RETIREE = 19;
-    const ETAPE_PALIER = 20;
-    const ETAPE_RESTRICTOR = 21;
-    const ETAPE_CONQUETE = 22;
-    const ETAPE_NOMMER = 23;
-    const ETAPE_FERMES = 24;
-    const ETAPES_A_VALIDER = array(self::ETAPE_BONUS, self::ETAPE_DEMOLITION);
+    const ETAPE_PALIER = 17;
+    const ETAPE_RESTRICTOR = 18;
+    const ETAPE_CONQUETE = 19;
     const DIVISEUR_DUREES_DEMO = 5;
     const BATIMENTS_DE_DEMO = array(self::ETAPE_USINE => array(Batiment::USINE_LEGERE), self::ETAPE_PREPARATION => array(Batiment::ACADEMIE));
     // The level that a step wants for the station of the first planet.
@@ -37,8 +31,6 @@ class Tuto {
     const PRIME_ASSASSIN = 450;
     const PRIME_RESTRICTOR = 1000;
     const PRIME_MARGE_POURCENT = 20;
-    const CLE_RENOMMER = 'renommer-planete';
-    const CLE_RENOMMER_VALIDER = 'renommer-planete-valider';
     const FLOTTE_REDUITE = 2;
     const GOUVERNEUR_ETOILES = 1;
     const ORBITE_CHASSEURS = 1;
@@ -93,7 +85,6 @@ class Tuto {
     // The actions that point at one single key, whatever their form holds.
     const CLES_DES_ACTIONS = array(
         Page::CREER_FLOTTE => self::CLE_ENREGISTRER_FLOTTE,
-        Page::RENOMMER_PLANETE => self::CLE_RENOMMER_VALIDER,
         Page::REPARER => self::CLE_REPARER,
         Page::SABOTER => self::CLE_SABOTER,
         Page::ASSASSINER_GOUVERNEUR => self::CLE_ASSASSIN,
@@ -131,6 +122,15 @@ class Tuto {
     const VIDER_LE_CURSEUR = 'mettez le nombre à 0, puis validez.';
     const PARAMETRES_DE_FICHE = array(Page::PLANETE => 'id_planete', Page::PERSO => 'id');
     const ATTENTE = 'Patience, amiral';
+    // What the officer waits for with the player: the table that holds it, its end, its owner, and how he says it.
+    const ATTENTES = array(
+        array('table' => 'production', 'fin' => 'fin', 'joueur' => 'id_joueur', 'phrase' => 'Rien à faire, amiral. Production en cours'),
+        array('table' => 'construction', 'fin' => 'fin', 'joueur' => 'id_joueur', 'phrase' => 'Rien à faire, amiral. Construction en cours'),
+        array('table' => 'commande', 'fin' => 'fin', 'joueur' => 'id_joueur', 'phrase' => 'Rien à faire, amiral. Préparation en cours'),
+        array('table' => 'vaisseau', 'fin' => 'arrivee', 'joueur' => 'id_joueur', 'phrase' => 'Rien à faire, amiral. Vaisseau en route'),
+        array('table' => 'perso', 'fin' => 'fin_diplomatie', 'joueur' => 'id_joueur', 'phrase' => 'Rien à faire, amiral. Mission en cours'),
+        array('table' => 'planete', 'fin' => 'station_fin', 'joueur' => 'gouverneur', 'phrase' => 'Rien à faire, amiral. Chantier de la station en cours'),
+    );
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
     const MESSAGES_D_ENTREE = array(
         self::ETAPE_ANALYSE => 'Tutoriel : planète capturée ; la planète voisine vous attend.',
@@ -138,8 +138,15 @@ class Tuto {
     );
     const SANS_PLANETE = 'Nous n\'avons plus de planète, amiral. Il faut en reprendre une.';
     const BOUTON_EXPLICATION = 'OK';
-    const BOUTON_VALIDER = 'J\'ai compris';
-    const PAGES_DES_BOUTONS = array(self::BOUTON_EXPLICATION => Page::TUTO_EXPLICATION_LUE, self::BOUTON_VALIDER => Page::TUTO_SUIVANT);
+    const QUITTER = 'Quitter le tuto';
+    const QUITTER_CONFIRMATION = 'Quitter le tutoriel et jouer librement ? Il ne reprendra pas.';
+    // What the game still has to tell, written in the journal of a player who leaves the tutorial.
+    const CONSEILS = array(
+        'Conseil : certaines planètes ont un bonus. Il profite à leur gouverneur.',
+        'Conseil : démolir un bâtiment libère son emplacement et rembourse '.Batiment::REFUND_PERCENT.ESPACE_INSECABLE.'% de son prix.',
+        'Conseil : une ferme rapporte '.Batiment::FERME_INCOME.ESPACE_INSECABLE.'cr/h. Remplissez-en les emplacements libres.',
+        'Conseil : une planète apaisée, où se tient un de vos persos, peut changer de nom.',
+    );
     const AIDE_CREDITS = 'credits';
     const AIDE_REVENU = 'revenu';
     const AIDE_PLANETES = 'planetes';
@@ -177,11 +184,19 @@ class Tuto {
         return 'Ce secteur est guidé par le tutoriel : terminez-le avant d\'explorer ses autres planètes.';
     }
 
-    public static function valider(Joueur $joueur): void {
-        if($joueur->enTuto() && in_array($joueur->etape_tuto, self::ETAPES_A_VALIDER, true)){
-            self::passerALEtapeSuivante($joueur);
-            self::avancer($joueur);
+    public static function quitter(Joueur $joueur): void {
+        if(!$joueur->enTuto()){
+            return;
         }
+        // His first diplomacy would have brought him his birth planet: without it he could build nothing.
+        $perso = $joueur->giveMainPerso();
+        if(Planete::premiereGouvernee($joueur->id) === null && $perso->action_diplomatie === null){
+            $perso->sur_planete->gouverner($joueur);
+        }
+        MyPDO::getInstance()->query("UPDATE joueur SET etape_tuto=? WHERE id=?",Joueur::TUTO_END_STEP,$joueur->id);
+        $joueur->load($joueur->id);
+        self::ouvrirLeJeu($joueur);
+        Tools::addMessage('Tutoriel quitté. '.self::phraseRevenuParMinute($joueur));
     }
 
     private static function passerALEtapeSuivante(Joueur $joueur): void {
@@ -565,12 +580,8 @@ class Tuto {
                 return self::routeDeRestrictor($joueur, $mere);
             case self::ETAPE_CONQUETE:
                 return self::routeDeConquete($joueur, $mere);
-            case self::ETAPE_NOMMER:
-                return self::routeDeNommage($joueur, $mere);
-            case self::ETAPE_FERMES:
-                return self::routeDesFermes($joueur);
         }
-        return array(self::niveau($page, self::CLE_COMPRENDRE));
+        return array();
     }
 
     private static function routeDeDiplomatie(Joueur $joueur): array {
@@ -649,23 +660,6 @@ class Tuto {
             return self::routeVersPlanete($mere, self::CLE_ACHETER_PALIER, 'Achetez le palier '.$palierSuivant.', pour débloquer de nouvelles unités.');
         }
         return self::routeDEspion($joueur, $mere, Perso::ROLE_INFILTRATEUR, self::CLE_VOLER, 'Notre infiltrateur est sur '.self::planeteDeux($joueur)->nom.'. Volez le palier '.$palierSuivant.', pour débloquer de nouvelles unités.');
-    }
-
-    private static function routeDeNommage(Joueur $joueur, Planete $mere): array {
-        $renommable = self::planeteRenommable($joueur, $mere);
-        if($renommable === null){
-            return array();
-        }
-        return self::routeVersPlanete($renommable, self::CLE_RENOMMER_VALIDER.' '.self::CLE_RENOMMER, 'La planète '.$renommable->nom.' est à nous. Donnez-lui un nom.');
-    }
-
-    private static function routeDesFermes(Joueur $joueur): array {
-        $aGarnir = self::planeteAGarnir($joueur);
-        if($aGarnir === null){
-            return array();
-        }
-        $cle = self::CLE_CONSTRUIRE.Batiment::FERME;
-        return self::routeVersPlanete($aGarnir, self::CLE_CURSEUR.$cle.' '.$cle, 'Construisez des fermes sur '.$aGarnir->nom.', pour gagner plus de crédits.', $aGarnir->emplacementsLibres());
     }
 
     // First the button on the fleets page, then the planet on the map.
@@ -947,16 +941,6 @@ class Tuto {
         return intdiv($cout * (Planete::PERCENT + self::PRIME_MARGE_POURCENT) + Planete::PERCENT - 1, Planete::PERCENT);
     }
 
-    private static function planetesDuSecteur(Joueur $joueur): array {
-        $planetes = array();
-        foreach(array(self::planeteCible($joueur), self::planeteDeux($joueur), self::planeteTrois($joueur)) as $planete){
-            if($planete !== null){
-                $planetes[$planete->id] = $planete;
-            }
-        }
-        return array_values($planetes);
-    }
-
     // Ungoverned planets rebuild their defenses every hour, which would hide the landing the mission promises.
     private static function garderPresqueSansDefense(Joueur $joueur): void {
         $aPrendre = array();
@@ -1076,53 +1060,6 @@ class Tuto {
         Tools::addMessage('Tutoriel : un renfort de troupes vous attend sur '.$deux->nom.'.');
     }
 
-    private static function planeteRenommable(Joueur $joueur, Planete $mere): ?Planete {
-        foreach(array_merge(array(self::planeteDeux($joueur), self::planeteTrois($joueur), self::planeteCible($joueur)), array($mere)) as $planete){
-            if($planete !== null && $planete->peutEtreRenommee($joueur)){
-                return $planete;
-            }
-        }
-        return null;
-    }
-
-    private static function fermesManquantes(Joueur $joueur): int {
-        $manquantes = 0;
-        foreach(self::planetesDuSecteur($joueur) as $planete){
-            $manquantes += $planete->slot - $planete->nombre(Batiment::FERME);
-        }
-        return $manquantes;
-    }
-
-    private static function planeteAGarnir(Joueur $joueur): ?Planete {
-        foreach(self::planetesDuSecteur($joueur) as $planete){
-            if($planete->gouverneur !== $joueur->id || $planete->emplacementsLibres() > 0){
-                return $planete;
-            }
-        }
-        return null;
-    }
-
-    private static function planeteSansFermes(Joueur $joueur): ?Planete {
-        foreach(self::planetesDuSecteur($joueur) as $planete){
-            if($planete->gouverneur !== $joueur->id || $planete->nombre(Batiment::FERME) < $planete->slot){
-                return $planete;
-            }
-        }
-        return null;
-    }
-
-    private static function remplacerParDesFermes(Joueur $joueur): void {
-        foreach(self::planetesDuSecteur($joueur) as $planete){
-            foreach(array_keys(Batiment::CATALOGUE) as $batiment){
-                if($batiment === Batiment::FERME || $planete->nombre($batiment) < 1){
-                    continue;
-                }
-                $joueur->crediter($planete->nombre($batiment) * Batiment::remboursement($batiment));
-                MyPDO::getInstance()->query("UPDATE planete SET $batiment=0 WHERE id=?",$planete->id);
-            }
-        }
-    }
-
     private static function embarquesSur(Joueur $joueur, string $type, string $hote): int {
         $query = "SELECT COUNT(*) AS nombre FROM vaisseau embarque JOIN vaisseau hote ON hote.id=embarque.id_hote WHERE embarque.id_joueur=? AND embarque.type=? AND hote.type=?";
         return MyPDO::getInstance()->compter($query,$joueur->id,$type,$hote);
@@ -1180,7 +1117,7 @@ class Tuto {
             return;
         }
         $sansChasseur = $etape === self::ETAPE_CHASSEUR && !in_array($joueur->id_camp, Perso::CAMPS_CHASSEURS, true);
-        if($sansChasseur || $etape === self::ETAPE_MENACE_RETIREE){
+        if($sansChasseur){
             return;
         }
         self::preparerEtape($joueur, $etape);
@@ -1203,9 +1140,6 @@ class Tuto {
             case self::ETAPE_CONQUETE:
                 self::reduireALaGarnison(array(self::planeteDeux($joueur), self::planeteTrois($joueur)));
                 break;
-            case self::ETAPE_FERMES:
-                self::remplacerParDesFermes($joueur);
-                break;
         }
     }
 
@@ -1226,8 +1160,6 @@ class Tuto {
                 return self::PRIME_RESTRICTOR;
             case self::ETAPE_CONQUETE:
                 return self::primeDe($joueur->prixVaisseau(Vaisseau::BARGE) + $joueur->prixVaisseau(Vaisseau::TROUPE));
-            case self::ETAPE_FERMES:
-                return self::primeDe(self::fermesManquantes($joueur) * Batiment::CATALOGUE[Batiment::FERME]['prix']);
         }
         return 0;
     }
@@ -1240,6 +1172,11 @@ class Tuto {
     }
 
     private static function terminer(Joueur $joueur): void {
+        self::ouvrirLeJeu($joueur);
+        Tools::addMessage('Tutoriel terminé : vous avez appris toutes les mécaniques du jeu. '.self::phraseRevenuParMinute($joueur));
+    }
+
+    private static function ouvrirLeJeu(Joueur $joueur): void {
         $db = MyPDO::getInstance();
         $db->query("UPDATE joueur SET fin_tuto=? WHERE id=?",Tools::now(),$joueur->id);
         $db->query("UPDATE planete SET revolte_maj=? WHERE gouverneur=?",Tools::now(),$joueur->id);
@@ -1247,7 +1184,9 @@ class Tuto {
             Technologie::fixer($joueur, Technologie::PALIER_DEPART);
             Tools::addInfo('Sabotage', 'Des saboteurs ont détruit vos plans : retour au palier '.Technologie::PALIER_DEPART.'.', Technologie::ILLUSTRATION_SABOTAGE);
         }
-        Tools::addMessage('Tutoriel terminé : vous avez appris toutes les mécaniques du jeu. '.self::phraseRevenuParMinute($joueur));
+        foreach(self::CONSEILS as $conseil){
+            Journal::ajouter($joueur->id, $conseil);
+        }
     }
 
     private static function objectifAtteint(Joueur $joueur): bool {
@@ -1283,14 +1222,8 @@ class Tuto {
                 return self::possedePerso($joueur, Perso::ROLE_HEROS);
             case self::ETAPE_PALIER:
                 return $joueur->palier > Technologie::PALIER_DEPART;
-            case self::ETAPE_MENACE_RETIREE:
-                return true;
             case self::ETAPE_CONQUETE:
                 return self::planeteDeux($joueur)->gouverneur === $joueur->id && self::planeteTrois($joueur)->gouverneur === $joueur->id;
-            case self::ETAPE_NOMMER:
-                return $db->compter("SELECT COUNT(*) AS nombre FROM planete WHERE gouverneur=? AND nom_origine IS NOT NULL",$joueur->id) > 0;
-            case self::ETAPE_FERMES:
-                return self::planeteSansFermes($joueur) === null;
             case self::ETAPE_RESTRICTOR:
                 return (int) $db->query("SELECT tuto_aneantie FROM joueur WHERE id=?",$joueur->id)[0]->tuto_aneantie === 1;
             case self::ETAPE_PREPARATION:
@@ -1316,9 +1249,6 @@ class Tuto {
         }
         if(in_array($batiment, self::BATIMENTS_DE_DEMO[$joueur->etape_tuto] ?? array(), true)){
             return max(0, 1 - $planete->nombre($batiment) - $planete->nombreEnConstruction($batiment));
-        }
-        if($joueur->etape_tuto === self::ETAPE_FERMES && $batiment === Batiment::FERME && self::estDuSecteur($joueur, $planete)){
-            return max(0, $planete->slot - $planete->nombre($batiment) - $planete->nombreEnConstruction($batiment));
         }
         return 0;
     }
@@ -1372,10 +1302,6 @@ class Tuto {
         return null;
     }
 
-    public static function renommageDeDemo(Joueur $joueur, Planete $planete): bool {
-        return $joueur->enTuto() && $joueur->etape_tuto === self::ETAPE_NOMMER && self::estDuSecteur($joueur, $planete);
-    }
-
     public static function expeditionDeDemo(Joueur $joueur): bool {
         if(!$joueur->enTuto() || $joueur->etape_tuto !== self::ETAPE_EXPLORATION || $joueur->id_systeme_voisin === null || Decouverte::existe($joueur->id, $joueur->id_systeme_voisin)){
             return false;
@@ -1402,15 +1328,6 @@ class Tuto {
                 return array(Vaisseau::RESTRICTOR => 1);
         }
         return array();
-    }
-
-    private static function estDuSecteur(Joueur $joueur, Planete $planete): bool {
-        foreach(self::planetesDuSecteur($joueur) as $planeteDuSecteur){
-            if($planeteDuSecteur->id === $planete->id){
-                return true;
-            }
-        }
-        return false;
     }
 
     private static function possedePerso(Joueur $joueur, string $role): bool {
@@ -1454,15 +1371,12 @@ class Tuto {
         if(self::explicationEnAttente($joueur)){
             return array('consigne' => self::texteExplication($joueur), 'bouton' => self::BOUTON_EXPLICATION, 'echeance' => null);
         }
-        if(in_array($joueur->etape_tuto, self::ETAPES_A_VALIDER, true)){
-            return array('consigne' => self::texteAValider($joueur), 'bouton' => self::BOUTON_VALIDER, 'echeance' => null);
-        }
         if($joueur->etape_tuto >= self::ETAPE_USINE && Planete::premiereGouvernee($joueur->id) === null){
             return array('consigne' => self::SANS_PLANETE, 'bouton' => null, 'echeance' => null);
         }
         $consigne = self::consigneDeLaPage(self::route($joueur, $page), $page);
         if($consigne === null){
-            return array('consigne' => self::ATTENTE, 'bouton' => null, 'echeance' => self::prochaineEcheance($joueur));
+            return self::prochaineEcheance($joueur);
         }
         return array('consigne' => $consigne, 'bouton' => null, 'echeance' => null);
     }
@@ -1491,15 +1405,17 @@ class Tuto {
     }
 
     // Whatever page the player waits on, the bubble counts down to the next thing that ends, then refreshes the page.
-    private static function prochaineEcheance(Joueur $joueur): ?string {
-        $sources = array('production' => 'fin', 'construction' => 'fin', 'commande' => 'fin', 'vaisseau' => 'arrivee', 'perso' => 'fin_diplomatie');
-        $requetes = array();
-        foreach($sources as $table => $colonne){
-            $requetes[] = "SELECT MIN($colonne) AS fin FROM $table WHERE id_joueur=?";
+    private static function prochaineEcheance(Joueur $joueur): array {
+        $prochaine = array('consigne' => self::ATTENTE, 'bouton' => null, 'echeance' => null);
+        foreach(self::ATTENTES as $attente){
+            $query = "SELECT MIN({$attente['fin']}) AS fin FROM {$attente['table']} WHERE {$attente['joueur']}=?";
+            $fin = MyPDO::getInstance()->query($query,$joueur->id)[0]->fin;
+            if($fin !== null && ($prochaine['echeance'] === null || $fin < $prochaine['echeance'])){
+                $prochaine['consigne'] = $attente['phrase'];
+                $prochaine['echeance'] = $fin;
+            }
         }
-        $requetes[] = "SELECT MIN(station_fin) AS fin FROM planete WHERE gouverneur=?";
-        $query = "SELECT MIN(fin) AS fin FROM (" . implode(' UNION ALL ', $requetes) . ") AS echeances";
-        return MyPDO::getInstance()->query($query,...array_fill(0, count($requetes), $joueur->id))[0]->fin;
+        return $prochaine;
     }
 
     private static function texteExplication(Joueur $joueur): string {
@@ -1507,13 +1423,6 @@ class Tuto {
             return 'Votre vaisseau explore. Ce compteur suit vos trajets.';
         }
         return 'Votre flotte est en route. Suivez-la sur la Carte.';
-    }
-
-    private static function texteAValider(Joueur $joueur): string {
-        if($joueur->etape_tuto === self::ETAPE_BONUS){
-            return 'Certaines planètes ont un bonus. Il profite au gouverneur.';
-        }
-        return 'Démolir libère l\'emplacement. Remboursé à '.Batiment::REFUND_PERCENT.ESPACE_INSECABLE.'%.';
     }
 
     public static function aidesIcones(): array {

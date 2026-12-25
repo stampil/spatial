@@ -19,6 +19,7 @@ class Vue {
     const AVATAR_PETIT = 'avatar--petit';
     const AVATAR_CASE = 'avatar--case';
     const AVATAR_GRAND = 'avatar--planete-grand';
+    const BOUTON_DE_MENU = 'md3-menu__bouton';
     const BOUTON_TONAL = 'md3-button--tonal';
     // The character itself: an entity would show as text in a label that is escaped.
     const ESPACE_INSECABLE = "\u{00A0}";
@@ -234,15 +235,15 @@ class Vue {
     }
 
     public static function boutonsReset(): string {
-        return self::boutonReset(Page::RESET_SOLO, RESET_SOLO_LABEL, RESET_SOLO_CONFIRMATION)
-            .self::boutonReset(Page::RESET, RESET_LABEL, RESET_CONFIRMATION);
+        return self::boutonAConfirmer(Page::RESET_SOLO, RESET_SOLO_LABEL, RESET_SOLO_CONFIRMATION, self::BOUTON_DE_MENU)
+            .self::boutonAConfirmer(Page::RESET, RESET_LABEL, RESET_CONFIRMATION, self::BOUTON_DE_MENU);
     }
 
-    private static function boutonReset(string $page, string $libelle, string $confirmation): string {
+    public static function boutonAConfirmer(string $page, string $libelle, string $confirmation, string $classe): string {
         $question = htmlspecialchars(json_encode($confirmation, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
         return '<form class="reset" method="POST" action="'.Page::lien($page).'" data-navigation onsubmit="return confirm('.$question.')">'
             .csrfField()
-            .'<button type="submit" class="md3-menu__bouton">'.$libelle.'</button></form>';
+            .'<button type="submit" class="'.$classe.'">'.$libelle.'</button></form>';
     }
 
     public static function boutonRepli(string $cle): string {

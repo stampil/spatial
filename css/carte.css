@@ -2,7 +2,7 @@
 .jeu--carte > .md3-page {
     top: var(--bord-haut);
     right: var(--bord-cote);
-    bottom: calc(var(--bord-bas) + var(--guide-hauteur, 0px));
+    bottom: var(--bord-bas);
     left: var(--bord-cote);
     padding: 0;
     overflow: hidden;
@@ -31,7 +31,7 @@
 }
 
 .jeu--carte .messages {
-    bottom: calc(var(--bord-bas) + var(--guide-hauteur, 0px) + 3.3vh + 52px);
+    bottom: calc(var(--bord-bas) + 3.3vh + 52px);
 }
 
 .carte__legende > span {
@@ -67,7 +67,7 @@
     .jeu--carte > .md3-page {
         top: 23.6vw;
         right: 0;
-        bottom: calc(var(--console) + var(--guide-hauteur, 0px));
+        bottom: var(--console);
         left: 0;
     }
 
@@ -77,7 +77,7 @@
 
     .jeu--carte .messages {
         right: 60px;
-        bottom: calc(var(--console) + var(--guide-hauteur, 0px) + 20px);
+        bottom: calc(var(--console) + var(--guide-place, 0px) + 20px);
     }
 }
 
@@ -388,7 +388,7 @@
 
 .carte__bandeau {
     position: absolute;
-    bottom: 64px;
+    bottom: calc(64px + var(--guide-place, 0px));
     left: 12px;
     display: flex;
     align-items: center;
@@ -420,7 +420,7 @@
 .carte__feuille {
     position: absolute;
     right: 0;
-    bottom: 0;
+    bottom: var(--guide-place, 0px);
     left: 0;
     display: flex;
     flex-direction: column;

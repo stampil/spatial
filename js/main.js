@@ -2,7 +2,7 @@ $(function () {
     'use strict';
 
     const DELAI_MESSAGE = 8000;
-    const DELAI_RAFRAICHISSEMENT_MIN = 3000;
+    const DELAI_RAFRAICHISSEMENT_MIN = 1000;
     const DELAI_AVANT_RECHARGEMENT = 3000;
     const CAUSE_PAGE = 'page illisible : ';
     const MILLISECONDES = window.Duree.MILLISECONDES;
@@ -234,7 +234,7 @@ $(function () {
         }
     }
 
-    $(document).on('submit', 'main form[method="POST"]:not([data-navigation]), #consignes form', function (evenement) {
+    $(document).on('submit', 'main form[method="POST"]:not([data-navigation]), #consignes form:not([data-navigation])', function (evenement) {
         evenement.preventDefault();
         if (this.dataset.occupe) {
             return;

@@ -13,10 +13,19 @@
             <span class="musique__muet"><?= Icone::html(Icone::MUET) ?></span>
         </button>
         <audio class="musique__piste" src="<?= MUSIQUE_FICHIER ?>" loop preload="none"></audio>
-        <?php if($Joueur->peutReinitialiser()){ ?>
+        <?php if($Joueur->peutReinitialiser() || $Joueur->enTuto()){ ?>
         <details class="md3-menu">
             <summary class="barre__outil" aria-label="<?= MENU_ICON_LABEL ?>"><?= Icone::html(Icone::MENU) ?></summary>
-            <div class="md3-menu__liste"><?= Vue::boutonsReset() ?></div>
+            <div class="md3-menu__liste">
+                <?php
+                if($Joueur->enTuto()){
+                    echo Vue::boutonAConfirmer(Page::QUITTER_TUTO, Tuto::QUITTER, Tuto::QUITTER_CONFIRMATION, Vue::BOUTON_DE_MENU);
+                }
+                if($Joueur->peutReinitialiser()){
+                    echo Vue::boutonsReset();
+                }
+                ?>
+            </div>
         </details>
         <?php } ?>
     </div>

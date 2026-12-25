@@ -11,11 +11,14 @@ if($bulle['echeance'] !== null){
         <img class="guide__portrait" src="<?= Officier::portrait($Joueur->id_camp) ?>" alt="">
     </div>
     <div class="guide__bulle" role="note">
-        <strong class="guide__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
+        <div class="guide__entete">
+            <strong class="guide__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
+            <?= Vue::boutonAConfirmer(Page::QUITTER_TUTO, Tuto::QUITTER, Tuto::QUITTER_CONFIRMATION, 'guide__quitter') ?>
+        </div>
         <div class="guide__consigne">
             <p class="guide__texte" data-consigne="<?= htmlspecialchars($bulle['consigne']) ?>"><?= $consigne ?></p>
             <?php if($bulle['bouton'] !== null){ ?>
-            <?= Vue::formulaire(Tuto::PAGES_DES_BOUTONS[$bulle['bouton']], array(), 'guide__actions') ?>
+            <?= Vue::formulaire(Page::TUTO_EXPLICATION_LUE, array(), 'guide__actions') ?>
                 <button type="submit" class="md3-button <?= Vue::BOUTON_TONAL ?>"<?= Tuto::cible(Tuto::CLE_COMPRENDRE) ?>><?= $bulle['bouton'] ?></button>
             </form>
             <?php } ?>

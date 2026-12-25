@@ -10,6 +10,16 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
+### Production par bâtiment
+
+« ne met pas tout dans un onglet production, il faut pouvoir cliquer sur lebatiment construit et y lancer des production, sa partitionne /redisign cette partie
+en t'inspirant du materiaux d'origine. » (25/12). Compris : sur la fiche d'une planète, on clique sur l'usine, l'académie ou la station, et sa fiche montre ce
+qu'elle seule fabrique et sa file. L'onglet qui mélangeait tout disparaît.
+
+### Images
+
+« fait prompt pour généré sprite habitant » (25/12) : le prompt du sprite d'habitant est à donner dans la conversation, puis l'image à intégrer.
+
 ### Pages hors jeu : publicité
 
 « prévoi au design l'ajout d'une baniere pub au format google adsense, sa sera un free to play mas je doit recup qq sous pour maintenir le
@@ -34,6 +44,17 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« une fois un step tuto fini, attend pas 10sc pour afficher la suite » ; « la fleche doit etre absolute et pas decaller le design » ; « il faut pouvoir
+arreter le tuto et faire le jeu a tout moment, les explication final du tuto devienne juste de sconseil dans le journal de log » (25/12) : l'ordre suivant et
+sa flèche sortent tout de suite, les 5 secondes ne valent qu'au milieu d'un ordre. « Quitter le tuto » est toujours à côté du nom de l'officier et dans le
+menu. Bonus, démolition, renommage et fermes sont quatre conseils écrits au journal quand le tuto finit ou qu'on le quitte.
+
+« les aprems speciales limité doivent apporter un avantage [...] faut des speciale par arme » (25/12) : chaque arme limitée a son effet, écrit sous son nom.
+Espace : torpille et bombes percent les boucliers ; missiles, 50 % aux deux voisins ; ionique, la cible perd un tour ; brouillage (corvette, Restrictor), tous
+les ennemis perdent un tour ; IEM (croiseur léger), boucliers coupés jusqu'à la fin du tour suivant ; salve, toute la ligne ; superlaser, dégâts ×3,5.
+Sol : grenades, 50 % aux deux voisins ; roquette, la cible perd un tour ; rafale et barrage, toute la ligne ; obus, dégâts ×3 ; brouillage (antiaérien) ; IEM
+(commando), les machines perdent un tour. Le tour perdu est le suivant, et une même unité ne peut pas en perdre deux de suite. L'IA s'en sert aussi.
 
 « revoit comment sont construit les vaisseaus dans le materiax d'origine mais les fregate sa me semble gros pour etre produit su terre » (24/12) : dans
 Empire at War, tout vaisseau sort de la station en orbite et son niveau ouvre les plus gros ; dans Rebellion, il sort d'un chantier naval, jamais d'une

@@ -37,7 +37,7 @@ class Joueur {
 
     public string $IPs;
     
-    const TUTO_END_STEP = 25;
+    const TUTO_END_STEP = 20;
     const JETON_OCTETS = 32;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
     const PROTECTION_APRES_TUTO_SECONDES = 24 * 3600;

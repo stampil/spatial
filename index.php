@@ -43,8 +43,7 @@ if(!empty($_SESSION[SESSION_JOUEUR])){
             $Joueur->etape_tuto = Tuto::ETAPE_DIPLOMATIE;
             $Joueur->save();
         }
-        // The reset buttons show from the first step, so they must reach their page there too.
-        elseif(!in_array($pageAffichee, Page::RESETS, true)){
+        elseif(!in_array($pageAffichee, Page::SORTIES_DE_LA_BIENVENUE, true)){
             $pageAffichee = Page::BIENVENUE;
         }
     }

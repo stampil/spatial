@@ -322,6 +322,32 @@
     flex: 1;
 }
 
+.guide__entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 8px;
+}
+
+/* The padding widens what the finger can touch, the margin takes the same place back. */
+.guide__quitter {
+    margin: -8px;
+    padding: 8px;
+    border: 0;
+    background: none;
+    color: var(--cabine-clair);
+    font: 500 12px/1.2 var(--cabine-texte);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.guide__quitter:hover,
+.guide__quitter:focus-visible {
+    color: #fff;
+}
+
 /* During the tutorial the officer has only one thing to say: his order. */
 .jeu:has(.guide) .officier {
     display: none;
@@ -428,7 +454,7 @@
     position: fixed;
     top: var(--fenetre-haut);
     right: var(--fenetre-cote);
-    bottom: calc(var(--fenetre-bas) + var(--guide-hauteur, 0px));
+    bottom: var(--fenetre-bas);
     left: var(--fenetre-gauche, var(--fenetre-cote));
     z-index: 1;
     display: flex;
@@ -436,7 +462,7 @@
     box-sizing: border-box;
     max-width: none;
     margin: 0;
-    padding: var(--fenetre-marge) 20px var(--fenetre-pied);
+    padding: var(--fenetre-marge) 20px calc(var(--fenetre-pied) + var(--guide-place, 0px));
     overflow: hidden auto;
     border-style: solid;
     border-width: var(--titre-hauteur) 14px 14px;
@@ -480,7 +506,7 @@
 
 .jeu .messages {
     right: calc(var(--fenetre-cote) + 12px);
-    bottom: calc(var(--fenetre-bas) + var(--guide-hauteur, 0px) + 20px);
+    bottom: calc(var(--fenetre-bas) + var(--guide-place, 0px) + 20px);
     left: calc(var(--fenetre-gauche, var(--fenetre-cote)) + 12px);
 }
 
@@ -508,7 +534,7 @@
         --fenetre-bas: var(--console);
         --titre-hauteur: 48px;
         --fenetre-marge: 12px;
-        --fenetre-pied: calc(16px + var(--guide-absence, 0px));
+        --fenetre-pied: 16px;
     }
 
     .passerelle {
@@ -589,7 +615,7 @@
     .jeu--carte .barre__outils {
         top: auto;
         right: 12px;
-        bottom: calc(var(--console) + var(--guide-hauteur, 0px) + 20px);
+        bottom: calc(var(--console) + var(--guide-place, 0px) + 20px);
     }
 
     .jeu--carte .md3-menu__liste {
@@ -684,7 +710,7 @@
     }
 
     .jeu > .md3-page {
-        padding: var(--fenetre-marge) 8px var(--fenetre-pied);
+        padding: var(--fenetre-marge) 8px calc(var(--fenetre-pied) + var(--guide-place, 0px));
         border-width: var(--titre-hauteur) 8px 8px;
         border-image-width: var(--titre-hauteur) 16px 8px 16px;
     }

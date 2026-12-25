@@ -23,7 +23,7 @@
     pointer-events: auto;
 }
 
-/* On a phone the officer of the tutorial calls by radio, in a strip under the window; on a computer he has his boxes on the console. */
+/* On a phone the officer of the tutorial calls by radio, over the foot of the window, which keeps his place free: nothing moves when he comes and goes. */
 @media (max-width: 799px) {
     .jeu:has(.guide) {
         --guide-place: 124px;
@@ -31,20 +31,6 @@
 
     .jeu:has(.guide__actions) {
         --guide-place: 154px;
-    }
-
-    /* The arrow then stands between his words and the keys of the console. */
-    .jeu:has(.guide--fleche-dessous) {
-        --guide-place: 168px;
-    }
-
-    .jeu--officier:has(.guide) {
-        --guide-hauteur: var(--guide-place);
-    }
-
-    /* While he is away the page keeps his place under its last line, or it would slide when he comes and goes. */
-    .jeu:has(.guide):not(.jeu--officier) {
-        --guide-absence: var(--guide-place);
     }
 
     .jeu:not(.jeu--officier) .guide {
@@ -61,9 +47,11 @@
         align-items: flex-end;
         gap: 14px;
         width: auto;
-        height: var(--guide-hauteur);
+        height: var(--guide-place);
         padding: 6px 8px 0;
         overflow: visible;
+        background: linear-gradient(transparent, var(--cabine-fond) 24px);
+        pointer-events: none;
     }
 
     .guide__ecran {
@@ -87,7 +75,8 @@
     .jeu .guide__bulle {
         position: relative;
         display: block;
-        align-self: center;
+        flex: 1;
+        align-self: flex-start;
         box-sizing: border-box;
         min-width: 0;
         padding: 8px 12px;
@@ -95,14 +84,7 @@
         background: var(--cabine-fond);
         color: #fff;
         font: 14px/18px var(--cabine-texte);
-    }
-
-    .guide--fleche-dessous .guide__bulle {
-        margin-bottom: 44px;
-    }
-
-    .guide--fleche-dessous .guide__ecran {
-        margin-bottom: 52px;
+        pointer-events: auto;
     }
 
     .guide__bulle::before {
@@ -2132,6 +2114,12 @@
     .tuto-fleche {
         width: 42px;
         height: 54px;
+    }
+
+    /* It stands between the bubble of the officer and the key. */
+    .tuto-fleche--sur-console {
+        width: 30px;
+        height: 36px;
     }
 }
 

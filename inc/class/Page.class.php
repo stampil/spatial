@@ -65,7 +65,7 @@ class Page {
     const SAUVER = 'sauver';
     const SOULEVER = 'soulever';
     const TUTO_EXPLICATION_LUE = 'tutoExplicationLue';
-    const TUTO_SUIVANT = 'tutoSuivant';
+    const QUITTER_TUTO = 'quitterTuto';
     const VOLER = 'voler';
     const ANCRE_PLANETE = 'planete-';
 
@@ -74,7 +74,8 @@ class Page {
     const ACCUEIL_VISITEUR = self::ACCUEIL;
     const ENTREE_JEU = '?p='.self::ACCUEIL_JOUEUR.'&'.CADRE_PARAMETRE.'='.CADRE_ACTIF;
     const PUBLIQUES = array(self::ACCUEIL, self::CONNEXION, self::CONNECTER, self::INSCRIPTION, self::INSCRIRE, self::RECONNECTER, self::INTROUVABLE);
-    const RESETS = array(self::RESET, self::RESET_SOLO);
+    // What a new player can still ask for while the welcome page waits.
+    const SORTIES_DE_LA_BIENVENUE = array(self::RESET, self::RESET_SOLO, self::QUITTER_TUTO);
     const MENU_JOUEUR = array(
         self::CARTE => 'Carte',
         self::QUARTIER_GENERAL => 'Quartier général',
