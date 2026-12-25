@@ -86,6 +86,9 @@ class Assaut {
 
     // Every landing starts with a full load.
     public static function munitionsMax(string $type): int {
+        if($type === self::HABITANTS){
+            return 0;
+        }
         return self::UNITES[$type]['famille'] === self::STRUCTURES ? self::MUNITIONS_STRUCTURE : self::MUNITIONS_UNITE;
     }
 

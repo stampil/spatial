@@ -12,7 +12,8 @@ arrêtés dès que l'essai est fini.
 
 ### Images
 
-« fait prompt pour généré sprite habitant » (25/12) : l'image de l'habitant est à intégrer, puis celle de l'habitant blessé.
+« fait prompt pour généré sprite habitant » (25/12) : l'image de l'habitant est à intégrer, puis celle de l'habitant blessé. Il tient un petit pistolet laser.
+« fait genere direct la transparence » (25/12) : ces deux images se demandent directement sur fond transparent, sans magenta.
 
 « non sa fait dessin tout le jeu est photorealiste » (25/12) : tout prompt d'image reprend la formule photoréaliste des prompts déjà validés, jamais
 « painting », « sprite » ni « illustration ».
@@ -41,6 +42,9 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« lui fait pas tenir une arme spécial , les habitant on que de sarmes standard » (25/12) : les habitants n'ont qu'un pistolet laser, sans grenades ni aucune
+arme limitée. Le bouton de l'arme limitée n'apparaît que pour une unité qui en a une.
 
 « ne met pas tout dans un onglet production, il faut pouvoir cliquer sur lebatiment construit et y lancer des production, sa partitionne » (25/12) :
 trois onglets par planète, Planète, Station et Bâtiments. Sous « Bâtiments », chaque bâtiment construit qui reçoit des ordres est une case (nombre, temps

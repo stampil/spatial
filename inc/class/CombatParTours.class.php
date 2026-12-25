@@ -365,9 +365,13 @@ abstract class CombatParTours {
     // The orders of the one whose turn it is, with the targets each of them accepts.
     public function ordresPossibles(): array {
         $id = $this->acteur();
-        $arme = $this->arme($this->combattant($id)['type']);
+        $type = $this->combattant($id)['type'];
+        $arme = $this->arme($type);
         $ordres = array();
         foreach(self::ORDRES as $ordre){
+            if($ordre === self::SPECIAL && static::munitionsMax($type) === 0){
+                continue;
+            }
             $deLigne = $ordre === self::SPECIAL && ArmeSpeciale::toucheLaLigne($arme);
             $viseUneCible = !$deLigne && in_array($ordre, self::ORDRES_AVEC_CIBLE, true);
             $cibles = array();

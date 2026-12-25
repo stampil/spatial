@@ -13,12 +13,14 @@ class CombatAuSol extends CombatParTours {
     const GRENADES = array('nom' => 'Grenades', 'effet' => ArmeSpeciale::ECLATS, 'texte' => "Voisins\u{00A0}: 50\u{00A0}%", 'pourcent' => 170, 'sons' => array(self::ATTAQUE => Son::TIR_FUSIL, self::SPECIAL => Son::TIR_OBUS));
     const BROUILLAGE = array('nom' => 'Brouillage', 'effet' => ArmeSpeciale::BROUILLAGE, 'texte' => "Ennemis\u{00A0}: −1\u{00A0}tour", 'pourcent' => self::PERCENT, 'sons' => self::SONS_ONDE);
     const IEM = array('nom' => 'IEM', 'effet' => ArmeSpeciale::IEM, 'texte' => "Machines\u{00A0}: −1\u{00A0}tour", 'pourcent' => self::PERCENT, 'sons' => self::SONS_ONDE);
+    // Inhabitants only carry a plain laser pistol: no limited weapon.
+    const PISTOLET = array('sons' => array(self::ATTAQUE => Son::TIR_LASER));
     const ARMES = array(
         Vaisseau::TROUPE => self::GRENADES,
         Vaisseau::GARDE => self::GRENADES,
         Vaisseau::ANDROIDE => self::GRENADES,
         Vaisseau::ELITE => self::GRENADES,
-        Assaut::HABITANTS => self::GRENADES,
+        Assaut::HABITANTS => self::PISTOLET,
         Vaisseau::ANTICHAR => self::ROQUETTE,
         Vaisseau::COMMANDO => self::IEM,
         Vaisseau::VEHICULE_LEGER => self::RAFALE,
