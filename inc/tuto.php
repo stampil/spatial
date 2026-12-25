@@ -1,4 +1,22 @@
-<details class="mission"<?= $p === 'tableauBord' ? ' open' : '' ?>>
-    <summary><?= Icone::html('mission') ?>Mission <?= $Joueur->etape_tuto - Tuto::ETAPE_USINE + 1 ?>/<?= Joueur::TUTO_END_STEP - Tuto::ETAPE_USINE ?> : <?= htmlspecialchars(Tuto::titre($Joueur)) ?></summary>
-    <p class="mission__texte"><?= Tuto::texte($Joueur) ?></p>
-</details>
+<?php
+// The officer of the bridge speaks: what to do now, and why.
+$bulle = Tuto::bulle($Joueur, $pageAffichee);
+$consigne = htmlspecialchars(elider($bulle['consigne']));
+if($bulle['echeance'] !== null){
+    $consigne .= ' : '.Vue::decompte($bulle['echeance']);
+}
+?>
+<aside class="guide">
+    <div class="guide__ecran onde-radio">
+        <img class="guide__portrait" src="<?= Officier::portrait($Joueur->id_camp) ?>" alt="">
+    </div>
+    <div class="guide__bulle" role="note">
+        <div class="guide__entete">
+            <strong class="guide__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
+            <?= Vue::boutonAConfirmer(Page::QUITTER_TUTO, Tuto::QUITTER, Tuto::QUITTER_CONFIRMATION, 'guide__quitter') ?>
+        </div>
+        <div class="guide__consigne">
+            <p class="guide__texte" data-consigne="<?= htmlspecialchars($bulle['consigne']) ?>"><?= $consigne ?></p>
+        </div>
+    </div>
+</aside>

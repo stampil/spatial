@@ -3,3 +3,4 @@ nbproject/*
 doc/
 inc/config.php
 build/
+__pycache__/

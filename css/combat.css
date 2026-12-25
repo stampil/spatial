@@ -1,0 +1,794 @@
+/* The battle fills the glass; the orders take the place of the menu on the console. */
+.jeu--combat > .md3-page {
+    top: var(--bord-haut);
+    right: var(--bord-cote);
+    bottom: var(--bord-bas);
+    left: var(--bord-cote);
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
+}
+
+.combat {
+    position: relative;
+    flex: 1 !important;
+    margin: 0;
+    overflow: hidden;
+    background: url('../img/combat/espace.jpg') center / cover;
+    container-type: size;
+}
+
+.combat--sol.combat--desert {
+    background-image: url('../img/combat/sol-desert.jpg');
+}
+
+.combat--sol.combat--glace {
+    background-image: url('../img/combat/sol-glace.jpg');
+}
+
+.combat--sol.combat--volcan {
+    background-image: url('../img/combat/sol-volcan.jpg');
+}
+
+.combat--sol.combat--prairie {
+    background-image: url('../img/combat/sol-prairie.jpg');
+}
+
+.combat--asteroides {
+    background-image: url('../img/combat/espace-asteroides.jpg');
+}
+
+.combat--nebuleuse {
+    background-image: url('../img/combat/espace-nebuleuse.jpg');
+}
+
+.combat__monde {
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    width: 66%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-size: 200% 100%;
+    box-shadow: inset 0 40px 90px -20px rgba(255, 255, 255, 0.35), inset 0 -120px 160px 40px #000, 0 0 60px rgba(150, 190, 255, 0.25);
+    transform: translateX(-50%);
+}
+
+/* The base stands on the horizon of the ground pictures (1800 x 860, horizon at 39 %), behind the defender. */
+.combat__batiments {
+    --cadre-haut: max(100cqh, 47.8cqw);
+    --largeur: min(210px, 30cqh, 330% / (var(--nombre) + 1));
+    position: absolute;
+    top: calc(50cqh - var(--cadre-haut) * 0.11);
+    right: 1%;
+    width: 56%;
+}
+
+.combat--chez-moi .combat__batiments {
+    right: auto;
+    left: 1%;
+}
+
+.combat--chez-moi .batiment .visuel {
+    scale: -1 1;
+}
+
+.batiment {
+    position: absolute;
+    bottom: -9cqh;
+    left: calc((100% - var(--largeur)) * var(--rang) / max(1, var(--nombre) - 1));
+    z-index: 1;
+    width: var(--largeur);
+    aspect-ratio: 1;
+    filter: brightness(0.85) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.5));
+}
+
+.batiment:nth-child(even) {
+    bottom: -2cqh;
+    z-index: 0;
+    filter: brightness(0.65);
+    transform-origin: bottom;
+    scale: 0.8;
+}
+
+.batiment .visuel {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    background-color: transparent;
+    background-position: center bottom;
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.batiment[data-touches='0'] .visuel:nth-child(1),
+.batiment[data-touches='1'] .visuel:nth-child(2),
+.batiment[data-touches='2'] .visuel:nth-child(3) {
+    display: block;
+}
+
+.batiment[data-touches='1'] .fumee,
+.batiment[data-touches='2'] .fumee {
+    display: block;
+}
+
+.combat__scene,
+.combat__effets {
+    position: absolute;
+    top: 23%;
+    right: 2.5%;
+    bottom: 3%;
+    left: 2.5%;
+}
+
+.combat--sol .combat__scene,
+.combat--sol .combat__effets {
+    top: 27%;
+}
+
+.combat__effets {
+    pointer-events: none;
+}
+
+.combat--sol .unite {
+    --place-du-nom: 36px;
+    --marge-curseur: 4px;
+}
+
+.combat--sol .unite__corps {
+    bottom: var(--place-du-nom);
+}
+
+.combat--sol .unite__etiquette {
+    height: calc(var(--place-du-nom) - 2px);
+}
+
+/* The feet stand on the name: the pictures keep an empty margin of 5 % under them. */
+.combat--sol .unite__corps .visuel {
+    top: auto;
+    bottom: calc(var(--taille) * -5%);
+    height: calc(var(--taille) * 102%);
+    background-position: center bottom;
+    translate: -50% 0;
+}
+
+.unite--active::before {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 12px);
+    z-index: 10;
+    border: solid transparent;
+    border-width: 16px 12px 0;
+    border-top-color: var(--cabine-signal);
+    content: '';
+    filter: drop-shadow(0 0 3px #000);
+    animation: pointer 0.7s ease-in-out infinite;
+}
+
+/* Right above the head, 92 % up the place of its unit, and never over the gauge of the unit behind. */
+.combat--sol .unite--active::before {
+    top: auto;
+    bottom: min(var(--place-du-nom) + (100% - var(--place-du-nom)) * var(--taille) * 0.92 + var(--marge-curseur), 100% - var(--marge-curseur));
+    left: calc(50% - 10px);
+    border-width: 12px 10px 0;
+}
+
+.unite--garde .unite__corps::after {
+    position: absolute;
+    inset: 6% 12%;
+    border: 2px solid rgba(143, 212, 255, 0.7);
+    border-radius: 50%;
+    box-shadow: inset 0 0 24px rgba(143, 212, 255, 0.45);
+    content: '';
+}
+
+.unite--visee {
+    cursor: pointer;
+}
+
+.unite--visee .unite__corps::before {
+    position: absolute;
+    inset: 2% 8%;
+    z-index: 1;
+    background:
+        linear-gradient(#fff, #fff) top left / 22px 3px, linear-gradient(#fff, #fff) top left / 3px 22px,
+        linear-gradient(#fff, #fff) top right / 22px 3px, linear-gradient(#fff, #fff) top right / 3px 22px,
+        linear-gradient(#fff, #fff) bottom left / 22px 3px, linear-gradient(#fff, #fff) bottom left / 3px 22px,
+        linear-gradient(#fff, #fff) bottom right / 22px 3px, linear-gradient(#fff, #fff) bottom right / 3px 22px;
+    background-repeat: no-repeat;
+    content: '';
+    animation: attirer 1.4s ease-in-out infinite;
+}
+
+.combat:not(.combat--entrainement) .unite--visee:hover .visuel {
+    filter: brightness(1.35);
+}
+
+@keyframes pointer {
+    50% {
+        transform: translateY(7px);
+    }
+}
+
+@keyframes attirer {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+/* ---- Above the scene */
+.combat__file {
+    position: absolute;
+    top: 7%;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.combat__tour {
+    margin-right: 4px;
+    font: 700 19px/24px var(--cabine-titre);
+    text-shadow: 0 0 6px #000, 0 0 3px #000;
+    white-space: nowrap;
+}
+
+.combat__place {
+    box-sizing: border-box;
+    width: 54px;
+    height: 40px;
+    padding: 3px;
+    background: rgba(4, 8, 14, 0.7);
+    box-shadow: inset 0 -3px 0 var(--ennemi), 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.combat__place--moi {
+    box-shadow: inset 0 -3px 0 var(--moi), 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.combat__place--moi .visuel {
+    scale: -1 1;
+}
+
+.combat__place .visuel {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    background-color: transparent;
+    background-size: contain;
+}
+
+/* ---- The waves: the corners of the glass, on both sides of the order of the turns */
+.combat__vague {
+    position: absolute;
+    top: 7%;
+    left: 4%;
+    display: grid;
+    gap: 6px;
+    width: calc(46% - 300px);
+    font: 700 19px/24px var(--cabine-titre);
+    text-shadow: 0 0 6px #000, 0 0 3px #000;
+}
+
+.combat__vague[hidden] {
+    display: none;
+}
+
+.combat__vague--adverse {
+    right: 4%;
+    left: auto;
+    text-align: right;
+}
+
+.combat__attente {
+    display: flex;
+    gap: 6px;
+}
+
+.combat__vague--adverse .combat__attente {
+    justify-content: flex-end;
+}
+
+.combat__reserve {
+    flex: 0 1 46px;
+    min-width: 0;
+    font-size: 15px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.combat__reserve .combat__place {
+    display: block;
+    width: 100%;
+    height: 34px;
+}
+
+/* Too narrow for the corners: under the order of the turns. */
+@container (max-width: 1100px) {
+    .combat__vague {
+        top: calc(7% + 48px);
+        width: calc(46% - 170px);
+    }
+
+    .combat--vagues .combat__scene,
+    .combat--vagues .combat__effets {
+        top: calc(7% + 146px);
+    }
+
+    .combat--vagues.combat--sol .combat__scene,
+    .combat--vagues.combat--sol .combat__effets {
+        top: calc(7% + 154px);
+    }
+}
+
+.combat__annonce {
+    top: 14%;
+    box-sizing: border-box;
+    max-width: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.combat__annonce--vague {
+    top: 50%;
+    width: max-content;
+    padding: 14px 40px;
+    background: rgba(4, 8, 14, 0.88);
+    font-size: 34px;
+    line-height: 1.2;
+    text-wrap: balance;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.combat__viseur {
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font: 700 24px/28px var(--cabine-titre);
+    text-shadow: 0 0 8px #000, 0 0 3px #000;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.combat__viseur[hidden] {
+    display: none;
+}
+
+.combat__annuler {
+    min-width: 0;
+    height: 46px;
+    padding: 0 20px;
+    font-size: 17px;
+    line-height: 46px;
+}
+
+.combat__fin {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 13;
+    width: min(460px, 92%);
+    transform: translate(-50%, -50%);
+}
+
+.combat:has(.combat__fin:not([hidden]))::after {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background: rgba(2, 4, 8, 0.55);
+    content: '';
+}
+
+.combat__fin .plaque {
+    display: block;
+}
+
+.combat__bilan {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 16px;
+    margin: 0 0 20px;
+    font-size: 16px;
+}
+
+.combat__bilan dd {
+    margin: 0;
+    color: var(--cabine-signal);
+    font-weight: 700;
+}
+
+/* ---- The console */
+.combat-commandes,
+.combat-recit,
+.combat-ordres,
+.combat-equipe {
+    position: fixed;
+    z-index: var(--plan-navigation);
+    box-sizing: border-box;
+}
+
+.combat-commandes {
+    top: 1.5vh;
+    left: 34.5vw;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5vw;
+    width: 31vw;
+    height: 5.3vh;
+}
+
+.combat-commandes button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cabine-signal);
+    font: 700 clamp(14px, 2.2vh, 20px) / 1 var(--cabine-titre);
+    cursor: pointer;
+}
+
+.combat-commandes button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.combat-commandes button[aria-pressed='true'],
+.combat-commandes button[data-confirmer] {
+    background: var(--cabine-signal);
+    color: #0b0d12;
+}
+
+.combat-recit {
+    top: 79.8vh;
+    left: 13.9vw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5vh;
+    width: 15.6vw;
+    height: 17vh;
+    padding: 1.2vh 0.8vw;
+    overflow: hidden;
+    font-size: clamp(11px, 1.6vh, 15px);
+    line-height: 1.35;
+}
+
+.combat-recit__avis {
+    min-height: 1.35em;
+}
+
+.combat-recit__lignes {
+    margin: 0;
+    padding: 0;
+    color: var(--cabine-lettre-douce);
+    list-style: none;
+}
+
+.combat-ordres {
+    top: 77.9vh;
+    left: 32.1vw;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.6vw;
+    width: 35.8vw;
+    height: 17.4vh;
+}
+
+.combat-ordre {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8vh;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+    height: 100%;
+    padding: 2.4vh 4px 0;
+    font-size: clamp(13px, 2.1vh, 19px);
+    line-height: 1.2;
+}
+
+.combat-ordre svg {
+    width: 4.6vh;
+    height: 4.6vh;
+}
+
+.combat-ordre__effet {
+    color: #ffe27a;
+    font: 600 clamp(11px, 1.5vh, 14px) / 1.15 var(--cabine-texte);
+    text-align: center;
+}
+
+.combat-ordre:disabled {
+    filter: brightness(0.45);
+    cursor: default;
+}
+
+.combat-ordre__reste {
+    position: absolute;
+    top: 1.6vh;
+    right: 8px;
+    color: #ffe27a;
+    font: 700 15px/20px var(--cabine-texte);
+}
+
+.combat-equipe {
+    top: 79.8vh;
+    left: 70.5vw;
+    width: 27vw;
+    height: 17vh;
+    padding: 0 0.8vw;
+    overflow: hidden auto;
+    scroll-padding-top: 3vh;
+    scroll-snap-type: y mandatory;
+    scrollbar-color: var(--cabine-signal) transparent;
+    scrollbar-width: thin;
+}
+
+.combat-equipe__ligne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px minmax(0, 0.6fr) 70px;
+    align-items: center;
+    gap: 8px;
+    height: 3.5vh;
+    padding: 0 8px;
+    scroll-snap-align: start;
+    font-size: clamp(11px, 1.5vh, 14px);
+}
+
+.combat-equipe__ligne--titres {
+    position: sticky;
+    top: 0;
+    height: 3vh;
+    background: rgb(9, 10, 12);
+    scroll-snap-align: none;
+    color: var(--cabine-lettre-douce);
+}
+
+.combat-equipe__ligne--active {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.combat-equipe__nom {
+    overflow: hidden;
+    font: 600 clamp(13px, 1.9vh, 17px) / 1.2 var(--cabine-titre);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.combat-equipe__vie {
+    white-space: nowrap;
+}
+
+.combat-equipe .unite__niveau {
+    background: #bfe6ff;
+}
+
+.combat-equipe__munitions {
+    color: #ffe27a;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* Too narrow for one line each: the name above, the figures under it. */
+@media (max-width: 1100px) {
+    .combat-equipe {
+        scroll-padding-top: 20px;
+    }
+
+    .combat-equipe__ligne {
+        grid-template-columns: 76px minmax(0, 1fr) auto;
+        align-content: center;
+        gap: 0 8px;
+        height: 36px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .combat-equipe__ligne--titres {
+        height: 20px;
+    }
+
+    .combat-equipe__ligne--titres > :first-child {
+        display: none;
+    }
+
+    .combat-equipe__nom {
+        grid-column: 1 / -1;
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 799px) {
+    .jeu--combat > .md3-page {
+        top: 23.6vw;
+        right: 0;
+        bottom: calc(var(--console) + 74px);
+        left: 0;
+    }
+
+    .combat {
+        background-position: 30% center;
+    }
+
+    .combat__scene,
+    .combat__effets,
+    .combat--sol .combat__scene,
+    .combat--sol .combat__effets {
+        top: 100px;
+        right: 6px;
+        bottom: 10px;
+        left: 6px;
+    }
+
+    .unite__corps .visuel {
+        width: calc(var(--taille) * 115%);
+    }
+
+    .combat__monde {
+        top: 62%;
+        width: 150%;
+    }
+
+    .combat__batiments {
+        --largeur: min(110px, 330% / (var(--nombre) + 1));
+        width: 98%;
+    }
+
+    .combat__file {
+        top: 8px;
+        right: 48px;
+        gap: 4px;
+    }
+
+    .combat__place:nth-of-type(n + 7) {
+        display: none;
+    }
+
+    .jeu--combat .barre__outils {
+        right: 8px;
+    }
+
+    .combat__place {
+        width: 38px;
+        height: 30px;
+    }
+
+    .combat__annonce,
+    .combat__viseur {
+        top: 48px;
+    }
+
+    .combat__annonce--vague {
+        top: 42%;
+        padding: 12px 20px;
+        font-size: 24px;
+        line-height: 1.2;
+    }
+
+    .combat__vague {
+        top: 92px;
+        left: 10px;
+        gap: 2px;
+        width: calc(50% - 16px);
+        font-size: 15px;
+        line-height: 18px;
+    }
+
+    .combat__vague--adverse {
+        right: 10px;
+        left: auto;
+    }
+
+    .combat__attente {
+        gap: 3px;
+    }
+
+    .combat__reserve {
+        flex-basis: 30px;
+        font-size: 13px;
+        line-height: 15px;
+    }
+
+    .combat__reserve .combat__place {
+        height: 24px;
+        padding: 2px;
+    }
+
+    .combat--vagues .combat__scene,
+    .combat--vagues .combat__effets {
+        top: 162px;
+    }
+
+    .combat--vagues.combat--sol .combat__scene,
+    .combat--vagues.combat--sol .combat__effets {
+        top: 172px;
+    }
+
+    .combat-commandes {
+        top: 4vw;
+        left: 3.6vw;
+        gap: 2.2vw;
+        width: 92.8vw;
+        height: 11vw;
+    }
+
+    .combat-commandes button {
+        font-size: 18px;
+    }
+
+    .combat-recit {
+        top: auto;
+        right: 0;
+        bottom: calc(var(--console) + 22px);
+        left: 0;
+        flex-flow: row wrap;
+        gap: 2px 10px;
+        width: auto;
+        height: 48px;
+        padding: 4px 14px;
+        background: var(--cabine-fond);
+        font-size: 13px;
+    }
+
+    .combat-recit__lignes {
+        display: flex;
+        flex-basis: 100%;
+        gap: 14px;
+        overflow: hidden;
+        white-space: nowrap;
+    }
+
+    .combat-ordres {
+        top: auto;
+        right: 6px;
+        bottom: 6px;
+        left: 6px;
+        gap: 6px;
+        width: auto;
+        height: 84px;
+    }
+
+    .combat-ordre {
+        gap: 0;
+        padding: 9px 2px 0;
+        font-size: 15px;
+    }
+
+    .combat-ordre svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .combat-ordre__reste {
+        top: 9px;
+        right: 3px;
+        font-size: 12px;
+        line-height: 14px;
+    }
+
+    .combat-equipe,
+    .jeu--combat .onglet--tableauBord {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .unite--active::before,
+    .unite--visee .unite__corps::before {
+        animation: none;
+    }
+}

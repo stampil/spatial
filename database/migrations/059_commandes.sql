@@ -1,0 +1,1 @@
+CREATE TABLE `commande` (`id` int(11) NOT NULL AUTO_INCREMENT, `id_joueur` int(11) NOT NULL, `id_planete` int(11) NOT NULL, `genre` varchar(16) NOT NULL, `cle` varchar(32) NOT NULL, `fin` datetime NOT NULL, `duree` int(11) NOT NULL, PRIMARY KEY (`id`), KEY `joueur` (`id_joueur`, `fin`), KEY `planete` (`id_planete`)) ENGINE=InnoDB DEFAULT CHARSET=utf8;

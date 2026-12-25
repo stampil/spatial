@@ -1,19 +1,38 @@
+<?php
+$donnees = Carte::donnees($Joueur);
+$donnees['focus'] = isset($_GET['systeme']) ? (int) $_GET['systeme'] : null;
+$donnees['ordre'] = Carte::ordreDeLaRequete($Joueur, $_GET);
+?>
 <div class="carte" id="carte" data-jeton="<?= htmlspecialchars($_SESSION[CSRF_KEY]) ?>">
-    <svg class="carte__svg" role="group" aria-label="Carte galactique"></svg>
+    <?= Vue::fond('carte') ?>
+    <svg class="carte__svg" role="group" aria-label="<?= CARTE_TITRE ?>"></svg>
+    <div class="carte__legende" aria-hidden="true">
+        <?php foreach(Camp::liste() as $campLegende){ ?>
+        <span><?= Camp::point($campLegende->couleur).htmlspecialchars($campLegende->nom) ?><?= (int) $campLegende->id === $Joueur->id_camp ? CARTE_LEGENDE_VOUS : '' ?></span>
+        <?php } ?>
+        <span><?= Camp::point(Camp::SANS_CAMP_COULEUR).Camp::SANS_CAMP_NOM ?></span>
+        <span><span class="carte__legende-trajet"></span><?= CARTE_LEGENDE_TRAJET ?></span>
+        <span><span class="carte__legende-trajet carte__legende-trajet--commerce"></span><?= CARTE_LEGENDE_ROUTE ?></span>
+        <?php foreach(array_keys(Insigne::LEGENDES) as $place){ ?>
+        <span class="carte__legende-planete"><?= Insigne::legende($place, $Joueur->id_camp) ?></span>
+        <?php } ?>
+        <?php if(count($donnees['armes']) > 0){ ?>
+        <span><span class="carte__legende-arme"></span><?= CARTE_LEGENDE_ARME ?></span>
+        <?php } ?>
+    </div>
     <div class="carte__commandes">
+        <button type="button" class="carte__commande" id="carte-retour"<?= Tuto::cible(Tuto::CLE_GALAXIE) ?> hidden>Galaxie</button>
         <button type="button" class="carte__commande" id="carte-zoom-avant" aria-label="Zoom avant">+</button>
         <button type="button" class="carte__commande" id="carte-zoom-arriere" aria-label="Zoom arrière">&minus;</button>
         <button type="button" class="carte__commande" id="carte-base">Base</button>
     </div>
     <button type="button" class="carte__trajets" id="carte-trajets" hidden></button>
     <div class="carte__bandeau" id="carte-bandeau" hidden role="status">
-        <span id="carte-bandeau-texte"></span>
-        <span class="md3-actions">
-            <button type="button" class="md3-button md3-button--tonal" id="carte-explorer" hidden>Explorer</button>
-            <button type="button" class="md3-button md3-button--outlined" id="carte-annuler">Annuler</button>
-        </span>
+        <span class="carte__bandeau-texte" id="carte-bandeau-texte"></span>
+        <span class="carte__bandeau-suite" id="carte-bandeau-suite">· choisir la destination</span>
+        <?= Vue::commandeIcone(Icone::FERMER, 'Annuler', Vue::BOUTON_TONAL, ' id="carte-annuler"') ?>
     </div>
-    <aside class="carte__feuille" id="carte-feuille" hidden role="dialog" aria-labelledby="carte-feuille-titre">
+    <aside class="carte__feuille" id="carte-feuille" hidden role="dialog" tabindex="-1" aria-labelledby="carte-feuille-titre">
         <div class="carte__poignee" aria-hidden="true"></div>
         <header class="carte__feuille-tete">
             <div>
@@ -25,8 +44,4 @@
         <div class="carte__feuille-corps" id="carte-feuille-corps"></div>
     </aside>
 </div>
-<?php
-$donnees = Carte::donnees($Joueur);
-$donnees['focus'] = isset($_GET['systeme']) ? (int) $_GET['systeme'] : null;
-?>
-<script type="application/json" id="carte-donnees"><?= json_encode($donnees, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
+<script type="application/json" id="carte-donnees"><?= Tools::jsonDePage($donnees) ?></script>

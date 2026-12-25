@@ -1,34 +1,91 @@
-body {
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    min-height: 100vh;
-    min-height: 100dvh;
-}
-
-main.md3-page {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    max-width: none;
-    margin: 0;
+/* The map has no window: it fills the glass of the bridge. */
+.jeu--carte > .md3-page {
+    top: var(--bord-haut);
+    right: var(--bord-cote);
+    bottom: var(--bord-bas);
+    left: var(--bord-cote);
     padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
 }
 
-main.md3-page > .mission {
-    margin: 8px 16px;
+.jeu--carte > .md3-page > .carte {
+    flex: 1;
+}
+
+/* The legend stays above the raised centre of the console, 3.3 vh higher than the edge of the glass. */
+.carte__legende {
+    position: absolute;
+    right: 16px;
+    bottom: calc(3.3vh + 6px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--cabine-filet);
+    background: var(--cabine-ecran);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-label-medium-size);
+    pointer-events: none;
+}
+
+.jeu--carte .messages {
+    bottom: calc(var(--bord-bas) + 3.3vh + 52px);
+}
+
+.carte__legende > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.carte__legende-trajet {
+    width: 18px;
+    border-top: 2px dashed var(--md-sys-color-primary);
+}
+
+.carte__legende-trajet--commerce {
+    border-top-style: solid;
+    border-top-color: var(--md-sys-color-tertiary);
+}
+
+/* The gauge of the weapon, empty at rest and closing while it charges. */
+.carte__legende-arme {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--cabine-alerte);
+    border-radius: var(--md-sys-shape-corner-full);
+}
+
+.carte--voyage .carte__legende,
+.carte:not(.carte--systeme) .carte__legende-planete {
+    display: none;
+}
+
+@media (max-width: 799px) {
+    .jeu--carte > .md3-page {
+        top: 23.6vw;
+        right: 0;
+        bottom: var(--console);
+        left: 0;
+    }
+
+    .carte__legende {
+        display: none;
+    }
+
+    .jeu--carte .messages {
+        right: 60px;
+        bottom: calc(var(--console) + var(--guide-place, 0px) + 20px);
+    }
 }
 
 .carte {
-    --carte-fond: #141218;
-    --carte-texte: #E6E0E9;
-    --carte-trait: #D0BCFF;
     position: relative;
     flex: 1;
-    min-height: 420px;
     overflow: hidden;
-    background: var(--carte-fond);
-    color: var(--carte-texte);
+    color: var(--md-sys-color-on-surface);
 }
 
 .carte__svg {
@@ -44,56 +101,261 @@ main.md3-page > .mission {
 }
 
 .carte__etoile {
-    fill: var(--carte-texte);
+    fill: var(--md-sys-color-on-surface);
     opacity: 0.55;
 }
 
 .carte__route {
-    stroke: var(--carte-trait);
+    fill: none;
+    stroke-linejoin: round;
+    stroke: var(--md-sys-color-primary);
     stroke-width: 1.5;
     stroke-dasharray: 6 6;
     opacity: 0.8;
     vector-effect: non-scaling-stroke;
 }
 
+/* A star the player has not discovered: a dot of the same size whatever the zoom. */
+.carte__escale {
+    stroke: var(--md-sys-color-primary);
+    stroke-width: 7;
+    stroke-linecap: round;
+    opacity: 0.8;
+    vector-effect: non-scaling-stroke;
+}
+
+.carte__chemin--apercu .carte__route {
+    stroke-width: 2.5;
+    stroke-dasharray: none;
+}
+
+.carte__commerce {
+    stroke: var(--md-sys-color-primary);
+    stroke-width: 1;
+    opacity: 0.3;
+    vector-effect: non-scaling-stroke;
+}
+
+.carte__commerce--tenu {
+    stroke: var(--md-sys-color-tertiary);
+    stroke-width: 2;
+    opacity: 0.9;
+}
+
 .carte__vaisseau {
-    fill: var(--carte-trait);
-    stroke: var(--carte-fond);
+    fill: var(--md-sys-color-primary);
+    stroke: var(--md-sys-color-surface);
     stroke-width: 1;
 }
 
-.carte__systeme {
+.carte__monde--cache {
+    display: none;
+}
+
+.carte__systeme,
+.carte__planete {
     cursor: pointer;
     outline: none;
 }
 
-.carte__disque {
-    stroke: #FFFFFF;
-    stroke-width: 1.5;
-    vector-effect: non-scaling-stroke;
+.carte--voyage .carte__planete {
+    cursor: crosshair;
+}
+
+.carte__soleil,
+.carte__lumiere {
+    pointer-events: none;
+}
+
+/* Twelve steps a second: smooth at this slow pace, and five times fewer redraws of the map. */
+.carte__lave {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: carte-lave 40s steps(480) infinite;
+}
+
+.carte__lave + .carte__lave {
+    animation-direction: reverse;
+    animation-duration: 53s;
+    animation-timing-function: steps(636);
+}
+
+@keyframes carte-lave {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.carte__arc {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    pointer-events: none;
 }
 
 .carte__halo {
     display: none;
     fill: none;
-    stroke: var(--carte-trait);
+    stroke: var(--md-sys-color-primary);
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
 }
 
-.carte__systeme--moi .carte__halo {
+.carte__systeme--moi:hover .carte__halo,
+.carte__planete--moi:hover .carte__halo {
     display: inline;
 }
 
 .carte__systeme--choisi .carte__halo,
-.carte__systeme:focus-visible .carte__halo {
+.carte__systeme:focus-visible .carte__halo,
+.carte__planete--choisie .carte__halo,
+.carte__planete:focus-visible .carte__halo {
     display: inline;
     stroke: #FFFFFF;
 }
 
-.carte__systeme--inconnu .carte__disque {
+.carte__voile {
+    display: none;
+    fill: #000000;
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.carte__planete--inexploree .carte__voile {
+    display: inline;
+}
+
+.carte__planete--inexploree .carte__nom {
+    opacity: 0.25;
+}
+
+.carte__insigne {
+    overflow: visible;
+    pointer-events: none;
+}
+
+.carte__bouton {
+    cursor: pointer;
+    outline: none;
+}
+
+.carte--voyage .carte__bouton {
+    cursor: crosshair;
+}
+
+.carte__bouton-zone {
+    fill: transparent;
+}
+
+.carte__bouton:hover .carte__insigne path,
+.carte__bouton:focus-visible .carte__insigne path {
+    fill: color-mix(in srgb, var(--camp) 45%, #FFFFFF);
+}
+
+.carte__insigne path,
+.carte__legende-insigne path {
+    fill: var(--camp);
+}
+
+/* Whatever the size of the icon, one pixel of dark edge. */
+.carte__insigne path {
+    stroke: var(--md-sys-color-surface);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    vector-effect: non-scaling-stroke;
+}
+
+.carte__arme {
+    cursor: pointer;
+    outline: none;
+}
+
+.carte__arme-fond {
+    fill: #000000;
+    stroke: color-mix(in srgb, var(--cabine-alerte) 45%, transparent);
+    stroke-width: 3;
+}
+
+.carte__arme:focus-visible .carte__arme-fond {
+    stroke: #FFFFFF;
+}
+
+.carte__arme-jauge {
+    display: none;
     fill: none;
-    stroke-dasharray: 3 3;
+    stroke: var(--cabine-alerte);
+    stroke-width: 4;
+}
+
+.carte__arme--en-charge .carte__arme-jauge {
+    display: inline;
+}
+
+.carte__arme--en-charge .carte__nom {
+    fill: var(--cabine-alerte);
+}
+
+.carte__arme-pointe {
+    display: none;
+    fill: var(--cabine-alerte);
+}
+
+.carte__arme--hors-champ .carte__arme-pointe {
+    display: inline;
+}
+
+.carte__arme--hors-champ .carte__nom {
+    display: none;
+}
+
+.carte__mire {
+    fill: none;
+    stroke: var(--cabine-alerte);
+    stroke-width: 3;
+    stroke-dasharray: 14 8;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+}
+
+.carte__anneau {
+    display: none;
+    fill: none;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+}
+
+.carte__planete:hover .carte__anneau,
+.carte__planete:focus-visible .carte__anneau,
+.carte__planete--choisie .carte__anneau {
+    display: inline;
+}
+
+.carte__rotation {
+    animation: carte-rotation 90s linear infinite;
+}
+
+@keyframes carte-rotation {
+    to {
+        transform: translateX(var(--decalage));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .carte__lave,
+    .carte__rotation {
+        animation: none;
+    }
+}
+
+.carte__orbite {
+    fill: none;
+    stroke: var(--md-sys-color-primary);
+    stroke-dasharray: 4 6;
+    stroke-width: 1;
+    opacity: 0.3;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
 }
 
 .carte__zone {
@@ -102,21 +364,21 @@ main.md3-page > .mission {
 }
 
 .carte__nom {
-    fill: var(--carte-texte);
+    fill: var(--md-sys-color-on-surface);
     font-family: var(--md-sys-typescale-font);
     font-weight: 500;
     paint-order: stroke;
     pointer-events: none;
-    stroke: var(--carte-fond);
+    stroke: var(--md-sys-color-surface);
     stroke-linejoin: round;
 }
 
+/* Clear of the cut corner of the glass, which grows with the screen. */
 .carte__commandes {
     position: absolute;
     top: 12px;
-    right: 12px;
+    right: max(12px, 2.8vw);
     display: flex;
-    flex-direction: column;
     gap: 8px;
 }
 
@@ -125,61 +387,75 @@ main.md3-page > .mission {
     box-sizing: border-box;
     height: 48px;
     border: 0;
-    background: var(--md-sys-color-surface-container);
-    color: var(--md-sys-color-on-surface);
-    font-family: inherit;
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: 500;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+    font: 700 18px/1 var(--cabine-titre);
     cursor: pointer;
 }
 
 .carte__commande {
-    width: 56px;
-    font-size: 1.25rem;
+    min-width: 64px;
+    padding: 0 16px;
+}
+
+#carte-zoom-avant,
+#carte-zoom-arriere {
+    font-size: 28px;
 }
 
 .carte__commande:hover,
 .carte__trajets:hover {
-    background-image: linear-gradient(color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent), color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent));
+    filter: brightness(1.18);
 }
 
 .carte__trajets {
     position: absolute;
     top: 12px;
-    left: 12px;
-    padding: 0 16px;
-    border-radius: var(--md-sys-shape-corner-small);
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
+    left: max(12px, 2.8vw);
+    padding: 0 20px;
 }
 
 .carte__bandeau {
     position: absolute;
-    top: 72px;
+    bottom: calc(64px + var(--guide-place, 0px));
     left: 12px;
-    right: 80px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    padding: 12px 16px;
-    border-radius: var(--md-sys-shape-corner-medium);
+    gap: 8px;
+    box-sizing: border-box;
+    max-width: calc(100% - 24px);
+    min-height: 48px;
+    padding: 0 16px;
     background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
+}
+
+.carte__bandeau-texte {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.carte__bandeau-suite {
+    flex: none;
+    white-space: nowrap;
+}
+
+.carte__bandeau--erreur .carte__bandeau-texte {
+    white-space: normal;
 }
 
 .carte__feuille {
     position: absolute;
     right: 0;
-    bottom: 0;
+    bottom: var(--guide-place, 0px);
     left: 0;
     display: flex;
     flex-direction: column;
     max-height: 62%;
-    border-top: 3px solid var(--carte-accent, transparent);
-    border-radius: 28px 28px 0 0;
-    background: var(--md-sys-color-surface-container);
+    border-radius: var(--md-sys-shape-corner-extra-large) var(--md-sys-shape-corner-extra-large) 0 0;
+    background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
     box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.25);
 }
@@ -222,55 +498,19 @@ main.md3-page > .mission {
     cursor: pointer;
 }
 
+.carte__feuille:focus {
+    outline: none;
+}
+
 .carte__feuille-corps {
-    padding: 0 16px 16px;
+    padding: 8px 16px 16px;
     overflow-y: auto;
     overscroll-behavior: contain;
-}
-
-.carte__titre-section {
-    margin: 16px 0 4px;
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: var(--md-sys-typescale-label-large-size);
-    font-weight: 500;
-}
-
-.carte__bloc {
-    padding: 12px 0;
-    border-top: 1px solid var(--md-sys-color-outline-variant);
-}
-
-.carte__bloc .md3-secondary {
-    margin: 4px 0 0;
-}
-
-.carte__bloc .md3-actions {
-    margin-top: 8px;
-}
-
-.carte__etiquette {
-    margin-top: 8px;
 }
 
 .carte__ligne {
     padding: 4px 0;
     border-top: 0;
-}
-
-.carte__stepper {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.carte__pas {
-    width: 48px;
-    height: 48px;
-    border: 1px solid var(--md-sys-color-outline);
-    background: transparent;
-    color: var(--md-sys-color-on-surface);
-    font-size: 1.25rem;
-    cursor: pointer;
 }
 
 .carte__valeur {
@@ -283,29 +523,183 @@ main.md3-page > .mission {
     height: 48px;
 }
 
-#carte-base {
+/* The window of an icon: one line per thing, its picture, its name and its state. */
+.fenetre__ligne {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    align-items: center;
+    column-gap: 12px;
+    padding: 8px;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    color: inherit;
+    text-decoration: none;
+}
+
+.fenetre__ligne:first-child {
+    border-top: 0;
+}
+
+.fenetre__ligne:hover,
+.fenetre__ligne:focus-visible {
+    background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+}
+
+.fenetre__ligne > .visuel,
+.fenetre__ligne > .avatar {
+    grid-row: 1 / span 2;
+    width: 48px;
+    height: 48px;
+}
+
+.fenetre__insigne {
+    grid-row: 1 / span 2;
+    justify-self: center;
+    width: 32px;
+    fill: var(--camp);
+}
+
+.fenetre__nom {
+    align-self: end;
+    font-weight: 500;
+}
+
+.fenetre__detail {
+    align-self: start;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-body-small-size);
+    font-variant-numeric: tabular-nums;
+}
+
+.fenetre__flotte {
+    padding: 12px 0;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.fenetre__flotte:first-child {
+    border-top: 0;
+}
+
+.fenetre__flotte h3 {
+    margin: 0 0 8px;
+}
+
+.fenetre__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#carte-base,
+#carte-retour {
     font-size: var(--md-sys-typescale-label-large-size);
 }
 
 @media (min-width: 840px) {
+    /* A window under the commands of the map and above its legend: both stay in use. */
     .carte__feuille {
-        top: 0;
+        top: 72px;
+        right: max(12px, 2.8vw);
+        bottom: auto;
         left: auto;
         width: 380px;
-        max-height: none;
-        border-top: 0;
-        border-left: 3px solid var(--carte-accent, transparent);
-        border-radius: 28px 0 0 28px;
+        max-height: calc(100% - 3.3vh - 126px);
+        border: 1px solid var(--cabine-filet);
+        border-radius: 0;
     }
 
-    .carte__commandes {
-        top: auto;
-        right: auto;
-        bottom: 12px;
-        left: 12px;
+    .carte__poignee {
+        display: none;
     }
 
     .carte__bandeau {
-        right: 404px;
+        bottom: calc(3.3vh + 6px);
+        left: 80px;
+        max-width: calc(100% - 160px);
+    }
+}
+
+.carte__systeme--interdit {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+@media (max-width: 599px) {
+    .carte {
+        border: 0;
+        border-radius: 0;
+    }
+
+    /* Under the other buttons: beside them, it would cover the way back to the galaxy. */
+    .carte__trajets {
+        top: 68px;
+    }
+}
+
+/* On a phone the buttons stand on the four quarters of a metal wheel, under the thumb.
+   A short screen and the tutorial keep them at the top: the wheel would cover what the player must touch. */
+@media (max-width: 799px) and (min-height: 640px) {
+    .jeu--carte:not(:has(.guide)) {
+        --molette: clamp(144px, 20vh, 168px);
+    }
+
+    .jeu--carte:not(:has(.guide)) .carte__commandes {
+        top: auto;
+        right: 12px;
+        bottom: 12px;
+        display: grid;
+        grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+        gap: 0;
+        width: var(--molette);
+        height: var(--molette);
+        border-radius: 50%;
+        background: var(--cabine-molette) center / contain no-repeat;
+    }
+
+    .jeu--carte:not(:has(.guide)) .carte__commande {
+        min-width: 0;
+        height: auto;
+        padding: 0;
+        background: none;
+        text-shadow: 0 1px 3px #000;
+    }
+
+    .jeu--carte:not(:has(.guide)) #carte-retour {
+        grid-area: 1 / 2;
+    }
+
+    .jeu--carte:not(:has(.guide)) #carte-zoom-arriere {
+        grid-area: 2 / 1;
+    }
+
+    .jeu--carte:not(:has(.guide)) #carte-zoom-avant {
+        grid-area: 2 / 3;
+    }
+
+    .jeu--carte:not(:has(.guide)) #carte-base {
+        grid-area: 3 / 2;
+        font-size: var(--md-sys-typescale-label-large-size);
+    }
+
+    .jeu--carte:not(:has(.guide)) .carte__trajets {
+        top: 12px;
+    }
+
+    .jeu--carte:not(:has(.guide)) .carte__bandeau {
+        bottom: calc(var(--molette) + 24px);
+    }
+
+    .jeu--carte:not(:has(.guide)) .messages {
+        right: 12px;
+        bottom: calc(var(--console) + var(--molette) + 84px);
+    }
+
+    .jeu--carte:not(:has(.guide)) .barre__outils {
+        top: calc(var(--fenetre-haut) + 6px);
+        bottom: auto;
+    }
+
+    .jeu--carte:not(:has(.guide)) .md3-menu__liste {
+        top: 44px;
+        bottom: auto;
     }
 }

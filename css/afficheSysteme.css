@@ -1,0 +1,88 @@
+/* The planets of the system, seen through the glass as the ship comes near. */
+.jeu--afficheSysteme > .md3-page {
+    background: color-mix(in srgb, var(--cabine-ecran) 35%, transparent) padding-box;
+}
+
+.jeu--afficheSysteme .fiches > .panneau {
+    background: none;
+    animation: approche 0.9s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.jeu--afficheSysteme .fiche__tete .avatar {
+    --taille: 88px;
+}
+
+.jeu--afficheSysteme .fiche__tete .repli {
+    margin-left: auto;
+}
+
+@media (min-width: 800px) {
+    .jeu--afficheSysteme .fiche__tete {
+        position: relative;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .jeu--afficheSysteme .fiche__tete .avatar {
+        --taille: 150px;
+    }
+
+    .jeu--afficheSysteme .fiche__tete .repli {
+        position: absolute;
+        top: 0;
+        right: 0;
+    }
+
+    .jeu--afficheSysteme .fiches .pastilles {
+        justify-content: center;
+    }
+}
+
+.entete-systeme .fil ol {
+    margin: 0;
+}
+
+/* On a long screen every line saved keeps the planets in one piece. */
+@media (min-width: 1800px) {
+    .tete-systeme {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0 24px;
+    }
+
+    .jeu--afficheSysteme .fiche__tete .avatar {
+        --taille: 112px;
+    }
+
+    .jeu--afficheSysteme .composition {
+        gap: 2px;
+    }
+
+    .jeu--afficheSysteme .composition__element .visuel {
+        width: 32px;
+        height: 32px;
+    }
+}
+
+.routes-commerciales {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin: 8px 0 12px;
+}
+
+@keyframes approche {
+    from {
+        opacity: 0;
+        transform: scale(0.35);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jeu--afficheSysteme .fiches > .panneau {
+        animation: none;
+    }
+}

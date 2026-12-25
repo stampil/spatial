@@ -1,0 +1,192 @@
+/* What the ship is made of, on every page: the metal, the screens, the letters and the colour of each camp. */
+:root {
+    --cabine-titre: 'Saira Condensed', sans-serif;
+    --cabine-texte: 'B612', sans-serif;
+    --cabine-nuit: #04060c;
+    --cabine-ecran: rgba(9, 10, 12, 0.94);
+    --cabine-creux: #050607;
+    --cabine-lettre: #ece6d8;
+    --cabine-lettre-douce: #d9d2c4;
+    --cabine-alerte: #ff8a7a;
+}
+
+.cabine--neutre {
+    --cabine-signal: #ffc46f;
+    --cabine-filet: rgba(255, 196, 111, 0.28);
+    --cabine-encre: #160e04;
+    --cabine-clair: #f3ece0;
+    --cabine-fond: #0d0e10;
+    --cabine-fenetre: url('../img/cabine/fenetre-neutre.webp');
+    --cabine-plaque: url('../img/cabine/plaque-repos-neutre.webp');
+    --cabine-plaque-forte: url('../img/cabine/plaque-forte-neutre.webp');
+}
+
+.cabine--empire {
+    --cabine-signal: #a9d6ff;
+    --cabine-filet: rgba(169, 214, 255, 0.3);
+    --cabine-encre: #ffffff;
+    --cabine-clair: #eef5fc;
+    --cabine-fond: #0a1018;
+    --cabine-fenetre: url('../img/cabine/fenetre-empire.webp');
+    --cabine-plaque: url('../img/cabine/plaque-repos-empire.webp');
+    --cabine-plaque-forte: url('../img/cabine/plaque-forte-empire.webp');
+    --cabine-passerelle: url('../img/cabine/passerelle-empire.webp');
+    --cabine-datapad-haut: url('../img/cabine/datapad-haut-empire.webp');
+    --cabine-datapad-bas: url('../img/cabine/datapad-bas-empire.webp');
+    --cabine-molette: url('../img/cabine/molette-empire.webp');
+    --cabine-touche: url('../img/cabine/touche-repos-empire.webp');
+    --cabine-touche-active: url('../img/cabine/touche-active-empire.webp');
+    --cabine-volet-haut: url('../img/cabine/volet-haut-empire.webp');
+    --cabine-volet-bas: url('../img/cabine/volet-bas-empire.webp');
+    --cabine-projecteur: url('../img/cabine/projecteur-empire.webp');
+}
+
+.cabine--rebellion {
+    --cabine-signal: #ffcb7a;
+    --cabine-filet: rgba(255, 203, 122, 0.3);
+    --cabine-encre: #17140a;
+    --cabine-clair: #f6eed8;
+    --cabine-fond: #14110a;
+    --cabine-fenetre: url('../img/cabine/fenetre-rebellion.webp');
+    --cabine-plaque: url('../img/cabine/plaque-repos-rebellion.webp');
+    --cabine-plaque-forte: url('../img/cabine/plaque-forte-rebellion.webp');
+    --cabine-passerelle: url('../img/cabine/passerelle-rebellion.webp');
+    --cabine-datapad-haut: url('../img/cabine/datapad-haut-rebellion.webp');
+    --cabine-datapad-bas: url('../img/cabine/datapad-bas-rebellion.webp');
+    --cabine-molette: url('../img/cabine/molette-rebellion.webp');
+    --cabine-touche: url('../img/cabine/touche-repos-rebellion.webp');
+    --cabine-touche-active: url('../img/cabine/touche-active-rebellion.webp');
+    --cabine-volet-haut: url('../img/cabine/volet-haut-rebellion.webp');
+    --cabine-volet-bas: url('../img/cabine/volet-bas-rebellion.webp');
+    --cabine-projecteur: url('../img/cabine/projecteur-rebellion.webp');
+}
+
+.cabine--pirates {
+    --cabine-signal: #ffa584;
+    --cabine-filet: rgba(255, 165, 132, 0.3);
+    --cabine-encre: #ffffff;
+    --cabine-clair: #fff0e6;
+    --cabine-fond: #170c08;
+    --cabine-fenetre: url('../img/cabine/fenetre-pirates.webp');
+    --cabine-plaque: url('../img/cabine/plaque-repos-pirates.webp');
+    --cabine-plaque-forte: url('../img/cabine/plaque-forte-pirates.webp');
+    --cabine-passerelle: url('../img/cabine/passerelle-pirates.webp');
+    --cabine-datapad-haut: url('../img/cabine/datapad-haut-pirates.webp');
+    --cabine-datapad-bas: url('../img/cabine/datapad-bas-pirates.webp');
+    --cabine-molette: url('../img/cabine/molette-pirates.webp');
+    --cabine-touche: url('../img/cabine/touche-repos-pirates.webp');
+    --cabine-touche-active: url('../img/cabine/touche-active-pirates.webp');
+    --cabine-volet-haut: url('../img/cabine/volet-haut-pirates.webp');
+    --cabine-volet-bas: url('../img/cabine/volet-bas-pirates.webp');
+    --cabine-projecteur: url('../img/cabine/projecteur-pirates.webp');
+}
+
+.cabine {
+    --md-sys-color-primary: var(--cabine-signal);
+    --md-sys-color-on-primary: #0b0d12;
+    --md-sys-color-primary-container: color-mix(in srgb, var(--cabine-signal) 26%, #0b0d12);
+    --md-sys-color-on-primary-container: #fff;
+    --md-sys-color-secondary: var(--cabine-lettre-douce);
+    --md-sys-color-secondary-container: color-mix(in srgb, var(--cabine-signal) 20%, #0b0d12);
+    --md-sys-color-on-secondary-container: var(--cabine-clair);
+    --md-sys-color-tertiary: #ffd76a;
+    --md-sys-color-surface: var(--cabine-fond);
+    --md-sys-color-on-surface: var(--cabine-lettre);
+    --md-sys-color-on-surface-variant: var(--cabine-lettre-douce);
+    --md-sys-color-surface-container: rgba(4, 6, 10, 0.72);
+    --md-sys-color-surface-container-high: color-mix(in srgb, var(--cabine-signal) 9%, #0b0d12);
+    --md-sys-color-surface-container-highest: color-mix(in srgb, var(--cabine-signal) 15%, #0b0d12);
+    --md-sys-color-outline: color-mix(in srgb, var(--cabine-signal) 65%, transparent);
+    --md-sys-color-outline-variant: var(--cabine-filet);
+    --md-sys-shape-corner-extra-small: 0;
+    --md-sys-shape-corner-small: 0;
+    --md-sys-shape-corner-medium: 0;
+    --md-sys-shape-corner-large: 0;
+    --md-sys-shape-corner-extra-large: 0;
+    --md-sys-typescale-font: var(--cabine-texte);
+    --marque-police: var(--cabine-titre);
+    margin: 0;
+    background-color: var(--cabine-nuit);
+    color: var(--cabine-lettre);
+    font-family: var(--cabine-texte);
+    font-size: 14px;
+    line-height: 1.4;
+    letter-spacing: normal;
+}
+
+/* The metal frame of a window: its title sits in the upper bar. */
+.fenetre {
+    position: relative;
+    box-sizing: border-box;
+    border-style: solid;
+    border-width: 52px 14px 14px;
+    border-image: var(--cabine-fenetre) 104 56 28 56 / 52px 28px 14px 28px stretch;
+}
+
+.cabine .fenetre__titre {
+    position: absolute;
+    top: -45px;
+    left: 28px;
+    margin: 0;
+    color: #fff;
+    font: 700 25px/40px var(--cabine-titre);
+    letter-spacing: 0.03em;
+}
+
+.fenetre__ecran {
+    padding: 20px 22px;
+    background: var(--cabine-ecran);
+}
+
+.plaque {
+    display: inline-block;
+    box-sizing: border-box;
+    min-width: 200px;
+    height: 56px;
+    padding: 0 28px;
+    border: 0;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+    font: 700 22px/56px var(--cabine-titre);
+    letter-spacing: 0.02em;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.plaque--forte {
+    background-image: var(--cabine-plaque-forte);
+    color: var(--cabine-encre);
+}
+
+.plaque:hover {
+    filter: brightness(1.18);
+}
+
+.cabine a:focus-visible,
+.cabine button:focus-visible,
+.cabine input:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.saisie {
+    display: block;
+    color: var(--cabine-signal);
+    font: 600 17px/22px var(--cabine-titre);
+}
+
+.saisie__champ {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 50px;
+    margin-top: 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 0;
+    background: var(--cabine-creux);
+    box-shadow: inset 0 0 0 1px var(--cabine-filet), inset 0 3px 10px #000;
+    color: #fff;
+    font: 400 16px/50px var(--cabine-texte);
+}

@@ -1,31 +1,27 @@
 <?php
-    $erreur = giveInputString($_GET, 'erreur');
-    if($erreur !== ''){
-        Tools::show_error_html($erreur);
-    }
+$campBonus = Camp::moinsPeuple();
 ?>
-
-<h1 class="titre-vue"><?= Icone::html('inscription') ?>Inscription</h1>
-
-<form method="POST" action="index.php?p=inscrire">
-
-
-<div class="formulaire">
-<div class="md3-field"><label for="email">Email *</label><input type="email" id="email" name="email" required /></div>
-<div class="md3-field"><label for="nom">Nom du joueur *</label><input type="text" id="nom" name="nom" required /></div>
-<div class="md3-field"><label for="mdp">Mot de passe *</label><input type="password" id="mdp" name="mdp" required minlength="<?= PASSWORD_MIN_LENGTH ?>"/></div>
-</div>
-<fieldset class="factions">
-<legend>Camp *</legend>
-<?php foreach(Camp::listeJouables() as $ligne){ $camp = new Camp($ligne->id); ?>
-<label class="faction" style="--accent:<?= htmlspecialchars($camp->couleur) ?>">
-<input type="radio" name="camp" value="<?= $camp->id ?>" required />
-<?= Vue::emblemeCamp($camp->id, 48) ?>
-<span class="faction__nom"><?= htmlspecialchars($camp->nom) ?></span>
-<span class="md3-secondary"><?= htmlspecialchars($camp->histoire) ?></span>
-<span class="faction__avantage"><?= htmlspecialchars($camp->avantage()) ?></span>
-</label>
-<?php } ?>
-</fieldset>
-<input type="submit" value="S'inscrire" name="go" />
-</form>
+<section class="fenetre guichet guichet--large">
+    <h1 class="fenetre__titre" id="choix-du-camp">Choisis ton camp</h1>
+    <div class="fenetre__ecran">
+        <?php require 'inc/erreurRecue.php'; ?>
+        <form class="guichet__formulaire" method="POST" action="index.php<?= Page::lien(Page::INSCRIRE) ?>" data-navigation>
+            <div class="camps" role="radiogroup" aria-labelledby="choix-du-camp">
+                <?php
+                foreach(Camp::listeJouables() as $ligne){
+                    $camp = new Camp($ligne->id);
+                    require 'inc/choixDuCamp.php';
+                }
+                ?>
+            </div>
+            <div class="guichet__champs">
+                <label class="saisie">Nom du joueur<input class="saisie__champ" type="text" id="nom" name="nom" autocomplete="username" required></label>
+                <label class="saisie">Mot de passe<input class="saisie__champ" type="password" id="mdp" name="mdp" autocomplete="new-password" required></label>
+            </div>
+            <div class="guichet__portes">
+                <a class="plaque" href="<?= Page::lien(Page::CONNEXION) ?>">Se connecter</a>
+                <button type="submit" class="plaque plaque--forte" name="go">S'inscrire</button>
+            </div>
+        </form>
+    </div>
+</section>

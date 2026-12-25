@@ -1,0 +1,809 @@
+/* The bridge on a computer: the metal is one picture stretched over the screen, every place is a share of it. */
+.jeu {
+    --bord-haut: 6.2vh;
+    --bord-cote: 3.3vw;
+    --bord-bas: 23.9vh;
+    --fenetre-haut: 9.4vh;
+    --fenetre-cote: 6.1vw;
+    --fenetre-bas: 25.4vh;
+    --titre-hauteur: 52px;
+    --fenetre-marge: 16px;
+    --fenetre-pied: 20px;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.vue {
+    position: fixed;
+    inset: 0;
+    background: url('../img/cabine/vitre.webp') center / 100% 100% no-repeat, url('../img/cabine/espace.jpg') center / cover;
+}
+
+.passerelle {
+    position: fixed;
+    inset: 0;
+    z-index: var(--plan-navigation);
+    background: var(--cabine-passerelle) center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+.barre__joueur,
+.barre__outils,
+.compteurs,
+.hud,
+.officier,
+.guide,
+.depeches,
+.onglet,
+.retour {
+    position: fixed;
+    z-index: var(--plan-navigation);
+}
+
+.barre__joueur,
+.barre__outils,
+.compteurs {
+    top: 0.5vh;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 4.6vh;
+    color: var(--cabine-lettre-douce);
+    font: 600 clamp(12px, 1.9vh, 17px) / 1 var(--cabine-titre);
+}
+
+.barre__joueur {
+    left: 2.4vw;
+    padding: 0 12px 0 20px;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+}
+
+/* Its menu opens over the button of the map. */
+.barre__outils {
+    right: 2.4vw;
+    z-index: calc(var(--plan-navigation) + 1);
+}
+
+.barre__outil {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 4.6vh;
+    padding: 0;
+    border: 0;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    color: var(--cabine-signal);
+    cursor: pointer;
+    list-style: none;
+}
+
+.compteurs {
+    right: 14vw;
+}
+
+.compteurs__element {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    height: 4.6vh;
+    padding: 0 18px;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+}
+
+.compteurs .icone,
+.barre__outil .icone {
+    width: 18px;
+    height: 18px;
+    color: var(--cabine-signal);
+}
+
+.hud {
+    top: 1.5vh;
+    left: 34.5vw;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5vw;
+    width: 31vw;
+    height: 5.3vh;
+}
+
+.hud__element {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.hud__nom {
+    color: var(--cabine-lettre-douce);
+    font: 500 clamp(10px, 1.5vh, 14px) / 1.1 var(--cabine-titre);
+}
+
+.hud__valeur {
+    color: var(--cabine-signal);
+    font: 700 clamp(12px, min(2vh, 1.7vw), 18px) / 1.15 var(--cabine-texte);
+    font-variant-numeric: tabular-nums;
+}
+
+.compteurs .icone {
+    align-self: center;
+}
+
+.compteurs .hud__valeur,
+.compteurs__nom {
+    font-size: inherit;
+    line-height: 4.6vh;
+}
+
+/* The name fills the band engraved on the key, from 76 % to 92 % of its height. */
+.onglet {
+    --icone: min(6.4vh, 6vw);
+    top: 77.9vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 8.6vw;
+    height: 17.4vh;
+    padding: 0 0 1.4vh;
+    background: var(--cabine-touche) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+    font: 700 clamp(12px, min(2.1vh, 1.8vw), 19px) / 2.8vh var(--cabine-titre);
+    font-style: normal;
+    text-align: center;
+}
+
+.onglet:hover {
+    filter: brightness(1.2);
+}
+
+.onglet--actif {
+    background-image: var(--cabine-touche-active);
+}
+
+.onglet__indicateur {
+    display: flex;
+    flex: 1;
+    align-items: center;
+}
+
+/* Icone writes its size on the element. */
+.onglet__indicateur .icone {
+    width: var(--icone) !important;
+    height: var(--icone) !important;
+}
+
+.onglet--listePlanete {
+    left: 32.1vw;
+}
+
+.onglet--listeVaisseau {
+    left: 41.1vw;
+}
+
+.onglet--listePerso {
+    left: 50.2vw;
+}
+
+.onglet--listeCamp {
+    left: 59.3vw;
+}
+
+.onglet--tableauBord {
+    --plaque: 4vh;
+    top: 79.7vh;
+    bottom: 0;
+    left: 2.54vw;
+    width: 10.23vw;
+    height: auto;
+    padding: 0;
+    background: none;
+}
+
+/* The screen takes the exact outline of its hole in the metal, corners cut. */
+.onglet__ecran {
+    --coupe-large: 0.66vw;
+    --coupe-haute: 1.06vh;
+    position: absolute;
+    inset: 0 0 3.44vh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    clip-path: polygon(
+        var(--coupe-large) 0,
+        calc(100% - var(--coupe-large)) 0,
+        100% var(--coupe-haute),
+        100% calc(100% - var(--coupe-haute)),
+        calc(100% - var(--coupe-large)) 100%,
+        var(--coupe-large) 100%,
+        0 calc(100% - var(--coupe-haute)),
+        0 var(--coupe-haute)
+    );
+}
+
+/* The hole of the Rebellion has a second rim inside the first. */
+.cabine--rebellion .onglet__ecran {
+    --coupe-large: 0.39vw;
+    --coupe-haute: 0.62vh;
+    inset: 0.93vh 0.43vw 4.2vh 0.51vw;
+}
+
+.onglet__ecran::after {
+    box-shadow: inset 0 0 1.2vh rgba(0, 0, 0, 0.75);
+}
+
+/* The shoulders reach both sides of the screen, and on a tall one, where it is narrow, the face stays whole. */
+.onglet__portrait {
+    width: 100%;
+    height: min(95%, 14vw);
+    object-fit: cover;
+    object-position: top;
+}
+
+/* The portraits of the persos go down to the waist: only the bust shows on the screen. */
+.onglet__portrait--perso {
+    --cote: min(38vh, 33vw);
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--cote) / 2);
+    width: var(--cote);
+    height: var(--cote);
+}
+
+.onglet--tableauBord .onglet__indicateur {
+    visibility: hidden;
+}
+
+.onglet--tableauBord .onglet__nom {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--plaque);
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    line-height: var(--plaque);
+}
+
+.onglet--journal {
+    --icone: 4vh;
+    top: 79.8vh;
+    left: 91.6vw;
+    width: 6vw;
+    height: 17vh;
+    padding: 3vh 0;
+    border-left: 1px solid var(--cabine-filet);
+    background: none;
+    color: var(--cabine-signal);
+}
+
+/* The way back to the stars sits on the title bar of the window, where a window closes. */
+.onglet--carte {
+    --icone: 20px;
+    top: calc(var(--fenetre-haut) + 8px);
+    right: calc(var(--fenetre-cote) + 26px);
+    flex-direction: row;
+    gap: 8px;
+    width: auto;
+    height: 36px;
+    padding: 0 18px;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+    font-size: 18px;
+}
+
+.onglet--carte.onglet--actif {
+    display: none;
+}
+
+.retour {
+    top: calc(var(--fenetre-haut) + 8px);
+    left: calc(var(--fenetre-gauche, var(--fenetre-cote)) + 26px);
+    width: 52px;
+    height: 36px;
+    background: var(--cabine-plaque) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+    font: 700 22px/36px var(--cabine-texte);
+    text-align: center;
+}
+
+.jeu:has(.retour) .titre-vue {
+    padding-left: 92px;
+}
+
+.officier,
+.guide,
+.depeches {
+    top: 79.8vh;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    height: 17vh;
+    padding: 1.2vh 0.8vw;
+    overflow: hidden;
+    font-size: clamp(11px, 1.6vh, 15px);
+    line-height: 1.35;
+}
+
+.officier,
+.guide {
+    left: 13.9vw;
+    width: 15.6vw;
+}
+
+.officier,
+.guide__bulle,
+.guide__consigne {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5vh;
+}
+
+.guide__bulle,
+.guide__consigne {
+    flex: 1;
+}
+
+.guide__entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 8px;
+}
+
+/* The padding widens what the finger can touch, the margin takes the same place back. */
+.guide__quitter {
+    margin: -8px;
+    padding: 8px;
+    border: 0;
+    background: none;
+    color: var(--cabine-clair);
+    font: 500 12px/1.2 var(--cabine-texte);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.guide__quitter:hover,
+.guide__quitter:focus-visible {
+    color: #fff;
+}
+
+/* During the tutorial the officer has only one thing to say: his order. */
+.jeu:has(.guide) .officier {
+    display: none;
+}
+
+.officier__nom,
+.guide__nom {
+    color: var(--cabine-signal);
+    font: 700 clamp(13px, 2vh, 18px) / 1.2 var(--cabine-titre);
+}
+
+@media (min-width: 800px) {
+    /* His portrait is already on his key of the console. */
+    .guide__ecran {
+        display: none;
+    }
+}
+
+/* Narrow boxes: condensed letters keep his longest order whole. */
+@media (min-width: 800px) and (max-width: 999px) {
+    .officier,
+    .guide {
+        font: 500 13px/1.2 var(--cabine-titre);
+    }
+}
+
+/* A long report is whole in the journal, two boxes away. */
+.officier__texte {
+    display: -webkit-box;
+    min-height: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
+
+/* A low window has no room for a fourth line. */
+@media (max-height: 640px), (max-width: 999px) and (max-height: 680px) {
+    .officier__texte {
+        -webkit-line-clamp: 3;
+    }
+}
+
+.officier__pied {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: auto;
+}
+
+.officier__compte {
+    color: var(--cabine-clair);
+    font-variant-numeric: tabular-nums;
+}
+
+.officier__action {
+    border-bottom: 1px solid;
+    color: var(--cabine-signal);
+    font: 700 clamp(13px, 2vh, 18px) / 1.3 var(--cabine-titre);
+}
+
+.depeches {
+    left: 70.5vw;
+    justify-content: space-around;
+    width: 21vw;
+}
+
+.depeches__ligne {
+    display: flex;
+    gap: 12px;
+}
+
+.depeches__texte {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.depeches__heure {
+    color: var(--cabine-signal);
+}
+
+/* The window of a page: the bars are fixed, its content scrolls inside. */
+.jeu > .md3-page {
+    position: fixed;
+    top: var(--fenetre-haut);
+    right: var(--fenetre-cote);
+    bottom: var(--fenetre-bas);
+    left: var(--fenetre-gauche, var(--fenetre-cote));
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-width: none;
+    margin: 0;
+    padding: var(--fenetre-marge) 20px calc(var(--fenetre-pied) + var(--guide-place, 0px));
+    overflow: hidden auto;
+    scroll-padding-bottom: var(--guide-place, 0px);
+    border-style: solid;
+    border-width: var(--titre-hauteur) 14px 14px;
+    border-image: var(--cabine-fenetre) 104 56 28 56 / var(--titre-hauteur) 28px 14px 28px stretch;
+    background: var(--cabine-ecran) padding-box;
+    scrollbar-color: var(--cabine-signal) transparent;
+    scrollbar-width: thin;
+}
+
+.jeu > .md3-page > * {
+    flex: none;
+}
+
+/* Written on the plate that the frame of the window draws at its top. */
+.jeu .titre-vue {
+    position: fixed;
+    top: var(--fenetre-haut);
+    right: var(--fenetre-cote);
+    left: var(--fenetre-gauche, var(--fenetre-cote));
+    box-sizing: border-box;
+    height: var(--titre-hauteur);
+    margin: 0;
+    padding: 0 36px;
+    color: #fff;
+    font: 700 25px/var(--titre-hauteur) var(--cabine-titre);
+    letter-spacing: 0.03em;
+}
+
+/* A sticky block stops at the padding of its window: the text would show above the tabs. */
+.jeu .onglets-fiche {
+    top: calc(-1 * var(--fenetre-marge));
+    background: var(--cabine-fond);
+}
+
+.jeu .sante-bandeau {
+    position: fixed;
+    top: var(--fenetre-haut);
+    right: var(--fenetre-cote);
+    left: var(--fenetre-cote);
+}
+
+.jeu .messages {
+    right: calc(var(--fenetre-cote) + 12px);
+    bottom: calc(var(--fenetre-bas) + var(--guide-place, 0px) + 20px);
+    left: calc(var(--fenetre-gauche, var(--fenetre-cote)) + 12px);
+}
+
+.jeu .colonie,
+.jeu .md3-pastille {
+    border-radius: 0;
+}
+
+@media (max-width: 1299px) {
+    .compteurs {
+        right: calc(2.4vw + 50px);
+    }
+
+    .compteurs__nom {
+        display: none;
+    }
+}
+
+/* The datapad on a phone: another rendering, the same places to go. */
+@media (max-width: 799px) {
+    .jeu {
+        --console: 76px;
+        --fenetre-haut: 23.6vw;
+        --fenetre-cote: 0px;
+        --fenetre-bas: var(--console);
+        --titre-hauteur: 48px;
+        --fenetre-marge: 12px;
+        --fenetre-pied: 16px;
+    }
+
+    .passerelle {
+        background:
+            var(--cabine-datapad-haut) top center / 100vw 23.6vw no-repeat,
+            var(--cabine-datapad-bas) center bottom calc(var(--console) - 53.8vw) / 100vw 53.8vw no-repeat;
+    }
+
+    .hud {
+        top: 4vw;
+        left: 3.6vw;
+        gap: 2.2vw;
+        width: 92.8vw;
+        height: 11vw;
+    }
+
+    .hud__nom {
+        font-size: 12px;
+    }
+
+    .hud__valeur {
+        font-size: 15px;
+    }
+
+    .barre__joueur {
+        display: none;
+    }
+
+    .compteurs {
+        top: auto;
+        right: auto;
+        bottom: calc(var(--console) - 12px);
+        left: 0;
+        width: 100vw;
+        height: 0;
+        z-index: calc(var(--plan-navigation) + 1);
+        pointer-events: none;
+    }
+
+    .compteurs__element {
+        position: absolute;
+        left: 28vw;
+        height: 22px;
+        padding: 0 6px;
+        background: rgba(4, 6, 10, 0.75);
+        box-shadow: 0 0 0 1px var(--cabine-filet);
+        font-size: 13px;
+    }
+
+    .compteurs .hud__valeur {
+        line-height: 22px;
+    }
+
+    .compteurs__element:last-child {
+        left: 44.2vw;
+    }
+
+    .compteurs .icone {
+        display: none;
+    }
+
+    .barre__outils {
+        top: calc(var(--fenetre-haut) + 6px);
+        right: 112px;
+        height: 36px;
+        gap: 6px;
+    }
+
+    .jeu--afficheSysteme .barre__outils {
+        right: 16px;
+    }
+
+    .barre__outil {
+        width: 36px;
+        height: 36px;
+    }
+
+    .jeu--carte .barre__outils {
+        top: auto;
+        right: 12px;
+        bottom: calc(var(--console) + var(--guide-place, 0px) + 20px);
+    }
+
+    .jeu--carte .md3-menu__liste {
+        top: auto;
+        bottom: 44px;
+    }
+
+    .officier,
+    .depeches {
+        display: none;
+    }
+
+    .onglet,
+    .onglet--tableauBord,
+    .onglet--journal {
+        --icone: 26px;
+        top: auto;
+        bottom: 6px;
+        width: 15.6vw;
+        height: 58px;
+        padding: 0 0 6px;
+        border: 0 solid;
+        border-image: var(--cabine-touche) 60 56 112 56 fill / 9px 8px 21px 8px stretch;
+        background: none;
+        color: var(--cabine-clair);
+        font-size: 13px;
+        line-height: 12px;
+    }
+
+    .onglet.onglet--actif {
+        border-image-source: var(--cabine-touche-active);
+    }
+
+    .onglet--tableauBord {
+        left: 1.6vw;
+    }
+
+    .onglet__ecran {
+        display: none;
+    }
+
+    .onglet--tableauBord .onglet__indicateur {
+        visibility: visible;
+    }
+
+    .onglet--tableauBord .onglet__nom {
+        height: auto;
+        background: none;
+        line-height: 12px;
+    }
+
+    .onglet--listePlanete {
+        left: 17.8vw;
+    }
+
+    .onglet--listeVaisseau {
+        left: 34vw;
+    }
+
+    .onglet--listePerso {
+        left: 50.2vw;
+    }
+
+    .onglet--listeCamp {
+        left: 66.4vw;
+    }
+
+    .onglet--journal {
+        left: 82.6vw;
+    }
+
+    .onglet--carte {
+        top: calc(var(--fenetre-haut) + 6px);
+        right: 16px;
+        bottom: auto;
+        width: auto;
+        height: 36px;
+        padding: 0 14px;
+        border-image: none;
+        background: var(--cabine-plaque) center / 100% 100% no-repeat;
+        color: var(--cabine-clair);
+        font-size: 17px;
+    }
+
+    .retour {
+        left: 16px;
+        top: calc(var(--fenetre-haut) + 6px);
+    }
+
+    .jeu:has(.retour) .titre-vue {
+        padding-left: 78px;
+    }
+
+    .jeu > .md3-page {
+        padding: var(--fenetre-marge) 8px calc(var(--fenetre-pied) + var(--guide-place, 0px));
+        border-width: var(--titre-hauteur) 8px 8px;
+        border-image-width: var(--titre-hauteur) 16px 8px 16px;
+    }
+
+    .jeu .titre-vue {
+        padding: 0 28px;
+        font-size: 22px;
+    }
+}
+
+/* On a wide screen messages take the free part of the title bar, where they hide nothing. */
+@media (min-width: 1300px) {
+    .jeu:has(.titre-vue) .messages {
+        top: calc(var(--fenetre-haut) + 5px);
+        right: calc(var(--fenetre-cote) + 150px);
+        bottom: auto;
+        left: calc(var(--fenetre-gauche, var(--fenetre-cote)) + 240px);
+    }
+
+    .jeu:has(.titre-vue) .messages .md3-alert {
+        padding: 8px 14px;
+        font-size: 14px;
+        line-height: 18px;
+    }
+}
+
+/* On a narrower one the sheet of a catalogue holds the bottom of the window: they pass under the tabs. */
+@media (max-width: 1299px) {
+    .jeu:has([data-rubriques='planete'] > .rubrique:not([hidden]) .catalogue) .messages {
+        top: calc(var(--fenetre-haut) + var(--titre-hauteur) + 88px);
+        bottom: auto;
+    }
+}
+
+/* The call to a battle: it covers the page until the player answers, or until his time is up. */
+.appel {
+    position: fixed;
+    inset: 0;
+    z-index: var(--plan-rapport);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 4, 8, 0.7);
+}
+
+.appel[hidden] {
+    display: none;
+}
+
+.appel__fenetre {
+    width: min(460px, 94vw);
+}
+
+.appel .fenetre__ecran {
+    display: grid;
+    gap: 12px;
+}
+
+.appel__lieu,
+.appel__minuteur {
+    margin: 0;
+    color: #fff;
+    font: 700 24px/1.2 var(--cabine-titre);
+    text-align: center;
+}
+
+.appel__minuteur {
+    color: var(--cabine-signal);
+    font-size: 44px;
+}
+
+.combat-en-cours {
+    position: fixed;
+    top: calc(var(--fenetre-haut) + 60px);
+    left: 50%;
+    z-index: var(--plan-menu);
+    padding: 0 22px;
+    background: var(--cabine-signal);
+    box-shadow: 0 0 18px var(--cabine-signal);
+    color: #0b0d12;
+    font: 700 19px/40px var(--cabine-titre);
+    transform: translateX(-50%);
+}
+
+.combat-en-cours[hidden] {
+    display: none;
+}

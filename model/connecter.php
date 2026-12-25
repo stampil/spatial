@@ -1,27 +1,11 @@
 <?php
-
-$email = giveInputString($_POST, 'email');
-$mdp = giveInputString($_POST, 'mdp');
-
-if($email !== '' && $mdp !== ''){
-    $info = Joueur::connecter(
-        array(
-            'mdp' =>$mdp,
-            'email' =>$email,
-        )        
-    );  
-    
-    if($info){
-        $Joueur = new Joueur($info->id);
-        $Joueur->ouvrirSession();
-
-        header('Location: index.php?p='.HOME_PAGE);
-        exit();
-    }
-    else{
-        header('Location: index.php?p=connection&erreur=Identifiants non reconnus');
-        exit();
-    }
+$infos = Joueur::connecter(array('nom' => Page::texteRecu('nom'), 'mdp' => Page::texteRecu('mdp')));
+if($infos === null){
+    header('Location: index.php'.Page::lien(Page::CONNEXION).'&erreur=Identifiants non reconnus');
+    exit();
 }
-
-?>
+$Joueur = new Joueur($infos->id);
+$Joueur->ouvrirSession();
+$jeton = $Joueur->creerJeton();
+require 'inc/memoriser.php';
+exit();

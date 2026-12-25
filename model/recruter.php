@@ -1,16 +1,10 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$planete = new Planete((int) ($_POST['planete'] ?? 0));
+Page::exigerJeton();
+$planete = Page::planeteRecue();
 
-$role = giveInputString($_POST, 'role');
+$role = Page::texteRecu('role');
 
-$erreur = $planete->recruter($Joueur, $role);
-Tools::addMessage($erreur ?? Perso::ROLES[$role]['nom'].' recruté sur '.$planete->nom.'.');
+$heros = Page::texteRecu('heros');
 
-?>
-
-<script>
-    location.href='?p=affichePlanete&id_planete=<?= $planete->id ?>';
-</script>
+$erreur = $planete->recruter($Joueur, $role, $heros);
+Page::terminerAction($erreur, Page::planete($planete->id));

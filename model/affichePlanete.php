@@ -1,101 +1,74 @@
 <?php
-if(!empty($_GET['id_planete'])){
-    $id_planete = (int) $_GET['id_planete'];
-}
-else{
+if(empty($_GET['id_planete'])){
     exit('id_planete needed');
 }
-
-$p = new Planete($id_planete);
-if(!$p->systeme->estConnuDe($Joueur->id)){
+$planete = new Planete((int) $_GET['id_planete']);
+if(!$planete->systeme->estConnuDe($Joueur->id)){
     throw new UnexpectedValueException("Cette planète est inconnue.");
 }
-$couleur = $p->id_camp === null ? Camp::SANS_CAMP_COULEUR : (new Camp($p->id_camp))->couleur;
-$map_planete=$id_planete%27;
-if(!$map_planete) $map_planete = 1;
-$defense = $p->bouclier + $p->canon;
+$proprietaire = $planete->gouverneur === $Joueur->id;
+$campApparent = $planete->campPour($Joueur);
+$couleur = Camp::couleurDe($campApparent);
+$herosSurPlanete = Perso::herosParPlanete($Joueur);
 ?>
-<section class="panneau" style="--accent:<?= htmlspecialchars($couleur) ?>">
-    <div class="fiche__tete">
-        <div class="avatar avatar--planete" style="background-image:url(img/planete/<?= $map_planete ?>.jpg)"></div>
-        <div>
-            <h1 class="fiche__nom"><?= htmlspecialchars($p->nom) ?></h1>
-            <p class="md3-secondary">Système <?= $p->systeme->getNom() ?></p>
-        </div>
-    </div>
-    <div class="pastilles">
-        <?= Vue::pastille($p->slot.' emplacements') ?>
-        <?php if($p->gouverneur === $Joueur->id){ echo Vue::pastille('Votre colonie', 'ok'); } ?>
-    </div>
-    <p>Gouverneur : <?= $p->getGouverneurNom() ?></p>
-    <?php if($p->bonus !== null){ ?>
-    <p><strong>Bonus : <?= Bonus::libelle($p->bonus) ?>.</strong> <span class="md3-secondary"><?= htmlspecialchars(Bonus::description($p->bonus)) ?></span></p>
-    <?php } ?>
-</section>
-
-<section class="panneau" style="--accent:<?= htmlspecialchars($couleur) ?>">
-    <h2 class="panneau__titre"><?= Icone::html('bouclier') ?>Défense</h2>
-    <?= Vue::jauge('Bouclier', $p->bouclier, max(Planete::bouclierDeBase($p->slot), $p->bouclier), 'bouclier', 'bouclier') ?>
-    <?= Vue::jauge('Canon', $p->canon, max(Planete::canonDeBase($p->slot), $p->canon), 'canon', 'canon') ?>
-    <?= Vue::jauge('Garnison', $p->troupes, max(Planete::troupesDeBase($p->slot), $p->troupes), 'persos', 'troupes') ?>
-    <?php if($p->gouverneur !== 0){ ?>
-    <?= Vue::jauge('Révolte', $p->perc_revolte, Planete::MAX_REVOLTE, 'revolte', 'revolte') ?>
-    <?php } ?>
-</section>
+<h1 class="titre-vue"><span class="titre-vue__nom"><?= htmlspecialchars($planete->nom) ?></span></h1>
+<div class="hublot"><?= Vue::avatarPlanete($planete, isset($herosSurPlanete[$planete->id]), Vue::AVATAR_GRAND) ?></div>
 <?php
-if($p->gouverneur !== $Joueur->id){
-    $presents = Vaisseau::stock($p->id, $Joueur->id);
-    $escadre = 0;
-    foreach(Combat::ESCADRE as $type){
-        $escadre += $presents[$type] ?? 0;
-    }
-    $troupes = $presents[Vaisseau::TROUPE] ?? 0;
-    $flottesPresentes = array();
-    foreach(Flotte::liste($Joueur->id) as $ligne){
-        $flotte = new Flotte($ligne->id);
-        if($flotte->planeteAuRepos() === $p->id && $defense > 0){
-            array_push($flottesPresentes, $flotte);
-        }
-    }
-    $attaque = $escadre > 0 && $defense > 0;
-    $debarquement = $troupes > 0 && $defense === 0;
+if($proprietaire){
+?>
+<?php require 'inc/mesColonies.php'; ?>
+<div data-rubriques="planete">
+<?php
+}
+require 'inc/planeteEntete.php';
+if($proprietaire){
+    require 'inc/planeteOnglets.php';
+}
+?>
+<div class="rubrique" id="rubrique-defense" data-rubrique="defense">
+<?php
+if(!$planete->detruite){
+    require 'inc/planeteDefense.php';
+}
+require 'inc/armeUltime.php';
+if(count(Operation::possibles($Joueur, $planete)) > 0 || Combat::obstacleAuDebarquement($Joueur, $planete) !== null){
 ?>
 <section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html('canon') ?>Opérations</h2>
-    <?php if(!$attaque && count($flottesPresentes) === 0 && !$debarquement){ ?>
-    <p class="md3-secondary">Aucune opération possible : envoyez des vaisseaux sur cette planète depuis la carte.</p>
-    <?php } ?>
+    <h2 class="panneau__titre"><?= Icone::html(Icone::CANON) ?>Opérations</h2>
     <div class="md3-actions">
-    <?php if($attaque){ ?>
-        <form method="POST" action="?p=combattre">
-            <input type="hidden" name="planete" value="<?= $p->id ?>" />
-            <input type="hidden" name="action" value="attaquer" />
-            <?= csrfField() ?>
-            <input type="submit" value="Attaquer avec <?= $escadre ?> vaisseau(x) de combat" />
-        </form>
-    <?php } ?>
-    <?php foreach($flottesPresentes as $flotte){ ?>
-        <form method="POST" action="?p=combattre">
-            <input type="hidden" name="planete" value="<?= $p->id ?>" />
-            <input type="hidden" name="flotte" value="<?= $flotte->id ?>" />
-            <input type="hidden" name="action" value="attaquer" />
-            <?= csrfField() ?>
-            <input type="submit" class="md3-button md3-button--tonal" value="Attaquer avec la flotte <?= htmlspecialchars($flotte->nom) ?> (<?= array_sum($flotte->composition()) ?> vaisseau(x))" />
-        </form>
-    <?php } ?>
-    <?php if($debarquement){ ?>
-        <form method="POST" action="?p=combattre">
-            <input type="hidden" name="planete" value="<?= $p->id ?>" />
-            <input type="hidden" name="action" value="debarquer" />
-            <?= csrfField() ?>
-            <input type="submit" value="Débarquer <?= $troupes ?> troupe(s) d'assaut" />
-        </form>
-    <?php } ?>
+        <?php require 'inc/operations.php'; ?>
     </div>
 </section>
 <?php
 }
-else{
-    $planete = $p;
-    require 'inc/planeteGestion.php';
+if($planete->corruption !== null && ($proprietaire || $planete->corrupteur === $Joueur->id)){
+    require 'inc/corruption.php';
 }
+if($proprietaire && !$Joueur->enTuto() && QuartierRebelle::estSur($planete)){
+    require 'inc/quartierRebelle.php';
+}
+if(!$planete->detruite || $planete->bonus !== null || $zone !== null){
+    require 'inc/planeteRecit.php';
+}
+?>
+</div>
+<?php
+if($proprietaire){
+?>
+<div class="rubrique" id="rubrique-station" data-rubrique="station">
+<?php
+    $stock = Vaisseau::stock($planete->id, $Joueur->id);
+    require 'inc/station.php';
+    if($planete->travailleA(Station::NIVEAU)){
+        $lieu = Station::NIVEAU;
+?>
+<section class="panneau">
+    <?php require 'inc/atelier.php'; ?>
+</section>
+<?php } ?>
+</div>
+<?php
+    require 'inc/planeteGestion.php';
+?>
+</div>
+<?php } ?>

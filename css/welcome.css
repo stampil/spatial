@@ -1,0 +1,829 @@
+/* The welcome page: a first screen like a poster with the desk at its foot, then the history unrolled along a line of light. */
+@property --ere {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #e8a33d;
+}
+
+html:has(.dehors--welcome) {
+    scroll-behavior: smooth;
+}
+
+.dehors--welcome {
+    --ere-terre: #e8a33d;
+    --ere-reflux: #b28cff;
+    --ere-etoiles: #5ec8f2;
+    --barre: 64px;
+}
+
+.dehors--welcome .md3-page {
+    max-width: none;
+    padding: 0;
+}
+
+[data-ere] {
+    --ere: var(--ere-terre);
+}
+
+[data-ere='reflux'] {
+    --ere: var(--ere-reflux);
+}
+
+[data-ere='etoiles'] {
+    --ere: var(--ere-etoiles);
+}
+
+.affiche {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    text-align: center;
+}
+
+.affiche__centre {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 24px 0;
+    background: radial-gradient(closest-side, rgba(3, 5, 9, 0.72), transparent);
+}
+
+.affiche .affiche__titre {
+    margin: 0;
+    font: 700 min(14vw, 26vh, 220px)/0.92 var(--cabine-titre);
+    letter-spacing: 0.04em;
+    text-shadow: 0 4px 40px rgba(3, 5, 9, 0.9), 0 0 6px rgba(3, 5, 9, 0.7);
+}
+
+.affiche__titre .nom-du-jeu {
+    font: inherit;
+    letter-spacing: inherit;
+}
+
+.affiche .devise {
+    margin: 20px 0 0;
+    font-size: 22px;
+}
+
+.portes {
+    display: flex;
+    gap: 16px;
+}
+
+.affiche .portes {
+    margin-top: 36px;
+}
+
+/* The line of light is born here: it goes down behind the desk and comes out in the history. */
+.affiche__suite {
+    align-self: center;
+    margin-top: 28px;
+    padding: 8px 16px 0;
+    color: #fff;
+    font: 600 20px/28px var(--cabine-titre);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-shadow: 0 1px 6px #000;
+}
+
+.affiche__suite::after {
+    display: block;
+    width: 3px;
+    height: 56px;
+    margin: 8px auto 0;
+    background: linear-gradient(transparent, var(--ere-terre) 50%, transparent) 0 0 / 100% 200%, rgba(232, 163, 61, 0.35);
+    animation: descente 2s linear infinite;
+    content: '';
+}
+
+@keyframes descente {
+    from {
+        background-position: 0 100%, 0 0;
+    }
+
+    to {
+        background-position: 0 -100%, 0 0;
+    }
+}
+
+/* Behind the history, the picture of the event being read, with sparks at the colour of its era. */
+.decor {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--cabine-nuit);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease, --ere 0.8s ease;
+}
+
+.decor--visible {
+    opacity: 1;
+}
+
+.decor__image {
+    position: absolute;
+    inset: -24px;
+    background-position: center;
+    background-size: cover;
+    filter: blur(10px);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.decor__image--visible {
+    opacity: 0.42;
+}
+
+.decor__etincelles {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(100% + 560px);
+}
+
+.decor__etincelles--loin {
+    background-image:
+        radial-gradient(1px 1px at 40px 60px, var(--ere), transparent),
+        radial-gradient(1px 1px at 230px 180px, #fff, transparent),
+        radial-gradient(1px 1px at 400px 330px, var(--ere), transparent),
+        radial-gradient(1px 1px at 120px 450px, #fff, transparent),
+        radial-gradient(1px 1px at 510px 90px, #fff, transparent);
+    background-size: 560px 560px;
+}
+
+.decor__etincelles--pres {
+    background-image:
+        radial-gradient(2px 2px at 100px 150px, var(--ere), transparent),
+        radial-gradient(2.5px 2.5px at 420px 60px, var(--ere), transparent),
+        radial-gradient(2px 2px at 300px 460px, #fff, transparent);
+    background-size: 560px 560px;
+}
+
+/* The cards still waiting on the right stand past the edge: clipped, they open no scrollbar and the bar stays sticky. */
+.frise {
+    overflow-x: clip;
+}
+
+.frise__barre {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    height: var(--barre);
+    padding: 0 32px;
+    background: var(--cabine-nuit);
+    box-shadow: inset 0 -1px 0 var(--cabine-filet);
+}
+
+.frise__barre a {
+    text-decoration: none;
+}
+
+.frise__barre .nom-du-jeu {
+    font-size: 28px;
+    line-height: var(--barre);
+}
+
+.frise__barre .portes {
+    gap: 12px;
+}
+
+.frise__barre .plaque {
+    min-width: 140px;
+    height: 42px;
+    padding: 0 16px;
+    font-size: 19px;
+    line-height: 42px;
+}
+
+.frise__fil {
+    --gouttiere: 76px;
+    position: relative;
+    transition: --ere 0.8s ease;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 40px 32px 72px;
+}
+
+.frise__fil::before,
+.frise__progression {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    content: '';
+}
+
+.frise__fil::before {
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.frise__progression {
+    width: 4px;
+    background: linear-gradient(var(--ere-terre), var(--ere));
+    box-shadow: 0 0 16px var(--ere), 0 0 32px var(--ere);
+}
+
+/* The year stays at the middle of the screen, at the head of the light, and the history goes by. */
+.frise__tete {
+    position: sticky;
+    top: 50vh;
+    z-index: 2;
+    display: none;
+    justify-content: center;
+    height: 0;
+}
+
+.frise--animee .frise__tete {
+    display: flex;
+}
+
+.frise__annee {
+    flex: none;
+    width: 116px;
+    height: 52px;
+    background: var(--cabine-nuit);
+    box-shadow: 0 0 0 2px var(--ere), 0 0 28px color-mix(in srgb, var(--ere) 60%, transparent);
+    color: #fff;
+    font: 700 38px/52px var(--cabine-titre);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    text-align: center;
+    transform: translateY(-50%);
+}
+
+/* An era passes over the running year, never under it. */
+.frise .frise__ere {
+    position: relative;
+    z-index: 2;
+    width: fit-content;
+    margin: 48px auto 40px;
+    padding: 0 28px;
+    background: var(--cabine-nuit);
+    box-shadow: 0 0 0 1px var(--ere), 0 0 32px color-mix(in srgb, var(--ere) 40%, transparent);
+    color: var(--ere);
+    font: 700 40px/64px var(--cabine-titre);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.frise__fil .frise__etape {
+    position: relative;
+    box-sizing: border-box;
+    width: 50%;
+    padding-right: var(--gouttiere);
+}
+
+.frise__fil .frise__etape--droite {
+    margin-left: 50%;
+    padding-right: 0;
+    padding-left: var(--gouttiere);
+}
+
+/* The two columns overlap in height: always less than the picture alone, so one side never meets itself. */
+.frise__etape + .frise__etape {
+    margin-top: -14%;
+}
+
+.frise__noeud {
+    position: absolute;
+    top: 96px;
+    right: -9px;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 3px solid var(--ere);
+    border-radius: 50%;
+    background: var(--cabine-nuit);
+    box-shadow: 0 0 14px var(--ere);
+}
+
+.frise__noeud::after {
+    position: absolute;
+    top: 5px;
+    right: 15px;
+    width: calc(var(--gouttiere) - 9px);
+    height: 2px;
+    background: var(--ere);
+    content: '';
+}
+
+.frise__etape--droite .frise__noeud {
+    right: auto;
+    left: -9px;
+}
+
+.frise__etape--droite .frise__noeud::after {
+    right: auto;
+    left: 15px;
+}
+
+.frise__carte {
+    background: rgba(6, 8, 12, 0.9);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ere) 45%, transparent), 0 16px 40px rgba(0, 0, 0, 0.55);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.frise__carte:hover {
+    box-shadow: 0 0 0 1px var(--ere), 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 32px color-mix(in srgb, var(--ere) 35%, transparent);
+    transform: translateY(-4px);
+}
+
+.frise__vue {
+    position: relative;
+}
+
+.frise__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+
+.frise__vue::after {
+    position: absolute;
+    inset: 40% 0 0;
+    background: linear-gradient(transparent, rgba(6, 8, 12, 0.9));
+    content: '';
+}
+
+.frise__date {
+    color: #fff;
+    font: 700 52px/52px var(--cabine-titre);
+    text-shadow: 0 0 20px var(--ere), 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.frise__vue .frise__date {
+    position: absolute;
+    bottom: 8px;
+    left: 24px;
+    z-index: 1;
+}
+
+.frise__corps {
+    padding: 12px 24px 24px;
+}
+
+.frise .frise__titre {
+    margin: 0;
+    color: var(--ere);
+    font: 700 30px/36px var(--cabine-titre);
+}
+
+.frise .frise__texte {
+    margin: 6px 0 0;
+    color: var(--cabine-lettre);
+    font-size: 15px;
+    line-height: 24px;
+}
+
+.frise__corps .plaque {
+    margin-top: 16px;
+}
+
+/* Today closes the history: the whole width, where the light arrives. */
+.frise__fin {
+    position: relative;
+    display: grid;
+    width: min(1200px, 100% - 64px);
+    margin: 0 auto 72px;
+    box-shadow: 0 0 0 2px var(--ere), 0 0 60px color-mix(in srgb, var(--ere) 45%, transparent);
+}
+
+.frise__fin > * {
+    grid-area: 1 / 1;
+}
+
+.frise__fin .frise__corps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 24px;
+    background: linear-gradient(transparent 25%, rgba(4, 6, 12, 0.92));
+    text-align: center;
+}
+
+.frise__fin .frise__date {
+    font-size: 120px;
+    line-height: 104px;
+}
+
+.frise__fin .frise__titre {
+    font-size: 38px;
+    line-height: 48px;
+}
+
+.frise__fin .frise__texte {
+    font-size: 17px;
+}
+
+.frise--animee .frise__etape {
+    opacity: 0;
+    transform: translateX(-64px) scale(0.96);
+    transition: opacity 0.8s cubic-bezier(0.05, 0.7, 0.1, 1), transform 0.8s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.frise--animee .frise__etape--droite {
+    transform: translateX(64px) scale(0.96);
+}
+
+.frise--animee .frise__fin {
+    transform: scale(0.94);
+}
+
+.frise--animee .frise__etape--visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* The advertisements take turns in the screen of the desk: one comes in from the right, the last one leaves on the left. */
+.reclames {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.reclame {
+    --reclame-fond: #04060c;
+    --reclame-encre: var(--cabine-signal);
+    --reclame-lettre: var(--cabine-titre);
+    position: relative;
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0 16px;
+    background-position: center;
+    background-size: cover;
+    font-style: normal;
+    text-align: left;
+    transform: translateX(100%);
+    visibility: hidden;
+}
+
+.reclame--visible {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.7s ease;
+}
+
+.reclame--sortante {
+    transform: translateX(-100%);
+    transition: transform 0.7s ease, visibility 0s 0.7s;
+}
+
+.reclame--eckume-2099 {
+    --reclame-fond: #171a17;
+    --reclame-encre: #c7d47c;
+    --reclame-lettre: Literata, serif;
+}
+
+.reclame--centurion {
+    --reclame-fond: #4a0d0a;
+    --reclame-encre: #ffd98a;
+    --reclame-lettre: Cinzel, serif;
+}
+
+.reclame--french-touch {
+    --reclame-fond: #202b28;
+    --reclame-encre: #ffd27a;
+    --reclame-lettre: 'Saira Stencil One', sans-serif;
+}
+
+.reclame::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--reclame-fond) 180px, transparent 330px);
+    content: '';
+}
+
+.reclame > * {
+    position: relative;
+}
+
+.reclame:hover {
+    filter: brightness(1.12);
+}
+
+.cabine .reclame:focus-visible {
+    outline-offset: -3px;
+}
+
+.reclame__nom {
+    display: block;
+    color: #fff;
+    font: 700 32px/38px var(--reclame-lettre);
+    white-space: nowrap;
+}
+
+.reclame--eckume-3046 .reclame__nom {
+    font-size: 36px;
+    letter-spacing: 0.05em;
+}
+
+.reclame--french-touch .reclame__nom {
+    font-weight: 400;
+}
+
+.reclame__accent {
+    color: var(--reclame-encre);
+}
+
+.reclame__accroche {
+    color: #fff;
+    font: 600 17px/22px var(--cabine-titre);
+}
+
+.reclame__bouton {
+    flex: none;
+    min-width: 0;
+    width: 128px;
+    height: 48px;
+    padding: 0;
+    line-height: 48px;
+}
+
+@media (max-width: 1100px) {
+    .frise__fil {
+        --gouttiere: 68px;
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .frise__fin .frise__date {
+        font-size: 88px;
+        line-height: 84px;
+    }
+
+    .reclame {
+        padding: 0 12px;
+    }
+
+    .reclame::before {
+        background: linear-gradient(90deg, var(--reclame-fond) 150px, transparent 270px);
+    }
+
+    .reclame__nom,
+    .reclame--eckume-3046 .reclame__nom {
+        font-size: 24px;
+        line-height: 28px;
+    }
+
+    .reclame__accroche {
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+    .reclame__bouton {
+        width: 100px;
+        height: 38px;
+        font-size: 18px;
+        line-height: 38px;
+    }
+}
+
+/* One column: the line goes down the left side, and the year takes the middle of the bar. */
+@media (max-width: 899px) {
+    .frise__fil {
+        --gouttiere: 36px;
+        padding: 24px 16px 48px;
+    }
+
+    .frise__fil::before,
+    .frise__progression {
+        left: 24px;
+    }
+
+    .frise__tete {
+        top: calc(var(--barre) / 2);
+        z-index: 4;
+    }
+
+    .frise__annee {
+        width: 84px;
+        height: 40px;
+        font-size: 28px;
+        line-height: 40px;
+    }
+
+    .frise .frise__ere {
+        margin: 32px 0 24px 36px;
+        padding: 0 20px;
+        font-size: 30px;
+        line-height: 52px;
+    }
+
+    .frise__fil .frise__etape,
+    .frise__fil .frise__etape--droite {
+        width: 100%;
+        margin-left: 0;
+        padding-right: 0;
+        padding-left: var(--gouttiere);
+    }
+
+    .frise__etape + .frise__etape {
+        margin-top: 28px;
+    }
+
+    .frise__noeud,
+    .frise__etape--droite .frise__noeud {
+        right: auto;
+        left: -1px;
+    }
+
+    .frise__noeud::after,
+    .frise__etape--droite .frise__noeud::after {
+        right: auto;
+        left: 15px;
+    }
+
+    .frise__fin {
+        width: calc(100% - 32px);
+        margin-bottom: 40px;
+    }
+
+    .frise--animee .frise__etape--droite:not(.frise__etape--visible) {
+        transform: translateX(-64px) scale(0.96);
+    }
+}
+
+@media (max-width: 719px) {
+    .dehors--welcome {
+        --barre: 56px;
+    }
+
+    .affiche__centre {
+        padding: 20px 14px 0;
+    }
+
+    .affiche .affiche__titre {
+        font-size: min(29vw, 19vh);
+    }
+
+    .affiche__titre .nom-du-jeu__annee {
+        display: block;
+    }
+
+    .affiche .devise {
+        max-width: 250px;
+        margin-top: 14px;
+        font-size: 16px;
+        line-height: 24px;
+    }
+
+    .affiche .portes {
+        flex-direction: column;
+        align-self: stretch;
+        margin-top: 24px;
+        gap: 10px;
+    }
+
+    .affiche__suite {
+        margin-top: 12px;
+    }
+
+    .affiche__suite::after {
+        height: 32px;
+        margin-top: 4px;
+    }
+
+    .frise__barre {
+        padding: 0 14px;
+    }
+
+    .frise__barre .nom-du-jeu {
+        font-size: 21px;
+        letter-spacing: 0.02em;
+    }
+
+    .frise__barre .plaque {
+        min-width: 0;
+        width: 104px;
+        height: 38px;
+        padding: 0;
+        font-size: 18px;
+        line-height: 38px;
+    }
+
+    /* Signing in stays on the first screen: the year needs the place. */
+    .frise__barre .plaque:not(.plaque--forte) {
+        display: none;
+    }
+
+    .frise__date {
+        font-size: 40px;
+        line-height: 40px;
+    }
+
+    .frise__vue .frise__date {
+        left: 16px;
+    }
+
+    .frise__corps {
+        padding: 10px 16px 18px;
+    }
+
+    .frise .frise__titre {
+        font-size: 25px;
+        line-height: 30px;
+    }
+
+    .frise__fin .frise__image {
+        height: 100%;
+        min-height: 380px;
+        aspect-ratio: auto;
+    }
+
+    .frise__fin .frise__titre {
+        font-size: 30px;
+        line-height: 40px;
+    }
+
+    .frise__fin .frise__texte {
+        font-size: 15px;
+    }
+
+    .dehors .pupitre {
+        height: 124px;
+    }
+
+    .dehors .pupitre__ecran {
+        top: 28px;
+        display: flex;
+        width: 320px;
+        height: 50px;
+        border-width: 9px 8px;
+        border-image-width: 14px;
+    }
+
+    .dehors .pupitre .sante {
+        top: 98px;
+        transform: none;
+    }
+
+    .pupitre__credit {
+        top: 98px;
+        right: 32px;
+    }
+
+    .reclame {
+        padding: 0 8px 0 10px;
+    }
+
+    .reclame::before {
+        background: linear-gradient(90deg, var(--reclame-fond) 140px, transparent 230px);
+    }
+
+    .reclame__nom {
+        font-size: 20px;
+        line-height: 24px;
+    }
+
+    .reclame--eckume-3046 .reclame__nom {
+        font-size: 23px;
+    }
+
+    .reclame__accroche {
+        font-size: 13px;
+        line-height: 16px;
+    }
+
+    .reclame__bouton {
+        width: 88px;
+        height: 34px;
+        font-size: 17px;
+        line-height: 34px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has(.dehors--welcome) {
+        scroll-behavior: auto;
+    }
+
+    .affiche__suite::after {
+        animation: none;
+    }
+
+    .reclame--visible,
+    .reclame--sortante {
+        transition: none;
+    }
+}
