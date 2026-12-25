@@ -30,6 +30,7 @@ class Univers {
     // The first planet of the neighbour is the one the tutorial conquers: a few fighters, a shield and no cannon.
     public static function creerVoisin(Joueur $joueur, Systeme $depart): void {
         $Systeme = new Systeme(Systeme::create(false, Systeme::positionLibre(array($depart->x, $depart->y))));
+        Route::ouvrir($depart->id, $Systeme->id);
         Planete::fillSystemeIA($Systeme, array(Camp::PIRATES, null), Camp::PIRATES, array(Bonus::CITADELLE));
         $query = "UPDATE planete SET canon=0, troupes=?, flotte_ia=?, pnj_endurance=NULL, " . Batiment::sqlRases() . " WHERE id_systeme=? ORDER BY id LIMIT 1";
         MyPDO::getInstance()->query($query,self::TUTO_TROUPES,self::TUTO_CHASSEURS_PIRATES,$Systeme->id);

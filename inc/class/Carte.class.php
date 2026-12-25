@@ -18,16 +18,19 @@ class Carte {
         $analyses = Analyse::toutes($joueur->id);
         $insigne = new Insigne($joueur, $analyses);
         $enRoute = self::enRoute($joueur, $systemes);
+        $stocks = self::stocks($joueur, $systemes, $systemes);
+        $flottes = self::flottes($joueur, $systemes, $systemes);
         $donnees = array(
             'maintenant' => time(),
             'base' => self::systemeDeBase($joueur),
             'systemes' => array(),
             'soleils' => self::soleils(),
             'routes' => self::routes($joueur, $systemes),
-            'stocks' => self::stocks($joueur, $systemes, $systemes),
+            'stocks' => $stocks,
             'sansHyperespace' => Modele::sansHyperespace($joueur->id_camp),
-            'flottes' => self::flottes($joueur, $systemes, $systemes),
+            'flottes' => $flottes,
             'enRoute' => $enRoute,
+            'chemins' => self::chemins(array_merge($stocks, $flottes), $systemes),
             'autresTrajets' => self::autresTrajets($joueur, $systemes),
             'armes' => self::armesUltimes($systemes),
             'enRouteLibelle' => quantite('deplacement', 'deplacements', count($enRoute)),
@@ -183,7 +186,7 @@ class Carte {
         $secondes = array();
         foreach($destinations as $destination){
             if($destination->id !== $depart->id_systeme){
-                $base = $depart->systeme->distanceA($destination) * Vaisseau::TRAJET_SECONDES_PAR_UNITE;
+                $base = Route::longueur($depart->id_systeme, $destination->id) * Vaisseau::TRAJET_SECONDES_PAR_UNITE;
                 $reduction = $depart->reductionTrajet($joueur, $destination->id);
                 $secondes[$destination->id] = self::dureeMaximale($types, $base, $reduction, Tuto::trajetDeDemo($joueur, $destination->id));
             }
@@ -260,6 +263,26 @@ class Carte {
             ));
         }
         return $flottes;
+    }
+
+    // The stars on the way, with the places of those the player has not discovered: a fleet may pass by them.
+    private static function chemin(array $systemes, int $idDepart, int $idDestination): array {
+        $etapes = array();
+        foreach(Route::chemin($idDepart, $idDestination) as $idSysteme){
+            $etapes[] = Route::position($idSysteme) + array('connue' => isset($systemes[$idSysteme]));
+        }
+        return $etapes;
+    }
+
+    // From each system where the player has ships at rest, the way to every one he can choose.
+    private static function chemins(array $auRepos, array $systemes): array {
+        $chemins = array();
+        foreach(array_unique(array_column($auRepos, 'systeme')) as $idDepart){
+            foreach(array_keys($systemes) as $idDestination){
+                $chemins[$idDepart][$idDestination] = self::chemin($systemes, $idDepart, $idDestination);
+            }
+        }
+        return $chemins;
     }
 
     public static function cleDeTrajet(object $ligne): string {
@@ -340,7 +363,7 @@ class Carte {
                 'debut' => strtotime($ligne->fin_du_tir) - ArmeUltime::dureeDeCharge(),
                 'fin' => strtotime($ligne->fin_du_tir),
             );
-            $lieu = $ligne->arrivee === null ? $arme['deX'].'|'.$arme['deY'] : $ligne->id;
+            $lieu = $ligne->arrivee === null ? 'systeme'.$arme['de'] : 'arme'.$ligne->id;
             $arme['rang'] = $rangs[$lieu] ?? 0;
             $rangs[$lieu] = $arme['rang'] + 1;
             $armes[] = $arme;
@@ -369,10 +392,7 @@ class Carte {
             'heros' => $couleurDuHeros,
             'de' => $depart->id_systeme,
             'vers' => isset($destinations[$vers]) ? $vers : null,
-            'deX' => $depart->systeme->x,
-            'deY' => $depart->systeme->y,
-            'versX' => $destination->systeme->x,
-            'versY' => $destination->systeme->y,
+            'chemin' => self::chemin($destinations, $depart->id_systeme, $vers),
             'dePlanete' => (int) $ligne->id_planete,
             'versPlanete' => (int) $ligne->id_destination,
             'depart' => $ligne->depart === null ? null : strtotime($ligne->depart),

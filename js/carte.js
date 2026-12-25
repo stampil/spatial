@@ -185,6 +185,17 @@
         return creerSvg('line', {'class': classe, x1: depart.x, y1: depart.y, x2: arrivee.x, y2: arrivee.y});
     }
 
+    // A line broken at each star of the way, with a dot on the stars the map does not show.
+    function creerChemin(classe, chemin) {
+        const groupe = creerSvg('g', {'class': classe});
+        const points = chemin.map((etape) => etape.x + ',' + etape.y).join(' ');
+        groupe.append(creerSvg('polyline', {'class': 'carte__route', points: points}));
+        chemin.filter((etape) => etape.connue === false).forEach((etape) => {
+            groupe.append(creerLigne('carte__escale', etape, etape));
+        });
+        return groupe;
+    }
+
     function creerCercle(classe, centre, attributs = {}) {
         return creerSvg('circle', Object.assign({'class': classe, cx: centre.x, cy: centre.y}, attributs));
     }
@@ -338,8 +349,9 @@
     const calqueMarqueurs = creerSvg('g');
     // The trips of the others change while the map is open: they have layers of their own.
     const calqueLignesDesAutres = creerSvg('g');
+    const calqueApercu = creerSvg('g');
     const calqueMarqueursDesAutres = creerSvg('g');
-    monde.append(calqueEtoiles, calqueLignes, calqueLignesDesAutres, calqueSystemes, calqueMarqueursDesAutres, calqueMarqueurs);
+    monde.append(calqueEtoiles, calqueLignes, calqueLignesDesAutres, calqueApercu, calqueSystemes, calqueMarqueursDesAutres, calqueMarqueurs);
     const calquePlanetes = creerSvg('g', {'class': CLASSE_CACHEE});
     const calqueRoutesDuSysteme = creerSvg('g');
     const calqueVaisseauxDuSysteme = creerSvg('g');
@@ -522,6 +534,10 @@
         groupe.append(astre, nom, zone);
         groupe.classList.toggle('carte__systeme--moi', Boolean(systeme.moi));
         surValidation(groupe, () => toucherSysteme(systeme.id));
+        groupe.addEventListener('pointerenter', () => montrerChemin(systeme));
+        groupe.addEventListener('focus', () => montrerChemin(systeme));
+        groupe.addEventListener('pointerleave', cacherChemin);
+        groupe.addEventListener('blur', cacherChemin);
         calqueSystemes.append(groupe);
         noeuds[systeme.id] = groupe;
         noms.push({systeme: systeme, noeud: nom, largeur: 0});
@@ -538,8 +554,8 @@
         calqueLignes.append(creerLigne(classe, positions[route.de], positions[route.vers]));
     }
 
-    function tracerTrajet(trajet, depart, arrivee, calqueRoutes, calqueVaisseaux, liste) {
-        calqueRoutes.append(creerLigne('carte__route', depart, arrivee));
+    function tracerTrajet(trajet, chemin, calqueRoutes, calqueVaisseaux, liste) {
+        calqueRoutes.append(creerChemin('carte__chemin', chemin));
         if (trajet.depart === null) {
             return;
         }
@@ -552,16 +568,14 @@
             heros.classList.add('carte__insigne--en-route');
             calqueVaisseaux.append(heros);
         }
-        liste.push({trajet: trajet, fleche: fleche, compte: compte, heros: heros, depart: depart, arrivee: arrivee});
+        liste.push({trajet: trajet, fleche: fleche, compte: compte, heros: heros, chemin: chemin});
     }
 
     function dessinerTrajet(trajet, calqueRoutes, calqueVaisseaux, liste) {
         if (trajet.expedition || trajet.vers === trajet.de) {
             return;
         }
-        const depart = {x: trajet.deX, y: trajet.deY};
-        const arrivee = {x: trajet.versX, y: trajet.versY};
-        tracerTrajet(trajet, depart, arrivee, calqueRoutes, calqueVaisseaux, liste);
+        tracerTrajet(trajet, trajet.chemin, calqueRoutes, calqueVaisseaux, liste);
     }
 
     function dessinerTrajetsDesAutres() {
@@ -586,7 +600,7 @@
             if (!depart || !arrivee) {
                 return;
             }
-            tracerTrajet(trajet, depart, arrivee, calqueRoutesDuSysteme, calqueVaisseauxDuSysteme, marqueursSysteme);
+            tracerTrajet(trajet, [depart, arrivee], calqueRoutesDuSysteme, calqueVaisseauxDuSysteme, marqueursSysteme);
         });
     }
 
@@ -599,15 +613,40 @@
         return trajet.arrivee === null ? 0 : part(trajet.depart, trajet.arrivee);
     }
 
-    // Puts a ship where its trip has brought it, nose towards its destination, with the time left below.
+    function ecartEntre(depart, arrivee) {
+        return Math.hypot(arrivee.x - depart.x, arrivee.y - depart.y);
+    }
+
+    // Where a share of the way leads, and the direction followed there.
+    function pointDuChemin(chemin, avancement) {
+        let longueurTotale = 0;
+        for (let i = 1; i < chemin.length; i += 1) {
+            longueurTotale += ecartEntre(chemin[i - 1], chemin[i]);
+        }
+        let reste = longueurTotale * avancement;
+        let angle = 0;
+        for (let i = 1; i < chemin.length; i += 1) {
+            const depart = chemin[i - 1];
+            const arrivee = chemin[i];
+            const longueur = ecartEntre(depart, arrivee);
+            angle = Math.atan2(arrivee.y - depart.y, arrivee.x - depart.x) * DEGRES_DEMI_TOUR / Math.PI;
+            if (reste < longueur) {
+                const parcouru = reste / longueur;
+                return {x: depart.x + (arrivee.x - depart.x) * parcouru, y: depart.y + (arrivee.y - depart.y) * parcouru, angle: angle};
+            }
+            reste -= longueur;
+        }
+        const fin = chemin[chemin.length - 1];
+        return {x: fin.x, y: fin.y, angle: angle};
+    }
+
+    // Puts a ship where its trip has brought it, nose towards the next star, with the time left below.
     function placerMarqueur(marqueur) {
         const trajet = marqueur.trajet;
-        const largeur = marqueur.arrivee.x - marqueur.depart.x;
-        const hauteur = marqueur.arrivee.y - marqueur.depart.y;
-        const avancement = avancementDuTrajet(trajet);
-        const x = marqueur.depart.x + largeur * avancement;
-        const y = marqueur.depart.y + hauteur * avancement;
-        const angle = Math.atan2(hauteur, largeur) * DEGRES_DEMI_TOUR / Math.PI + DECALAGE_ANGLE_FLECHE;
+        const point = pointDuChemin(marqueur.chemin, avancementDuTrajet(trajet));
+        const x = point.x;
+        const y = point.y;
+        const angle = point.angle + DECALAGE_ANGLE_FLECHE;
         const taille = 1 / vue.echelle;
         marqueur.fleche.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + angle + ') scale(' + taille + ')');
         marqueur.compte.textContent = window.Duree.formater(trajet.arrivee - maintenant());
@@ -666,13 +705,15 @@
 
     // Where the weapon is on the map shown now, or null when it has no place there.
     function pointDeLArme(arme) {
-        const depart = systemeOuvert === null ? {x: arme.deX, y: arme.deY} : positionsPlanetes[arme.dePlanete];
-        const arrivee = systemeOuvert === null ? {x: arme.versX, y: arme.versY} : positionsPlanetes[arme.versPlanete];
+        if (systemeOuvert === null) {
+            return pointDuChemin(arme.chemin, avancementDuTrajet(arme));
+        }
+        const depart = positionsPlanetes[arme.dePlanete];
+        const arrivee = positionsPlanetes[arme.versPlanete];
         if (!depart || !arrivee) {
             return null;
         }
-        const avancement = avancementDuTrajet(arme);
-        return {x: depart.x + (arrivee.x - depart.x) * avancement, y: depart.y + (arrivee.y - depart.y) * avancement};
+        return pointDuChemin([depart, arrivee], avancementDuTrajet(arme));
     }
 
     // At rest it stands beside its system or its planet, so as not to hide it.
@@ -821,13 +862,30 @@
         return secondesDeOrdre('secondes', systeme.id);
     }
 
+    function annoncerTrajet(nom, secondes) {
+        bandeauTexte.textContent = ordre.libelle + ' → ' + nom + ' · trajet : ' + window.Duree.formater(secondes);
+        bandeauSuite.hidden = true;
+    }
+
     function montrerTrajet(planete, systeme) {
         if (!estDestination(planete) || bandeauOccupe()) {
             return;
         }
-        const duree = window.Duree.formater(secondesVers(planete, systeme));
-        bandeauTexte.textContent = ordre.libelle + ' → ' + planete.nom + ' · trajet : ' + duree;
-        bandeauSuite.hidden = true;
+        annoncerTrajet(planete.nom, secondesVers(planete, systeme));
+    }
+
+    // While a fleet waits for its destination, the star pointed at shows the way there.
+    function montrerChemin(systeme) {
+        if (ordre === null || systeme.id === ordre.systeme || ordreLimiteAuSysteme() || bandeauOccupe()) {
+            return;
+        }
+        calqueApercu.replaceChildren(creerChemin('carte__chemin carte__chemin--apercu', DONNEES.chemins[ordre.systeme][systeme.id]));
+        annoncerTrajet(systeme.nom, secondesDeOrdre('secondes', systeme.id));
+    }
+
+    function cacherChemin() {
+        calqueApercu.replaceChildren();
+        cacherTrajet();
     }
 
     function cacherTrajet() {
@@ -885,6 +943,7 @@
     }
 
     function annulerOrdre() {
+        cacherChemin();
         ordre = null;
         racine.classList.remove(CLASSE_VOYAGE);
         bandeau.hidden = true;
@@ -1076,6 +1135,7 @@
     function ouvrirSysteme(systemeId) {
         vueGalaxie = {x: vue.x, y: vue.y, echelle: vue.echelle};
         fermerFeuille();
+        cacherChemin();
         systemeOuvert = systemeId;
         dessinerSystemeOuvert(systemes[systemeId]);
         monde.classList.add(CLASSE_CACHEE);

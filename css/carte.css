@@ -106,11 +106,27 @@
 }
 
 .carte__route {
+    fill: none;
+    stroke-linejoin: round;
     stroke: var(--md-sys-color-primary);
     stroke-width: 1.5;
     stroke-dasharray: 6 6;
     opacity: 0.8;
     vector-effect: non-scaling-stroke;
+}
+
+/* A star the player has not discovered: a dot of the same size whatever the zoom. */
+.carte__escale {
+    stroke: var(--md-sys-color-primary);
+    stroke-width: 7;
+    stroke-linecap: round;
+    opacity: 0.8;
+    vector-effect: non-scaling-stroke;
+}
+
+.carte__chemin--apercu .carte__route {
+    stroke-width: 2.5;
+    stroke-dasharray: none;
 }
 
 .carte__commerce {

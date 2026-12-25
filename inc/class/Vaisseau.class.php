@@ -514,7 +514,7 @@ class Vaisseau {
         if($depart->id_systeme === $destination->id_systeme){
             return $depart->secondesVers($destination);
         }
-        return $depart->systeme->distanceA($destination->systeme) * self::TRAJET_SECONDES_PAR_UNITE;
+        return Route::longueur($depart->id_systeme, $destination->id_systeme) * self::TRAJET_SECONDES_PAR_UNITE;
     }
 
     public static function dureeTrajet(Joueur $joueur, string $type, Planete $depart, Planete $destination): int {

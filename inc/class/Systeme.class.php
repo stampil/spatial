@@ -11,7 +11,6 @@ class Systeme {
     const TENTATIVES_PAR_AGRANDISSEMENT = 20;
     const AGRANDISSEMENT = 100;
     const DEGRES_TOUR = 360;
-    const DISTANCE_MINIMUM = 1;
     // Each star and the light it sheds on its planets.
     const ETOILES = array(
         'bleu' => '#6080FF',
@@ -148,7 +147,7 @@ class Systeme {
         $query = "INSERT INTO systeme (nom,visible,x,y,creato) VALUES(?,?,?,?,now()) ";
         MyPDO::getInstance()->query($query,$nom,(int) $visible,$x,$y);
         $id = (int) MyPDO::getInstance()->lastInsertId();
-        Route::relier($id, $x, $y);
+        Route::relier($id);
         return $id;
          
      }
@@ -185,10 +184,6 @@ class Systeme {
     public function etoile(): string {
         $etoiles = array_keys(self::ETOILES);
         return $etoiles[crc32('etoile'.$this->id) % count($etoiles)];
-    }
-
-    public function distanceA(Systeme $autre): int {
-        return max(self::DISTANCE_MINIMUM, (int) round(hypot($this->x - $autre->x, $this->y - $autre->y)));
     }
 
     public function estConnuDe(int $joueurId): bool {

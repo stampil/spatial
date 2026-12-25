@@ -600,8 +600,8 @@ class Planete {
         if($this->profiteDe(Bonus::RELAIS) && $this->gouverneur === $joueur->id){
             $reduction += Bonus::valeur(Bonus::RELAIS);
         }
-        if(Route::estTenue($joueur, $this->id_systeme, $idSystemeDestination)){
-            $reduction += Route::REDUCTION_POURCENT;
+        if($idSystemeDestination !== $this->id_systeme){
+            $reduction += Route::reductionDuTrajet($joueur, $this->id_systeme, $idSystemeDestination);
         }
         return $reduction;
     }

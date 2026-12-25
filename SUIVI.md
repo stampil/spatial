@@ -10,6 +10,19 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
+### Entraînement
+
+« redisign l'entrainement, des vieux select de faignant ? c quoi un jeu vidéo ou une ihm de gestio nweb? » (25/12) : plus aucune liste déroulante dans
+l'entraînement. On choisit en touchant des portraits et des cartes, comme dans le reste du jeu.
+
+« pour l'entrainement l'ennemi doit apparaitre comme une sorte d'ologramme, pour montrer que c du fictif » (25/12) : pendant un entraînement, les unités
+adverses s'affichent en hologramme.
+
+### Vue Flottes sur écran large
+
+« la vue flotte ne prend aps asez en compte les ecran large, sa doit etre responsive design ! et profiter de chaque emplacemnt possible pour eviter le
+scroll » (25/12) : sur un grand écran, la page Flottes remplit toute la largeur, et les fiches se rangent côte à côte pour tenir sans défiler.
+
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
@@ -21,6 +34,13 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« fait des path de chemin pour les voyage galactique, sa doit passer par les routes "commercial" donc pas aller tout droit mais passer par les bonne
+etoile en intermediaire quand on se deplace » (25/12) : toute flotte, joueur, IA ou arme ultime, suit les routes commerciales par le chemin le plus
+court, et sa durée est celle de ce chemin. La carte trace le chemin, le vaisseau le suit, et une étoile pas encore découverte s'y voit comme un point sans
+nom. Pendant un ordre, viser une étoile montre le chemin et la durée. Une étoile est reliée à toutes ses voisines directes, plus seulement à la plus
+proche : le détour moyen passe de 165 % à environ 20 %. Une route tenue réduit de 25 % sa seule partie du voyage. Le système voisin du départ est
+toujours relié en direct.
 
 « revoi le tuto pour le rendre moins long par ex 1 conquette planetaire complete avec deja l'interdictor pour empecher toute retraite, deja le bombardier
 pour detruire bouclier etc, faut que le tuto soit le plus court possible. » (25/12) : le tuto tient en une conquête complète, en 6 clics hors combats. On gouverne sa
