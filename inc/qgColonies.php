@@ -1,5 +1,5 @@
 <?php $herosSurPlanete = Perso::herosParPlanete($Joueur); ?>
-<section class="panneau rangee__large">
+<section class="panneau">
     <h2 class="panneau__titre"><?= Icone::html(Icone::PLANETES) ?>Colonies</h2>
     <div class="defilant">
         <table class="tableau tableau--colonies">

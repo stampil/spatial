@@ -2,15 +2,16 @@
 <?php
 $colonies = Planete::coloniesDe($Joueur->id);
 require 'inc/qgChiffres.php';
-require 'inc/mission.php';
 ?>
-
-<div class="rangee">
-    <?php
-    require 'inc/qgColonies.php';
-    require 'inc/qgTrajets.php';
-    require 'inc/qgCorruption.php';
-    require 'inc/qgJournal.php';
-    require 'inc/qgCamp.php';
-    ?>
+<div class="qg">
+    <?php require 'inc/qgColonies.php'; ?>
+    <div class="qg__colonne">
+        <?php
+        require 'inc/mission.php';
+        require 'inc/qgTrajets.php';
+        require 'inc/qgCorruption.php';
+        require 'inc/qgCamp.php';
+        ?>
+    </div>
+    <?php require 'inc/qgJournal.php'; ?>
 </div>

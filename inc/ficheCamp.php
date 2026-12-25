@@ -1,30 +1,33 @@
 <?php
-$victoires = Victoire::nombre($camp->id);
-$objectifs = array_column(Victoire::objectifsDe($camp->id), 'nom');
-$adversaires = array_column($camp->adversaires(), 'nom');
 $joueursDuCamp = $joueursParCamp[$camp->id] ?? array();
 $rubriqueDuCamp = Camp::VISUELS[$camp->id];
 ?>
 <section class="panneau rubrique fiche-camp" id="rubrique-<?= $rubriqueDuCamp ?>" data-rubrique="<?= $rubriqueDuCamp ?>" style="--accent:<?= htmlspecialchars($camp->couleur) ?>">
-    <div>
-        <?= Vue::banniereCamp($camp->id) ?>
+    <div class="fiche-camp__partie">
+        <h2 class="panneau__titre"><?= Icone::html(Icone::QUARTIER) ?>Avantage</h2>
+        <p><?= htmlspecialchars($camp->avantage()) ?></p>
         <p class="md3-secondary"><?= htmlspecialchars($camp->histoire) ?></p>
     </div>
-    <div>
-        <?php if($victoires > 0){ ?>
-        <div class="pastilles"><?= Vue::pastille(quantite('victoire', 'victoires', $victoires), Vue::PASTILLE_OK) ?></div>
-        <?php } ?>
-        <p><strong>Avantage :</strong> <?= htmlspecialchars($camp->avantage()) ?></p>
-        <p><strong>Objectifs :</strong> <?= htmlspecialchars(implode(' · ', $objectifs)) ?></p>
-        <p><strong>Adversaires :</strong> <?= htmlspecialchars(implode(', ', $adversaires)) ?></p>
-        <?= Vue::jauge('Planètes', $planetesParCamp[$camp->id], $planetesDesCamps, Icone::PLANETES) ?>
-        <p><strong><?= quantite('joueur', 'joueurs', count($joueursDuCamp)) ?></strong></p>
-        <div class="joueurs-camp">
-            <?php
-            foreach(array_slice($joueursDuCamp, 0, CAMP_TOP_JOUEURS) as $rang => $ligneJoueur){
-                require 'inc/joueurDuCamp.php';
-            }
-            ?>
-        </div>
+    <div class="fiche-camp__partie">
+        <h2 class="panneau__titre"><?= Icone::html(Icone::MISSION) ?>Objectifs</h2>
+        <ul class="fiche-camp__liste">
+            <?php foreach(Victoire::objectifsDe($camp->id) as $objectif){ ?>
+            <li><?= htmlspecialchars($objectif['nom']) ?></li>
+            <?php } ?>
+        </ul>
+        <h2 class="panneau__titre"><?= Icone::html(Icone::ATTAQUE) ?>Adversaires</h2>
+        <p class="fiche-camp__adversaires">
+            <?php foreach($camp->adversaires() as $adversaire){ ?>
+            <span><?= Vue::emblemeCamp((int) $adversaire->id).htmlspecialchars($adversaire->nom) ?></span>
+            <?php } ?>
+        </p>
+    </div>
+    <div class="fiche-camp__partie">
+        <h2 class="panneau__titre"><?= Icone::html(Icone::PERSOS) ?><?= ucfirst(__('joueur', 'joueurs', count($joueursDuCamp))) ?></h2>
+        <?php
+        foreach(array_slice($joueursDuCamp, 0, CAMP_TOP_JOUEURS) as $rang => $ligneJoueur){
+            require 'inc/joueurDuCamp.php';
+        }
+        ?>
     </div>
 </section>

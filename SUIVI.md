@@ -10,21 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Vue Camps
-
-- « redisign la vue camps, c trop brouillon l'espace est mal utilisé » (25/12) : compris : la page Camps garde toutes ses informations et toutes ses
-  actions, mais rangées en blocs clairs qui remplissent la largeur, sans défiler quand l'écran le permet.
-
-### Vue QG sur écran large
-
-- « redisign aussi la vue QG espacement pour les ecran long wide mal utilisé geré » (25/12) : compris : la page QG remplit toute la largeur d'un grand
-  écran, blocs côte à côte, sans rien retirer.
-
-### Vue Flottes sur écran large
-
-« la vue flotte ne prend aps asez en compte les ecran large, sa doit etre responsive design ! et profiter de chaque emplacemnt possible pour eviter le
-scroll » (25/12) : sur un grand écran, la page Flottes remplit toute la largeur, et les fiches se rangent côte à côte pour tenir sans défiler.
-
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
@@ -36,6 +21,19 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« la vue flotte ne prend aps asez en compte les ecran large, sa doit etre responsive design ! et profiter de chaque emplacemnt possible pour eviter le
+scroll » (25/12) : sur ordinateur, la liste des flottes et des planètes est à gauche, la fiche ouverte à droite, et « En route » prend une troisième colonne
+dès 1500 px (sous la liste en dessous). Le transfert et la composition s'ouvrent sur toute la largeur, et la flotte de destination se choisit sur des
+touches. Les onglets se posent sur le bas de l'image de la page. Au-delà de 2200 px sur 1200, les pages sont dessinées 25 % plus grandes.
+
+« redisign la vue camps, c trop brouillon l'espace est mal utilisé » (25/12) : les trois camps sont trois grandes cartes illustrées en haut (planètes,
+joueurs, part de la galaxie, victoires), une seule barre montre le partage avec les neutres, et la fiche du camp touché tient en trois colonnes :
+avantage et histoire, objectifs et adversaires, joueurs classés. Le palmarès est à droite.
+
+« redisign aussi la vue QG espacement pour les ecran long wide mal utilisé geré » (25/12) : les quatre chiffres sont sur l'image, puis trois colonnes :
+colonies, mission avec trajets, corruption et camp, journal. Les liens vers les pages complètes sont sur la ligne des titres. Sur un écran bas, un
+message du journal s'arrête à deux lignes.
 
 « redisign l'entrainement, des vieux select de faignant ? c quoi un jeu vidéo ou une ihm de gestio nweb? » (25/12) : plus aucune liste déroulante à
 l'entraînement. On touche une carte d'unités (deux dans l'espace, deux au sol, avec les images et le nombre de chaque unité), puis le portrait de

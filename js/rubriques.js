@@ -3,7 +3,7 @@ window.Rubriques = (function () {
     'use strict';
 
     const SELECTEUR_BLOC = '[data-rubriques]';
-    const SELECTEUR_NAVIGATION = '.onglets-fiche, .base__plan, .catalogue__choix';
+    const SELECTEUR_NAVIGATION = '.onglets-fiche, .base__plan, .catalogue__choix, .camps__choix';
     const SELECTEUR_RUBRIQUE = SELECTEUR_BLOC + ' .rubrique';
     const SELECTEUR_FICHE = '.catalogue__fiche';
     const SELECTEUR_PANNEAU = '.panneau';

@@ -1,0 +1,249 @@
+/* The three camps on top, how they share the galaxy, then the sheet of the chosen one. */
+.jeu > .md3-page > .camps {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.camps__choix {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.camps__case {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: end;
+    align-items: center;
+    gap: 0 12px;
+    box-sizing: border-box;
+    height: clamp(100px, 12vh, 150px);
+    padding: 10px 14px;
+    overflow: hidden;
+    border-bottom: 4px solid var(--accent);
+    background-position: center;
+    background-size: cover;
+    color: #fff;
+    text-decoration: none;
+    text-shadow: 0 1px 4px #000;
+}
+
+.camps__case::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.82));
+    content: '';
+}
+
+.camps__case > * {
+    position: relative;
+}
+
+.camps__case:hover {
+    filter: brightness(1.12);
+    text-decoration: none;
+}
+
+.camps__case[aria-current] {
+    box-shadow: inset 0 0 0 2px var(--cabine-signal);
+}
+
+.camps__case .embleme {
+    grid-row: span 2;
+}
+
+.camps__nom {
+    overflow: hidden;
+    font: 700 26px/30px var(--cabine-titre);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.camps__part {
+    grid-row: span 2;
+    font: 700 34px/1 var(--cabine-titre);
+    font-variant-numeric: tabular-nums;
+}
+
+.camps__effectifs {
+    grid-column: 2;
+    grid-row: 2;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.camps__victoires {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    padding: 2px 8px;
+    background: rgba(0, 0, 0, 0.72);
+    color: var(--cabine-signal);
+    font: 700 15px/20px var(--cabine-titre);
+    text-shadow: none;
+}
+
+.repartition {
+    display: flex;
+    flex: none;
+    gap: 2px;
+    height: 22px;
+}
+
+.repartition__neutre {
+    min-width: 96px;
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--cabine-lettre-douce);
+    font: 600 14px/22px var(--cabine-titre);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.camps__corps {
+    display: grid;
+    flex: 1 0 auto;
+    gap: 16px;
+}
+
+.camps__corps > .panneau {
+    margin: 0;
+}
+
+.fiche-camp:not([hidden]) {
+    display: grid;
+    gap: 20px 24px;
+}
+
+.fiche-camp__partie > .panneau__titre:not(:first-child) {
+    margin-top: 20px;
+}
+
+.fiche-camp__liste {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fiche-camp__liste li {
+    padding-left: 12px;
+    border-left: 3px solid var(--accent);
+    line-height: 20px;
+}
+
+.panneau .fiche-camp__adversaires {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+}
+
+.fiche-camp__adversaires > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.joueur-camp {
+    display: grid;
+    grid-template-columns: 30px auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface);
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.panneau__titre + .joueur-camp {
+    border-top: 0;
+}
+
+.joueur-camp:hover {
+    background: var(--md-sys-color-surface-container-high);
+    text-decoration: none;
+}
+
+.joueur-camp .avatar {
+    width: 38px;
+    height: 38px;
+}
+
+.joueur-camp__rang {
+    color: var(--cabine-signal);
+    font: 700 18px/20px var(--cabine-titre);
+}
+
+.joueur-camp__nom {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.joueur-camp__chiffre {
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 1100px) {
+    .fiche-camp:not([hidden]) {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(256px, 3fr);
+    }
+
+    .camps__corps:has(> .camps__palmares) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 799px) {
+    .camps__choix {
+        gap: 6px;
+    }
+
+    .camps__case {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        justify-items: center;
+        height: 132px;
+        padding: 8px 4px;
+        text-align: center;
+    }
+
+    .camps__case .embleme,
+    .camps__part,
+    .camps__effectifs {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    .camps__nom {
+        max-width: 100%;
+        font-size: 20px;
+        line-height: 24px;
+    }
+
+    .camps__part {
+        font-size: 24px;
+    }
+
+    .camps__effectifs {
+        display: none;
+    }
+
+    .camps__victoires {
+        position: relative;
+        top: auto;
+        right: auto;
+        padding: 0 6px;
+    }
+}

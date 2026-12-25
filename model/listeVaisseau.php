@@ -23,7 +23,7 @@ if(!$Joueur->enTuto()){
     echo Vue::onglets(array('flottes' => 'Flottes', 'ordres' => 'Ordres de bataille', 'escarmouche' => 'Entraînement'), 'Sections des flottes');
 }
 ?>
-<div class="rubrique" id="rubrique-flottes" data-rubrique="flottes">
+<div class="rubrique mes-flottes" id="rubrique-flottes" data-rubrique="flottes">
 <?php if(count($flottes) + count($posees) > 0){ ?>
 <div class="catalogue catalogue--large" data-rubriques="mes-flottes">
 <?php

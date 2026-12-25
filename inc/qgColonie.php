@@ -21,7 +21,7 @@ $avatar = Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vu
     <?php if(count($productions) > 0){ ?>
         <?= Vaisseau::CATALOGUE[$productions[0]->type]['nom'] ?> · <?= Vue::decompte($productions[0]->fin) ?>
     <?php } elseif(count($constructions) > 0){ ?>
-        <?= Batiment::CATALOGUE[$constructions[0]->batiment]['nom'] ?> · <?= Vue::decompte($constructions[0]->fin) ?>
+        <?= Batiment::CATALOGUE[$constructions[0]->batiment]['court'] ?> · <?= Vue::decompte($constructions[0]->fin) ?>
     <?php } else { ?>
         <?= Vue::note('Rien') ?>
     <?php } ?>

@@ -1,10 +1,11 @@
 <?php
-$autresFlottes = array();
+$destinations = array();
 foreach($flottes as $autre){
     if($autre->id !== $flotte->id && $autre->planeteAuRepos() === $planete->id){
-        $autresFlottes[$autre->id] = $autre->nom;
+        $destinations[$autre->id] = $autre->nom;
     }
 }
+$destinations[Flotte::NOUVELLE] = 'Nouvelle flotte';
 ?>
 <?= Vue::formulaire(Page::GERER_FLOTTE, array('flotte' => $flotte->id, 'action' => Flotte::ACTION_TRANSFERER), 'transfert') ?>
     <div class="transfert__unites">
@@ -17,12 +18,14 @@ foreach($flottes as $autre){
         <?php } ?>
     </div>
     <div class="transfert__vers">
-        <select class="md3-text" name="destination" aria-label="Flotte de destination">
-            <?php foreach($autresFlottes as $idAutre => $nomAutre){ ?>
-            <option value="<?= $idAutre ?>"><?= htmlspecialchars($nomAutre) ?></option>
+        <div class="transfert__flottes" role="radiogroup" aria-label="Flotte de destination">
+            <?php foreach($destinations as $idDestination => $nomDestination){ ?>
+            <label class="choix">
+                <input type="radio" class="choix__case" name="destination" value="<?= $idDestination ?>"<?= $idDestination === array_key_first($destinations) ? ' checked' : '' ?> />
+                <span class="touche touche--nom"><?= htmlspecialchars($nomDestination) ?></span>
+            </label>
             <?php } ?>
-            <option value="<?= Flotte::NOUVELLE ?>">Nouvelle flotte</option>
-        </select>
+        </div>
         <?= Vue::boutonTexte(Icone::EMBARQUER, 'Transférer') ?>
     </div>
 </form>

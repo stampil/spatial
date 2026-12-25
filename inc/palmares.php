@@ -2,7 +2,7 @@
 $palmares = Victoire::palmares();
 if(count($palmares) > 0){
 ?>
-<section class="panneau">
+<section class="panneau camps__palmares">
     <h2 class="panneau__titre"><?= Icone::html(Icone::MISSION) ?>Palmarès<?= Vue::boutonRepli('palmares') ?></h2>
     <ul class="journal">
         <?php foreach($palmares as $victoire){ ?>

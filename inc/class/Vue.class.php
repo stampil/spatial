@@ -158,10 +158,6 @@ class Vue {
         return '<span class="vie"'.$mesures.$infobulle.'><span class="vie__remplissage" style="width:'.$part.'%"></span></span>';
     }
 
-    public static function banniereCamp(int $idCamp): string {
-        return '<div class="banniere"'.self::imageDeFond(self::fichierBanniereCamp($idCamp)).' aria-hidden="true"></div>';
-    }
-
     public static function fichierBanniereCamp(int $idCamp): string {
         return self::DOSSIER_IMAGES.'/camp/'.Camp::VISUELS[$idCamp].'.'.self::EXTENSION_FOND;
     }
@@ -218,9 +214,10 @@ class Vue {
         return '<a class="lumiere" href="'.Page::planete($planete->id).'">Voir '.htmlspecialchars($planete->nom).'</a>';
     }
 
+    // The page of the camps opens on their own pictures.
     public static function illustrationPage(string $page): string {
         $chemin = self::fichierFond('page/'.$page);
-        if($chemin === null){
+        if($chemin === null || $page === Page::CAMPS){
             return '';
         }
         return '<div class="illustration-page"'.self::imageDeFond($chemin).' aria-hidden="true"></div>';
