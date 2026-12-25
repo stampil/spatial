@@ -10,14 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Images
-
-« fait prompt pour généré sprite habitant » (25/12) : l'image de l'habitant est à intégrer, puis celle de l'habitant blessé. Il tient un petit pistolet laser.
-« fait genere direct la transparence » (25/12) : ces deux images se demandent directement sur fond transparent, sans magenta.
-
-« non sa fait dessin tout le jeu est photorealiste » (25/12) : tout prompt d'image reprend la formule photoréaliste des prompts déjà validés, jamais
-« painting », « sprite » ni « illustration ».
-
 ### Pages hors jeu : publicité
 
 « prévoi au design l'ajout d'une baniere pub au format google adsense, sa sera un free to play mas je doit recup qq sous pour maintenir le
@@ -42,6 +34,9 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« non sa fait dessin tout le jeu est photorealiste » et « fait genere direct la transparence » (25/12) : tout prompt d'image reprend la formule photoréaliste
+des prompts déjà validés, jamais « painting », « sprite » ni « illustration », et demande un vrai fond transparent, sans magenta, si le générateur le peut.
 
 « lui fait pas tenir une arme spécial , les habitant on que de sarmes standard » (25/12) : les habitants n'ont qu'un pistolet laser, sans grenades ni aucune
 arme limitée. Le bouton de l'arme limitée n'apparaît que pour une unité qui en a une.

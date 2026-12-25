@@ -59,12 +59,12 @@ class Assaut {
         self::TOURELLE_INFANTERIE => array('famille' => self::STRUCTURES, 'places' => 0, self::INFANTERIE => 200, self::VEHICULES => 25, self::STRUCTURES => 0),
         self::TOURELLE_CHAR => array('famille' => self::STRUCTURES, 'places' => 0, self::INFANTERIE => 25, self::VEHICULES => 200, self::STRUCTURES => 0),
     );
-    // Fighters that belong to the planet itself, and the building each structure stands for.
+    // Fighters that belong to the planet itself, the picture of each, and the building each structure stands for.
     const LOCAUX = array(
-        self::HABITANTS => array('nom' => 'Habitants', 'icone' => Icone::PERSOS, 'attaque' => 5, 'defense' => 5, 'batiment' => null),
-        self::TOUR => array('nom' => 'Tour laser', 'icone' => Icone::TOUR_LASER, 'attaque' => 15, 'defense' => 15, 'batiment' => Batiment::TOUR_LASER),
-        self::TOURELLE_INFANTERIE => array('nom' => 'Tourelle anti-infanterie', 'icone' => Icone::TOURELLE_INFANTERIE, 'attaque' => 9, 'defense' => 9, 'batiment' => Batiment::TOURELLE_INFANTERIE),
-        self::TOURELLE_CHAR => array('nom' => 'Tourelle antichar', 'icone' => Icone::TOURELLE_CHAR, 'attaque' => 9, 'defense' => 9, 'batiment' => Batiment::TOURELLE_CHAR),
+        self::HABITANTS => array('nom' => 'Habitants', 'dossier' => 'vaisseau', 'visuel' => self::HABITANTS, 'attaque' => 5, 'defense' => 5, 'batiment' => null),
+        self::TOUR => array('nom' => 'Tour laser', 'dossier' => 'batiment', 'visuel' => Icone::TOUR_LASER, 'attaque' => 15, 'defense' => 15, 'batiment' => Batiment::TOUR_LASER),
+        self::TOURELLE_INFANTERIE => array('nom' => 'Tourelle anti-infanterie', 'dossier' => 'batiment', 'visuel' => Icone::TOURELLE_INFANTERIE, 'attaque' => 9, 'defense' => 9, 'batiment' => Batiment::TOURELLE_INFANTERIE),
+        self::TOURELLE_CHAR => array('nom' => 'Tourelle antichar', 'dossier' => 'batiment', 'visuel' => Icone::TOURELLE_CHAR, 'attaque' => 9, 'defense' => 9, 'batiment' => Batiment::TOURELLE_CHAR),
     );
     // What each military building throws into the defence of its planet, at every assault.
     const GARNISONS = array(

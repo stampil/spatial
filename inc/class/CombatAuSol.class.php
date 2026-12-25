@@ -631,9 +631,9 @@ class CombatAuSol extends CombatParTours {
 
     public static function visuel(string $type, ?int $idCamp, bool $abime = false): string {
         if(isset(Assaut::LOCAUX[$type])){
-            $icone = Assaut::LOCAUX[$type]['icone'];
-            $dossier = $abime ? 'batiment/'.Vue::DOSSIER_ABIME : 'batiment';
-            return Vue::visuel($dossier, $icone, $icone);
+            $local = Assaut::LOCAUX[$type];
+            $dossier = $abime ? $local['dossier'].'/'.Vue::DOSSIER_ABIME : $local['dossier'];
+            return Vue::visuel($dossier, $local['visuel']);
         }
         return Vue::imageVaisseau($type, $idCamp, $abime);
     }
