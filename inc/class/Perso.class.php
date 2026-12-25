@@ -3,6 +3,8 @@
 class Perso {
 
     const MAX_STARS = 5;
+    // Alive, free and off any ship; the last value is the time of the game.
+    const A_TERRE = "embarque=0 AND arrivee IS NULL AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
     const DEMIS_PAR_ETOILE = 2;
     const NB_CARACTERISTIQUES = 3;
     const POINTS_REPARTIS = 10;
@@ -1209,11 +1211,27 @@ class Perso {
 
     public static function herosParPlanete(Joueur $joueur): array {
         $planetes = array();
-        $query = "SELECT DISTINCT sur_planete FROM perso WHERE id_joueur=? AND role=? AND embarque=0 AND arrivee IS NULL AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)";
+        $query = "SELECT DISTINCT sur_planete FROM perso WHERE id_joueur=? AND role=? AND " . self::A_TERRE;
         foreach(MyPDO::getInstance()->query($query,$joueur->id,self::ROLE_HEROS,Tools::now()) as $ligne){
             $planetes[(int) $ligne->sur_planete] = true;
         }
         return $planetes;
+    }
+
+    public static function missionsParPlanete(Joueur $joueur): array {
+        $missions = array();
+        $query = "SELECT sur_planete, COUNT(*) AS nombre FROM perso WHERE id_joueur=? AND action_diplomatie IS NOT NULL AND " . self::A_TERRE . " GROUP BY sur_planete";
+        foreach(MyPDO::getInstance()->query($query,$joueur->id,Tools::now()) as $ligne){
+            $missions[(int) $ligne->sur_planete] = (int) $ligne->nombre;
+        }
+        return $missions;
+    }
+
+    // All of the player's people on the ground of a planet, whatever their role.
+    public static function aTerreSur(Joueur $joueur, Planete $planete): array {
+        $query = "SELECT id FROM perso WHERE id_joueur=? AND sur_planete=? AND " . self::A_TERRE . " ORDER BY id";
+        $lignes = MyPDO::getInstance()->query($query,$joueur->id,$planete->id,Tools::now());
+        return array_map(fn(object $ligne): Perso => new Perso((int) $ligne->id), $lignes);
     }
 
     // The fleet commander goes down with his ship, everyone else lands on the planet below.

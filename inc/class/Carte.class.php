@@ -36,6 +36,7 @@ class Carte {
             'enRouteLibelle' => quantite('deplacement', 'deplacements', count($enRoute)),
             'suivreLesVoyages' => $joueur->enTuto(),
             'formes' => Insigne::FORMES,
+            'fenetres' => Insigne::LEGENDES,
             'portraitArme' => Vue::cheminVaisseau(Vaisseau::ARME_ULTIME, Camp::EMPIRE),
         );
         foreach($systemes as $systeme){

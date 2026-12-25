@@ -45,6 +45,7 @@
     const ADRESSE_CARTE = '?p=carte';
     const ADRESSE_DEPART = '?p=deplacer';
     const ADRESSE_PLANETE = '?p=affichePlanete&id_planete=';
+    const ADRESSE_FENETRE = 'fenetre.php';
     const CLE_ETOILE = 'etoile';
     const CLE_RECHARGE = 'carteRecharge';
     const SYSTEME_INCONNU = 'un secteur inconnu';
@@ -75,11 +76,13 @@
     // Around a planet, each kind of icon always keeps its corner.
     const PLACE_FLOTTES = 'flottes';
     const PLACE_HEROS = 'heros';
+    const PLACE_MISSIONS = 'missions';
     const PLACES = {
         usines: {cote: -1, hauteur: -1},
         [PLACE_FLOTTES]: {cote: 1, hauteur: -1},
         defenses: {cote: -1, hauteur: 1},
-        [PLACE_HEROS]: {cote: 1, hauteur: 1}
+        [PLACE_HEROS]: {cote: 1, hauteur: 1},
+        [PLACE_MISSIONS]: {cote: 1, hauteur: 1}
     };
     const FORMES = DONNEES.formes;
     // How much the drawings are enlarged: the same around every planet, following the zoom between two limits.
@@ -89,6 +92,8 @@
     // In the scale of the drawings: the height of a row of icons, and the same gap everywhere.
     const HAUTEUR_DE_RANGEE = 24;
     const ECART_INSIGNE = 6;
+    // In screen pixels, what a finger can touch.
+    const COTE_TOUCHER_INSIGNE = 40;
     // From the centre of the planet to the middle of a row, in radii.
     const DISTANCE_DES_RANGEES = 0.6;
     const DEGRADE_LUMIERE = 'carte-lumiere';
@@ -152,6 +157,7 @@
     let vueGalaxie = null;
     let echelleDesNoms = null;
     let systemeOuvert = null;
+    let fenetre = null;
     let ordre = null;
     let envoiEnCours = false;
     const doigts = {};
@@ -392,16 +398,28 @@
         return dessin;
     }
 
-    // Two fleets stand side by side, the second one further out.
-    function creerInsignes(insignes) {
+    // Two icons of the same corner stand side by side, the second one further out.
+    function creerInsignes(planete) {
         const nombres = {};
-        return insignes.map((insigne) => {
-            const rang = nombres[insigne.place] || 0;
-            nombres[insigne.place] = rang + 1;
+        return planete.insignes.map((insigne) => {
+            const place = PLACES[insigne.place];
+            const coin = place.cote + '/' + place.hauteur;
+            const rang = nombres[coin] || 0;
+            nombres[coin] = rang + 1;
             const forme = FORMES[insigne.forme];
-            const noeud = creerInsigne(forme, insigne.couleur);
-            noeud.setAttribute('data-infobulle', insigne.libelle);
-            return {noeud: noeud, forme: forme, place: insigne.place, rang: rang};
+            const bouton = creerSvg('g', {
+                'class': 'carte__bouton',
+                'data-fenetre': insigne.place,
+                'data-infobulle': insigne.libelle,
+                role: 'button',
+                tabindex: '0',
+                'aria-label': planete.nom + ', ' + insigne.libelle
+            });
+            const zone = creerSvg('rect', {'class': 'carte__bouton-zone'});
+            const dessin = creerInsigne(forme, insigne.couleur);
+            bouton.append(zone, dessin);
+            surValidation(bouton, () => toucherInsigne(planete, insigne.place));
+            return {noeud: bouton, zone: zone, dessin: dessin, forme: forme, place: place, rang: rang};
         });
     }
 
@@ -422,22 +440,40 @@
     }
 
     function placerInsigne(insigne, centre, rangement, echelle) {
-        const place = PLACES[insigne.place];
         const largeur = insigne.forme.largeur * rangement.grossissement;
         const hauteur = insigne.forme.hauteur * rangement.grossissement;
         const distance = rangement.colonne + insigne.rang * (largeur + rangement.ecart);
-        const gauche = place.cote > 0 ? distance : -distance - largeur;
-        const haut = place.hauteur * rangement.rangee - hauteur / 2;
-        insigne.noeud.setAttribute('width', largeur / echelle);
-        insigne.noeud.setAttribute('height', hauteur / echelle);
-        insigne.noeud.setAttribute('x', centre.x + gauche / echelle);
-        insigne.noeud.setAttribute('y', centre.y + haut / echelle);
+        const gauche = insigne.place.cote > 0 ? distance : -distance - largeur;
+        const milieu = insigne.place.hauteur * rangement.rangee;
+        placerRectangle(insigne.dessin, centre, {gauche: gauche, haut: milieu - hauteur / 2, largeur: largeur, hauteur: hauteur}, echelle);
+        placerRectangle(insigne.zone, centre, zoneDeToucher(insigne.place, {gauche: gauche, milieu: milieu, largeur: largeur}, rangement.ecart), echelle);
+    }
+
+    // Larger than the drawing, away from the planet and from the other row: neither loses any room.
+    function zoneDeToucher(place, dessin, ecart) {
+        const largeur = Math.max(COTE_TOUCHER_INSIGNE, dessin.largeur + ecart);
+        const bordInterieur = place.cote > 0 ? dessin.gauche - ecart / 2 : dessin.gauche + dessin.largeur + ecart / 2;
+        const haut = dessin.milieu - COTE_TOUCHER_INSIGNE / 2;
+        return {
+            gauche: place.cote > 0 ? bordInterieur : bordInterieur - largeur,
+            haut: place.hauteur > 0 ? Math.max(0, haut) : Math.min(-COTE_TOUCHER_INSIGNE, haut),
+            largeur: largeur,
+            hauteur: COTE_TOUCHER_INSIGNE
+        };
+    }
+
+    // The rectangle is in screen pixels from the centre of the planet.
+    function placerRectangle(noeud, centre, rectangle, echelle) {
+        noeud.setAttribute('width', rectangle.largeur / echelle);
+        noeud.setAttribute('height', rectangle.hauteur / echelle);
+        noeud.setAttribute('x', centre.x + rectangle.gauche / echelle);
+        noeud.setAttribute('y', centre.y + rectangle.haut / echelle);
     }
 
     // Under the planet, and under the lower row when it goes past a small one.
     function hauteurDuNom(insignes, rayon, rangement) {
         const sousLaPlanete = rayon + DECALAGE_NOM;
-        if (!insignes.some((insigne) => PLACES[insigne.place].hauteur > 0)) {
+        if (!insignes.some((insigne) => insigne.place.hauteur > 0)) {
             return sousLaPlanete;
         }
         return Math.max(sousLaPlanete, rangement.rangee + rangement.demiRangee + TAILLE_POLICE_NOM);
@@ -565,7 +601,6 @@
         let heros = null;
         if (trajet.heros !== null) {
             heros = creerInsigne(FORMES[PLACE_HEROS], trajet.heros);
-            heros.classList.add('carte__insigne--en-route');
             calqueVaisseaux.append(heros);
         }
         liste.push({trajet: trajet, fleche: fleche, compte: compte, heros: heros, chemin: chemin});
@@ -771,7 +806,7 @@
         if (marque.groupe.classList.contains(CLASSE_ARME_HORS_CHAMP)) {
             centrerSur(marque.point, Math.max(vue.echelle, ECHELLE_LISIBLE));
         } else if (systemeOuvert !== null) {
-            toucherPlanete(marque.arme.versPlanete);
+            choisirPlanete(planeteOuverte(marque.arme.versPlanete));
         } else if (systemeId !== null) {
             toucherSysteme(systemeId);
         }
@@ -802,8 +837,88 @@
 
     function fermerFeuille() {
         feuille.hidden = true;
+        fenetre = null;
         marquerSelection(ordre ? ordre.systeme : null);
         marquerPlanete(null);
+    }
+
+    // While a fleet waits for its destination, an icon stands for its planet.
+    function toucherInsigne(planete, place) {
+        if (ordre === null) {
+            ouvrirFenetre(planete, place);
+        } else {
+            choisirPlanete(planete);
+        }
+    }
+
+    function ouvrirFenetre(planete, place) {
+        ouvrirFeuille(planete.nom, DONNEES.fenetres[place]);
+        marquerPlanete(planete.id);
+        fenetre = {planete: planete, place: place};
+        feuille.focus({preventScroll: true});
+        remplirLaFenetre();
+    }
+
+    async function remplirLaFenetre() {
+        const demandee = fenetre;
+        compteurs.length = 0;
+        try {
+            const reponse = await window.Requete.lire(ADRESSE_FENETRE + '?planete=' + demandee.planete.id + '&place=' + demandee.place);
+            const contenu = await reponse.json();
+            // The player may have closed it or opened another one meanwhile.
+            if (fenetre === demandee) {
+                feuilleCorps.innerHTML = contenu.html;
+                suivreLesComptesDeLaFenetre();
+                degagerLaPlanete(demandee.planete);
+            }
+        } catch (erreur) {
+            window.Requete.signalerUnePanne();
+            if (fenetre === demandee) {
+                fermerFeuille();
+            }
+        }
+    }
+
+    function suivreLesComptesDeLaFenetre() {
+        feuilleCorps.querySelectorAll('[data-fin]').forEach((noeud) => {
+            const fin = Number(noeud.dataset.fin);
+            compteurs.push({fin: fin, noeud: noeud, aSuivre: fin > maintenant()});
+        });
+        majCompteurs();
+    }
+
+    // The window never covers the planet it speaks of: it stands on the right on a computer, at the bottom on a phone.
+    function degagerLaPlanete(planete) {
+        const x = vue.x + planete.x * vue.echelle;
+        const y = vue.y + planete.y * vue.echelle;
+        if (feuille.offsetLeft > 0) {
+            vue.x -= Math.max(0, x + MARGE_AJUSTEMENT - feuille.offsetLeft);
+        } else {
+            vue.y -= Math.max(0, y + MARGE_AJUSTEMENT - feuille.offsetTop);
+        }
+        appliquerVue();
+    }
+
+    // The order starts here, without leaving the system: the next planet or star touched is its destination.
+    function partirDeLaFenetre(evenement) {
+        const lien = evenement.target.closest('[data-voyage]');
+        if (lien === null) {
+            return;
+        }
+        const flotte = DONNEES.flottes.find((candidate) => candidate.id === Number(lien.dataset.voyage));
+        if (flotte === undefined) {
+            return;
+        }
+        evenement.preventDefault();
+        commencerOrdre({
+            planete: flotte.planete,
+            systeme: flotte.systeme,
+            stock: null,
+            nombres: {},
+            flottes: [flotte],
+            vaisseau: null,
+            libelle: flotte.nom
+        });
     }
 
     function marquerSelection(systemeId) {
@@ -1057,14 +1172,15 @@
         groupe.append(halo, anneau, creerSphere(planete, definitions), voile, nom, zone);
         groupe.classList.toggle('carte__planete--moi', Boolean(planete.moi));
         groupe.classList.toggle('carte__planete--inexploree', !planete.exploree);
-        const insignes = creerInsignes(planete.insignes);
-        groupe.append(...insignes.map((insigne) => insigne.noeud));
+        const insignes = creerInsignes(planete);
+        const boutons = creerSvg('g', {'class': 'carte__boutons', 'data-planete': planete.id});
+        boutons.append(...insignes.map((insigne) => insigne.noeud));
         surValidation(groupe, () => choisirPlanete(planete));
         groupe.addEventListener('pointerenter', () => montrerTrajet(planete, systeme));
         groupe.addEventListener('focus', () => montrerTrajet(planete, systeme));
         groupe.addEventListener('pointerleave', cacherTrajet);
         groupe.addEventListener('blur', cacherTrajet);
-        calquePlanetes.append(groupe);
+        calquePlanetes.append(groupe, boutons);
         noeudsPlanetes[planete.id] = groupe;
         adapter((echelle) => {
             halo.setAttribute('r', rayon + ECART_HALO / echelle);
@@ -1163,9 +1279,8 @@
         }
     }
 
-    function toucherPlanete(planeteId) {
-        const systeme = systemes[systemeOuvert];
-        choisirPlanete(systeme.planetes.find((planete) => planete.id === planeteId));
+    function planeteOuverte(planeteId) {
+        return systemes[systemeOuvert].planetes.find((planete) => planete.id === planeteId);
     }
 
     function nomDuSysteme(systemeId) {
@@ -1181,7 +1296,9 @@
 
     function ouvrirTrajets() {
         compteurs.length = 0;
+        fenetre = null;
         marquerSelection(null);
+        marquerPlanete(null);
         ouvrirFeuille('Flottes en route', DONNEES.enRouteLibelle);
         DONNEES.enRoute.forEach((trajet) => {
             const description = document.createElement('div');
@@ -1194,14 +1311,14 @@
             const ligne = creer('div', 'md3-row carte__ligne', '');
             ligne.append(description, duree);
             feuilleCorps.append(ligne);
-            compteurs.push({trajet: trajet, noeud: duree});
+            compteurs.push({fin: trajet.arrivee, noeud: duree, aSuivre: false});
         });
         majCompteurs();
     }
 
     function majCompteurs() {
         compteurs.forEach((compteur) => {
-            compteur.noeud.textContent = window.Duree.formater(compteur.trajet.arrivee - maintenant());
+            compteur.noeud.textContent = window.Duree.formater(compteur.fin - maintenant());
         });
     }
 
@@ -1211,6 +1328,9 @@
         // One second of margin: the server must have counted the arrival before the page asks for it.
         if (DONNEES.enRoute.some((trajet) => trajet.arrivee + 1 <= maintenant())) {
             recharger();
+        }
+        if (compteurs.some((compteur) => compteur.aSuivre && compteur.fin + 1 <= maintenant())) {
+            remplirLaFenetre();
         }
     }
 
@@ -1321,12 +1441,15 @@
         const noeudSysteme = cible ? cible.closest('[data-systeme]') : null;
         const noeudPlanete = cible ? cible.closest('[data-planete]') : null;
         const noeudArme = cible ? cible.closest('[data-arme]') : null;
-        if (noeudArme !== null) {
+        const noeudInsigne = cible ? cible.closest('[data-fenetre]') : null;
+        if (noeudInsigne !== null) {
+            toucherInsigne(planeteOuverte(Number(noeudPlanete.dataset.planete)), noeudInsigne.dataset.fenetre);
+        } else if (noeudArme !== null) {
             toucherArme(armes[Number(noeudArme.dataset.arme)]);
         } else if (noeudSysteme !== null) {
             toucherSysteme(Number(noeudSysteme.dataset.systeme));
         } else if (noeudPlanete !== null) {
-            toucherPlanete(Number(noeudPlanete.dataset.planete));
+            choisirPlanete(planeteOuverte(Number(noeudPlanete.dataset.planete)));
         } else {
             fermerFeuille();
         }
@@ -1398,6 +1521,7 @@
         document.getElementById('carte-zoom-arriere').addEventListener('click', () => zoomerAuCentre(1 / PAS_ZOOM));
         document.getElementById('carte-base').addEventListener('click', revenirALaBase);
         document.getElementById('carte-fermer').addEventListener('click', fermerFeuille);
+        feuilleCorps.addEventListener('click', partirDeLaFenetre);
         document.getElementById('carte-annuler').addEventListener('click', annulerOrdre);
         boutonRetour.addEventListener('click', fermerSysteme);
         document.addEventListener('keydown', reculer);

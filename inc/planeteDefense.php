@@ -23,11 +23,10 @@ $terrain = Assaut::terrain($planete);
     <h2 class="panneau__titre"><?= Icone::html(Icone::BOUCLIER) ?>Défense</h2>
     <?php if($defense === null){ ?>
     <p class="md3-secondary">Bouclier, canon, garnison, flotte en orbite, bâtiments et gouverneur : inconnus. Envoyez-y un vaisseau de reconnaissance pour relever la fiche complète.</p>
-    <?php } else { ?>
-    <?= Vue::jauge('Bouclier', $defense['bouclier'], max($planete->bouclierMax(), $defense['bouclier']), Icone::BOUCLIER, 'bouclier') ?>
-    <?= Vue::jauge('Canon', $defense['canon'], max($planete->canonMax(), $defense['canon']), Icone::CANON, 'canon') ?>
-    <?= Vue::jauge('Garnison', $defense['troupes'], max(Planete::troupesDeBase($planete->slot), $defense['troupes']), Icone::PERSOS, 'troupes') ?>
     <?php
+    }
+    else{
+        require 'inc/jaugesDeDefense.php';
     }
     if($proprietaire && $planete->troupes > 0){
     ?>

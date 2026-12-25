@@ -32,7 +32,7 @@ $donnees['ordre'] = Carte::ordreDeLaRequete($Joueur, $_GET);
         <span class="carte__bandeau-suite" id="carte-bandeau-suite">· choisir la destination</span>
         <?= Vue::commandeIcone(Icone::FERMER, 'Annuler', Vue::BOUTON_TONAL, ' id="carte-annuler"') ?>
     </div>
-    <aside class="carte__feuille" id="carte-feuille" hidden role="dialog" aria-labelledby="carte-feuille-titre">
+    <aside class="carte__feuille" id="carte-feuille" hidden role="dialog" tabindex="-1" aria-labelledby="carte-feuille-titre">
         <div class="carte__poignee" aria-hidden="true"></div>
         <header class="carte__feuille-tete">
             <div>

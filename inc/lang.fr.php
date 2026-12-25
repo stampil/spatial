@@ -33,6 +33,8 @@ return array(
     'usines' => 'usines',
     'defense' => 'défense',
     'defenses' => 'défenses',
+    'mission' => 'mission',
+    'missions' => 'missions',
     'etoile' => 'étoile',
     'etoiles' => 'étoiles',
     'perso' => 'perso',

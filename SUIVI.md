@@ -10,6 +10,12 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
+### Écrans ultra-larges
+
+- « revoi bien toute les vue pour gerer les ultra wide scren la dans le perso j'ai du scroll et 2/3 de vide en largeur » (25/12) : compris : chaque page du
+  jeu, à commencer par la fiche d'un perso, range ses blocs en colonnes sur toute la largeur d'un écran ultra-large (2560×1080, 3440×1440), sans
+  défilement tant que la place le permet.
+
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
@@ -125,6 +131,14 @@ les mieux autour de la planete » (24/12) : quatre icônes plates, d'une seule c
 rangées alignées : usines en haut à gauche, flotte en haut à droite, défenses (station comprise) en bas à gauche, héros en bas à droite, toujours au même
 écart du bord de la planète. Une silhouette de vaisseau par camp, sans nombre : il est dans la bulle. L'arme ultime garde son repère à elle et ne compte
 plus dans la flotte. Un héros en route porte la couleur de son camp. La même pastille de héros sert sur toutes les pages.
+
+« l'icone hero des planete est incoherente avec le reste » ; « les icones doivent etre cliquable et afficher comme dans le materiaux d'origine » ; « tu
+t'inspire pas aassez des mecanique je doit tout te reprendre » ; « 'icone batiment est incompresndible on diret un cadenas sur 3 carré » (25/12) : usine à
+toit en dents de scie et cheminée, bouclier plein, buste en uniforme, viseur pour les missions, tous en silhouettes pleines à la même échelle. Une icône
+n'est là que s'il y a quelque chose derrière, et elle ouvre sa fenêtre par-dessus la carte, chaque ligne menant à la page où l'ordre se donne : usines
+(production en cours, chantier), défenses (jauges, protections, station, troupes, personnel), flottes (vaisseaux, « Voyager » puis on vise la destination
+sur la carte), héros, missions (compte à rebours). Une planète étrangère ne montre que ce que la dernière analyse en a rapporté. Pendant un ordre, toucher
+une icône vaut toucher sa planète.
 
 « le petit 8 au dessus j'imagine que c'est cb y en as mais sa décompte pas, bref refait une repasse moteur logique derriere » ; « pour les torpilles, il
 faut etre sur une planete qui nous appartien qui a une station spatiale pour les recharger auto » ; « go pour tout en recommandé , ne t'arrete pas »

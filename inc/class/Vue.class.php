@@ -410,6 +410,17 @@ class Vue {
         return '<span data-countdown="'.htmlspecialchars($fin).'"></span>';
     }
 
+    // In a window of the map, which counts by itself: the map would reload whole at the end of a countdown.
+    public static function decompteDeFenetre(string $fin): string {
+        return '<span data-fin="'.strtotime($fin).'"></span>';
+    }
+
+    // One line of a window of the map: it opens the page where the player gives his orders.
+    public static function ligneDeFenetre(string $lien, string $visuel, string $nom, string $detail): string {
+        return '<a class="fenetre__ligne" href="'.$lien.'">'.$visuel
+            .'<span class="fenetre__nom">'.htmlspecialchars($nom).'</span><span class="fenetre__detail">'.$detail.'</span></a>';
+    }
+
     // Green when the fleet is stronger than the defence, red when it is not, plain when the defence is unknown.
     public static function forceComparee(int $force, ?int $adverse): string {
         if($adverse === null){
