@@ -18,6 +18,11 @@ l'entraînement. On choisit en touchant des portraits et des cartes, comme dans 
 « pour l'entrainement l'ennemi doit apparaitre comme une sorte d'ologramme, pour montrer que c du fictif » (25/12) : pendant un entraînement, les unités
 adverses s'affichent en hologramme.
 
+### Vue Camps
+
+- « redisign la vue camps, c trop brouillon l'espace est mal utilisé » (25/12) : compris : la page Camps garde toutes ses informations et toutes ses
+  actions, mais rangées en blocs clairs qui remplissent la largeur, sans défiler quand l'écran le permet.
+
 ### Vue Flottes sur écran large
 
 « la vue flotte ne prend aps asez en compte les ecran large, sa doit etre responsive design ! et profiter de chaque emplacemnt possible pour eviter le
@@ -34,6 +39,14 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« fait que la taille de la planete impact ce plus 10, petit +5 moyen +10 grand +15 » (25/12) : le revenu de base d'une planète suit sa taille, celle de sa
+fiche : petite jusqu'à 5 emplacements (+5 cr/h), moyenne de 6 à 11 (+10), grande dès 12 (+15). La planète de départ, à 8 emplacements, reste à +10.
+
+« une planete en revole elevé doit généré un malus de ressource par heure, c pas normal que ces planete fasse du +10 » (25/12) : dès l'étiquette « Révolte
+élevée » (40 %), une planète ne rapporte plus rien et coûte 10 cr/h, puis 20 à 60 % et 40 à 80 %, quel que soit son nombre de fermes. Une planète prise de
+force commence à 50 % : elle coûte tant qu'un diplomate ne l'a pas apaisée. La perte s'affiche en rouge, les crédits ne descendent jamais sous zéro, et
+la contrebande ou la corruption ennemie ne s'ajoute pas à cette perte.
 
 « fait des path de chemin pour les voyage galactique, sa doit passer par les routes "commercial" donc pas aller tout droit mais passer par les bonne
 etoile en intermediaire quand on se deplace » (25/12) : toute flotte, joueur, IA ou arme ultime, suit les routes commerciales par le chemin le plus

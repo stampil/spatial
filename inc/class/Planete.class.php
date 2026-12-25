@@ -34,8 +34,9 @@ class Planete {
     const SEUIL_INDEPENDANCE = 51;
     const POINTS_PAR_TROUPE = 10;
     const TROUPES_DU_SOULEVEMENT = 2;
-    // The share of the income that smugglers take, from this much revolt.
-    const FRAUDE_POURCENT = array(80 => 75, 70 => 50, 60 => 25);
+    const REVENU_DE_BASE = array(DescriptionPlanete::TAILLE_PETITE => 5, DescriptionPlanete::TAILLE_MOYENNE => 10, DescriptionPlanete::TAILLE_GRANDE => 15);
+    // From this much revolt a planet earns nothing any more, and costs these credits every hour.
+    const COUT_DE_REVOLTE = array(80 => 40, 60 => 20, self::REVOLTE_ALERTE => 10);
     const TEXTURES = 164;
     const ZONE_POURCENT = 33;
     const SITE_POURCENT = 30;
@@ -736,7 +737,7 @@ class Planete {
 
     public function revenuNet(): int {
         $brut = $this->revenuBrut();
-        return $brut - $this->revenuBloque($brut) - $this->revenuFraude() - $this->revenuDetourne();
+        return $brut - $this->revenuBloque($brut) - $this->perteDeRevolte() - $this->revenuDetourne();
     }
 
     // Held by the player or by an ally: nothing hostile can be done there.
@@ -798,7 +799,11 @@ class Planete {
     }
 
     public function revenuDeBase(): int {
-        return Batiment::BASE_INCOME + ($this->profiteDe(Bonus::MINES) ? Bonus::valeur(Bonus::MINES) : 0);
+        $revenu = self::REVENU_DE_BASE[DescriptionPlanete::taille($this->slot)];
+        if($this->profiteDe(Bonus::MINES)){
+            $revenu += Bonus::valeur(Bonus::MINES);
+        }
+        return $revenu;
     }
 
     // What the governor would earn here if no blockade, smuggler or pirate took a share.
@@ -810,12 +815,12 @@ class Planete {
         return intdiv($this->revenuBrut() * Heros::CONTREBANDE_POURCENT, self::PERCENT);
     }
 
-    // What the smugglers of a planet in revolt take on what the blockade lets through.
-    public function revenuFraude(): int {
+    // All the blockade lets through, and the cost of keeping order.
+    public function perteDeRevolte(): int {
         $brut = $this->revenuBrut();
-        foreach(self::FRAUDE_POURCENT as $revolte => $part){
+        foreach(self::COUT_DE_REVOLTE as $revolte => $cout){
             if($this->perc_revolte >= $revolte){
-                return intdiv(($brut - $this->revenuBloque($brut)) * $part, self::PERCENT);
+                return $brut - $this->revenuBloque($brut) + $cout;
             }
         }
         return 0;
@@ -826,7 +831,7 @@ class Planete {
             return 0;
         }
         $brut = $this->revenuBrut();
-        $reste = $brut - $this->revenuBloque($brut) - $this->revenuFraude();
+        $reste = max(0, $brut - $this->revenuBloque($brut) - $this->perteDeRevolte());
         return min($reste, Perso::contrebandiersEnnemis($this) * $this->partContrebandier() + Corruption::part($this));
     }
 

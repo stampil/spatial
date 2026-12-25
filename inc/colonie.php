@@ -13,7 +13,8 @@ $occupation = $planete->batimentsTotal().ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.q
     </div>
     <div class="pastilles">
         <?php
-        echo Vue::pastille(Vue::signe($planete->revenuNet()).ESPACE_INSECABLE.'cr/h');
+        $revenuColonie = $planete->revenuNet();
+        echo Vue::pastille(Vue::signe($revenuColonie).ESPACE_INSECABLE.'cr/h', $revenuColonie < 0 ? Vue::PASTILLE_ALERTE : '');
         echo Vue::pastille($occupation);
         if($planete->bonus !== null){
             echo Vue::pastille(Bonus::libelle($planete->bonus), Vue::PASTILLE_OK);

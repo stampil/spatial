@@ -1358,6 +1358,10 @@
     color: var(--couleur-vie-pleine);
 }
 
+.chiffres-cles__valeur--negatif {
+    color: var(--md-sys-color-error);
+}
+
 .rangee {
     display: flex;
     flex-wrap: wrap;

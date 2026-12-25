@@ -25,7 +25,8 @@ class Tuto {
     const CONSEILS = array(
         'Conseil : certaines planètes ont un bonus. Il profite à leur gouverneur.',
         'Conseil : démolir un bâtiment libère son emplacement et rembourse '.Batiment::REFUND_PERCENT.ESPACE_INSECABLE.'% de son prix.',
-        'Conseil : une planète rapporte '.Batiment::BASE_INCOME.ESPACE_INSECABLE.'cr/h, une ferme '.Batiment::FERME_INCOME.ESPACE_INSECABLE.'cr/h. Remplissez de fermes les emplacements libres.',
+        'Conseil : une planète rapporte 5 à 15'.ESPACE_INSECABLE.'cr/h selon sa taille, une ferme '.Batiment::FERME_INCOME.ESPACE_INSECABLE.'cr/h. Remplissez de fermes les emplacements libres.',
+        'Conseil : à partir de '.Planete::REVOLTE_ALERTE.ESPACE_INSECABLE.'% de révolte, une planète ne rapporte plus rien et coûte des crédits. Un diplomate l\'apaise.',
         'Conseil : une planète apaisée, où se tient un de vos persos, peut changer de nom.',
         'Conseil : un diplomate rallie une planète libre sans combattre.',
         'Conseil : l\'usine légère produit les chasseurs et les barges, l\'académie forme les troupes, la station construit les gros vaisseaux.',

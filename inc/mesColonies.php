@@ -12,7 +12,7 @@
     <a class="<?= $classeColonie ?>" href="<?= Page::planete($colonie->id) ?>"<?= $pageCourante ?>>
         <?= Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vue::AVATAR_PETIT) ?>
         <span class="colonie__nom"><?= htmlspecialchars($colonie->nom) ?></span>
-        <span class="chiffres-cles__valeur--positif"><?= Vue::signe($revenuColonie) ?></span>
+        <span class="<?= Vue::classeDuRevenu($revenuColonie) ?>"><?= Vue::signe($revenuColonie) ?></span>
     </a>
     <?php } ?>
 </nav>

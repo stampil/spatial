@@ -228,7 +228,7 @@ class Joueur {
             'base' => 0,
             'fermes' => 0,
             'blocus' => 0,
-            'fraude' => 0,
+            'revolte' => 0,
             'vol' => 0,
             'contrebande' => Perso::contrebandeDe($this),
             'routes' => Route::revenuDe($this),
@@ -239,14 +239,14 @@ class Joueur {
             $detail['base'] += $planete->revenuDeBase();
             $detail['fermes'] += $planete->revenuDesFermes();
             $detail['blocus'] += $planete->revenuBloque($planete->revenuBrut());
-            $detail['fraude'] += $planete->revenuFraude();
+            $detail['revolte'] += $planete->perteDeRevolte();
             $detail['vol'] += $planete->revenuDetourne();
         }
         $gains = $detail['base'] + $detail['fermes'] + $detail['contrebande'] + $detail['routes'] + $detail['corruption'];
-        $pertes = $detail['blocus'] + $detail['fraude'] + $detail['vol'];
+        $pertes = $detail['blocus'] + $detail['revolte'] + $detail['vol'];
         $revenu = $gains - $pertes;
         if($this->aBonus(Bonus::MARCHE)){
-            $detail['bonus'] = intdiv($revenu * Bonus::valeur(Bonus::MARCHE), Bonus::PERCENT);
+            $detail['bonus'] = intdiv(max(0, $revenu) * Bonus::valeur(Bonus::MARCHE), Bonus::PERCENT);
         }
         $detail['net'] = $revenu + $detail['bonus'];
         return $detail;
@@ -298,10 +298,10 @@ class Joueur {
         $gain = intdiv($total, self::MINUTES_PAR_HEURE);
         $reste = $total - $gain * self::MINUTES_PAR_HEURE;
         $nouvelleMaj = Tools::formatDate($depuis + $minutes * self::SECONDES_PAR_MINUTE);
-        $query = "UPDATE joueur SET credits=credits+?, credits_reste=?, credits_maj=? WHERE id=? AND credits_maj=?";
+        $query = "UPDATE joueur SET credits=GREATEST(0, credits+?), credits_reste=?, credits_maj=? WHERE id=? AND credits_maj=?";
         $this->bdd->query($query,$gain,$reste,$nouvelleMaj,$this->id,$this->credits_maj);
         if($this->bdd->lastRowCount === 1){
-            $this->credits += $gain;
+            $this->credits = max(0, $this->credits + $gain);
             $this->credits_reste = $reste;
             $this->credits_maj = $nouvelleMaj;
         }

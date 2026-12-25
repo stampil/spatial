@@ -33,7 +33,7 @@ class Vue {
     const EN_PAUSE = 'En pause';
     const JOUR_DU_JOURNAL = 'd/m/Y';
     const HEURE_DU_JOURNAL = 'H:i';
-    const PERTES_DE_REVENU = array('blocus' => 'blocus', 'fraude' => 'contrebande des révoltés', 'vol' => 'contrebande et corruption ennemies');
+    const PERTES_DE_REVENU = array('blocus' => 'blocus', 'revolte' => 'révolte', 'vol' => 'contrebande et corruption ennemies');
     const GAINS_DE_REVENU = array(
         'contrebande' => 'contrebande',
         'routes' => 'routes commerciales',
@@ -444,6 +444,10 @@ class Vue {
     // "+12" or "-3".
     public static function signe(int $nombre): string {
         return sprintf('%+d', $nombre);
+    }
+
+    public static function classeDuRevenu(int $revenu): string {
+        return 'chiffres-cles__valeur--'.($revenu < 0 ? 'negatif' : 'positif');
     }
 
     // Where the income comes from; a loss or a gain only shows when there is one.

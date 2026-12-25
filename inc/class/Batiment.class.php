@@ -31,7 +31,6 @@ class Batiment {
         self::TOUR_LASER, self::TOURELLE_INFANTERIE, self::TOURELLE_CHAR, self::TOURELLE_AIR);
     // Ground defences stand on their own sites, apart from the slots of the planet.
     const EMPLACEMENTS_TERRAIN = 6;
-    const BASE_INCOME = 10;
     const FERME_INCOME = 25;
     const REFUND_PERCENT = 50;
     const MAX_PERCENT = 100;

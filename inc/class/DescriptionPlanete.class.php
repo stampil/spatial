@@ -360,7 +360,7 @@ class DescriptionPlanete {
         return $variantes[self::tirage($planete, $cle, count($variantes))];
     }
 
-    private static function taille(int $emplacements): string {
+    public static function taille(int $emplacements): string {
         if($emplacements <= self::EMPLACEMENTS_PETITE_MAXIMUM){
             return self::TAILLE_PETITE;
         }
