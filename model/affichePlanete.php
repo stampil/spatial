@@ -56,7 +56,16 @@ if(!$planete->detruite || $planete->bonus !== null || $zone !== null){
 if($proprietaire){
 ?>
 <div class="rubrique" id="rubrique-station" data-rubrique="station">
-<?php require 'inc/station.php'; ?>
+<?php
+    $stock = Vaisseau::stock($planete->id, $Joueur->id);
+    require 'inc/station.php';
+    if($planete->travailleA(Station::NIVEAU)){
+        $lieu = Station::NIVEAU;
+?>
+<section class="panneau">
+    <?php require 'inc/atelier.php'; ?>
+</section>
+<?php } ?>
 </div>
 <?php
     require 'inc/planeteGestion.php';

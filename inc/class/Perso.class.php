@@ -343,30 +343,18 @@ class Perso {
         return in_array($this->role, self::POLYVALENTS, true);
     }
 
-    public static function recruteSur(Planete $planete): bool {
-        if($planete->nombre(Batiment::ACADEMIE) > 0){
-            return true;
-        }
-        foreach(self::ROLES as $infos){
-            if(isset($infos['lieu']) && $planete->nombre($infos['lieu']) > 0){
-                return true;
-            }
-        }
-        return false;
-    }
-
     public static function recrutable(string $role, int $idCamp): bool {
         return !isset(self::ROLES[$role]['camps']) || in_array($idCamp, self::ROLES[$role]['camps'], true);
     }
 
-    // The roles a planet trains: those of its academy, and those of each place that has its own.
-    public static function rolesARecruter(Planete $planete, int $idCamp): array {
+    // The roles a building trains. A place that has a role of its own keeps it, the academy trains all the others.
+    public static function rolesARecruter(Planete $planete, string $batiment, int $idCamp): array {
         $roles = array();
         foreach(self::ROLES as $role => $infos){
             $lieu = $infos['lieu'] ?? null;
-            $parLAcademie = $role !== self::ROLE_HEROS && self::recrutable($role, $idCamp) && $planete->nombre(Batiment::ACADEMIE) > 0;
-            $parSonLieu = $lieu !== null && $planete->nombre($lieu) > 0;
-            if($parLAcademie || $parSonLieu){
+            $dansSonLieu = $lieu !== null && $planete->nombre($lieu) > 0;
+            $parLAcademie = $batiment === Batiment::ACADEMIE && !$dansSonLieu && $role !== self::ROLE_HEROS && self::recrutable($role, $idCamp);
+            if($parLAcademie || ($dansSonLieu && $lieu === $batiment)){
                 $roles[] = $role;
             }
         }

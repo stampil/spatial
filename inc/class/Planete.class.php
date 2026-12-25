@@ -645,16 +645,67 @@ class Planete {
         return $this->getGouverneurNom();
     }
 
-    // The station in orbit and the factories on the ground, each with the units it builds for a camp.
-    public function ateliers(int $idCamp): array {
-        $ateliers = array();
-        foreach(array(Station::NIVEAU, ...array_keys(Batiment::CATALOGUE)) as $usine){
-            $types = Vaisseau::typesPour($usine, $idCamp);
-            if(count($types) > 0 && $this->nombre($usine) > 0){
-                $ateliers[$usine] = $types;
+    // The buildings where the player gives orders.
+    public function lieuxDOrdres(int $idCamp): array {
+        $lieux = array();
+        foreach(array_keys(Batiment::CATALOGUE) as $batiment){
+            if(Batiment::recoitDesOrdres($batiment, $idCamp) && $this->travailleA($batiment)){
+                $lieux[] = $batiment;
             }
         }
-        return $ateliers;
+        return $lieux;
+    }
+
+    // A lost factory or station still ends what it had started.
+    public function travailleA(string $lieu): bool {
+        return $this->nombre($lieu) > 0 || count($this->fileDe($lieu)) > 0;
+    }
+
+    // The next level is bought at the research centre, or at the academy as long as there is none.
+    public function lieuDuPalier(): string {
+        return $this->nombre(Batiment::CENTRE_RECHERCHE) > 0 ? Batiment::CENTRE_RECHERCHE : Batiment::ACADEMIE;
+    }
+
+    // What a building or the station has in its queue, as given by Vaisseau::enFile().
+    public function fileDe(string $lieu): array {
+        $lignes = array();
+        foreach(Vaisseau::enFile($this->id) as $ligne){
+            if(Vaisseau::CATALOGUE[$ligne['type']]['usine'] === $lieu){
+                $lignes[] = $ligne;
+            }
+        }
+        return $lignes;
+    }
+
+    // When the first thing a building works on will be ready, or null when nothing moves there.
+    public function prochaineSortie(Joueur $joueur, string $batiment): ?string {
+        $fins = array();
+        foreach($this->fileDe($batiment) as $ligne){
+            if(!$ligne['en_pause']){
+                $fins[] = $ligne['fin'];
+            }
+        }
+        $genres = array();
+        if($batiment === Batiment::ACADEMIE){
+            $genres[] = Commande::HEROS;
+        }
+        if($batiment === Batiment::CENTRE_RECHERCHE){
+            $genres[] = Commande::AMELIORATION;
+        }
+        if($batiment === $this->lieuDuPalier()){
+            $genres[] = Commande::PALIER;
+        }
+        $commandes = array();
+        foreach($genres as $genre){
+            $commandes[] = Commande::enCours($joueur, $genre, null, $this);
+        }
+        foreach(Perso::rolesARecruter($this, $batiment, $joueur->id_camp) as $role){
+            $commandes[] = Commande::enCours($joueur, Commande::PERSO, $role, $this);
+        }
+        foreach(array_filter($commandes) as $commande){
+            $fins[] = $commande->fin;
+        }
+        return count($fins) > 0 ? min($fins) : null;
     }
 
     public function getGouverneurNom(): string {

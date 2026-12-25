@@ -10,12 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Production par bâtiment
-
-« ne met pas tout dans un onglet production, il faut pouvoir cliquer sur lebatiment construit et y lancer des production, sa partitionne /redisign cette partie
-en t'inspirant du materiaux d'origine. » (25/12). Compris : sur la fiche d'une planète, on clique sur l'usine, l'académie ou la station, et sa fiche montre ce
-qu'elle seule fabrique et sa file. L'onglet qui mélangeait tout disparaît.
-
 ### Images
 
 « fait prompt pour généré sprite habitant » (25/12) : le prompt du sprite d'habitant est à donner dans la conversation, puis l'image à intégrer.
@@ -44,6 +38,14 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« ne met pas tout dans un onglet production, il faut pouvoir cliquer sur lebatiment construit et y lancer des production, sa partitionne » (25/12) :
+trois onglets par planète, Planète, Station et Bâtiments. Sous « Bâtiments », chaque bâtiment construit qui reçoit des ordres est une case (nombre, temps
+restant) ; un clic ouvre ses unités, ses persos ou ses recherches, et sa file. « Construire » est la dernière case. La station a ses vaisseaux dans son onglet.
+Une usine détruite garde sa case tant que sa file n'est pas finie. Un lieu qui forme son propre agent (cantina, palais) le garde, l'académie forme les autres.
+
+« flip l'image que les perso en hoo regarde sur la droite » (25/12) : tous les portraits regardent à droite, vers leur texte. À droite d'un combat, le chef
+adverse est retourné par le style. Tout nouveau portrait se fait donc tourné vers la droite.
 
 « une fois un step tuto fini, attend pas 10sc pour afficher la suite » ; « la fleche doit etre absolute et pas decaller le design » ; « il faut pouvoir
 arreter le tuto et faire le jeu a tout moment, les explication final du tuto devienne juste de sconseil dans le journal de log » (25/12) : l'ordre suivant et

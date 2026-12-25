@@ -1210,6 +1210,10 @@ class Vaisseau {
     }
 
     public static function obstacleALaProduction(Joueur $joueur, Planete $planete, string $type, int $nombre): ?string {
+        $usine = self::CATALOGUE[$type]['usine'];
+        if($planete->nombre($usine) < 1){
+            return $usine === Station::NIVEAU ? 'Il faut une station spatiale en orbite.' : "Cette planète n'a pas l'usine nécessaire.";
+        }
         if($planete->sousBlocus()){
             return 'Planète sous blocus : aucune unité ne peut être produite.';
         }
@@ -1239,10 +1243,6 @@ class Vaisseau {
             return 'Choisissez au moins une unité.';
         }
         $infos = self::CATALOGUE[$type];
-        $usine = $infos['usine'];
-        if($planete->nombre($usine) < 1){
-            return $usine === Station::NIVEAU ? 'Il faut une station spatiale en orbite.' : "Cette planète n'a pas l'usine nécessaire.";
-        }
         $obstacle = self::obstacleALaProduction($joueur, $planete, $type, $nombre);
         if($obstacle !== null){
             return $obstacle;

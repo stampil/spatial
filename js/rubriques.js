@@ -3,10 +3,12 @@ window.Rubriques = (function () {
     'use strict';
 
     const SELECTEUR_BLOC = '[data-rubriques]';
-    const SELECTEUR_NAVIGATION = '.onglets-fiche, .catalogue__choix';
+    const SELECTEUR_NAVIGATION = '.onglets-fiche, .base__plan, .catalogue__choix';
     const SELECTEUR_RUBRIQUE = SELECTEUR_BLOC + ' .rubrique';
     const SELECTEUR_FICHE = '.catalogue__fiche';
     const SELECTEUR_PANNEAU = '.panneau';
+    const SELECTEUR_ATELIER = '.atelier';
+    const SELECTEUR_FICHE_OUVERTE = SELECTEUR_FICHE + ':not([hidden])';
     const ATTRIBUT_ACTIF = 'aria-current';
     const CLE_MEMOIRE = 'rubrique-';
 
@@ -32,11 +34,22 @@ window.Rubriques = (function () {
         window.Memoire.deLOnglet.ecrire(CLE_MEMOIRE + bloc.dataset.rubriques, rubrique.dataset.rubrique);
     }
 
+    // A building stays under the row it was picked in, as long as its open sheet fits in the window.
+    function amenerAtelier(atelier) {
+        atelier.closest(SELECTEUR_BLOC).scrollIntoView({block: 'start'});
+        const fiche = atelier.querySelector(SELECTEUR_FICHE_OUVERTE);
+        if (fiche !== null) {
+            fiche.scrollIntoView({block: 'nearest'});
+        }
+    }
+
     // The sheet of a catalogue comes up whole at the bottom of the window, a tab starts at its top,
     // and a panel stays under the row it was picked in.
     function amener(rubrique) {
         if (rubrique.matches(SELECTEUR_FICHE)) {
             rubrique.scrollIntoView({block: 'nearest'});
+        } else if (rubrique.matches(SELECTEUR_ATELIER)) {
+            amenerAtelier(rubrique);
         } else if (rubrique.matches(SELECTEUR_PANNEAU)) {
             rubrique.closest(SELECTEUR_BLOC).scrollIntoView({block: 'start'});
         } else if (rubrique.closest(SELECTEUR_PANNEAU) === null) {

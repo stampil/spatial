@@ -1,7 +1,4 @@
-<section class="panneau" id="recherche">
-    <h2 class="panneau__titre"><?= Icone::html(Icone::CENTRE_RECHERCHE) ?>Centre de recherche<?= Vue::boutonRepli('recherche') ?></h2>
-    <?php require 'inc/palier.php'; ?>
-    <div class="tuiles">
+<div class="tuiles">
     <?php
     foreach(Amelioration::CATALOGUE as $cleAmelioration => $infosAmelioration){
         $niveauActuel = Amelioration::niveau($Joueur, $cleAmelioration);
@@ -41,5 +38,4 @@
         <?php } ?>
     </div>
     <?php } ?>
-    </div>
-</section>
+</div>

@@ -88,6 +88,14 @@ class Batiment {
         self::CAPTEUR => 'Première salve de la défense à +'.Assaut::CAPTEUR_POURCENT.ESPACE_INSECABLE.'%.',
     );
 
+    // It makes units, trains persos or does research.
+    public static function recoitDesOrdres(string $batiment, int $idCamp): bool {
+        if($batiment === self::CENTRE_RECHERCHE || in_array($batiment, array_column(Perso::ROLES, 'lieu'), true)){
+            return true;
+        }
+        return count(Vaisseau::typesPour($batiment, $idCamp)) > 0;
+    }
+
     public static function description(string $batiment, int $idCamp): string {
         if($batiment === self::FERME){
             return 'Rapporte '.self::FERME_INCOME.ESPACE_INSECABLE.'cr/h, +'.Effectif::PAR_FERME.' places pour vos unités.';

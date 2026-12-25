@@ -464,6 +464,7 @@
     margin: 0;
     padding: var(--fenetre-marge) 20px calc(var(--fenetre-pied) + var(--guide-place, 0px));
     overflow: hidden auto;
+    scroll-padding-bottom: var(--guide-place, 0px);
     border-style: solid;
     border-width: var(--titre-hauteur) 14px 14px;
     border-image: var(--cabine-fenetre) 104 56 28 56 / var(--titre-hauteur) 28px 14px 28px stretch;
@@ -739,7 +740,7 @@
 
 /* On a narrower one the sheet of a catalogue holds the bottom of the window: they pass under the tabs. */
 @media (max-width: 1299px) {
-    .jeu:has([data-rubriques] > .rubrique:not([hidden]) > .panneau > .catalogue) .messages {
+    .jeu:has([data-rubriques='planete'] > .rubrique:not([hidden]) .catalogue) .messages {
         top: calc(var(--fenetre-haut) + var(--titre-hauteur) + 88px);
         bottom: auto;
     }
