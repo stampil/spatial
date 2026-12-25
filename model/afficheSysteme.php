@@ -17,6 +17,7 @@ foreach(Route::voisins($systeme->id) as $idVoisin){
         $voisinsConnus[] = $voisin;
     }
 }
+$renommable = $systeme->peutEtreRenommePar($Joueur);
 ?>
 <h1 class="titre-vue" style="--accent:<?= htmlspecialchars(Camp::couleurDe($idCamp)) ?>"><?= Vue::emblemeCamp($idCamp) ?><?= htmlspecialchars($systeme->nom) ?></h1>
 <div class="entete-systeme" data-bloc>
@@ -25,13 +26,13 @@ foreach(Route::voisins($systeme->id) as $idVoisin){
             array(Page::TITRES[Page::CARTE], Page::systemeSurLaCarte($systeme->id)),
             array($systeme->nom, null),
         )) ?>
-        <?php if($systeme->gouverneTout($Joueur)){ ?>
+        <?php if($renommable){ ?>
         <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer le système', false, Vue::BOUTON_TONAL) ?>
         <?php } ?>
         <?= Vue::pastille(Camp::nomDe($idCamp)) ?>
         <?= Vue::pastille(quantite('planete', 'planetes', count($systeme->planetes))) ?>
     </div>
-    <?php if($systeme->gouverneTout($Joueur)){ ?>
+    <?php if($renommable){ ?>
     <?= Vue::panneauRenommer(Page::NOMMER_SYSTEME, array('systeme' => $systeme->id), $systeme->nom, Planete::NOM_LONGUEUR_MAX, 'Nom du système', 'Renommer le système') ?>
     <?php } ?>
 </div>

@@ -5,11 +5,7 @@ $nombres = Page::listeRecue('nombre');
 
 if(Page::texteRecu('destination') === Vaisseau::DESTINATION_EXPLORATION){
     $nombre = (int) giveInputString($nombres, Vaisseau::RECONNAISSANCE);
-    $demo = Tuto::expeditionDeDemo($Joueur);
-    $retour = Tools::chrono(Vaisseau::dureeExpedition($demo));
-    if($demo && $nombre > 1){
-        $retour .= ' pour le premier, '.Tools::chrono(Vaisseau::dureeExpedition(false)).' pour les autres';
-    }
+    $retour = Tools::chrono(Vaisseau::dureeExpedition());
     $risque = Vaisseau::EXPLORATION_PERTE_POURCENT.ESPACE_INSECABLE.'%';
     $annonce = $nombre.' × '.Vaisseau::CATALOGUE[Vaisseau::RECONNAISSANCE]['nom'].' : départ vers l\'inconnu';
     $erreur = Vaisseau::explorer($Joueur, $depart, $nombre);

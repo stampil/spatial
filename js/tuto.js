@@ -5,7 +5,6 @@
     const HAUTEUR_TITRE = 60;
     const PART_AU_MILIEU = 0.5;
     const PART_SUR_UN_APPEL = 0.15;
-    const ECART_FLECHE = 12;
     const DEFILEMENT_FLUIDE = 'smooth';
     const DEFILEMENT_IMMEDIAT = 'instant';
     const RESTAURATION_MANUELLE = 'manual';
@@ -15,18 +14,13 @@
     // A new order comes with its arrow; once the player acts, it only comes back if he then does nothing.
     const DELAI_INACTIVITE = 5000;
     const SELECTEUR_GUIDE = '.guide';
-    const SELECTEUR_CONSIGNE = '.guide__consigne';
     const SELECTEUR_TEXTE = '.guide__texte';
     const SELECTEUR_BOUTONS_DU_GUIDE = '.guide button';
     const CLASSE_OFFICIER = 'jeu--officier';
     const CLE_CONSIGNE_ENTENDUE = 'tutoConsigneEntendue';
-    const SELECTEUR_ICONES = '.guide__icones';
-    const SELECTEUR_BOUTON_ICONES = '.guide__icones button';
     const SELECTEUR_CONSOLE = '.rail';
     // Over a key of the console, the point of the arrow goes into the key: higher, it would hide the words of the officer.
     const ENTREE_DANS_LA_TOUCHE = 20;
-    const CLASSE_MONTRE = 'tuto-montre';
-    const SELECTEUR_NOMBRE = '.curseur__valeur';
     const APPUI_SOURIS = 'mousedown';
     const DEFILEMENTS_DU_JOUEUR = ['wheel', 'touchmove'];
     const GESTES_DU_JOUEUR = [...DEFILEMENTS_DU_JOUEUR, 'keydown', APPUI_SOURIS];
@@ -34,33 +28,24 @@
     // The officer leaves once the click is over: earlier, the page would move under the finger.
     const DEPARTS_DE_L_OFFICIER = [...DEFILEMENTS_DU_JOUEUR, 'keydown', 'click', 'input'];
     const SELECTEUR_RAPPORT = '.rapport';
-    const SELECTEUR_FICHE_COLLEE = '.catalogue__fiche';
     const SELECTEUR_PROJECTION = '#projection';
     const SELECTEUR_APPEL = '#appel';
     // While a report, a notice or a call to battle is open, the next step waits behind it.
     const SELECTEUR_BOUTONS_FENETRE = '.rapport__resoudre, .rapport__fermer, .appel__prendre';
     const CLASSE_FLECHE = 'tuto-fleche';
     const CLASSE_FLECHE_VERS_LE_HAUT = 'tuto-fleche--vers-le-haut';
-    const CLASSE_FLECHE_VERS_LA_GAUCHE = 'tuto-fleche--vers-la-gauche';
     const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
     const CLASSE_FLECHE_SUR_CONSOLE = 'tuto-fleche--sur-console';
     const SELECTEUR_FENETRE_OUVERTE = 'dialog[open]';
-    const ATTRIBUT_A_DECOCHER = 'data-tuto-decocher';
-    const ATTRIBUT_DEPLIE = 'aria-expanded';
-    const DEPLIE = 'true';
-    const LIBELLE_SUIVANT = 'Suivant';
-    const LIBELLE_COMPRIS = 'Compris';
     const SELECTEUR_FORMULAIRES_ACTION = 'main.md3-page form[method="POST"]:not([data-navigation])';
     const SELECTEUR_LIENS_ORDRE = 'main.md3-page a[href*="ordre="]';
     const CLASSE_GRISE = 'tuto-grise';
-    const CLE_INDICE_ICONE = 'tutoIndiceIcone';
     let rubriqueOuverte = null;
     let fleche = null;
     let cible = null;
     let joueurInactif = false;
     let attente = null;
     let consigneAffichee = '';
-    let indiceIcone = Number(window.Memoire.deLOnglet.lire(CLE_INDICE_ICONE));
     let derniereCible = null;
     let defilementEnCours = false;
     let defilementLibre = false;
@@ -85,41 +70,11 @@
         return page.dataset.tutoCible.split(' ');
     }
 
-    function nombreAtteint(noeud) {
-        const page = document.querySelector(SELECTEUR_PAGE);
-        if (noeud.type !== 'number' || !page || !page.dataset.tutoRequis) {
-            return false;
-        }
-        return Number(noeud.value) === Math.min(Number(page.dataset.tutoRequis), Number(noeud.max));
-    }
-
-    function caseReglee(noeud) {
-        return noeud.type === 'checkbox' && noeud.checked !== noeud.hasAttribute(ATTRIBUT_A_DECOCHER);
-    }
-
-    // A disabled button waits for a number: the arrow shows the first one still at zero.
-    function champAvantLeBouton(bouton) {
-        if (!bouton.form) {
-            return null;
-        }
-        const champs = chercherTout(SELECTEUR_NOMBRE, bouton.form);
-        const libres = champs.filter((champ) => visible(champ) && !champ.disabled && !champ.readOnly);
-        return libres.find((champ) => Number(champ.value) === 0) || libres[0] || null;
-    }
-
-    function resteAFaire(noeud) {
-        return visible(noeud) && !noeud.readOnly && !nombreAtteint(noeud) && !caseReglee(noeud);
-    }
-
     function premierVisible(selecteurs) {
         for (const selecteur of selecteurs) {
-            const trouve = chercherTout(selecteur).find(resteAFaire);
-            if (trouve && !trouve.disabled) {
+            const trouve = chercherTout(selecteur).find(visible);
+            if (trouve) {
                 return trouve;
-            }
-            const champ = trouve ? champAvantLeBouton(trouve) : null;
-            if (champ !== null) {
-                return champ;
             }
         }
         return null;
@@ -134,16 +89,6 @@
         return lien;
     }
 
-    function ouvrirLesMenus(cles) {
-        cles.forEach((cle) => {
-            document.querySelectorAll('details:not([open]) [data-tuto~="' + cle + '"]').forEach((noeud) => {
-                if (noeud.getAttribute(ATTRIBUT_DEPLIE) !== DEPLIE) {
-                    noeud.closest('details').open = true;
-                }
-            });
-        });
-    }
-
     // Shown once by itself; if the player leaves the tab, the arrow points at it.
     function dansUneRubriqueFermee(selecteurs) {
         for (const selecteur of selecteurs) {
@@ -156,9 +101,7 @@
     }
 
     function chercherCible() {
-        const cles = clesDeLEtape();
-        ouvrirLesMenus(cles);
-        const selecteurs = cles.map((cle) => '[data-tuto~="' + cle + '"]');
+        const selecteurs = clesDeLEtape().map((cle) => '[data-tuto~="' + cle + '"]');
         let trouve = premierVisible(selecteurs);
         const rubrique = trouve ? null : dansUneRubriqueFermee(selecteurs);
         if (rubrique !== null && rubrique === rubriqueOuverte) {
@@ -210,74 +153,17 @@
         const surLaConsole = cible.closest(SELECTEUR_CONSOLE) !== null;
         fleche.classList.toggle(CLASSE_FLECHE_SUR_CONSOLE, surLaConsole);
         const hauteurFleche = fleche.offsetHeight;
-        // Above a button of the officer, the arrow would hide his words.
-        const boutonDuGuide = cible.closest(SELECTEUR_GUIDE) !== null;
-        const aDroite = boutonDuGuide && rectangle.bottom + hauteurFleche > window.innerHeight;
-        fleche.classList.toggle(CLASSE_FLECHE_VERS_LA_GAUCHE, aDroite);
-        if (aDroite) {
-            const debord = (hauteurFleche - fleche.offsetWidth) / 2;
-            fleche.style.left = (rectangle.right + debord + ECART_FLECHE) + 'px';
-            fleche.style.top = ((rectangle.top + rectangle.bottom - hauteurFleche) / 2) + 'px';
-            return;
-        }
-        const sousLaCible = boutonDuGuide || rectangle.top - hauteurFleche < 0;
+        const sousLaCible = rectangle.top - hauteurFleche < 0;
         fleche.classList.toggle(CLASSE_FLECHE_VERS_LE_HAUT, sousLaCible);
         fleche.style.left = (abscisse(rectangle) - fleche.offsetWidth / 2) + 'px';
         const entree = surLaConsole ? ENTREE_DANS_LA_TOUCHE : 0;
         fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche + entree) + 'px';
     }
 
-    function allerALIcone(indice) {
-        indiceIcone = indice;
-        window.Memoire.deLOnglet.ecrire(CLE_INDICE_ICONE, indice);
-    }
-
-    function iconesAMontrer() {
-        return chercherTout('.barre [data-tuto-aide]').filter(visible);
-    }
-
-    // The officer presents the icons one by one before he gives his order.
-    function presenterLesIcones() {
-        const formulaire = document.querySelector(SELECTEUR_ICONES);
-        if (formulaire === null) {
-            return;
-        }
-        const icones = iconesAMontrer();
-        const enCours = indiceIcone < icones.length;
-        document.querySelector(SELECTEUR_CONSIGNE).hidden = enCours;
-        formulaire.hidden = !enCours;
-        if (!enCours) {
-            return;
-        }
-        const icone = icones[indiceIcone];
-        const derniere = indiceIcone === icones.length - 1;
-        icone.classList.add(CLASSE_MONTRE);
-        formulaire.querySelector(SELECTEUR_TEXTE).textContent = icone.dataset.tutoAide;
-        document.querySelector(SELECTEUR_BOUTON_ICONES).textContent = derniere ? LIBELLE_COMPRIS : LIBELLE_SUIVANT;
-    }
-
-    function passerALIconeSuivante() {
-        if (indiceIcone === iconesAMontrer().length - 1) {
-            document.querySelector(SELECTEUR_ICONES).requestSubmit();
-            return;
-        }
-        allerALIcone(indiceIcone + 1);
-        afficher();
-    }
-
-    // What the officer is talking about.
-    function montrer() {
-        const cle = document.querySelector(SELECTEUR_PAGE).dataset.tutoMontre;
-        if (cle) {
-            chercherTout('[data-tuto~="' + cle + '"]').forEach((noeud) => noeud.classList.add(CLASSE_MONTRE));
-        }
-    }
-
     function retirer() {
         if (fleche) {
             fleche.remove();
         }
-        chercherTout('.' + CLASSE_MONTRE).forEach((noeud) => noeud.classList.remove(CLASSE_MONTRE));
         fleche = null;
         cible = null;
     }
@@ -291,7 +177,7 @@
         const cles = clesDeLEtape();
         chercherTout(SELECTEUR_FORMULAIRES_ACTION).forEach((formulaire) => {
             const elements = Array.from(formulaire.elements);
-            if (formulaire.closest(SELECTEUR_GUIDE) || elements.some((element) => porteUneCle(element, cles))) {
+            if (elements.some((element) => porteUneCle(element, cles))) {
                 return;
             }
             elements.filter((element) => element.type === 'submit' && !element.disabled).forEach((bouton) => {
@@ -306,7 +192,7 @@
         });
     }
 
-    // What the arrow points at: an open window first, then the words of the officer, then the step itself.
+    // What the arrow points at: an open window first, then the step itself.
     function choisirCible(fenetre) {
         if (document.querySelector(SELECTEUR_FENETRE_OUVERTE)) {
             return null;
@@ -314,7 +200,7 @@
         if (fenetre) {
             return chercherTout(SELECTEUR_BOUTONS_FENETRE, fenetre).find(visible) || null;
         }
-        return chercherTout(SELECTEUR_BOUTON_ICONES).find(visible) || chercherCible();
+        return chercherCible();
     }
 
     function creerFleche(surUneFenetre) {
@@ -335,8 +221,6 @@
     function afficher() {
         retirer();
         griserHorsEtape();
-        presenterLesIcones();
-        montrer();
         if (!joueurInactif) {
             return;
         }
@@ -405,11 +289,6 @@
         if (defilementLibre || defilementEnCours) {
             return;
         }
-        const fiche = cible.closest(SELECTEUR_FICHE_COLLEE);
-        if (fiche !== null) {
-            window.Rubriques.amener(fiche);
-            return;
-        }
         if (!cible.closest(SELECTEUR_PAGE) || !horsDeVue(cible.getBoundingClientRect())) {
             return;
         }
@@ -453,11 +332,7 @@
             observateur.disconnect();
         }
         if (page) {
-            observateur = new MutationObserver((mutations) => {
-                if (mutations.some((mutation) => !mutation.target.closest(SELECTEUR_GUIDE))) {
-                    reevaluer();
-                }
-            });
+            observateur = new MutationObserver(reevaluer);
             const changements = {attributes: true, attributeFilter: ['hidden', 'class', 'disabled', 'open'], subtree: true};
             observateur.observe(page, changements);
             observateur.observe(document.querySelector(SELECTEUR_PROJECTION), changements);
@@ -476,18 +351,9 @@
             joueurInactif = true;
             appelerLOfficier();
         }
-        if (document.querySelector(SELECTEUR_ICONES) === null) {
-            allerALIcone(0);
-        }
         surveiller();
         afficher();
     }
-
-    document.addEventListener('click', (evenement) => {
-        if (evenement.target.closest(SELECTEUR_BOUTON_ICONES)) {
-            passerALIconeSuivante();
-        }
-    });
 
     // A reload must land on the arrow, not on the scroll position the browser remembers.
     history.scrollRestoration = RESTAURATION_MANUELLE;

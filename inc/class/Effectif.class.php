@@ -36,9 +36,6 @@ class Effectif {
 
     // Whether a unit can leave the factory: a planet lost since the order takes its places away.
     public static function accueille(Joueur $joueur, string $type): bool {
-        if($joueur->enTuto()){
-            return true;
-        }
         $enService = self::additionner(Vaisseau::compositionDuJoueur($joueur->id));
         return $enService + self::places($type) <= self::maximum($joueur);
     }
@@ -56,9 +53,8 @@ class Effectif {
             + (int) $ligne->metropoles * Bonus::valeur(Bonus::METROPOLE);
     }
 
-    // The tutorial never blocks a production it asks for.
     public static function libre(Joueur $joueur): int {
-        return $joueur->enTuto() ? PHP_INT_MAX : max(0, self::maximum($joueur) - self::occupe($joueur));
+        return max(0, self::maximum($joueur) - self::occupe($joueur));
     }
 
     public static function limiter(Joueur $joueur, string $type, int $nombre): int {

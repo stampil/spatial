@@ -17,10 +17,10 @@ foreach($nommes[$planete->id] ?? array() as $isole){
     ?>
     <label class="ligne-jeu">
         <span class="ligne-jeu__info"><?= Vue::visuelVaisseau($vaisseau->type, $Joueur->id_camp, Vaisseau::sante($vaisseau)) ?><?= htmlspecialchars($vaisseau->nom) ?></span>
-        <input type="checkbox" name="vaisseau[]" value="<?= $vaisseau->id ?>"<?= Tuto::cible(Tuto::CLE_CASE_VAISSEAU.$vaisseau->id) ?><?= $candidat['membre'] ? ' checked data-tuto-decocher' : '' ?> />
+        <input type="checkbox" name="vaisseau[]" value="<?= $vaisseau->id ?>"<?= $candidat['membre'] ? ' checked' : '' ?> />
     </label>
     <?php } ?>
     <div class="ligne-jeu">
-        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider la flotte', false, Vue::BOUTON_TONAL, Tuto::cible(Tuto::CLE_VALIDER_FLOTTE.$flotte->id)) ?>
+        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider la flotte', false, Vue::BOUTON_TONAL) ?>
     </div>
 </form>

@@ -1,8 +1,7 @@
 <?php
 $infos = Batiment::CATALOGUE[$batiment];
 $prixBatiment = $planete->prixLocal($Joueur, $infos['prix']);
-$deDemo = Tuto::batimentsDeDemo($Joueur, $planete, $batiment) > 0;
-$dureeBatiment = $planete->dureeDeConstruction($batiment, $deDemo);
+$dureeBatiment = $planete->dureeDeConstruction($batiment);
 $maximum = $planete->maximumConstructible($Joueur, $batiment);
 $obstacle = $planete->obstacleALaConstruction($Joueur, $batiment);
 $popin = 'popin-'.$batiment;
@@ -26,9 +25,9 @@ $visuel = Vue::visuel('batiment', $infos['icone'], $infos['icone']);
         <?php } else { ?>
         <?= Vue::formulaire(Page::GERER_BATIMENT, array('planete' => $planete->id, 'batiment' => $batiment, 'operation' => Planete::OPERATION_CONSTRUIRE)) ?>
             <?php if($maximum > 0){ ?>
-            <?= Vue::curseurDeCommande($maximum, 'Nombre à construire : '.$infos['nom'], Tuto::CLE_CONSTRUIRE.$batiment) ?>
+            <?= Vue::curseurDeCommande($maximum, 'Nombre à construire : '.$infos['nom']) ?>
             <?php } ?>
-            <?= Vue::boutonTexte(Icone::CONSTRUIRE, 'Construire', '', ($maximum === 0 ? ' disabled' : '').Tuto::cible(Tuto::CLE_CONSTRUIRE.$batiment)) ?>
+            <?= Vue::boutonTexte(Icone::CONSTRUIRE, 'Construire', '', $maximum === 0 ? ' disabled' : '') ?>
         </form>
         <?php } ?>
         <?php if($planete->nombre($batiment) > 0){ ?>

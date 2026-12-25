@@ -14,8 +14,6 @@ $porteurs = array($vaisseau);
 $balise = $avecCase ? 'label' : 'div';
 $demontable = $avecVoyage && !$aUnHeros && count($aBord) === 0 && !$Joueur->enTuto();
 $lienDuVoyage = Page::lien(Page::CARTE, array('ordre' => $vaisseau->id_planete, 'vaisseau' => $vaisseau->id));
-$cibleDuVoyage = Tuto::cible(Tuto::CLE_VOYAGER.$vaisseau->type, Tuto::CLE_VOYAGER_VAISSEAU.$vaisseau->id);
-$cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VALIDER.$vaisseau->type, Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id);
 ?>
 <div class="vaisseau-nomme" data-bloc>
     <div class="ligne-jeu">
@@ -23,7 +21,7 @@ $cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VA
             <?php if($avecCase){ ?>
             <span class="case-flotte">
                 <input type="checkbox" form="creation-flotte-<?= $vaisseau->id_planete ?>" name="vaisseau[]" value="<?= $vaisseau->id ?>"
-                    aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte"<?= Tuto::cible(Tuto::CLE_CASE_FLOTTE) ?> />
+                    aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte" />
             </span>
             <?php } ?>
             <?= Vue::visuelVaisseau($vaisseau->type, $Joueur->id_camp, Vaisseau::sante($vaisseau), 1, $aUnHeros) ?>
@@ -37,7 +35,7 @@ $cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VA
             <?= Vue::basculeDemonter() ?>
             <?php } ?>
             <?php if($avecVoyage){ ?>
-            <?= Vue::lienIcone($lienDuVoyage, Icone::VOYAGER, 'Voyager', false, '', $cibleDuVoyage) ?>
+            <?= Vue::lienIcone($lienDuVoyage, Icone::VOYAGER, 'Voyager') ?>
             <?php } ?>
             <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer', false, Vue::BOUTON_TONAL) ?>
         </div>
@@ -49,18 +47,14 @@ $cibleDuChargement = Tuto::cible(Tuto::CLE_UN_CHARGEMENT, Tuto::CLE_EMBARQUER_VA
             foreach($chargeables as $typeEmbarque => $chargeMaximale){
                 $infosEmbarque = Vaisseau::CATALOGUE[$typeEmbarque];
                 $dejaABord = $aBord[$typeEmbarque] ?? 0;
-                $cibleDuCurseur = Tuto::cible(
-                    Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER.$vaisseau->type.'-'.$typeEmbarque,
-                    Tuto::CLE_CURSEUR.Tuto::CLE_EMBARQUER_VAISSEAU.$vaisseau->id.'-'.$typeEmbarque
-                );
             ?>
             <div class="ligne-jeu">
                 <span class="ligne-jeu__info"><?= Icone::html($infosEmbarque['icone']) ?><?= $infosEmbarque['nom'] ?></span>
-                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $chargeMaximale, $dejaABord, 'À bord de '.$vaisseau->nom.' : '.$infosEmbarque['nom'], $cibleDuCurseur) ?>
+                <?= Vue::curseur('nombre['.$typeEmbarque.']', 0, $chargeMaximale, $dejaABord, 'À bord de '.$vaisseau->nom.' : '.$infosEmbarque['nom']) ?>
             </div>
             <?php } ?>
         </div>
-        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider', false, Vue::BOUTON_TONAL, ' disabled'.$cibleDuChargement) ?>
+        <?= Vue::boutonIcone(Icone::VALIDER, 'Valider', false, Vue::BOUTON_TONAL, ' disabled') ?>
     </form>
     <?php } ?>
     <div class="panneau-action hors-creation" data-panneau="<?= Vue::PANNEAU_RENOMMER ?>" hidden>

@@ -139,9 +139,16 @@ class Tools {
         }
     }
 
+    // Naming a system leaves the page: whatever follows that window waits for the next one.
     public static function takeInfos(): array{
         $infos = $_SESSION[INFOS_KEY] ?? array();
         unset($_SESSION[INFOS_KEY]);
+        foreach($infos as $rang => $info){
+            if($info['nommage'] !== null){
+                $_SESSION[INFOS_KEY] = array_slice($infos, $rang + 1);
+                return array_slice($infos, 0, $rang + 1);
+            }
+        }
         return $infos;
     }
 

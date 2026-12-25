@@ -281,7 +281,8 @@
         } else if (evenement.coups !== undefined) {
             annoncer(evenement.nom, false);
             await jouerLesCoups(evenement, null);
-            await pause(DUREE_CHOC);
+            // Told by its words alone, it needs the time to be read.
+            await pause(evenement.coups.length === 0 ? DUREE_VAGUE : DUREE_CHOC);
         }
         annonce.hidden = true;
         afficherEquipe();

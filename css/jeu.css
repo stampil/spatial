@@ -29,10 +29,6 @@
         --guide-place: 124px;
     }
 
-    .jeu:has(.guide__actions) {
-        --guide-place: 154px;
-    }
-
     .jeu:not(.jeu--officier) .guide {
         display: none;
     }
@@ -102,12 +98,6 @@
 
     .jeu .guide__nom {
         font: 700 16px/18px var(--cabine-titre);
-    }
-
-    .guide__actions {
-        display: flex;
-        justify-content: flex-end;
-        margin: 4px 0 0;
     }
 }
 
@@ -1275,6 +1265,11 @@
     padding: 0 16px 8px;
 }
 
+/* The button that confirms a name stays beside the name. */
+.systeme-details__corps > .ligne-jeu {
+    justify-content: flex-start;
+}
+
 .journal {
     margin: 0;
     padding: 0;
@@ -2141,10 +2136,6 @@
     --rotation: 180deg;
 }
 
-.tuto-fleche--vers-la-gauche {
-    --rotation: 90deg;
-}
-
 @media (max-width: 799px) {
     .tuto-fleche {
         width: 42px;
@@ -2160,12 +2151,6 @@
 
 .tuto-fleche--sur-rapport {
     z-index: var(--plan-tuto-sur-rapport);
-}
-
-/* What the officer talks about. */
-.tuto-montre {
-    outline: 3px solid var(--cabine-signal);
-    outline-offset: 4px;
 }
 
 @keyframes tuto-rebond {

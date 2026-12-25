@@ -14,6 +14,11 @@ class Decouverte {
         return count($lignes) === 0 ? null : (int) $lignes[0]->id_joueur;
     }
 
+    public static function systemeDeDepart(int $joueurId): int {
+        $query = "SELECT id_systeme FROM decouverte WHERE id_joueur=? ORDER BY creato, id_systeme LIMIT 1";
+        return (int) MyPDO::getInstance()->query($query,$joueurId)[0]->id_systeme;
+    }
+
     public static function existe(int $joueurId, int $systemeId): bool {
         $query = "SELECT id_systeme FROM decouverte WHERE id_joueur=? AND id_systeme=?";
         return !empty(MyPDO::getInstance()->query($query,$joueurId,$systemeId));

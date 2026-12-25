@@ -7,7 +7,7 @@
 const {chromium} = require('playwright-core');
 const {execFileSync} = require('child_process');
 
-const ETAPE_FIN = 20;
+const ETAPE_FIN = 4;
 const ACTIONS_MAXIMUM = 400;
 const AVANCES_SANS_FLECHE_MAXIMUM = 3;
 const REPETITIONS_MAXIMUM = 4;
@@ -30,7 +30,6 @@ const PAGINATION = '.hologramme__rang';
 const ORDRES_DONNES = 2;
 const ATTENTE_COMBAT_MS = 40000;
 const MOT_DE_PASSE = 'secret1';
-const NOM_RENOMMAGE = 'Robotia';
 const FORMAT_MOBILE = 'mobile';
 const MODE_VECU = 'vecu';
 const OPTION_CAMP = 'camp=';
@@ -38,25 +37,8 @@ const OPTION_ARRET = 'arret=';
 const HEURES_VECUES = 6;
 const ECRAN_BUREAU = {width: 1400, height: 900};
 const ECRAN_MOBILE = {width: 390, height: 844};
-const ETAPE_EXPLORATION = 4;
-const SELECTEUR_ACTION_LOCALE = '[data-bascule], [data-flotte-creer], [data-flotte-annuler], .curseur__valeur, .case-flotte input, [data-tuto-decocher], .carte__systeme, .carte__zone, #carte-retour';
-const PLANETES_PAR_ETAPE = {
-    7: ['cible'], 9: ['deux'], 10: ['deux'], 11: ['deux'], 12: ['mere'],
-    13: ['deux'], 14: ['deux'], 17: ['deux'], 18: ['trois'], 19: ['deux', 'trois'],
-};
-const TYPES_PAR_ETAPE = {
-    4: ['reconnaissance'],
-    7: ['fregate', 'barge', 'troupe_assaut', 'chasseur'],
-    9: ['reconnaissance'],
-    10: ['chasseur'],
-    11: ['fregate', 'barge', 'troupe_assaut', 'chasseur', 'bombardier'],
-    12: ['fregate', 'barge', 'troupe_assaut', 'chasseur'],
-    13: ['transport_perso'],
-    14: ['transport_perso'],
-    17: ['transport_perso'],
-    18: ['restrictor'],
-    19: ['barge', 'troupe_assaut'],
-};
+const SELECTEUR_ACTION_LOCALE = '.carte__systeme, .carte__zone, #carte-retour';
+const TYPES_DE_LA_FLOTTE = ['restrictor', 'bombardier', 'barge', 'troupe_assaut'];
 
 const [base, commandeSql, ...options] = process.argv.slice(2);
 const arret = Number((options.find((option) => option.startsWith(OPTION_ARRET)) || OPTION_ARRET + ETAPE_FIN).slice(OPTION_ARRET.length));
@@ -79,27 +61,19 @@ function noter(etape, page, fleche, resultat) {
     console.log(String(etape).padStart(5) + ' | ' + page.padEnd(16) + ' | ' + fleche.padEnd(60) + ' | ' + resultat);
 }
 
-function planetesDuTuto(idJoueur) {
-    const voisin = sql('SELECT id_systeme_voisin FROM joueur WHERE id=' + idJoueur);
-    const planetes = {mere: sql('SELECT id FROM planete WHERE gouverneur=' + idJoueur + ' ORDER BY id LIMIT 1')};
-    if (voisin !== 'NULL' && voisin !== '') {
-        const duSysteme = sql('SELECT id FROM planete WHERE id_systeme=' + voisin + ' ORDER BY id').split('\n');
-        planetes.cible = duSysteme[0];
-        planetes.deux = duSysteme[1];
-        planetes.trois = duSysteme[2] || duSysteme[1];
-    }
-    return planetes;
+function planeteCible(idJoueur) {
+    return sql('SELECT id FROM planete WHERE id_systeme=(SELECT id_systeme_voisin FROM joueur WHERE id=' + idJoueur + ') ORDER BY id LIMIT 1');
 }
 
 function trajetsEnCours(idJoueur) {
-    const lignes = sql('SELECT id, type, IFNULL(id_destination, 0), exploration FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND arrivee IS NOT NULL');
+    const lignes = sql('SELECT id, type, id_destination, TIMESTAMPDIFF(SECOND, NOW(), arrivee) FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND arrivee IS NOT NULL');
     const trajets = new Map();
     if (lignes === '') {
         return trajets;
     }
     for (const ligne of lignes.split('\n')) {
-        const [id, type, destination, exploration] = ligne.split('\t');
-        trajets.set(id, {type: type, destination: destination, exploration: exploration === '1'});
+        const [id, type, destination, secondes] = ligne.split('\t');
+        trajets.set(id, {type: type, destination: destination, secondes: secondes});
     }
     return trajets;
 }
@@ -107,46 +81,24 @@ function trajetsEnCours(idJoueur) {
 // Changes whenever an action moves the game forward; credits are left out because income alone changes them.
 function empreinte(idJoueur) {
     return sql('SELECT CONCAT_WS("/",'
-        + ' (SELECT COUNT(*) FROM construction WHERE id_joueur=' + idJoueur + '),'
-        + ' (SELECT COUNT(*) FROM production WHERE id_joueur=' + idJoueur + '),'
+        + ' (SELECT etape_tuto FROM joueur WHERE id=' + idJoueur + '),'
         + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + '),'
-        + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND id_hote IS NOT NULL),'
         + ' (SELECT COUNT(*) FROM vaisseau WHERE id_joueur=' + idJoueur + ' AND arrivee IS NOT NULL),'
-        + ' (SELECT COUNT(*) FROM perso WHERE id_joueur=' + idJoueur + '),'
-        + ' (SELECT SUM(nb_usine_vaiss_leger + nb_usine_ressource + nb_academie + station_niveau + (station_fin IS NOT NULL)) FROM planete WHERE gouverneur=' + idJoueur + '))');
+        + ' (SELECT bouclier FROM planete WHERE id=' + planeteCible(idJoueur) + '))');
 }
 
-function verifierNouveauxTrajets(etape, avant, apres, planetes) {
+function verifierNouveauxTrajets(etape, avant, apres, cible) {
     for (const [id, trajet] of apres) {
         if (avant.has(id)) {
             continue;
         }
-        const types = TYPES_PAR_ETAPE[etape] || [];
-        if (!types.includes(trajet.type)) {
-            noter(etape, 'trajet', trajet.type + ' #' + id, 'FAIL : type non attendu à cette étape');
-            continue;
-        }
-        if (etape === ETAPE_EXPLORATION) {
-            noter(etape, 'trajet', trajet.type + ' en exploration', trajet.exploration ? 'ok' : 'FAIL : pas une exploration');
-            continue;
-        }
-        const attendues = (PLANETES_PAR_ETAPE[etape] || []).map((nom) => planetes[nom]);
-        const nomTrouve = Object.keys(planetes).find((nom) => planetes[nom] === trajet.destination) || 'planète ' + trajet.destination;
-        noter(etape, 'trajet', trajet.type + ' vers ' + nomTrouve, attendues.includes(trajet.destination) ? 'ok' : 'FAIL : attendu ' + PLANETES_PAR_ETAPE[etape].join(' ou '));
+        const attendu = TYPES_DE_LA_FLOTTE.includes(trajet.type) && trajet.destination === cible;
+        noter(etape, 'trajet', trajet.type + ' vers planète ' + trajet.destination + ' en ' + trajet.secondes + ' s', attendu ? 'ok' : 'FAIL : trajet non attendu');
     }
 }
 
 function avancerLeTemps(idJoueur) {
-    const passe = 'NOW() - INTERVAL 1 SECOND';
-    sql('UPDATE construction SET fin=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin > NOW()');
-    sql('UPDATE production SET fin=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin > NOW()');
-    sql('UPDATE planete SET station_fin=' + passe + ' WHERE gouverneur=' + idJoueur + ' AND station_fin > NOW()');
-    sql('UPDATE vaisseau SET arrivee=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND arrivee > NOW()');
-    sql('UPDATE perso SET arrivee=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND arrivee > NOW()');
-    sql('UPDATE perso SET fin_diplomatie=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_diplomatie > NOW()');
-    sql('UPDATE perso SET fin_voyage_planetaire=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_voyage_planetaire > NOW()');
-    sql('UPDATE perso SET fin_mort=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_mort > NOW()');
-    sql('UPDATE perso SET fin_prison=' + passe + ' WHERE id_joueur=' + idJoueur + ' AND fin_prison > NOW()');
+    sql('UPDATE vaisseau SET arrivee=NOW() - INTERVAL 1 SECOND WHERE id_joueur=' + idJoueur + ' AND arrivee > NOW()');
 }
 
 // A player who left the game for hours, after spending every credit elsewhere.
@@ -313,22 +265,11 @@ async function lireFleche(page) {
         const cles = (principale.dataset.tutoCible || '').split(' ').filter((cle) => cle !== '');
         const clesCible = (cible.getAttribute('data-tuto') || '').split(' ');
         const lienDuMenu = principale.dataset.tutoMenu && cible.getAttribute('href') === '?p=' + principale.dataset.tutoMenu;
-        let champDuBouton = false;
-        if (cible.matches('.curseur__valeur') && cible.form) {
-            for (const noeud of cible.form.querySelectorAll('[data-tuto]')) {
-                if (noeud.getAttribute('data-tuto').split(' ').some((cle) => cles.includes(cle))) {
-                    champDuBouton = true;
-                }
-            }
-        }
-        const attendue = lienDuMenu || champDuBouton || clesCible.some((cle) => cles.includes(cle));
+        const attendue = lienDuMenu || clesCible.some((cle) => cles.includes(cle));
         cible.setAttribute('data-robot-cible', '1');
         return {
             description: cible.tagName.toLowerCase() + ' ' + (cible.getAttribute('data-tuto') || cible.getAttribute('href') || cible.getAttribute('name') || '') + (cible.disabled ? ' (grisé)' : ''),
             attendue: attendue,
-            nombre: cible.type === 'number',
-            requis: principale.dataset.tutoRequis ? Number(principale.dataset.tutoRequis) : null,
-            maximum: cible.type === 'number' ? Number(cible.max) : null,
             grise: cible.disabled,
             locale: cible.matches(selecteurLocal),
         };
@@ -338,19 +279,6 @@ async function lireFleche(page) {
 // Read under a message or while the page refreshes, a wrong arrow only counts when it stays wrong.
 function douteuse(fleche) {
     return fleche !== null && !fleche.fenetre && !fleche.attendue;
-}
-
-// A bubble with a button (icon tour, explanation, rule to acknowledge) is read and closed like a player would.
-async function lireBulle(page) {
-    return lireLaPage(page, () => {
-        const visible = (noeud) => noeud.getBoundingClientRect().width > 0;
-        const bouton = [...document.querySelectorAll('.guide button:not(.guide__quitter)')].find(visible);
-        if (!bouton) {
-            return null;
-        }
-        bouton.setAttribute('data-robot-bulle', '1');
-        return [...document.querySelectorAll('.guide__texte')].find(visible).textContent.trim().slice(0, 40) + ' [' + bouton.textContent.trim() + ']';
-    });
 }
 
 // Every order of the officer is written down once: it must stay whole, and he only stands over the window of the page on a phone.
@@ -375,10 +303,10 @@ async function ecouterLOfficier(page, etape, entendues) {
     noter(etape, 'officier', parole.texte, parole.lisible ? 'ok' : 'FAIL : la bulle déborde');
 }
 
-async function agir(page, fleche) {
+async function agir(page) {
     const cible = page.locator('[data-robot-cible="1"]').first();
     try {
-        await agirSurLaCible(cible, fleche);
+        await cible.click({timeout: DELAI_CLIC_MS});
     } catch (erreur) {
         // The target is gone when an order reloaded the map, and covered when a battle called just before the click.
         const appele = await page.locator(APPEL_AU_COMBAT).isVisible();
@@ -393,26 +321,6 @@ async function agir(page, fleche) {
         }
     });
     await stabiliser(page);
-}
-
-async function agirSurLaCible(cible, fleche) {
-    if (fleche.nombre) {
-        const valeur = fleche.requis === null ? fleche.maximum : Math.min(fleche.requis, fleche.maximum);
-        await cible.fill(String(valeur));
-        await cible.dispatchEvent('input');
-        await cible.dispatchEvent('change');
-    } else {
-        const champNom = await cible.evaluate((noeud) => {
-            const champ = noeud.form ? noeud.form.querySelector('input.md3-text[name="nom"]') : null;
-            return champ !== null && champ.closest('[data-panneau]') !== null;
-        });
-        if (champNom) {
-            await cible.evaluate((noeud, nom) => {
-                noeud.form.querySelector('input.md3-text[name="nom"]').value = nom;
-            }, NOM_RENOMMAGE);
-        }
-        await cible.click({timeout: DELAI_CLIC_MS});
-    }
 }
 
 async function main() {
@@ -478,20 +386,6 @@ async function main() {
         await page.waitForSelector('.tuto-fleche', {timeout: ATTENTE_FLECHE_MS}).catch(() => {});
         await attendreLaFinDuDefilement(page);
         await ecouterLOfficier(page, etape, entendues);
-        const bulle = await lireBulle(page);
-        if (bulle !== null) {
-            const pageBulle = new URL(page.url()).searchParams.get('p') || 'accueil';
-            const cle = etape + '|' + pageBulle + '|' + bulle;
-            repetitions.set(cle, (repetitions.get(cle) || 0) + 1);
-            if (repetitions.get(cle) > REPETITIONS_MAXIMUM) {
-                noter(etape, pageBulle, 'bulle : ' + bulle, 'FAIL : même bulle répétée sans progrès');
-                break;
-            }
-            noter(etape, pageBulle, 'bulle : ' + bulle, 'ok');
-            await page.locator('[data-robot-bulle="1"]').first().click();
-            await stabiliser(page);
-            continue;
-        }
         let fleche = await lireFleche(page);
         if (douteuse(fleche)) {
             await page.waitForTimeout(DUREE_MESSAGE_MS);
@@ -536,10 +430,9 @@ async function main() {
         if (resultat !== 'ok') {
             break;
         }
-        const planetes = planetesDuTuto(idJoueur);
         const avant = trajetsEnCours(idJoueur);
         const empreinteAvant = empreinte(idJoueur);
-        await agir(page, fleche);
+        await agir(page);
         if (fleche.description.includes(CLE_BOMBARDER)) {
             if (!await page.locator(SCENE_DE_BOMBARDEMENT).isVisible()) {
                 noter(etape, nomPage, 'bombardement', 'FAIL : la scène ne se joue pas');
@@ -549,7 +442,7 @@ async function main() {
             }
         }
         actionLocale = fleche.locale;
-        verifierNouveauxTrajets(etape, avant, trajetsEnCours(idJoueur), planetes);
+        verifierNouveauxTrajets(etape, avant, trajetsEnCours(idJoueur), planeteCible(idJoueur));
         if (empreinte(idJoueur) !== empreinteAvant) {
             repetitions.clear();
         }

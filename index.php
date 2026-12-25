@@ -39,8 +39,8 @@ if(!empty($_SESSION[SESSION_JOUEUR])){
     }
     $Joueur->resolveEvents();
     if($Joueur->etape_tuto === Tuto::ETAPE_BIENVENUE){
-        if($pageAffichee === Page::PERSOS){
-            $Joueur->etape_tuto = Tuto::ETAPE_DIPLOMATIE;
+        if($pageAffichee === Page::FLOTTES){
+            $Joueur->etape_tuto = Tuto::ETAPE_ORBITE;
             $Joueur->save();
         }
         elseif(!in_array($pageAffichee, Page::SORTIES_DE_LA_BIENVENUE, true)){

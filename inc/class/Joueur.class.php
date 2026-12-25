@@ -21,8 +21,6 @@ class Joueur {
     public ?int $id_systeme_voisin;
     public ?string $fin_tuto;
     public ?string $raid_maj;
-    public bool $aide_icones_masquee;
-    public int $tuto_explication_lue;
     public int $palier;
     public string $ordre_posture;
     public string $ordre_formation;
@@ -31,13 +29,12 @@ class Joueur {
     public string $ordre_sol_posture;
     public string $ordre_sol_cible;
     public int $ordre_sol_repli;
-    public ?int $tuto_agent;
     public bool $ia;
     public bool $perte_absence;
 
     public string $IPs;
     
-    const TUTO_END_STEP = 20;
+    const TUTO_END_STEP = 4;
     const JETON_OCTETS = 32;
     const VISIBILITE_APRES_TUTO_SECONDES = 7 * 24 * 3600;
     const PROTECTION_APRES_TUTO_SECONDES = 24 * 3600;
@@ -83,18 +80,20 @@ class Joueur {
         $perso = new Perso($id_perso);
         Planete::fillSysteme($perso,$systeme);
         Decouverte::ajouter($joueur->id, $id_systeme);
+        $mere = new Planete((new Systeme($id_systeme))->planetes[0]->id);
+        $mere->gouverner($joueur);
         if($joueur->ia){
-            self::installerIa($joueur, new Systeme($id_systeme));
+            self::installerIa($joueur);
             return;
         }
         Univers::creerVoisin($joueur, $systeme);
+        Tuto::armer($joueur, $mere);
     }
 
     // The machine has no tutorial, no protection and no secret: its system is on the map like that of a veteran.
-    private static function installerIa(Joueur $joueur, Systeme $systeme): void{
+    private static function installerIa(Joueur $joueur): void{
         $arrivee = Tools::formatDate(time() - self::VISIBILITE_APRES_TUTO_SECONDES);
         MyPDO::getInstance()->query("UPDATE joueur SET etape_tuto=?, fin_tuto=? WHERE id=?",self::TUTO_END_STEP,$arrivee,$joueur->id);
-        (new Planete($systeme->planetes[0]->id))->gouverner($joueur);
     }
 
     public function repartirSeul(): string{
@@ -113,8 +112,7 @@ class Joueur {
 
     private static function remettreAuDepart(int $id): void{
         $query = "UPDATE joueur
-            SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, repos_maj=NULL, credits_reste=0, tuto_explication_lue=0,
-            tuto_aneantie=0, palier=?, tuto_agent=NULL
+            SET credits=?, etape_tuto=0, id_systeme_voisin=NULL, fin_tuto=NULL, raid_maj=NULL, credits_maj=NULL, repos_maj=NULL, credits_reste=0, palier=?
             WHERE id=?";
         MyPDO::getInstance()->query($query,self::CREDITS_DEPART,Technologie::PALIER_DEPART,$id);
         self::demarrer(new Joueur($id));
@@ -186,8 +184,6 @@ class Joueur {
         $this->id_systeme_voisin = $ligne->id_systeme_voisin;
         $this->fin_tuto = $ligne->fin_tuto;
         $this->raid_maj = $ligne->raid_maj;
-        $this->aide_icones_masquee = (bool) $ligne->aide_icones_masquee;
-        $this->tuto_explication_lue = (int) $ligne->tuto_explication_lue;
         $this->palier = (int) $ligne->palier;
         $this->ordre_posture = $ligne->ordre_posture;
         $this->ordre_formation = $ligne->ordre_formation;
@@ -196,7 +192,6 @@ class Joueur {
         $this->ordre_sol_posture = $ligne->ordre_sol_posture;
         $this->ordre_sol_cible = $ligne->ordre_sol_cible;
         $this->ordre_sol_repli = (int) $ligne->ordre_sol_repli;
-        $this->tuto_agent = $ligne->tuto_agent === null ? null : (int) $ligne->tuto_agent;
         $this->ia = (bool) $ligne->ia;
         $this->perte_absence = (bool) $ligne->perte_absence;
         $this->creato = $ligne->creato;
@@ -321,7 +316,6 @@ class Joueur {
         Planete::regenererDefenses();
         Planete::terminerReparationsDefense($this);
         $this->updateCredits();
-        Tuto::garantirCredits($this);
         Affrontement::avancerTout();
         if(!$this->enTuto()){
             foreach(Planete::coloniesDe($this->id) as $colonie){

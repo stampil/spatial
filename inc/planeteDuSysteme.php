@@ -8,7 +8,7 @@ $flottes = $flottesAuRepos[$planete->id] ?? array();
     <div class="fiche__tete">
         <?= Vue::avatarPlanete($planete, isset($herosSurPlanete[$planete->id])) ?>
         <div>
-            <h2 class="fiche__nom"><a href="<?= Page::planete($planete->id) ?>"<?= Tuto::cible(Tuto::CLE_PLANETE.$planete->id) ?>><?= htmlspecialchars($planete->nom) ?></a></h2>
+            <h2 class="fiche__nom"><a href="<?= Page::planete($planete->id) ?>"><?= htmlspecialchars($planete->nom) ?></a></h2>
             <?php if(!$planete->detruite){ ?>
             <p class="md3-secondary"><?= Camp::libelle($campPlanete) ?> · <?= $planete->tenantPour($Joueur) ?></p>
             <?php } ?>

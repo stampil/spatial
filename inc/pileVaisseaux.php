@@ -26,25 +26,24 @@ if($type === Vaisseau::RECONNAISSANCE){
         <?= Vue::basculeDemonter() ?>
         <?php } ?>
         <?= Vue::formulaire(Page::DEPLACER, $champsDeLExpedition, '') ?>
-            <?= Vue::boutonIcone(Icone::CHERCHER, 'Chercher', false, Vue::BOUTON_TONAL, Tuto::cible(Tuto::CLE_CHERCHER)) ?>
+            <?= Vue::boutonIcone(Icone::CHERCHER, 'Chercher', false, Vue::BOUTON_TONAL) ?>
         </form>
-        <?= Vue::lienIcone($lienDeLaReconnaissance, Icone::RECONNAITRE, 'Reconnaître', false, '', Tuto::cible(Tuto::CLE_VOYAGER.$type)) ?>
+        <?= Vue::lienIcone($lienDeLaReconnaissance, Icone::RECONNAITRE, 'Reconnaître') ?>
     </div>
 </div>
 <?php
 }
 else{
-    $minimumVoyage = min($nombre, Tuto::voyageImpose($Joueur, $type) ?? 1);
     // Fighters sent one at a time would each fight alone on arrival.
-    $nombrePropose = in_array($type, Combat::LEGERS, true) ? $nombre : $minimumVoyage;
+    $nombrePropose = in_array($type, Combat::LEGERS, true) ? $nombre : 1;
 ?>
 <form class="ligne-jeu" method="GET" action="index.php">
     <input type="hidden" name="p" value="<?= Page::CARTE ?>" />
     <input type="hidden" name="ordre" value="<?= $planete->id ?>" />
     <input type="hidden" name="type" value="<?= $type ?>" />
     <span class="ligne-jeu__info"><?= $visuelPile ?><span><?= $nomDeLaPile ?></span></span>
-    <?php if($minimumVoyage < $nombre){ ?>
-    <?= Vue::curseur('nombre', $minimumVoyage, $nombre, $nombrePropose, 'Nombre à faire voyager : '.$infos['nom']) ?>
+    <?php if($nombre > 1){ ?>
+    <?= Vue::curseur('nombre', 1, $nombre, $nombrePropose, 'Nombre à faire voyager : '.$infos['nom']) ?>
     <?php } else { ?>
     <input type="hidden" name="nombre" value="<?= $nombre ?>" />
     <?php } ?>
@@ -52,7 +51,7 @@ else{
         <?php if($demontable){ ?>
         <?= Vue::basculeDemonter() ?>
         <?php } ?>
-        <?= Vue::boutonIcone(Icone::VOYAGER, 'Voyager', false, '', Tuto::cible(Tuto::CLE_VOYAGER_VALIDER.$type, Tuto::CLE_VOYAGER.$type)) ?>
+        <?= Vue::boutonIcone(Icone::VOYAGER, 'Voyager') ?>
     </div>
 </form>
 <?php

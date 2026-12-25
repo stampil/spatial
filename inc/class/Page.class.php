@@ -45,7 +45,6 @@ class Page {
     const GERER_STATION = 'gererStation';
     const GUERIR = 'guerir';
     const INSCRIRE = 'inscrire';
-    const MASQUER_AIDE_ICONES = 'masquerAideIcones';
     const NOMMER_SYSTEME = 'nommerSysteme';
     const PRODUIRE = 'produire';
     const RECHERCHER = 'rechercher';
@@ -64,7 +63,6 @@ class Page {
     const SABOTER_BOUCLIER = 'saboterBouclier';
     const SAUVER = 'sauver';
     const SOULEVER = 'soulever';
-    const TUTO_EXPLICATION_LUE = 'tutoExplicationLue';
     const QUITTER_TUTO = 'quitterTuto';
     const VOLER = 'voler';
     const ANCRE_PLANETE = 'planete-';

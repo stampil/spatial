@@ -12,8 +12,8 @@ $palierAchetable = Technologie::achete($Joueur)
         echo Commande::progression($recherchePalier);
     }
     elseif($palierAchetable){
-        $bouton = Vue::boutonTexte(Icone::TECHNOLOGIE, 'Acheter le palier '.$palierSuivant, Vue::BOUTON_TONAL, Tuto::cible(Tuto::CLE_ACHETER_PALIER));
-        $dureePalier = Commande::duree($Joueur, $planete, Commande::PALIER, $palierSuivant);
+        $bouton = Vue::boutonTexte(Icone::TECHNOLOGIE, 'Acheter le palier '.$palierSuivant, Vue::BOUTON_TONAL);
+        $dureePalier = Commande::duree($planete, Commande::PALIER, $palierSuivant);
         $detail = Vue::prixEtDuree(Technologie::prixDuSuivant($Joueur), $dureePalier).' · '.Technologie::debloques($Joueur, $palierSuivant);
         echo Vue::action(Page::ACHETER_PALIER, array('planete' => $planete->id), $bouton, $detail);
     }

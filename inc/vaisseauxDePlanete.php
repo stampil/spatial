@@ -16,9 +16,9 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
             <?= Vue::lienVersLaCarte($planete->id_systeme) ?>
             <?php
             if($creationPossible){
-                $attributsEnregistrer = ' form="creation-flotte-'.$planete->id.'" data-flotte-enregistrer'.Tuto::cible(Tuto::CLE_ENREGISTRER_FLOTTE).' disabled';
+                $attributsEnregistrer = ' form="creation-flotte-'.$planete->id.'" data-flotte-enregistrer disabled';
             ?>
-            <?= Vue::commandeIcone(Icone::CREER_FLOTTE, 'Créer une flotte', Vue::BOUTON_TONAL, ' data-flotte-creer'.Tuto::cible(Tuto::CLE_CREER_FLOTTE)) ?>
+            <?= Vue::commandeIcone(Icone::CREER_FLOTTE, 'Créer une flotte', Vue::BOUTON_TONAL, ' data-flotte-creer') ?>
             <?= Vue::boutonIcone(Icone::VALIDER, 'Enregistrer la flotte', false, '', $attributsEnregistrer) ?>
             <?= Vue::commandeIcone(Icone::FERMER, 'Annuler', Vue::BOUTON_TONAL, ' data-flotte-annuler') ?>
             <?= Vue::formulaire(Page::CREER_FLOTTE, array('planete' => $planete->id), '', 'id="creation-flotte-'.$planete->id.'" hidden') ?></form>

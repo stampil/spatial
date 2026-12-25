@@ -498,12 +498,12 @@ class Vue {
     }
 
     // The slider of an order: one at first, or locked at zero when nothing can be ordered.
-    public static function curseurDeCommande(int $maximum, string $libelle, string $cle): string {
+    public static function curseurDeCommande(int $maximum, string $libelle): string {
         $depart = min(1, $maximum);
-        return self::curseur('nombre', $depart, $maximum, $depart, $libelle, Tuto::cible(Tuto::CLE_CURSEUR.$cle));
+        return self::curseur('nombre', $depart, $maximum, $depart, $libelle);
     }
 
-    public static function curseur(string $nom, int $minimum, int $maximum, int $valeur, string $libelle, string $attributs = ''): string {
+    public static function curseur(string $nom, int $minimum, int $maximum, int $valeur, string $libelle): string {
         $crans = $maximum - $minimum;
         $nomDuChamp = ' name="'.htmlspecialchars($nom).'"';
         $nomLu = ' aria-label="'.htmlspecialchars($libelle).'"';
@@ -519,7 +519,7 @@ class Vue {
         }
         return '<span class="curseur" style="--crans:'.$crans.'">'
             .$piste
-            .'<input type="number" class="md3-number curseur__valeur"'.$bornes.$verrou.' inputmode="numeric"'.$nomLu.$attributs.' />'
+            .'<input type="number" class="md3-number curseur__valeur"'.$bornes.$verrou.' inputmode="numeric"'.$nomLu.' />'
             .'<span class="curseur__maximum">/'.ESPACE_INSECABLE.$maximum.'</span>'
             .'</span>';
     }

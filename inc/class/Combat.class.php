@@ -82,6 +82,7 @@ class Combat {
         $flotte = $chezLui ? Vaisseau::flotteDefensive($planete) : Vaisseau::flotteDeCombat($planete->id, $joueur->id);
         $armee = self::armee($joueur->nom, $joueur->id_camp, $flotte, $bonus, Heros::enOrbite($joueur, $planete));
         $armee['vie'] = Perso::vieDeFlotte($joueur, $planete);
+        $armee['fuite'] = $planete->refugePour($joueur) !== null;
         $armee = self::equiper($armee, $joueur);
         return $chezLui ? self::appuyer($armee, $planete) : $armee;
     }
@@ -191,6 +192,9 @@ class Combat {
         if($bataille['fuite'][self::DEFENSEUR]){
             self::faireFuir($assiegeant, $planete);
         }
+        if($bataille['fuite'][self::ATTAQUANT]){
+            self::faireFuirLesDefenseurs($planete);
+        }
         $camps = $bataille['rapport']['combat']['camps'];
         Tools::addMessagePour($joueur->id, $bataille['bilan'], Heros::rapporteur($camps[self::ATTAQUANT]['heros']));
         Tools::addMessagePour($assiegeant->id, $bataille['bilan'], Heros::rapporteur($camps[self::DEFENSEUR]['heros']));
@@ -211,17 +215,24 @@ class Combat {
         }
     }
 
-    // A fleet away from home: led by the best hero present, and free to flee when a refuge exists.
+    // The governor of the planet leaves its orbit, and the allies who stood by him with him.
+    public static function faireFuirLesDefenseurs(Planete $planete): void {
+        foreach(array_merge(array($planete->gouverneur), Vaisseau::alliesEnDefense($planete)) as $idJoueur){
+            self::faireFuir(new Joueur($idJoueur), $planete);
+        }
+    }
+
+    // A fleet away from home is led by the best hero present.
     private static function armeeEnCampagne(Joueur $joueur, Planete $planete): array {
-        $armee = self::armeeDuJoueur($joueur, $planete, Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT));
-        $armee['fuite'] = $planete->refugePour($joueur) !== null;
-        return $armee;
+        return self::armeeDuJoueur($joueur, $planete, Perso::boostHeros($joueur, $planete, Perso::CARACTERISTIQUE_FORCE, self::HEROS_BONUS_PAR_ETOILE_POURCENT));
     }
 
     private static function combatAerien(Joueur $joueur, Planete $planete, bool $aLArrivee): void {
         $scripte = $joueur->enTuto() && $planete->id_systeme === $joueur->id_systeme_voisin;
         $armees = array(self::ATTAQUANT => self::armeeEnCampagne($joueur, $planete), self::DEFENSEUR => self::armeeDeLaPlanete($planete));
         $armees[self::DEFENSEUR]['inoffensif'] = $scripte;
+        // A retreat breaks the fleet up, and the tutorial needs it whole.
+        $armees[self::ATTAQUANT]['fuite'] = $armees[self::ATTAQUANT]['fuite'] && !$scripte;
         $combat = CombatSpatial::engager('Combat aérien sur '.$planete->nom, $armees, self::ATTAQUANT, $scripte ? null : $planete->zone);
         $contexte = array('joueur' => $joueur->id, 'planete' => $planete->id, 'a_l_arrivee' => $aLArrivee);
         $joueurs = array(self::ATTAQUANT => $joueur->id, self::DEFENSEUR => $planete->gouverneur === 0 ? null : $planete->gouverneur);
@@ -244,11 +255,11 @@ class Combat {
         $planete = new Planete($contexte['planete']);
         $survivants = $bataille['survivants'];
         self::retirerDefenseurs($planete, $bataille, $joueur);
-        if($bataille['fuite'][self::DEFENSEUR]){
+        if($bataille['fuite'][self::DEFENSEUR] && $planete->gouverneur === 0){
             self::faireFuirIA($planete);
         }
-        if($planete->gouverneur === 0 && array_sum($survivants[self::DEFENSEUR]) === 0 && $survivants[self::ATTAQUANT][Vaisseau::RESTRICTOR] > 0){
-            MyPDO::getInstance()->query("UPDATE joueur SET tuto_aneantie=1 WHERE id=?",$joueur->id);
+        elseif($bataille['fuite'][self::DEFENSEUR]){
+            self::faireFuirLesDefenseurs($planete);
         }
         Vaisseau::enregistrerCombat($bataille['flottes'][self::ATTAQUANT], $bataille['morts'][self::ATTAQUANT]);
         if($bataille['vainqueur'] === self::ATTAQUANT){

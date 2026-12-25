@@ -25,7 +25,6 @@ class Technologie {
     const CAMPS_VOLEURS = array(Camp::REBELLION, Camp::PIRATES);
     const ILLUSTRATION_PALIER = 'evenement-palier';
     const ILLUSTRATION_VOL = 'evenement-vol-technologie';
-    const ILLUSTRATION_SABOTAGE = 'evenement-sabotage-technologie';
 
     public static function palierRequis(string $type): int {
         return self::PALIERS_REQUIS[$type] ?? self::PALIER_DEPART;
@@ -90,11 +89,6 @@ class Technologie {
 
     public static function monter(Joueur $joueur): void {
         MyPDO::getInstance()->query("UPDATE joueur SET palier=palier+1 WHERE id=? AND palier<?",$joueur->id,self::PALIER_MAX);
-        $joueur->load($joueur->id);
-    }
-
-    public static function fixer(Joueur $joueur, int $palier): void {
-        MyPDO::getInstance()->query("UPDATE joueur SET palier=? WHERE id=?",$palier,$joueur->id);
         $joueur->load($joueur->id);
     }
 

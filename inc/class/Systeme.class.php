@@ -262,6 +262,21 @@ class Systeme {
         return $systeme->id;
     }
 
+    // A notice about a new system, with the field that names it for whoever may.
+    public function annoncer(Joueur $joueur, string $titre): void {
+        $texte = $this->nom.' ('.quantite('planete', 'planetes', count($this->planetes)).')';
+        Tools::addInfo($titre, $texte, Vaisseau::ILLUSTRATION_DECOUVERTE, null, self::offrirNommage($joueur, $this));
+    }
+
+    // Whoever governs it whole, or started there and still governs one of its planets.
+    public function peutEtreRenommePar(Joueur $joueur): bool {
+        if($this->gouverneTout($joueur)){
+            return true;
+        }
+        $gouverneurs = array_map('intval', array_column($this->planetes, 'gouverneur'));
+        return in_array($joueur->id, $gouverneurs, true) && Decouverte::systemeDeDepart($joueur->id) === $this->id;
+    }
+
     public function gouverneTout(Joueur $joueur): bool {
         $gouvernees = 0;
         foreach($this->planetes as $ligne){
@@ -284,7 +299,7 @@ class Systeme {
         if(!Moderation::estAccepte($nom)){
             return Moderation::MESSAGE_REFUSE;
         }
-        if(!isset($_SESSION[NOMMAGES_KEY][$this->id]) && !$this->gouverneTout($joueur)){
+        if(!isset($_SESSION[NOMMAGES_KEY][$this->id]) && !$this->peutEtreRenommePar($joueur)){
             return 'Vous ne pouvez pas renommer ce système.';
         }
         $query = "SELECT COUNT(*) AS nombre FROM systeme WHERE LOWER(nom)=LOWER(?) AND id<>?";

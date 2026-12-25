@@ -18,7 +18,7 @@ class Univers {
 
     const CAMPS_DECOUVERTE = array(Camp::PIRATES, null);
 
-    const TUTO_CHASSEURS_PIRATES = 2;
+    const TUTO_CHASSEURS_PIRATES = 4;
     const TUTO_TROUPES = 1;
 
     public static function estPeuple(): bool {
@@ -27,15 +27,16 @@ class Univers {
         return !empty($ret) && $ret[0]->nombre > 0;
     }
 
-    public static function creerVoisin(Joueur $joueur, ?Systeme $depart = null): void {
-        $ancre = $depart === null ? null : array($depart->x, $depart->y);
-        $Systeme = new Systeme(Systeme::create(false, Systeme::positionLibre($ancre)));
+    // The first planet of the neighbour is the one the tutorial conquers: a few fighters, a shield and no cannon.
+    public static function creerVoisin(Joueur $joueur, Systeme $depart): void {
+        $Systeme = new Systeme(Systeme::create(false, Systeme::positionLibre(array($depart->x, $depart->y))));
         Planete::fillSystemeIA($Systeme, array(Camp::PIRATES, null), Camp::PIRATES, array(Bonus::CITADELLE));
-        $query = "UPDATE planete SET bouclier=0, canon=0, troupes=?, flotte_ia=?, pnj_endurance=NULL, " . Batiment::sqlRases() . " WHERE id_systeme=? ORDER BY id LIMIT 1";
+        $query = "UPDATE planete SET canon=0, troupes=?, flotte_ia=?, pnj_endurance=NULL, " . Batiment::sqlRases() . " WHERE id_systeme=? ORDER BY id LIMIT 1";
         MyPDO::getInstance()->query($query,self::TUTO_TROUPES,self::TUTO_CHASSEURS_PIRATES,$Systeme->id);
         $query = "UPDATE joueur SET id_systeme_voisin=? WHERE id=?";
         MyPDO::getInstance()->query($query,$Systeme->id,$joueur->id);
         $joueur->id_systeme_voisin = $Systeme->id;
+        Decouverte::ajouter($joueur->id, $Systeme->id);
     }
 
     public static function peupler(): array {

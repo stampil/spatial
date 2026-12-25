@@ -23,9 +23,8 @@ class Commande {
     const DEJA_EN_COURS = 'Déjà en cours.';
 
     // Research takes longer level after level.
-    public static function duree(Joueur $joueur, Planete $planete, string $genre, int $niveau = 1): int {
-        $duree = $planete->dureeProduction(self::GENRES[$genre]['secondes'] * $niveau);
-        return $joueur->enTuto() ? Tuto::accelerer($duree) : $duree;
+    public static function duree(Planete $planete, string $genre, int $niveau = 1): int {
+        return $planete->dureeProduction(self::GENRES[$genre]['secondes'] * $niveau);
     }
 
     public static function enCours(Joueur $joueur, string $genre, ?string $cle = null, ?Planete $planete = null): ?object {
@@ -43,7 +42,7 @@ class Commande {
     }
 
     public static function lancer(Joueur $joueur, Planete $planete, string $genre, string $cle, string $nom, int $niveau = 1): void {
-        $duree = self::duree($joueur, $planete, $genre, $niveau);
+        $duree = self::duree($planete, $genre, $niveau);
         $query = "INSERT INTO commande (id_joueur,id_planete,genre,cle,fin,duree) VALUES (?,?,?,?,?,?)";
         MyPDO::getInstance()->query($query,$joueur->id,$planete->id,$genre,$cle,Tools::nowPlus($duree),$duree);
         Tools::addMessage(self::GENRES[$genre]['lancement'].' : '.$nom.'.');

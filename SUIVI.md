@@ -10,23 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Tuto court et retraite
-
-« revoi le tuto pour le rendre moins long par ex 1 conquette planetaire complete avec deja l'interdictor pour empecher toute retraite, deja le bombardier
-pour detruire bouclier etc, faut que le tuto soit le plus court possible. » (25/12)
-
-Compris : le tuto tient en une seule conquête complète. Le joueur part avec la flotte qu'il faut, déjà prête : l'interdicteur qui empêche l'ennemi de fuir, le
-bombardier qui abat le bouclier, les troupes pour débarquer. Tout le reste sort du tuto et devient un conseil du journal.
-
-« verifie mais dans le tuto tout les combat sont tjrs a mort, j'ai jamais vu de retraite, alors que sa devrait etre le principe de base, pour rendre utile
-l'interdictor » (25/12)
-
-Compris : un ennemi qui perd doit se replier, au tuto comme ailleurs ; seul un interdicteur l'en empêche.
-
-### Renommer le système de départ
-
-« fait qu'on peut renommer notre premier systeme de départ » (25/12)
-
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
@@ -38,6 +21,21 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« revoi le tuto pour le rendre moins long par ex 1 conquette planetaire complete avec deja l'interdictor pour empecher toute retraite, deja le bombardier
+pour detruire bouclier etc, faut que le tuto soit le plus court possible. » (25/12) : le tuto tient en une conquête complète, en 6 clics hors combats. On gouverne sa
+planète de départ dès l'inscription, avec une flotte prête : Restrictor, Bombardier et barge chargée de 3 troupes. Le système voisin est déjà connu. On y
+envoie la flotte, on gagne l'orbite, on bombarde le bouclier, on débarque. Construire, produire, recruter et rechercher sont des conseils du journal et
+les missions qui suivent ; « Construire une station » redevient l'une d'elles. Rien d'autre ne se commande pendant le tuto, sauf le quitter.
+
+« verifie mais dans le tuto tout les combat sont tjrs a mort, j'ai jamais vu de retraite, alors que sa devrait etre le principe de base, pour rendre utile
+l'interdictor » (25/12) : un camp qui a perdu 55 % de sa flotte se replie, joueur comme IA, en attaque, en défense et en blocus. Les survivants de l'IA
+rentrent à leur base, ceux d'un gouverneur et de ses alliés vont à leur planète la plus proche. Un Restrictor, ou le puits de gravité d'une station, les
+retient, et le combat l'annonce : au tuto, les pirates essaient de fuir et n'y arrivent pas. Au sol, on se bat jusqu'au bout.
+
+« fait qu'on peut renommer notre premier systeme de départ » (25/12) : le système de départ se renomme avec le crayon de sa page tant qu'on y gouverne une
+planète. À la fin du tuto, une fenêtre propose de le nommer, puis une autre le système voisin. Un autre système se renomme à sa découverte ou quand on le
+gouverne en entier.
 
 « redesign l'accueil, c'est bof, et tu m'a vire rla time line pr scroll, le seul truc un peu sexy » (25/12) : l'accueil s'ouvre sur une affiche plein écran,
 le pupitre et nos pubs à son pied. Dessous, la frise se déroule au défilement autour d'une ligne de lumière : époques à gauche et à droite, une couleur par
@@ -67,7 +65,7 @@ adverse est retourné par le style. Tout nouveau portrait se fait donc tourné v
 « une fois un step tuto fini, attend pas 10sc pour afficher la suite » ; « la fleche doit etre absolute et pas decaller le design » ; « il faut pouvoir
 arreter le tuto et faire le jeu a tout moment, les explication final du tuto devienne juste de sconseil dans le journal de log » (25/12) : l'ordre suivant et
 sa flèche sortent tout de suite, les 5 secondes ne valent qu'au milieu d'un ordre. « Quitter le tuto » est toujours à côté du nom de l'officier et dans le
-menu. Bonus, démolition, renommage et fermes sont quatre conseils écrits au journal quand le tuto finit ou qu'on le quitte.
+menu. Les conseils s'écrivent au journal quand le tuto finit ou qu'on le quitte.
 
 « les aprems speciales limité doivent apporter un avantage [...] faut des speciale par arme » (25/12) : chaque arme limitée a son effet, écrit sous son nom.
 Espace : torpille et bombes percent les boucliers ; missiles, 50 % aux deux voisins ; ionique, la cible perd un tour ; brouillage (corvette, Restrictor), tous
@@ -79,8 +77,7 @@ Sol : grenades, 50 % aux deux voisins ; roquette, la cible perd un tour ; rafale
 Empire at War, tout vaisseau sort de la station en orbite et son niveau ouvre les plus gros ; dans Rebellion, il sort d'un chantier naval, jamais d'une
 usine au sol. Chez nous, la station construit tout à partir de la corvette, autant de vaisseaux à la fois que son niveau. L'usine légère garde ce qui se
 pose : chasseurs, reconnaissance, transports et barges. Les usines moyenne et lourde sont retirées et remboursées en entier : une planète qui en avait
-une reçoit une station de niveau 1 (moyenne) ou 2 (lourde). Dans le tuto, on construit la station à la place de l'usine moyenne, et on l'améliore à la
-place de la lourde. L'objectif « Construire une station », déjà fait dans le tuto, devient « Porter une station au niveau 3 ».
+une reçoit une station de niveau 1 (moyenne) ou 2 (lourde).
 
 « pour les images a reprendre arrete les planetes on en a suffisement » ; « t sur pour les soleil ? t  ajour on en a deja la ? d'ailleur sa s'appele de
 seoiles hein » ; « vite de me faire refaire du travail deja fait je suis limité gaspille pas les prompt » (24/12) : toutes les images du jeu sont faites,
@@ -302,8 +299,7 @@ Rien n'est abîmé à l'entraînement.
 lien vers leur site. Rien sur les autres pages.
 
 « tu ma fait le tuto plein de fois et jamais ta tilter que pour le debarquement des chasseurs tu le fait sur une fregate qui n'en a qu'un ? » (24/12) :
-la frégate a 2 places (3 pour l'Empire), le tutoriel la remplit. On produit, embarque, débarque et envoie ce nombre, et l'officier le dit. Le Restrictor ne
-porte aucun chasseur : l'officier n'en parle plus et l'envoie droit sur la flotte ennemie, qu'il empêche de fuir.
+la frégate a 2 places (3 pour l'Empire), le Restrictor ne porte aucun chasseur.
 
 « comment tu gere l'envoi de plusieurs chasseur? si on envoi 1 par 1 sa va resoudre plein de combat » (24/12) : dans « Flottes », le nombre à faire voyager
 part de tous les chasseurs de la pile. Partis ensemble, ils arrivent ensemble et livrent un seul combat.

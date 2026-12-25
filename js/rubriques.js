@@ -120,5 +120,5 @@ window.Rubriques = (function () {
     document.addEventListener('DOMContentLoaded', ouvrirLaPage);
     document.addEventListener('page-rafraichie', initialiser);
 
-    return {amener: amener, contenant: contenant, fermee: fermee, lien: lien, montrer: montrer};
+    return {contenant: contenant, fermee: fermee, lien: lien, montrer: montrer};
 })();

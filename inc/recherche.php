@@ -7,7 +7,7 @@
         $recherche = Commande::enCours($Joueur, Commande::AMELIORATION, $cleAmelioration);
         if(!$auMaximum){
             $prixAmelioration = $planete->prixLocal($Joueur, Amelioration::PRIX[$niveauSuivant]);
-            $dureeAmelioration = Commande::duree($Joueur, $planete, Commande::AMELIORATION, $niveauSuivant);
+            $dureeAmelioration = Commande::duree($planete, Commande::AMELIORATION, $niveauSuivant);
             $palierAmelioration = Amelioration::PALIERS_REQUIS[$niveauSuivant];
             $palierInsuffisant = $palierAmelioration > $Joueur->palier;
             $detail = 'Niveau '.$niveauSuivant.' : '.Amelioration::effet($cleAmelioration, $niveauSuivant);

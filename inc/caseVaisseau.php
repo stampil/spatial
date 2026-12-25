@@ -1,6 +1,6 @@
 <?php
 $palierVaisseau = Technologie::palierRequis($type);
-$niveauDeStation = Station::niveauRequis($Joueur, $type);
+$niveauDeStation = Station::niveauRequis($type);
 $mention = Vue::prix($planete->prixLocal($Joueur, $Joueur->prixVaisseau($type)));
 if($niveauDeStation > $planete->station_niveau){
     $mention = 'Station '.$niveauDeStation;

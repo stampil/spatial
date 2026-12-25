@@ -10,7 +10,7 @@
     foreach(MarcheNoir::EQUIPEMENTS as $cleEquipement => $infosEquipement){
         $livraison = Commande::enCours($Joueur, Commande::EQUIPEMENT, $cleEquipement);
         $possede = MarcheNoir::possede($Joueur, $cleEquipement);
-        $prixEtDuree = $infosEquipement['prix'].ESPACE_INSECABLE.'cr · '.Tools::chrono(Commande::duree($Joueur, $planete, Commande::EQUIPEMENT));
+        $prixEtDuree = $infosEquipement['prix'].ESPACE_INSECABLE.'cr · '.Tools::chrono(Commande::duree($planete, Commande::EQUIPEMENT));
     ?>
     <div class="tuile">
         <div class="ligne-jeu__info">

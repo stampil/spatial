@@ -3,7 +3,7 @@ $infos = Vaisseau::CATALOGUE[$type];
 $prixVaisseau = $planete->prixLocal($Joueur, $Joueur->prixVaisseau($type));
 $maximum = Vaisseau::maximumProductible($Joueur, $planete, $type);
 $obstacle = Vaisseau::obstacleALaProduction($Joueur, $planete, $type, 1);
-$detail = Vue::prixEtDuree($prixVaisseau, Vaisseau::dureeDeProduction($Joueur, $planete, $type)).' · '.quantite('place', 'places', Effectif::places($type));
+$detail = Vue::prixEtDuree($prixVaisseau, $planete->dureeProduction($infos['duree'])).' · '.quantite('place', 'places', Effectif::places($type));
 ?>
 <div class="rubrique catalogue__fiche" id="unite-<?= $type ?>" data-rubrique="unite-<?= $type ?>">
     <?= Vue::visuelVaisseau($type, $Joueur->id_camp) ?>
@@ -20,9 +20,9 @@ $detail = Vue::prixEtDuree($prixVaisseau, Vaisseau::dureeDeProduction($Joueur, $
         <?php } else { ?>
         <?= Vue::formulaire(Page::PRODUIRE, array('planete' => $planete->id, 'type' => $type)) ?>
             <?php if($maximum > 0){ ?>
-            <?= Vue::curseurDeCommande($maximum, 'Nombre à produire : '.$infos['nom'], Tuto::CLE_PRODUIRE.$type) ?>
+            <?= Vue::curseurDeCommande($maximum, 'Nombre à produire : '.$infos['nom']) ?>
             <?php } ?>
-            <?= Vue::boutonTexte(Icone::PRODUIRE, 'Produire', '', ($maximum === 0 ? ' disabled' : '').Tuto::cible(Tuto::CLE_PRODUIRE.$type)) ?>
+            <?= Vue::boutonTexte(Icone::PRODUIRE, 'Produire', '', $maximum === 0 ? ' disabled' : '') ?>
         </form>
         <?php } ?>
     </div>

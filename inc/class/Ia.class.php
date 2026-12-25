@@ -44,10 +44,11 @@ class Ia {
 
     public static function briserBlocus(Joueur $joueur, Planete $planete, array $suivants): void {
         $camp = new Camp((int) $planete->camp_adverse);
-        $flotte = Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse), $camp->id);
+        $assiegeante = Combat::armee($camp->nom, $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse), $camp->id), 0, array());
+        $assiegeante['fuite'] = $planete->blocus_source !== null;
         $combat = CombatSpatial::engager('Blocus '.$camp->nom.' sur '.$planete->nom, array(
             Combat::ATTAQUANT => Combat::armeeDuJoueur($joueur, $planete, Combat::bonusDefenseur($planete)),
-            Combat::DEFENSEUR => Combat::armee($camp->nom, $camp->id, $flotte, 0, array()),
+            Combat::DEFENSEUR => $assiegeante,
         ), Combat::ATTAQUANT, $planete->zone);
         $contexte = array('joueur' => $joueur->id, 'planete' => $planete->id, 'suivants' => $suivants);
         Affrontement::ouvrir($combat, Affrontement::BLOCUS_IA, $contexte, $planete->id, array(Combat::ATTAQUANT => $joueur->id, Combat::DEFENSEUR => null));
@@ -62,6 +63,13 @@ class Ia {
         $db = MyPDO::getInstance();
         if($bataille['vainqueur'] === Combat::ATTAQUANT){
             $joueur->crediter($bataille['epaves']);
+        }
+        if($bataille['fuite'][Combat::ATTAQUANT]){
+            Combat::faireFuirLesDefenseurs($planete);
+        }
+        if($bataille['fuite'][Combat::DEFENSEUR]){
+            self::lancer((int) $planete->camp_adverse, $planete, new Planete($planete->blocus_source), $restants, 0);
+            $restants = 0;
         }
         if($restants === 0){
             $db->query("UPDATE planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=?",$planete->id);
@@ -257,6 +265,7 @@ class Ia {
             Combat::ATTAQUANT => Combat::armee($nomAttaquant, $camp->id, $flotte, 0, $heros),
             Combat::DEFENSEUR => Combat::armeeDuJoueur(new Joueur($cible->gouverneur), $cible, Combat::bonusDefenseur($cible)),
         );
+        $armees[Combat::ATTAQUANT]['fuite'] = true;
         $combat = CombatSpatial::engager('Attaque '.$camp->nom.' sur '.$cible->nom, $armees, Combat::DEFENSEUR, $cible->zone);
         $joueurs = array(Combat::ATTAQUANT => null, Combat::DEFENSEUR => $cible->gouverneur);
         Affrontement::ouvrir($combat, Affrontement::ATTAQUE_IA, $contexte, $cible->id, $joueurs);
@@ -267,12 +276,18 @@ class Ia {
         $flotte = $bataille['flottes'][Combat::DEFENSEUR];
         Vaisseau::enregistrerCombat($flotte, $bataille['morts'][Combat::DEFENSEUR]);
         Station::enregistrerCombat($cible, $flotte[Vaisseau::STATION]);
+        if($bataille['fuite'][Combat::DEFENSEUR]){
+            Combat::faireFuirLesDefenseurs($cible);
+        }
         Journal::ajouter($cible->gouverneur, $bataille['bilan']);
         $contexte['chasseurs'] = $bataille['survivants'][Combat::ATTAQUANT][Vaisseau::CHASSEUR];
         if($bataille['vainqueur'] !== Combat::ATTAQUANT || $contexte['chasseurs'] === 0){
             (new Joueur($cible->gouverneur))->crediter($bataille['epaves']);
             if($contexte['chasseurs'] === 0){
                 self::pleurerLesHeros($cible, $contexte);
+            }
+            elseif($bataille['fuite'][Combat::ATTAQUANT]){
+                self::lancer($contexte['camp'], $cible, new Planete($contexte['depart']), $contexte['chasseurs'], $contexte['troupes']);
             }
         }
         else{

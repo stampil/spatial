@@ -8,11 +8,11 @@ class Tactique {
     public static function choisir(CombatParTours $combat): array {
         $id = $combat->acteur();
         $cote = $combat->coteQuiJoue();
-        if($combat->camp($cote)['inoffensif']){
-            return self::ordre(CombatParTours::ATTENTE, null);
-        }
         if($combat->peutSeReplier($cote) && $combat->veutSeReplier($cote)){
             return self::ordre(CombatParTours::RETRAITE, null);
+        }
+        if($combat->camp($cote)['inoffensif']){
+            return self::ordre(CombatParTours::ATTENTE, null);
         }
         if($combat->refus(CombatParTours::RELEVE, null) === null && self::releveUtile($combat)){
             return self::ordre(CombatParTours::RELEVE, null);

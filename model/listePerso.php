@@ -13,7 +13,7 @@ foreach(Perso::liste($Joueur) as $ligne){
             <span class="portrait__etat"><?= Vue::pastille($etat['libelle'], $etat['variante']) ?></span>
         </div>
         <div class="perso-carte__corps">
-            <h2 class="fiche__nom"><a href="<?= Page::perso($perso->id) ?>"<?= Tuto::cible(Tuto::CLE_UN_PERSO, Tuto::CLE_PERSO.$perso->role) ?>><?= htmlspecialchars($perso->nom) ?></a><?php require 'inc/titrePerso.php'; ?></h2>
+            <h2 class="fiche__nom"><a href="<?= Page::perso($perso->id) ?>"><?= htmlspecialchars($perso->nom) ?></a><?php require 'inc/titrePerso.php'; ?></h2>
             <p class="md3-secondary"><?= htmlspecialchars($perso->getRole()).$lieu ?></p>
             <?php
             if($perso->polyvalent()){

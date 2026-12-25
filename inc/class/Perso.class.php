@@ -14,7 +14,6 @@ class Perso {
     const ACTION_ASSASSINAT_GOUVERNEUR = 5;
     const ACTION_SABOTAGE = 6;
     const ACTION_CAPTURE = 7;
-    const ACTION_CAPTURE_AGENT = 8;
     const ACTION_CORRUPTION = 9;
     const ACTION_GUERISON = 10;
     const ACTION_VOL = 11;
@@ -45,7 +44,6 @@ class Perso {
         self::ACTION_SABOTAGE => self::RECIT_SABOTAGE,
         self::ACTION_SABOTAGE_BOUCLIER => self::RECIT_SABOTAGE,
         self::ACTION_CAPTURE => self::RECIT_TRAQUE,
-        self::ACTION_CAPTURE_AGENT => self::RECIT_TRAQUE,
         self::ACTION_VOL => self::RECIT_INFILTRATION,
         self::ACTION_RECONNAISSANCE => self::RECIT_INFILTRATION,
         self::ACTION_SAUVETAGE => self::RECIT_SAUVETAGE,
@@ -62,7 +60,6 @@ class Perso {
         self::ACTION_ASSASSINAT_GOUVERNEUR => 'Fin de l\'assassinat',
         self::ACTION_SABOTAGE => 'Fin du sabotage',
         self::ACTION_CAPTURE => 'Fin de la traque',
-        self::ACTION_CAPTURE_AGENT => 'Fin de la traque',
         self::ACTION_VOL => 'Fin du vol',
         self::ACTION_RECONNAISSANCE => 'Fin de la reconnaissance',
         self::ACTION_SAUVETAGE => 'Fin du sauvetage',
@@ -103,7 +100,6 @@ class Perso {
     const COMMANDANT_VIE_POURCENT = 25;
     const CAMPS_CHASSEURS = array(Camp::EMPIRE, Camp::PIRATES);
     const ILLUSTRATION_CAPTURE = 'evenement-capture';
-    const CIBLE_AGENT = 'agent';
     const ROLE_JOUEUR = 'joueur';
     const JOUEUR = array('nom' => 'Joueur', 'icone' => Icone::HEROS, 'visuel' => self::ROLE_DIPLOMATE, 'titre' => 'Amiral de flotte');
     const POLYVALENTS = array(self::ROLE_JOUEUR, self::ROLE_HEROS);
@@ -491,9 +487,6 @@ class Perso {
 
     // The player's other characters free to act beside him: any of them can draw the guards away.
     public function leurresPossibles(): array {
-        if($this->joueur->enTuto()){
-            return array();
-        }
         $query = "SELECT id FROM perso
             WHERE id_joueur=? AND id<>? AND sur_planete=? AND embarque=0 AND arrivee IS NULL AND action_diplomatie IS NULL
             AND fin_mort IS NULL AND (fin_prison IS NULL OR fin_prison<=?)
@@ -515,9 +508,6 @@ class Perso {
     }
 
     private function tirer(int $chance): Issue {
-        if($this->joueur->enTuto()){
-            return Issue::sure();
-        }
         return $this->infiltration()->tirer($chance);
     }
 
@@ -658,9 +648,6 @@ class Perso {
     }
 
     public function volPossible(Planete $planete): bool {
-        if(Tuto::volScripte($this->joueur, $planete)){
-            return true;
-        }
         return $planete->raisonInattaquable($this->joueur) === null && Technologie::palierDe($planete) > $this->joueur->palier;
     }
 
@@ -882,28 +869,6 @@ class Perso {
         Tools::addInfo('Capture', $annonce, self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp, idPerso: $this->id);
         $avis = $cible->nom.' a été capturé par un chasseur de primes sur '.$this->sur_planete->nom.' : prison '.$duree.'.';
         Tools::addInfoPour($cible->joueur->id, 'Perso capturé', $avis, self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
-    }
-
-    public function capturerAgent(): ?string {
-        $erreur = $this->verifierChasseur();
-        if($erreur !== null){
-            return $erreur;
-        }
-        if($this->joueur->tuto_agent !== $this->sur_planete->id){
-            return 'Aucun agent ennemi sur cette planète.';
-        }
-        $prime = self::ROLES[self::ROLE_INFILTRATEUR]['prix'];
-        return $this->lancerMissionPayee($prime, self::ACTION_CAPTURE_AGENT, self::ROLE_CHASSEUR, Issue::sure(), null, null, 'part capturer l\'infiltrateur ennemi');
-    }
-
-    private function terminerCaptureAgent(): void {
-        $this->bdd->query("UPDATE joueur SET tuto_agent=NULL WHERE id=? AND tuto_agent=?",$this->joueur->id,$this->sur_planete->id);
-        if($this->bdd->lastRowCount !== 1){
-            $this->joueur->crediter(self::ROLES[self::ROLE_INFILTRATEUR]['prix']);
-            $this->rendreCompte('L\'infiltrateur ennemi est déjà capturé : prime remboursée.');
-            return;
-        }
-        Tools::addInfo('Capture', $this->nom.' a capturé l\'infiltrateur ennemi : prison '.Tools::dureeLisible(self::PRISON_SECONDS).'.', self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp, idPerso: $this->id);
     }
 
     // Paid up front, and given back when the mission cannot start. A bounty hunter always brings the target back.
@@ -1295,9 +1260,6 @@ class Perso {
     }
 
     public function chanceDiplomatie(int $action): int {
-        if($this->joueur->enTuto()){
-            return Chance::MAX;
-        }
         $planete = $this->sur_planete;
         if($action === self::ACTION_APAISER){
             return Chance::pourcent(Chance::REVOLTE, $this->scoreDeDiplomatie() - $planete->perc_revolte + $planete->garnison());
@@ -1460,9 +1422,6 @@ class Perso {
             case self::ACTION_CAPTURE:
                 $this->terminerCapture();
                 break;
-            case self::ACTION_CAPTURE_AGENT:
-                $this->terminerCaptureAgent();
-                break;
             case self::ACTION_CORRUPTION:
                 $this->terminerCorruption();
                 break;
@@ -1513,11 +1472,6 @@ class Perso {
             return;
         }
         Tools::addInfo('Une planète rejoint votre cause', $planete->nom.' rejoint votre camp : vous la gouvernez maintenant.', Planete::ILLUSTRATION_REJOINT, $joueur->id_camp, idPlanete: $planete->id, idPerso: $this->id);
-        if($joueur->etape_tuto < Tuto::ETAPE_USINE){
-            $joueur->etape_tuto = Tuto::ETAPE_USINE;
-            $joueur->save();
-            Tools::addMessage('Tutoriel : votre première planète est conquise.');
-        }
     }
 
     // Unseen, the agent only wasted his time. Seen, he runs, or the guards take him.

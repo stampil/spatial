@@ -35,7 +35,7 @@ class ActionPerso {
         $actions = array();
         $champs = array('action' => Perso::ACTION_EMBARQUER);
         if(Perso::placesLibres($this->joueur, $this->lieu) > 0){
-            $bouton = $this->boutonEmbarquer('Monter dans un transport', Tuto::cible(Tuto::CLE_EMBARQUER_PERSO));
+            $bouton = $this->boutonEmbarquer('Monter dans un transport');
             $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, 'sur '.$this->lieu->getNom());
         }
         else{
@@ -45,14 +45,14 @@ class ActionPerso {
         if(in_array($this->perso->role, Perso::ROLES_A_BORD, true)){
             foreach(Vaisseau::porteursDePersos($this->lieu->id, $this->joueur->id) as $porteur){
                 $champs = array('action' => Perso::ACTION_MONTER_A_BORD, 'vaisseau' => $porteur->id);
-                $bouton = $this->boutonEmbarquer('Monter à bord', Tuto::cible(Tuto::CLE_MONTER.$porteur->type));
+                $bouton = $this->boutonEmbarquer('Monter à bord');
                 $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, htmlspecialchars($porteur->nom));
             }
         }
         return $actions;
     }
 
-    private function boutonEmbarquer(string $libelle, string $attributs): string {
+    private function boutonEmbarquer(string $libelle, string $attributs = ''): string {
         return Vue::boutonTexte(Icone::EMBARQUER, $libelle, Vue::BOUTON_TONAL, $attributs);
     }
 
@@ -89,7 +89,7 @@ class ActionPerso {
     private function assassinatDuGouverneur(): string {
         $endurance = quantite('etoile', 'etoiles', $this->lieu->pnj_endurance);
         $detail = 'Gouverneur de '.htmlspecialchars($this->lieu->nom).' ('.$endurance.')';
-        $bouton = Vue::boutonTexte(Icone::ASSASSIN, 'Assassiner', '', Tuto::cible(Tuto::CLE_ASSASSIN));
+        $bouton = Vue::boutonTexte(Icone::ASSASSIN, 'Assassiner');
         return $this->mission(Page::ASSASSINER_GOUVERNEUR, array(), $bouton, $detail, $this->perso->chanceAssassinatGouverneur($this->lieu));
     }
 
@@ -119,7 +119,7 @@ class ActionPerso {
                 continue;
             }
             $detail = htmlspecialchars($infos['nom'].' × '.$nombre);
-            $bouton = Vue::boutonTexte(Icone::SABOTER, 'Saboter', '', Tuto::cible(Tuto::CLE_SABOTER));
+            $bouton = Vue::boutonTexte(Icone::SABOTER, 'Saboter');
             $actions[] = $this->mission(Page::SABOTER, array('batiment' => $batiment), $bouton, $detail, $this->perso->chanceInfiltration());
         }
         return $actions;
@@ -127,7 +127,7 @@ class ActionPerso {
 
     private function sabotageDuBouclier(): string {
         $detail = 'Bouclier '.$this->lieu->bouclier.' · '.Tools::dureeLisible(Perso::dureeSabotageBouclier());
-        $bouton = Vue::boutonTexte(Icone::BOUCLIER, 'Saboter le bouclier', '', Tuto::cible(Tuto::CLE_SABOTER_BOUCLIER));
+        $bouton = Vue::boutonTexte(Icone::BOUCLIER, 'Saboter le bouclier');
         return $this->mission(Page::SABOTER_BOUCLIER, array(), $bouton, $detail, $this->perso->chanceSabotageBouclier());
     }
 
@@ -137,7 +137,7 @@ class ActionPerso {
             return array();
         }
         $palier = $this->joueur->palier + 1;
-        $bouton = Vue::boutonTexte(Icone::VOLER, 'Voler le palier '.$palier, '', Tuto::cible(Tuto::CLE_VOLER));
+        $bouton = Vue::boutonTexte(Icone::VOLER, 'Voler le palier '.$palier);
         return array($this->mission(Page::VOLER, array(), $bouton, 'Palier '.$palier, $this->perso->chanceInfiltration()));
     }
 
@@ -146,11 +146,6 @@ class ActionPerso {
             return array();
         }
         $actions = array();
-        if($this->joueur->tuto_agent === $this->lieu->id){
-            $bouton = Vue::boutonTexte(Icone::CAPTURER, 'Capturer', '', Tuto::cible(Tuto::CLE_CAPTURER));
-            $detail = 'Infiltrateur ennemi · prime '.Vue::prix(Perso::ROLES[Perso::ROLE_INFILTRATEUR]['prix']);
-            $actions[] = $this->action(Page::CAPTURER, array('cible' => Perso::CIBLE_AGENT), $bouton, $detail);
-        }
         foreach($this->ennemis() as $cible){
             if($cible->isImprisoned()){
                 continue;
@@ -244,7 +239,7 @@ class ActionPerso {
         }
         if($this->lieu->gouverneur === 0 && !$this->lieu->detruite){
             $detail = $this->detailDeDiplomatie(Perso::ACTION_CONQUETE);
-            $bouton = Vue::boutonTexte(Icone::NEGOCIER, 'Faire de la diplomatie', '', Tuto::cible(Tuto::CLE_NEGOCIER));
+            $bouton = Vue::boutonTexte(Icone::NEGOCIER, 'Faire de la diplomatie');
             return array($this->action(Page::FAIRE_DIPLOMATIE, array('action' => Perso::ACTION_CONQUETE), $bouton, $detail));
         }
         if($this->lieu->gouverneur === $this->joueur->id && $this->lieu->perc_revolte > 0){

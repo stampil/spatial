@@ -17,19 +17,6 @@ if($bulle['echeance'] !== null){
         </div>
         <div class="guide__consigne">
             <p class="guide__texte" data-consigne="<?= htmlspecialchars($bulle['consigne']) ?>"><?= $consigne ?></p>
-            <?php if($bulle['bouton'] !== null){ ?>
-            <?= Vue::formulaire(Page::TUTO_EXPLICATION_LUE, array(), 'guide__actions') ?>
-                <button type="submit" class="md3-button <?= Vue::BOUTON_TONAL ?>"<?= Tuto::cible(Tuto::CLE_COMPRENDRE) ?>><?= $bulle['bouton'] ?></button>
-            </form>
-            <?php } ?>
         </div>
-        <?php if(Tuto::iconesAMontrer($Joueur)){ ?>
-        <?= Vue::formulaire(Page::MASQUER_AIDE_ICONES, array(), 'guide__icones', 'hidden') ?>
-            <p class="guide__texte"></p>
-            <div class="guide__actions">
-                <button type="button" class="md3-button <?= Vue::BOUTON_TONAL ?>"></button>
-            </div>
-        </form>
-        <?php } ?>
     </div>
 </aside>

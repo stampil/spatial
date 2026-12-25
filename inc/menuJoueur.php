@@ -3,7 +3,7 @@
 <header class="barre">
     <span class="barre__joueur"><?= htmlspecialchars($Joueur->nom) ?><?php require 'inc/indicateurSante.php'; ?></span>
     <?php
-    if($Joueur->etape_tuto >= Tuto::ETAPE_USINE && $pageAffichee !== Page::COMBAT){
+    if($pageAffichee !== Page::COMBAT){
         require 'inc/hud.php';
     }
     ?>

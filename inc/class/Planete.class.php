@@ -456,7 +456,7 @@ class Planete {
         
         for ($i=1; $i<=$nb_planetes; $i++){
             $slot = rand(self::SLOT_MIN,self::SLOT_MAX);
-            if($i==1){//premiere planete créer : base du joueur, le tuto la fera gouverner
+            if($i==1){//premiere planete créer : base du joueur
                 $slot = self::SLOT_DEPART; //meme base de depart pour tout les joueurs et permettre une bonne expension
             }
             $id_planete = self::create($Systeme, $i, $slot, null, $bonus[$i - 1]);
@@ -940,10 +940,9 @@ class Planete {
         $dejaBatis = implode('+', $voisins);
         $enChantier = "SELECT COUNT(*) FROM construction WHERE id_planete=? AND batiment IN (" . MyPDO::marques($voisins) . ")";
         $query = "INSERT INTO construction (id_joueur,id_planete,batiment,fin,duree) SELECT ?,id,?,?,? FROM planete WHERE id=? AND gouverneur=? AND ($dejaBatis)+($enChantier)<?";
-        $deDemo = Tuto::batimentsDeDemo($joueur, $this, $batiment);
+        $duree = $this->dureeDeConstruction($batiment);
         $chantiers = array();
         for($i = 0; $i < $nombre; $i++){
-            $duree = $this->dureeDeConstruction($batiment, $i < $deDemo);
             $this->bdd->query($query,$joueur->id,$batiment,Tools::nowPlus($duree),$duree,$this->id,$joueur->id,$this->id,...array_merge($voisins, array($limite)));
             if($this->bdd->lastRowCount !== 1){
                 $this->annulerChantiers($chantiers);
@@ -960,19 +959,17 @@ class Planete {
         }
     }
 
-    // The first buildings the tutorial asks for are built faster.
-    public function dureeDeConstruction(string $batiment, bool $deDemo): int {
-        $duree = $this->dureeProduction(Batiment::CATALOGUE[$batiment]['duree']);
-        return $deDemo ? Tuto::accelerer($duree) : $duree;
+    public function dureeDeConstruction(string $batiment): int {
+        return $this->dureeProduction(Batiment::CATALOGUE[$batiment]['duree']);
     }
 
     // How many of this building the player can order right now, for the slider.
     public function maximumConstructible(Joueur $joueur, string $batiment): int {
-        if(Batiment::palierRequis($batiment) > $joueur->palier){
+        if($joueur->enTuto() || Batiment::palierRequis($batiment) > $joueur->palier){
             return 0;
         }
         $payables = intdiv($joueur->credits, $this->prixLocal($joueur, Batiment::CATALOGUE[$batiment]['prix']));
-        return Tuto::limiter($joueur, Tuto::CLE_CONSTRUIRE.$batiment, min($this->placesPour($batiment), $payables));
+        return min($this->placesPour($batiment), $payables);
     }
 
     public static function resoudreConstructions(Joueur $joueur): void {

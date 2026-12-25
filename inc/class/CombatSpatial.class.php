@@ -36,6 +36,7 @@ class CombatSpatial extends CombatParTours {
     );
     const EFFET_TRACTEUR = 'tracteur';
     const EFFET_HANGAR = 'hangar';
+    const EFFET_PUITS = 'puits';
 
     // The armies are those of Combat::armee(), the zone the one of the planet.
     public static function engager(string $titre, array $armees, string $gauche, ?string $zone): CombatSpatial {
@@ -45,6 +46,7 @@ class CombatSpatial extends CombatParTours {
             unset($camps[$cote]['flotte']);
             $camps[$cote]['pertes'] = array_fill_keys(Combat::ESCADRE, 0);
             $camps[$cote]['pertesLancees'] = 0;
+            $camps[$cote]['fuiteBloquee'] = false;
         }
         $etat = self::etatInitial($titre, $gauche, $camps);
         $etat['zone'] = $zone;
@@ -210,6 +212,7 @@ class CombatSpatial extends CombatParTours {
         foreach(Combat::ADVERSAIRE as $cote => $adversaire){
             $this->rechargerLesBoucliers($cote);
             $this->tracter($cote, $this->rayonsTracteurs($adversaire));
+            $this->bloquerLaFuite($cote);
         }
         $minutes = intdiv((int) $this->etat['temps'], self::SECONDES_PAR_MINUTE) + 1;
         $ecoulees = $minutes - $this->etat['minutes'];
@@ -606,12 +609,35 @@ class CombatSpatial extends CombatParTours {
     }
 
     public function peutSeReplier(string $cote): bool {
+        return $this->aOuFuir($cote) && $this->puitsQuiRetient($cote) === null;
+    }
+
+    private function aOuFuir(string $cote): bool {
+        return $this->camp($cote)['fuite'] && !$this->camp($cote)['repli'];
+    }
+
+    // The name of what keeps this side in the battle: a Restrictor, or the well of the station.
+    private function puitsQuiRetient(string $cote): ?string {
         $adversaire = Combat::ADVERSAIRE[$cote];
-        if($this->camp($cote)['repli'] || !$this->camp($cote)['fuite']){
-            return false;
+        if(isset($this->pouvoirs($cote)[Heros::CONTREBANDIER])){
+            return null;
         }
-        $retenu = $this->camp($adversaire)['puits'] || in_array(Vaisseau::RESTRICTOR, array_column($this->survivants($adversaire, false), 'type'), true);
-        return !$retenu || isset($this->pouvoirs($cote)[Heros::CONTREBANDIER]);
+        if(in_array(Vaisseau::RESTRICTOR, array_column($this->survivants($adversaire, false), 'type'), true)){
+            return $this->nomDuType(Vaisseau::RESTRICTOR);
+        }
+        return $this->camp($adversaire)['puits'] ? Station::MODULES[Station::PUITS]['nom'] : null;
+    }
+
+    // Told once: a beaten fleet would leave, and something holds it.
+    private function bloquerLaFuite(string $cote): void {
+        if($this->camp($cote)['fuiteBloquee'] || !$this->aOuFuir($cote) || !$this->veutSeReplier($cote)){
+            return;
+        }
+        $puits = $this->puitsQuiRetient($cote);
+        if($puits !== null){
+            $this->etat['camps'][$cote]['fuiteBloquee'] = true;
+            $this->noterEffet(self::EVENEMENT_LIEU, self::EFFET_PUITS, $puits.' : fuite impossible pour '.$this->camp($cote)['nom'], Combat::ADVERSAIRE[$cote], array());
+        }
     }
 
     public function veutSeReplier(string $cote): bool {
