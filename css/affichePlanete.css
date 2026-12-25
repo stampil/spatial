@@ -32,6 +32,24 @@
     }
 }
 
+/* On a long screen the panels of the planet stand side by side. */
+@media (min-width: 1800px) {
+    :is(#rubrique-defense, #rubrique-station):not([hidden]) {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+        align-items: start;
+        gap: 16px;
+    }
+
+    :is(#rubrique-defense, #rubrique-station) > .panneau {
+        margin: 0;
+    }
+
+    .jeu--affichePlanete .tableau :is(th, td) {
+        padding-block: 5px;
+    }
+}
+
 @keyframes approche {
     from {
         opacity: 0;

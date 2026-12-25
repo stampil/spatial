@@ -42,6 +42,30 @@
     margin: 0;
 }
 
+/* On a long screen every line saved keeps the planets in one piece. */
+@media (min-width: 1800px) {
+    .tete-systeme {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0 24px;
+    }
+
+    .jeu--afficheSysteme .fiche__tete .avatar {
+        --taille: 112px;
+    }
+
+    .jeu--afficheSysteme .composition {
+        gap: 2px;
+    }
+
+    .jeu--afficheSysteme .composition__element .visuel {
+        width: 32px;
+        height: 32px;
+    }
+}
+
 .routes-commerciales {
     display: flex;
     flex-wrap: wrap;

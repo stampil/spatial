@@ -20,6 +20,7 @@ foreach(Route::voisins($systeme->id) as $idVoisin){
 $renommable = $systeme->peutEtreRenommePar($Joueur);
 ?>
 <h1 class="titre-vue" style="--accent:<?= htmlspecialchars(Camp::couleurDe($idCamp)) ?>"><?= Vue::emblemeCamp($idCamp) ?><?= htmlspecialchars($systeme->nom) ?></h1>
+<div class="tete-systeme">
 <div class="entete-systeme" data-bloc>
     <div class="actions-icones">
         <?= Vue::filAriane(array(
@@ -46,6 +47,7 @@ $renommable = $systeme->peutEtreRenommePar($Joueur);
     ?>
 </p>
 <?php } ?>
+</div>
 <div class="fiches">
 <?php
 foreach($systeme->planetes as $ligne){

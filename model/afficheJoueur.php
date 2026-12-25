@@ -7,7 +7,8 @@ $camp = $joueurVu->getCamp();
 $classement = Classement::du($joueurVu->id);
 ?>
 <p class="titre-vue"><?= Page::TITRES[Page::JOUEUR] ?></p>
-<section class="panneau" style="--accent:<?= htmlspecialchars($camp->couleur) ?>">
+<div class="page-perso">
+<section class="panneau fiche-perso" style="--accent:<?= htmlspecialchars($camp->couleur) ?>">
     <div class="fiche__tete">
         <div class="avatar" style="--accent:<?= htmlspecialchars($camp->couleur) ?>"><?= $joueurVu->giveMainPerso()->visuel() ?></div>
         <div>
@@ -35,4 +36,5 @@ $classement = Classement::du($joueurVu->id);
         echo Vue::chiffreCle('Crédits', Vue::nombre($joueurVu->credits));
     }
     ?>
+</div>
 </div>

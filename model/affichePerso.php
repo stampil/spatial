@@ -6,6 +6,7 @@ $perso = new Perso((int) $_GET['id']);
 $couleur = Camp::couleurDe($perso->joueur->id_camp);
 ?>
 <p class="titre-vue"><?= Page::TITRES[Page::PERSO] ?></p>
+<div class="page-perso">
 <section class="panneau fiche-perso" style="--accent:<?= htmlspecialchars($couleur) ?>">
     <div class="fiche__tete">
         <div class="avatar" style="--accent:<?= htmlspecialchars($couleur) ?>"><?= $perso->visuel() ?></div>
@@ -44,8 +45,7 @@ $couleur = Camp::couleurDe($perso->joueur->id_camp);
         if(count($actions) === 0){
             echo '<p class="md3-secondary">Aucune mission possible sur '.$perso->sur_planete->getNom().'.</p>';
         }
-        echo implode('', $actions);
-        echo implode('', $actionsPerso->embarquements());
+        echo '<div class="actions-perso__grille">'.implode('', $actions).implode('', $actionsPerso->embarquements()).'</div>';
     }
     elseif($perso->peutDescendre()){
         $libelle = $perso->id_vaisseau === null ? 'Descendre du transport' : 'Descendre du vaisseau';
@@ -63,3 +63,4 @@ $couleur = Camp::couleurDe($perso->joueur->id_camp);
     <?php } ?>
 </section>
 <?php } ?>
+</div>

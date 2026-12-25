@@ -350,12 +350,13 @@
 
 .fiches {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 12px;
     margin-bottom: 16px;
 }
 
 .fiches .panneau {
+    container-type: inline-size;
     margin: 0;
 }
 
@@ -544,7 +545,7 @@
 
 /* On a very large screen the pages are drawn bigger, as the cabin around them. */
 @media (min-width: 2200px) and (min-height: 1200px) {
-    .jeu:is(.jeu--tableauBord, .jeu--listeCamp, .jeu--listePlanete, .jeu--listePerso, .jeu--journal) > .md3-page > :not(.titre-vue, .messages),
+    .jeu:is(.jeu--tableauBord, .jeu--listeCamp, .jeu--listePlanete, .jeu--listePerso, .jeu--journal, .jeu--affichePerso, .jeu--afficheJoueur, .jeu--afficheSysteme) > .md3-page > :not(.titre-vue, .messages),
     .mes-flottes {
         zoom: 1.25;
     }
@@ -1288,13 +1289,26 @@
     list-style: none;
 }
 
+.journal-page {
+    columns: 480px;
+    column-gap: 40px;
+}
+
+.journal-page li {
+    break-inside: avoid;
+}
+
+.journal-page .journal__jour {
+    break-after: avoid;
+}
+
 .journal__jour {
     margin: 12px 0 2px;
     color: var(--cabine-signal);
     font: 700 17px/20px var(--cabine-titre);
 }
 
-.panneau > .journal__jour:first-child {
+:is(.panneau, .journal-page) > .journal__jour:first-child {
     margin-top: 0;
 }
 
@@ -1461,9 +1475,15 @@
 
 .perso-carte {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
     padding: 0;
     overflow: hidden;
+}
+
+/* Side by side as soon as both fit, one above the other on a narrow card. */
+.perso-carte > * {
+    flex: 1 1 220px;
 }
 
 .portrait {
@@ -1503,10 +1523,16 @@
     margin: 0;
 }
 
+@container (min-width: 440px) {
+    .perso-carte > .portrait {
+        height: 260px;
+    }
+}
+
 /* On a phone the portrait stands beside the text: a list of persos stays short. */
 @media (max-width: 799px) {
     .perso-carte {
-        flex-direction: row;
+        flex-wrap: nowrap;
     }
 
     .perso-carte .portrait {
@@ -1835,8 +1861,93 @@
     gap: 4px 12px;
 }
 
-.actions-perso .md3-button {
-    width: 288px;
+/* One tile per order: what it costs or risks, then the button, on the same line in every tile. */
+.actions-perso__grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 12px;
+}
+
+.actions-perso__grille .action {
+    flex-flow: column-reverse nowrap;
+    align-items: stretch;
+    gap: 8px;
+    margin: 0;
+    padding: 12px;
+    background: var(--md-sys-color-surface-container-high);
+}
+
+.actions-perso__grille .md3-secondary {
+    flex: 1;
+}
+
+.actions-perso__grille .md3-secondary:has(.visuel) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--md-sys-color-on-surface);
+}
+
+.actions-perso__grille .visuel {
+    width: 56px;
+    height: 40px;
+}
+
+/* On a long screen a page with little to say gets a shorter window. */
+@media (min-width: 1800px) {
+    .jeu.jeu--afficheJoueur,
+    .jeu.jeu--affichePerso:not(:has(.actions-perso__grille > :nth-child(4))) {
+        --fenetre-cote: 24vw;
+        --colonnes-perso: minmax(0, 2fr) minmax(0, 3fr);
+    }
+}
+
+/* On a computer the whole portrait stands on the left, the orders fill the rest of the window. */
+@media (min-width: 1100px) {
+    .jeu > .md3-page > .page-perso {
+        display: grid;
+        flex: 1 0 auto;
+        grid-template-columns: var(--colonnes-perso, minmax(300px, 1fr) minmax(0, 3fr));
+        gap: 16px;
+    }
+
+    .page-perso > :only-child {
+        grid-column: 1 / -1;
+    }
+
+    .page-perso > * {
+        margin: 0;
+    }
+
+    .page-perso > .chiffres-cles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+    }
+
+    .page-perso > .fiche-perso {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .fiche-perso .fiche__tete {
+        flex: 1 0 auto;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fiche-perso .fiche__tete > .avatar {
+        flex: 1 0 200px;
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 45%, transparent));
+    }
+
+    .fiche-perso .avatar .visuel {
+        border-radius: 0;
+        background-position: bottom center;
+        background-size: contain;
+    }
 }
 
 .action__valeur {

@@ -7,7 +7,7 @@ $journal = Journal::page($Joueur->id, $numero);
     <?php if(count($journal['evenements']) === 0){ ?>
     <p class="md3-secondary">Rien à signaler pour l'instant.</p>
     <?php } ?>
-    <?= Vue::journal($journal['evenements']) ?>
+    <div class="journal-page"><?= Vue::journal($journal['evenements']) ?></div>
     <div class="md3-actions">
         <?php if($numero > 1){ ?>
         <a class="md3-button <?= Vue::BOUTON_TONAL ?>" href="<?= Page::lien(Page::JOURNAL, array('page' => $numero - 1)) ?>">Plus récents</a>
