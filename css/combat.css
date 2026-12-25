@@ -135,11 +135,24 @@
     pointer-events: none;
 }
 
+.combat--sol .unite {
+    --place-du-nom: 36px;
+    --marge-curseur: 4px;
+}
+
+.combat--sol .unite__corps {
+    bottom: var(--place-du-nom);
+}
+
+.combat--sol .unite__etiquette {
+    height: calc(var(--place-du-nom) - 2px);
+}
+
 /* The feet stand on the name: the pictures keep an empty margin of 5 % under them. */
 .combat--sol .unite__corps .visuel {
     top: auto;
-    bottom: calc(var(--taille) * -6%);
-    height: calc(var(--taille) * 120%);
+    bottom: calc(var(--taille) * -5%);
+    height: calc(var(--taille) * 102%);
     background-position: center bottom;
     translate: -50% 0;
 }
@@ -157,8 +170,12 @@
     animation: pointer 0.7s ease-in-out infinite;
 }
 
+/* Right above the head, 92 % up the place of its unit, and never over the gauge of the unit behind. */
 .combat--sol .unite--active::before {
-    top: -16px;
+    top: auto;
+    bottom: min(var(--place-du-nom) + (100% - var(--place-du-nom)) * var(--taille) * 0.92 + var(--marge-curseur), 100% - var(--marge-curseur));
+    left: calc(50% - 10px);
+    border-width: 12px 10px 0;
 }
 
 .unite--garde .unite__corps::after {
