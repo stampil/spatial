@@ -425,12 +425,20 @@ class Vue {
         return '<span class="md3-secondary">'.$html.'</span>';
     }
 
+    // The ships, then the troops: they do not reload at the same place.
+    public static function munitions(array $unites): string {
+        $troupes = array_filter($unites, fn($unite) => in_array($unite->type, Vaisseau::AU_SOL, true));
+        $vaisseaux = array_diff_key($unites, $troupes);
+        $lignes = array(self::charge('Munitions', Vaisseau::munitions($vaisseaux)), self::charge('Munitions des troupes', Vaisseau::munitions($troupes)));
+        return implode('<br>', array_filter($lignes));
+    }
+
     // Nothing for a ship that has no weapon to load.
-    public static function munitions(array $munitions): string {
+    public static function charge(string $libelle, array $munitions): string {
         if($munitions['maximum'] === 0){
             return '';
         }
-        return self::note('Munitions '.self::fraction($munitions['reste'], $munitions['maximum']));
+        return self::note($libelle.' '.self::fraction($munitions['reste'], $munitions['maximum']));
     }
 
     // "+12" or "-3".

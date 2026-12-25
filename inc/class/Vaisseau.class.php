@@ -248,6 +248,9 @@ class Vaisseau {
     }
 
     public static function munitionsMax(string $type): int {
+        if(in_array($type, self::AU_SOL, true)){
+            return Assaut::munitionsMax($type);
+        }
         if(in_array($type, Combat::LEGERS, true)){
             return self::MUNITIONS_ESCADRON;
         }
@@ -257,7 +260,7 @@ class Vaisseau {
         return in_array($type, Combat::LOURDS, true) ? self::MUNITIONS_GROS : 0;
     }
 
-    // What some ships have left to fire, out of all they can carry.
+    // What some units have left to fire, out of all they can carry.
     public static function munitions(array $vaisseaux): array {
         $reste = 0;
         $maximum = 0;
@@ -269,12 +272,43 @@ class Vaisseau {
         return array('reste' => $reste, 'maximum' => $maximum);
     }
 
-    // A ship reloads by itself, at once, on a planet of its owner that has a station.
+    // The usure is the one of the pile, as given by usureDesPiles().
+    public static function munitionsDeLaPile(string $type, int $nombre, object $usure): array {
+        $maximum = $nombre * self::munitionsMax($type);
+        return array('reste' => $maximum - (int) $usure->munitions_tirees, 'maximum' => $maximum);
+    }
+
+    // Reloads by themselves, at once, on a planet of their owner: the ships at a station, the troops where their type is trained, landed or on board.
     public static function recharger(int $joueurId): void {
-        $query = "UPDATE vaisseau v JOIN planete p ON p.id=v.id_planete
-            SET v.munitions_tirees=0
-            WHERE v.id_joueur=? AND v.munitions_tirees>0 AND v.arrivee IS NULL AND p.gouverneur=v.id_joueur AND p.station_niveau>0";
-        MyPDO::getInstance()->query($query,$joueurId);
+        $db = MyPDO::getInstance();
+        $typesParLieu = array(Station::NIVEAU => Combat::ESCADRE);
+        foreach(self::AU_SOL as $type){
+            $typesParLieu[self::CATALOGUE[$type]['usine']][] = $type;
+        }
+        foreach($typesParLieu as $lieu => $types){
+            $marques = MyPDO::marques($types);
+            $query = "UPDATE vaisseau v JOIN planete p ON p.id=v.id_planete
+                SET v.munitions_tirees=0
+                WHERE v.id_joueur=? AND v.munitions_tirees>0 AND v.arrivee IS NULL AND p.gouverneur=v.id_joueur AND p.$lieu>0 AND v.type IN ($marques)";
+            $db->query($query,$joueurId,...$types);
+        }
+        $lieuDeLaGarnison = self::CATALOGUE[self::TROUPE]['usine'];
+        $db->query("UPDATE planete SET garnison_tirees=0 WHERE gouverneur=? AND garnison_tirees>0 AND $lieuDeLaGarnison>0",$joueurId);
+    }
+
+    public static function noterLesTirs(array $unites): void {
+        foreach($unites as $unite){
+            if($unite['id'] !== null){
+                MyPDO::getInstance()->query("UPDATE vaisseau SET munitions_tirees=? WHERE id=?",Assaut::munitionsTirees(array($unite)),$unite['id']);
+            }
+        }
+    }
+
+    // What the carriers have on board.
+    public static function chargement(array $porteurs): array {
+        $ids = array_column($porteurs, 'id');
+        $marques = MyPDO::marques($ids);
+        return MyPDO::getInstance()->query("SELECT type, munitions_tirees FROM vaisseau WHERE id_hote IN ($marques)",...$ids);
     }
 
     // What the life bar of a ship shows.
@@ -712,7 +746,7 @@ class Vaisseau {
     public static function enBarge(int $planeteId, int $joueurId): array {
         $marques = MyPDO::marques(self::AU_SOL);
         $transports = MyPDO::marques(self::TRANSPORTS);
-        $query = "SELECT e.id, e.type
+        $query = "SELECT e.id, e.type, e.munitions_tirees
             FROM vaisseau e
             JOIN vaisseau h ON h.id=e.id_hote
             WHERE e.id_joueur=? AND e.id_planete=? AND e.arrivee IS NULL AND h.type IN ($transports) AND h.arrivee IS NULL AND e.type IN ($marques)
@@ -723,7 +757,7 @@ class Vaisseau {
     // Ground units standing on the planet, out of any ship, ready to defend it.
     public static function auSol(Planete $planete): array {
         $marques = MyPDO::marques(self::AU_SOL);
-        $query = "SELECT v.id, v.type, v.id_joueur, j.id_camp
+        $query = "SELECT v.id, v.type, v.munitions_tirees, v.id_joueur, j.id_camp
             FROM vaisseau v
             JOIN joueur j ON j.id=v.id_joueur
             WHERE v.id_planete=? AND v.arrivee IS NULL AND v.id_hote IS NULL AND v.type IN ($marques)

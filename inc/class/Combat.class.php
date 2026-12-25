@@ -626,7 +626,7 @@ class Combat {
             return self::livrerLAssaut($joueur, $planete, true);
         }
         $perdues = Vaisseau::troupesEnBarge($planete->id, $joueur->id);
-        self::retirerLesTombes(self::enBarge($joueur, $planete, null), array());
+        self::enregistrerLesUnites(self::enBarge($joueur, $planete, null), array());
         Tools::addMessage('Raid intercepté sur '.$planete->nom.' : '.quantite('troupe', 'troupes', $perdues).' en moins.');
         if($planete->gouverneur !== 0){
             $texte = 'Un raid de '.$joueur->nom.' a été arrêté sur '.$planete->nom.'.';
@@ -764,35 +764,33 @@ class Combat {
     }
 
     private static function prendre(Joueur $joueur, Planete $planete, array $bataillons, array $assaut, bool $raid): bool {
-        $garnison = 0;
+        $garnison = array();
         $restants = array();
         foreach($assaut['survivants'][self::ATTAQUANT] as $unite){
             if($unite['type'] === Vaisseau::TROUPE){
-                $garnison++;
+                $garnison[] = $unite;
             }
             elseif($unite['id'] !== null){
-                $restants[] = $unite['id'];
+                $restants[] = $unite;
             }
         }
         // Someone has to hold the planet, even when only its own people are left standing.
-        if($garnison + count($restants) === 0){
-            $garnison = 1;
-        }
-        $pris = $planete->raisonInattaquable($joueur) === null && $planete->capturer($joueur, $garnison, $raid);
+        $troupes = count($garnison) + count($restants) === 0 ? 1 : count($garnison);
+        $pris = $planete->raisonInattaquable($joueur) === null && $planete->capturer($joueur, $troupes, Assaut::munitionsTirees($garnison), $raid);
         // The infantry becomes the garrison, everything else that survived stands on the planet.
-        self::retirerLesTombes($bataillons[self::ATTAQUANT]['unites'], $pris ? $restants : array());
+        self::enregistrerLesUnites($bataillons[self::ATTAQUANT]['unites'], $pris ? $restants : array());
         if(!$pris){
             return false;
         }
-        self::retirerLesTombes($bataillons[self::DEFENSEUR]['unites'], array());
+        self::enregistrerLesUnites($bataillons[self::DEFENSEUR]['unites'], array());
         if($planete->gouverneur !== 0){
             if($joueur->ia){
                 (new Joueur($planete->gouverneur))->noterUnePerteFaceAUneIa();
             }
             Tools::addInfoPour($planete->gouverneur, 'Planète perdue', $joueur->nom.' a pris '.$planete->nom.'.', Planete::ILLUSTRATION_REPRISE, $joueur->id_camp, idPlanete: $planete->id);
         }
-        foreach($restants as $id){
-            MyPDO::getInstance()->query("UPDATE vaisseau SET id_hote=NULL WHERE id=?",$id);
+        foreach($restants as $unite){
+            MyPDO::getInstance()->query("UPDATE vaisseau SET id_hote=NULL WHERE id=?",$unite['id']);
         }
         foreach(array_keys($bataillons[self::ATTAQUANT]['meneurs']) as $id){
             (new Perso($id))->revelerLeSysteme($planete);
@@ -808,7 +806,7 @@ class Combat {
     }
 
     private static function echouer(Joueur $joueur, Planete $planete, array $bataillons, array $assaut): string {
-        self::retirerLesTombes($bataillons[self::ATTAQUANT]['unites'], array_column($assaut['survivants'][self::ATTAQUANT], 'id'));
+        self::enregistrerLesUnites($bataillons[self::ATTAQUANT]['unites'], $assaut['survivants'][self::ATTAQUANT]);
         self::affaiblirLaDefense($planete, $bataillons[self::DEFENSEUR], $assaut);
         Analyse::enregistrer($joueur, new Planete($planete->id));
         $perdues = array_sum($assaut['pertes'][self::ATTAQUANT]);
@@ -820,13 +818,15 @@ class Combat {
         return 'Débarquement repoussé sur '.$planete->nom.$pertes.self::sortDesMeneurs($bataillons, false);
     }
 
-    // Removes for good every unit that was thrown in and is not among the survivors.
-    private static function retirerLesTombes(array $unites, array $survivants): void {
+    // Removes for good every unit that was thrown in and is not among the survivors, who remember what they have fired.
+    private static function enregistrerLesUnites(array $unites, array $survivants): void {
+        $debout = array_column($survivants, 'id');
         foreach($unites as $unite){
-            if($unite['id'] !== null && !in_array($unite['id'], $survivants, true)){
+            if($unite['id'] !== null && !in_array($unite['id'], $debout, true)){
                 MyPDO::getInstance()->query("DELETE FROM vaisseau WHERE id=?",$unite['id']);
             }
         }
+        Vaisseau::noterLesTirs($survivants);
     }
 
     public static function bilanDesRuines(array $assaut): string {
@@ -840,9 +840,12 @@ class Combat {
     public static function affaiblirLaDefense(Planete $planete, array $bataillon, array $assaut): void {
         $db = MyPDO::getInstance();
         $survivants = $assaut['survivants'][self::DEFENSEUR];
-        self::retirerLesTombes($bataillon['unites'], array_column($survivants, 'id'));
-        $garnison = count(array_filter($survivants, fn($unite) => $unite['source'] === Assaut::SOURCE_GARNISON));
-        $db->query("UPDATE planete SET troupes=LEAST(troupes,?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?",$garnison,Tools::now(),$planete->id);
+        self::enregistrerLesUnites($bataillon['unites'], $survivants);
+        $garnison = array_filter($survivants, fn($unite) => $unite['source'] === Assaut::SOURCE_GARNISON);
+        // A planet without a governor always fights with a full load.
+        $tirees = $planete->gouverneur === 0 ? 0 : Assaut::munitionsTirees($garnison);
+        $query = "UPDATE planete SET troupes=LEAST(troupes,?), garnison_tirees=?, defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
+        $db->query($query,count($garnison),$tirees,Tools::now(),$planete->id);
         foreach(Assaut::LOCAUX as $type => $infos){
             if($infos['batiment'] !== null && $assaut['pertes'][self::DEFENSEUR][$type] > 0){
                 $query = "UPDATE planete SET " . $infos['batiment'] . "=GREATEST(" . $infos['batiment'] . "-?,0) WHERE id=?";
@@ -851,6 +854,9 @@ class Combat {
         }
         foreach($assaut['batimentsDetruits'] as $batiment){
             $planete->perdreUnBatiment($batiment);
+        }
+        if($planete->gouverneur !== 0){
+            Vaisseau::recharger($planete->gouverneur);
         }
     }
 
@@ -897,7 +903,7 @@ class Combat {
         $unites = array();
         foreach(Vaisseau::enBarge($planete->id, $joueur->id) as $ligne){
             if($terrain !== Assaut::TERRAIN_ETROIT || Assaut::UNITES[$ligne->type]['famille'] === Assaut::INFANTERIE){
-                $unites[] = Assaut::unite($ligne->type, $joueur->id_camp, (int) $ligne->id, Assaut::SOURCE_ARMEE);
+                $unites[] = Assaut::uniteDArmee($ligne, $joueur->id_camp);
             }
         }
         return $unites;
@@ -915,7 +921,7 @@ class Combat {
     }
 
     public static function bataillonDefenseur(Planete $planete): array {
-        $unites = Assaut::unites(Vaisseau::TROUPE, $planete->id_camp, $planete->troupes, Assaut::SOURCE_GARNISON);
+        $unites = Assaut::garnison($planete);
         $garnisons = $planete->corruption === Corruption::POT_DE_VIN ? array() : Assaut::GARNISONS;
         foreach($garnisons as $batiment => $garnison){
             foreach($garnison as $type => $nombre){
@@ -932,7 +938,7 @@ class Combat {
             return Assaut::bataillon(Camp::nomDe($planete->id_camp), $planete->id_camp, $unites, array(), 0, array());
         }
         foreach(Vaisseau::auSol($planete) as $ligne){
-            $unites[] = Assaut::unite($ligne->type, (int) $ligne->id_camp, (int) $ligne->id, Assaut::SOURCE_ARMEE);
+            $unites[] = Assaut::uniteDArmee($ligne, (int) $ligne->id_camp);
         }
         return self::bataillonDuJoueur(new Joueur($planete->gouverneur), $planete, $unites);
     }

@@ -10,19 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Pages hors jeu : publicité
-
-« prévoi au design l'ajout d'une baniere pub au format google adsense, sa sera un free to play mas je doit recup qq sous pour maintenir le
-serveur » ; « on fait que sur lespage hors jeu [...] on epure le jeu » ; « accueil seul » (23/12)
-
-« enleve le café c trop contriangnat a config un compte annonyme » (24/12) : plus de tasse ni de don, la publicité reste le seul revenu.
-
-Compris : rien dans le jeu. L'écran du pupitre de l'accueil porte déjà nos pubs maison. Reste, une fois tout le jeu bon (« met de coté on fera une fois
-tout ok ») : l'annonce de Google à leur place, avec le bandeau de consentement.
-
-Règles de Google pour la bannière : pas d'annonce sur un écran sans contenu, ni juste à côté des boutons (150 px conseillés autour d'un jeu) ; seuls
-libellés permis « Publicités » ou « Liens commerciaux » ; un bandeau de consentement certifié pour les annonces personnalisées en Europe.
-
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
@@ -34,6 +21,13 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« pour les troupes les armes speciale se recharge auto si elle est sur une planete conquise a a sa construction de troupe, la troupe peut etre en orbite ou
+debarqué » (25/12) : une troupe garde ce qu'elle a tiré d'une bataille à l'autre. Elle refait le plein d'un coup sur une planète à toi qui a le bâtiment où
+son type est formé (académie, caserne, usine de véhicules, usine de chars), à bord en orbite comme débarquée ; la garnison suit l'académie. Les munitions des
+troupes s'affichent sur leur vaisseau, leur flotte, leur ligne et la garnison. Les planètes sans gouverneur se battent toujours avec leur plein.
+
+« retire du suivi la pub, on est bon la » (25/12) : l'accueil garde nos pubs maison, seule publicité du site ; rien dans le jeu, ni tasse ni don.
 
 « non sa fait dessin tout le jeu est photorealiste » et « fait genere direct la transparence » (25/12) : tout prompt d'image reprend la formule photoréaliste
 des prompts déjà validés, jamais « painting », « sprite » ni « illustration », et demande un vrai fond transparent, sans magenta, si le générateur le peut.
@@ -81,7 +75,7 @@ plus dans la flotte. Un héros en route porte la couleur de son camp. La même p
 « le petit 8 au dessus j'imagine que c'est cb y en as mais sa décompte pas, bref refait une repasse moteur logique derriere » ; « pour les torpilles, il
 faut etre sur une planete qui nous appartien qui a une station spatiale pour les recharger auto » ; « go pour tout en recommandé , ne t'arrete pas »
 (24/12) : plus d'énergie en combat. Le chiffre sur le bouton est ce qu'il reste, il baisse à chaque tir et le bouton s'éteint à 0. Torpilles, bombes,
-salves : 1 pour un chasseur, 2 pour un vaisseau moyen, 3 pour un gros ; au sol 2 par unité, 1 par tour ou tourelle, et le plein à chaque débarquement. Ce
+salves : 1 pour un chasseur, 2 pour un vaisseau moyen, 3 pour un gros ; au sol 2 par unité, 1 par tour ou tourelle. Ce
 qu'un vaisseau a tiré reste tiré ; il recharge d'un coup, posé sur une planète à toi qui a une station. La fiche de la flotte montre ce qu'il reste.
 Réparer ou soigner : 1 fois pour les petits, 2 pour les autres, remis à neuf à chaque combat. L'IA suit la même règle ; les chasseurs de garnison des
 planètes neutres, comptés par nombre, partent toujours avec leur plein.

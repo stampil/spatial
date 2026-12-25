@@ -84,7 +84,33 @@ class Assaut {
         return array('id' => $id, 'type' => $type, 'force' => $valeurs['attaque'], 'vie' => $vie, 'maximum' => $vie, 'munitions' => self::munitionsMax($type), 'source' => $source);
     }
 
-    // Every landing starts with a full load.
+    // A unit of the army fights with what it has left to fire.
+    public static function uniteDArmee(object $ligne, int $idCamp): array {
+        $unite = self::unite($ligne->type, $idCamp, (int) $ligne->id, self::SOURCE_ARMEE);
+        $unite['munitions'] -= (int) $ligne->munitions_tirees;
+        return $unite;
+    }
+
+    // The garrison is only a number: what it has fired is taken from one troop after the other.
+    public static function garnison(Planete $planete): array {
+        $unites = self::unites(Vaisseau::TROUPE, $planete->id_camp, $planete->troupes, self::SOURCE_GARNISON);
+        $tirees = $planete->garnison_tirees;
+        foreach($unites as $rang => $unite){
+            $part = min($tirees, $unite['munitions']);
+            $unites[$rang]['munitions'] -= $part;
+            $tirees -= $part;
+        }
+        return $unites;
+    }
+
+    public static function munitionsTirees(array $unites): int {
+        $tirees = 0;
+        foreach($unites as $unite){
+            $tirees += self::munitionsMax($unite['type']) - $unite['munitions'];
+        }
+        return $tirees;
+    }
+
     public static function munitionsMax(string $type): int {
         if($type === self::HABITANTS){
             return 0;

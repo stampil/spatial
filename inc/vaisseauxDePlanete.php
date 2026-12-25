@@ -54,10 +54,11 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
     }
     foreach(Vaisseau::AU_SOL as $type){
         if(($libres[$type] ?? 0) > 0){
+            $munitions = Vaisseau::munitionsDeLaPile($type, $libres[$type], $usureDesPiles[$planete->id][$type]);
     ?>
     <div class="hors-creation" data-bloc>
         <div class="ligne-jeu">
-            <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><?= Vaisseau::CATALOGUE[$type]['nom'] ?> × <?= $libres[$type] ?></span>
+            <span class="ligne-jeu__info"><?= Icone::html(Vaisseau::CATALOGUE[$type]['icone']) ?><span><?= Vaisseau::CATALOGUE[$type]['nom'] ?> × <?= $libres[$type] ?><br><?= Vue::charge('Munitions', $munitions) ?></span></span>
             <?php if(!$Joueur->enTuto()){ ?>
             <div class="actions-icones"><?= Vue::basculeDemonter() ?></div>
             <?php } ?>

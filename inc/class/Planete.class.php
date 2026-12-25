@@ -105,6 +105,8 @@ class Planete {
     public int $bouclier;
     public int $canon;
     public int $troupes;
+    // What its garrison has fired since it was last reloaded.
+    public int $garnison_tirees;
     public ?string $bonus;
     public ?string $defense_maj;
     public int $flotte_ia;
@@ -548,6 +550,7 @@ class Planete {
         $this->bouclier = $ligne->bouclier;
         $this->canon = $ligne->canon;
         $this->troupes = $ligne->troupes;
+        $this->garnison_tirees = (int) $ligne->garnison_tirees;
         $this->flotte_ia = $ligne->flotte_ia;
         $this->defense_maj = $ligne->defense_maj;
         $this->reparation_defense_fin = $ligne->reparation_defense_fin;
@@ -1072,17 +1075,17 @@ class Planete {
     }
 
     // A stealth raid takes the ground while the former owner still holds the orbit: his fleet becomes a blockade.
-    public function capturer(Joueur $joueur, int $troupes, bool $raid): bool {
+    public function capturer(Joueur $joueur, int $troupes, int $tirees, bool $raid): bool {
         $blocus = array(0, null, null);
         if($raid && $this->flotte_ia > 0){
             $blocus = array($this->flotte_ia, $this->id_camp, Tools::now());
         }
         $orbiteLibre = $raid ? "" : " AND bouclier=0 AND canon=0 AND flotte_ia=0";
         $query = "UPDATE planete
-            SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?,
+            SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=?, id_camp=?, troupes=?, garnison_tirees=?, bouclier=0, canon=0, perc_revolte=?, revolte_maj=?,
             defense_maj=?, flotte_adverse=?, camp_adverse=?, blocus_source=NULL, blocus_debut=?, " . Batiment::sqlRases() . ", flotte_ia=0, occupee=1, soulevee=0
             WHERE id=? AND gouverneur=?" . $orbiteLibre . " AND pnj_endurance IS NULL AND nb_bouclier_planetaire=0";
-        $occupation = array($joueur->id, $joueur->id_camp, $troupes, $this->revolteALaCapture(), Tools::now(), Tools::now());
+        $occupation = array($joueur->id, $joueur->id_camp, $troupes, $tirees, $this->revolteALaCapture(), Tools::now(), Tools::now());
         $this->bdd->query($query,...$occupation,...$blocus,...array($this->id, $this->gouverneur));
         if($this->bdd->lastRowCount !== 1){
             return false;
@@ -1227,7 +1230,7 @@ class Planete {
     public function redevenirNeutre(): void {
         $query = "UPDATE planete
             SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=NULL, perc_revolte=?, revolte_maj=NULL, soulevee=0, bouclier=0, canon=0,
-            troupes=0, flotte_ia=0, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
+            troupes=0, garnison_tirees=0, flotte_ia=0, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
             " . Batiment::sqlRases() . ", pnj_endurance=?
             WHERE id=?";
         $pnj = null;
@@ -1241,7 +1244,7 @@ class Planete {
     public function reprendreParIa(int $idCamp, int $troupes, int $chasseurs): void {
         $query = "UPDATE planete
             SET nom=COALESCE(nom_origine, nom), nom_origine=NULL, gouverneur=0, id_camp=?, perc_revolte=0, revolte_maj=NULL, soulevee=0, bouclier=0, canon=0,
-            troupes=?, flotte_ia=?, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
+            troupes=?, garnison_tirees=0, flotte_ia=?, occupee=0, defense_maj=?, flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL,
             " . Batiment::sqlRases() . "
             WHERE id=?";
         $this->bdd->query($query,$idCamp,$troupes,$chasseurs,Tools::now(),$this->id);

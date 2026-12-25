@@ -4,6 +4,9 @@ $analyse = null;
 if($proprietaire){
     $defense = array('bouclier' => $planete->bouclier, 'canon' => $planete->canon, 'troupes' => $planete->troupes);
     $defenseAuSol = Assaut::compter(Combat::bataillonDefenseur($planete)['unites']);
+    $garnison = Assaut::garnison($planete);
+    $resteALaGarnison = array_sum(array_column($garnison, 'munitions'));
+    $munitions = array('reste' => $resteALaGarnison, 'maximum' => $resteALaGarnison + Assaut::munitionsTirees($garnison));
 }
 else{
     $analyse = Analyse::derniere($Joueur->id, $planete->id);
@@ -24,6 +27,11 @@ $terrain = Assaut::terrain($planete);
     <?= Vue::jauge('Bouclier', $defense['bouclier'], max($planete->bouclierMax(), $defense['bouclier']), Icone::BOUCLIER, 'bouclier') ?>
     <?= Vue::jauge('Canon', $defense['canon'], max($planete->canonMax(), $defense['canon']), Icone::CANON, 'canon') ?>
     <?= Vue::jauge('Garnison', $defense['troupes'], max(Planete::troupesDeBase($planete->slot), $defense['troupes']), Icone::PERSOS, 'troupes') ?>
+    <?php
+    }
+    if($proprietaire && $planete->troupes > 0){
+    ?>
+    <p><?= Vue::charge('Munitions de la garnison', $munitions) ?></p>
     <?php
     }
     if($analyse !== null){

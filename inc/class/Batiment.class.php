@@ -120,8 +120,11 @@ class Batiment {
             array_push($noms, Vaisseau::CATALOGUE[$type]['nom']);
         }
         $texte = 'Produit : '.implode(', ', $noms).'.';
+        if(count(array_intersect(Vaisseau::typesPour($batiment, $idCamp), Vaisseau::AU_SOL)) > 0){
+            $texte .= ' Recharge leurs munitions.';
+        }
         foreach(Assaut::GARNISONS[$batiment] ?? array() as $type => $nombre){
-            $texte .= ' En défense : '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].'.';
+            $texte .= ' En défense'.ESPACE_INSECABLE.': '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].'.';
         }
         if($batiment === self::ACADEMIE){
             $roles = array();
