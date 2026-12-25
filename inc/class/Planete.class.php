@@ -37,7 +37,7 @@ class Planete {
     const REVENU_DE_BASE = array(DescriptionPlanete::TAILLE_PETITE => 5, DescriptionPlanete::TAILLE_MOYENNE => 10, DescriptionPlanete::TAILLE_GRANDE => 15);
     // From this much revolt a planet earns nothing any more, and costs these credits every hour.
     const COUT_DE_REVOLTE = array(80 => 40, 60 => 20, self::REVOLTE_ALERTE => 10);
-    const TEXTURES = 164;
+    const TEXTURES = 163;
     const ZONE_POURCENT = 33;
     const SITE_POURCENT = 30;
     const SITE_CANTINA = 'cantina';
