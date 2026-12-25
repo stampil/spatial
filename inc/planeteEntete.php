@@ -41,7 +41,7 @@ $sembleLibre = $planete->sembleLibrePour($Joueur);
                     echo Vue::pastille('Sous protection', Vue::PASTILLE_OK);
                 }
                 if($proprietaire && !$Joueur->enTuto()){
-                    echo Vue::pastilleDeGarnison($planete);
+                    echo Vue::pastillesDeLOrdre($planete);
                 }
                 if(QuartierRebelle::connuDe($Joueur) && QuartierRebelle::estSur($planete)){
                     echo Vue::pastille(QuartierRebelle::NOM, Vue::PASTILLE_OK);

@@ -21,6 +21,7 @@ class Page {
     const INTROUVABLE = '404';
     const BIENVENUE = 'tuto_0';
 
+    const AFFECTER_GOUVERNEUR = 'affecterGouverneur';
     const ACHETER_EQUIPEMENT = 'acheterEquipement';
     const ACHETER_PALIER = 'acheterPalier';
     const ANNULER_PRODUCTION = 'annulerProduction';
@@ -114,6 +115,7 @@ class Page {
     );
     // The pages that change something in the game: the tutorial checks each of them against its arrow.
     const ACTIONS = array(
+        self::AFFECTER_GOUVERNEUR,
         self::ACHETER_PALIER,
         self::ANNULER_PRODUCTION,
         self::ASSASSINER,

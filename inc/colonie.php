@@ -20,7 +20,7 @@ $occupation = $planete->batimentsTotal().ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.q
             echo Vue::pastille(Bonus::libelle($planete->bonus), Vue::PASTILLE_OK);
         }
         if(!$Joueur->enTuto()){
-            echo Vue::pastilleDeGarnison($planete);
+            echo Vue::pastillesDeLOrdre($planete);
         }
         if($planete->perc_revolte >= Planete::REVOLTE_ALERTE){
             echo Vue::pastille($planete->soulevee ? 'Soulèvement' : 'Révolte élevée', Vue::PASTILLE_ALERTE);

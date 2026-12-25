@@ -19,6 +19,8 @@ elseif($perso->action_diplomatie !== null){
 <?php } else { ?>
 <p class="recit" data-recit-diplomatie="<?= htmlspecialchars($perso->nom) ?>"<?= $reussi ?> aria-hidden="true"></p>
 <?php } ?>
+<?php } elseif($perso->etat() === Perso::ETAT_POSTE){ ?>
+<p>Gouverneur de <?= $perso->sur_planete->getNom() ?></p>
 <?php } else { ?>
 <p>Libre<?= $perso->sur_planete === null ? '' : ' sur '.$perso->sur_planete->getNom() ?></p>
 <?php } ?>

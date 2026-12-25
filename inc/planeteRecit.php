@@ -8,8 +8,15 @@
     <?php if($zone !== null){ ?>
     <p class="md3-secondary"><?= $zone['nom'] ?> : <?= $zone['effet'] ?></p>
     <?php } ?>
-    <?php if(!$planete->detruite){ ?>
-    <p>Gouverneur : <?= $sembleLibre ? 'voir la fiche de défense' : $planete->getGouverneurNom() ?></p>
+    <?php
+    if($proprietaire){
+        require 'inc/gouverneur.php';
+    }
+    if(!$planete->detruite){
+        if(!$proprietaire){
+    ?>
+    <p><?= $sembleLibre ? 'Gouverneur : voir la fiche de défense' : 'Joueur : '.$planete->getGouverneurNom() ?></p>
+    <?php } ?>
     <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($planete)) ?></p>
     <?php } ?>
 </section>

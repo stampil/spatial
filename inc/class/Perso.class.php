@@ -89,6 +89,7 @@ class Perso {
     const OPPOSITION_D_UN_PEUPLE_LIBRE = 50;
     const SCORE_PAR_DEMI_ETOILE = 10;
     const ROLE_DIPLOMATE = 'diplomate';
+    const ROLE_GOUVERNEUR = 'gouverneur';
     const ROLE_HEROS = 'heros';
     const ROLE_ASSASSIN = 'assassin';
     const ROLE_SABOTEUR = 'saboteur';
@@ -111,6 +112,7 @@ class Perso {
     const ILLUSTRATION_SABOTAGE_CANON = 'evenement-sabotage-canon';
     const ROLES = array(
         self::ROLE_DIPLOMATE => array('nom' => 'Diplomate', 'icone' => Icone::DIPLOMATIE, 'prix' => 100),
+        self::ROLE_GOUVERNEUR => array('nom' => 'Gouverneur', 'icone' => Icone::PLANETES, 'prix' => 100, 'effet' => 'Permet de renommer la planète où il est affecté'),
         self::ROLE_HEROS => array('nom' => 'Héros', 'icone' => Icone::HEROS, 'prix' => 300),
         self::ROLE_ASSASSIN => array('nom' => 'Assassin', 'icone' => Icone::ASSASSIN, 'prix' => 200),
         self::ROLE_SABOTEUR => array('nom' => 'Saboteur', 'icone' => Icone::SABOTER, 'prix' => 150),
@@ -132,6 +134,7 @@ class Perso {
     const ETAT_VOYAGE = 'voyage';
     const ETAT_EMBARQUE = 'embarque';
     const ETAT_MISSION = 'mission';
+    const ETAT_POSTE = 'poste';
     const ETAT_LIBRE = 'libre';
     const ETATS = array(
         self::ETAT_MORT => array('libelle' => 'Tué', 'variante' => Vue::PASTILLE_ALERTE),
@@ -139,6 +142,7 @@ class Perso {
         self::ETAT_VOYAGE => array('libelle' => 'En voyage', 'variante' => ''),
         self::ETAT_EMBARQUE => array('libelle' => 'Embarqué', 'variante' => ''),
         self::ETAT_MISSION => array('libelle' => 'En mission', 'variante' => ''),
+        self::ETAT_POSTE => array('libelle' => 'En poste', 'variante' => ''),
         self::ETAT_LIBRE => array('libelle' => 'Libre', 'variante' => Vue::PASTILLE_OK),
     );
     const CARACTERISTIQUE_FORCE = 'FO';
@@ -152,6 +156,8 @@ class Perso {
     public string $nom;
     public ?Planete $sur_planete = null; 
     public ?Systeme $sur_systeme = null;
+    // The planet he governs, as long as he stands there.
+    public ?int $poste;
     public Joueur $joueur;
     public int $PV;
     public int $FO;
@@ -274,6 +280,7 @@ class Perso {
         $this->fin_peine = $ligne->fin_peine;
         $this->fin_mort = $ligne->fin_mort;
         $this->loyaute = $ligne->loyaute;
+        $this->poste = $ligne->poste;
         $this->chargerSaMission($ligne);
         $this->chargerSonVoyage($ligne);
     }
@@ -802,8 +809,8 @@ class Perso {
             $this->rendreCompte($planete->nom.' n\'est plus à soulever : la mission de '.$this->nom.' est annulée.');
             return;
         }
-        $planete->attiser(Planete::POINTS_PAR_TROUPE);
-        $revolte = 'révolte +'.Planete::POINTS_PAR_TROUPE.ESPACE_INSECABLE.'%';
+        $planete->attiser(Planete::POINTS_DU_SOULEVEMENT);
+        $revolte = 'révolte +'.Planete::POINTS_DU_SOULEVEMENT.ESPACE_INSECABLE.'%';
         $this->rendreCompte($this->nom.' a soulevé '.$planete->nom.' : '.$revolte.'.');
         Tools::addMessagePour($planete->gouverneur, 'Des agitateurs ont soulevé '.$planete->nom.' : '.$revolte.'.');
     }
@@ -1071,7 +1078,30 @@ class Perso {
         if($this->action_diplomatie !== null){
             return self::ETAT_MISSION;
         }
+        if($this->poste === $this->sur_planete->id && $this->sur_planete->gouverneur === $this->joueur->id){
+            return self::ETAT_POSTE;
+        }
         return self::ETAT_LIBRE;
+    }
+
+    public static function gouverneurDe(Joueur $joueur, Planete $planete): ?Perso {
+        $query = "SELECT id FROM perso WHERE id_joueur=? AND sur_planete=? AND poste=sur_planete AND " . self::A_TERRE;
+        $lignes = MyPDO::getInstance()->query($query,$joueur->id,$planete->id,Tools::now());
+        return count($lignes) === 0 ? null : new Perso((int) $lignes[0]->id);
+    }
+
+    public function peutEtreAffecte(): bool {
+        return $this->role === self::ROLE_GOUVERNEUR && $this->canAct() && $this->sur_planete->gouverneur === $this->joueur->id && $this->etat() !== self::ETAT_POSTE;
+    }
+
+    // One governor per planet: the new one takes the place of the other.
+    public function affecter(): ?string {
+        if(!$this->peutEtreAffecte()){
+            return 'Ce perso ne peut pas être affecté à cette planète.';
+        }
+        $this->bdd->query("UPDATE perso SET poste=NULL WHERE id_joueur=? AND poste=?",$this->joueur->id,$this->sur_planete->id);
+        $this->bdd->query("UPDATE perso SET poste=sur_planete WHERE id=?",$this->id);
+        return null;
     }
 
     // The player and his heroes never do.
@@ -1526,7 +1556,7 @@ class Perso {
             return;
         }
         self::abandonnerLaTraque($this->id);
-        $this->bdd->query("UPDATE perso SET id_joueur=?, trahison=0, loyaute=? WHERE id=?",$planete->gouverneur,self::LOYAUTE_MAX,$this->id);
+        $this->bdd->query("UPDATE perso SET id_joueur=?, trahison=0, loyaute=?, poste=NULL WHERE id=?",$planete->gouverneur,self::LOYAUTE_MAX,$this->id);
         $texte = $this->nom.' trahit '.$this->joueur->nom.' et vous rejoint sur '.$planete->nom.'.';
         Tools::addInfoPour($planete->gouverneur, 'Trahison', $texte, self::ILLUSTRATION_TRAHISON, $planete->id_camp, idPlanete: $planete->id);
     }

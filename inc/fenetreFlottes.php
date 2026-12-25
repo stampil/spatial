@@ -33,7 +33,7 @@ if($analyse !== null){
     if(count($orbite) > 0){
 ?>
 <section class="fenetre__flotte">
-    <h3>Analyse du <?= $analyse['le'] ?></h3>
+    <h3>Analyse du <?= Vue::instant($analyse['le']) ?></h3>
     <?= Vue::composition($orbite, $planete->campPour($Joueur)) ?>
     <div class="fenetre__actions">
         <?= Vue::lienTexte($lienDeLaPlanete, Icone::CANON, 'Opérations', Vue::BOUTON_TONAL) ?>

@@ -18,4 +18,4 @@ if($analyse['gouverneur'] !== null){
 <p class="md3-secondary">Flotte en orbite :</p>
 <?= Vue::composition($orbite, $campApparent, $vies) ?>
 <?php } ?>
-<p class="md3-secondary"><?= quantite('batiment', 'batiments', $analyse['batiments']) ?> · gouverneur : <?= $gouverneur ?> · analysée le <?= htmlspecialchars($analyse['le']) ?></p>
+<p class="md3-secondary"><?= quantite('batiment', 'batiments', $analyse['batiments']) ?> · gouverneur : <?= $gouverneur ?> · analysée le <?= Vue::instant($analyse['le']) ?></p>

@@ -117,7 +117,7 @@ class Insigne {
 
     // An old report counts the shields and the guns, and knows nothing of the factories.
     private static function duReleve(array $analyse, ?int $idCamp): array {
-        $age = ', analyse du '.$analyse['le'];
+        $age = ', analyse du '.Vue::instant($analyse['le']);
         $vaisseaux = array_sum(array_diff_key($analyse['flotte'], array_flip(self::HORS_FLOTTE)));
         $defenses = $analyse['defenses'] ?? $analyse['boucliers'] + $analyse['canons'];
         $insignes = self::batiments($analyse['usines'] ?? 0, $analyse['troupes'], $defenses, $analyse['station'] ?? 0, $idCamp, $age);

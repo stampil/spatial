@@ -10,12 +10,6 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
-### Écrans ultra-larges
-
-- « revoi bien toute les vue pour gerer les ultra wide scren la dans le perso j'ai du scroll et 2/3 de vide en largeur » (25/12) : compris : chaque page du
-  jeu, à commencer par la fiche d'un perso, range ses blocs en colonnes sur toute la largeur d'un écran ultra-large (2560×1080, 3440×1440), sans
-  défilement tant que la place le permet.
-
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
@@ -27,6 +21,24 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« si on a des diplmate sur la planete le tux de revolte ne bouge plus, si on a des troupe sa peut remonter jusuq'a 40% si on a ni troupe ni diplomate sa
+peut augmenter a 100% a partir de 75% la planete repasse en pirates » ; « equilibre, la revolte doit prendre du temps faut pas passer tout son temps a
+envoyer des diplomate eteindre les feu » (25/12) : la révolte bouge de 1 point toutes les 3 heures, contre 1 par heure avant. Un diplomate au sol la fige.
+Une seule troupe suffit à la retenir à 40 %, sans perte de crédits, et ramène lentement à 40 % ce qui dépasse. Sans personne, il faut six jours pour aller
+de 25 à 75 %, et trois jours à une planète prise de force ; à 75 %, elle passe aux Pirates, avec leurs troupes. La dernière planète d'un joueur ne part
+jamais. Une planète prise de force n'est plus perdue dès que ses troupes la quittent.
+
+« il vous faut un perso sur la planete pour la renommer=> non faut produire un gouverneur ! » ; « et l'affecter a une planete et la on peut renommer »
+(25/12) : l'académie forme des gouverneurs (100 cr), dans les trois camps. « Affecter », sur la page de la planète ou du perso, le met en poste, un seul par
+planète, et la planète apaisée se renomme. Parti, tué, emprisonné ou passé à l'ennemi, il n'est plus en poste. Son portrait vient de Gemini.
+
+« revoi bien toute les vue pour gerer les ultra wide scren la dans le perso j'ai du scroll et 2/3 de vide en largeur » (25/12) : en 2560×1080 et 3440×1440,
+toutes les pages rangent leurs blocs côte à côte et tiennent sans défiler. La fiche d'un perso a son portrait à gauche et ses ordres en tuiles, le journal
+quatre colonnes, les ordres de bataille leur cible à côté des autres choix. Une page qui a peu à dire (joueur, perso sans mission) prend une fenêtre
+moins large au lieu d'un grand vide.
+
+« supprime texture 18 et remplace la par la derniere texture que tu renomme en 18 » (25/12) : la 164 est devenue la 18, il reste 163 textures sans trou.
 
 « la vue flotte ne prend aps asez en compte les ecran large, sa doit etre responsive design ! et profiter de chaque emplacemnt possible pour eviter le
 scroll » (25/12) : sur ordinateur, la liste des flottes et des planètes est à gauche, la fiche ouverte à droite, et « En route » prend une troisième colonne
@@ -53,8 +65,8 @@ s'arrête quand le navigateur demande moins d'animations.
 fiche : petite jusqu'à 5 emplacements (+5 cr/h), moyenne de 6 à 11 (+10), grande dès 12 (+15). La planète de départ, à 8 emplacements, reste à +10.
 
 « une planete en revole elevé doit généré un malus de ressource par heure, c pas normal que ces planete fasse du +10 » (25/12) : dès l'étiquette « Révolte
-élevée » (40 %), une planète ne rapporte plus rien et coûte 10 cr/h, puis 20 à 60 % et 40 à 80 %, quel que soit son nombre de fermes. Une planète prise de
-force commence à 50 % : elle coûte tant qu'un diplomate ne l'a pas apaisée. La perte s'affiche en rouge, les crédits ne descendent jamais sous zéro, et
+élevée » (au-delà de 40 %), une planète ne rapporte plus rien et coûte 10 cr/h, puis 20 à 60 % et 40 à 80 %, quel que soit son nombre de fermes. Une planète prise de
+force commence à 50 % : elle coûte tant qu'un diplomate ne l'a pas apaisée ou que ses troupes ne l'ont pas ramenée à 40 %. La perte s'affiche en rouge, les crédits ne descendent jamais sous zéro, et
 la contrebande ou la corruption ennemie ne s'ajoute pas à cette perte.
 
 « fait des path de chemin pour les voyage galactique, sa doit passer par les routes "commercial" donc pas aller tout droit mais passer par les bonne

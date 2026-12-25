@@ -289,6 +289,10 @@ class Vue {
         return $html;
     }
 
+    public static function instant(string $date): string {
+        return date(self::JOUR_DU_JOURNAL.' '.self::HEURE_DU_JOURNAL, strtotime($date));
+    }
+
     public static function chiffreCle(string $titre, string $valeur, string $note = '', string $classe = ''): string {
         return '<div class="panneau"><span class="chiffres-cles__titre">'.$titre.'</span>'
             .'<span'.self::classes('chiffres-cles__valeur', $classe).'>'.$valeur.'</span>'.$note.'</div>';
@@ -481,10 +485,13 @@ class Vue {
         return self::jauge('Révolte', $planete->perc_revolte, Planete::MAX_REVOLTE, Icone::REVOLTE, 'revolte');
     }
 
-    // The troops on a colony and those its revolt asks for.
-    public static function pastilleDeGarnison(Planete $planete): string {
-        $texte = 'Garnison '.$planete->garnison().ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.$planete->garnisonRequise();
-        return self::pastille($texte, $planete->estTenue() ? self::PASTILLE_OK : self::PASTILLE_ALERTE);
+    // What keeps order on a colony: its troops, or a frozen revolt.
+    public static function pastillesDeLOrdre(Planete $planete): string {
+        $garnison = $planete->garnison();
+        if($planete->revolteFigee()){
+            return self::pastille('Garnison '.$garnison).self::pastille('Révolte figée', self::PASTILLE_OK);
+        }
+        return self::pastille('Garnison '.$garnison, $garnison > 0 ? self::PASTILLE_OK : self::PASTILLE_ALERTE);
     }
 
     public static function caracteristiques(Perso $perso): string {

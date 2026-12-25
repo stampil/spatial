@@ -23,5 +23,5 @@ if($proprietaire){
 }
 elseif($analyse !== null){
     $visuel = Vue::visuel('batiment', Icone::USINE_LEGERE, Icone::USINE_LEGERE);
-    echo Vue::ligneDeFenetre($lienDeLaPlanete, $visuel, quantite('usine', 'usines', $analyse['usines'] ?? 0), 'Analyse du '.$analyse['le']);
+    echo Vue::ligneDeFenetre($lienDeLaPlanete, $visuel, quantite('usine', 'usines', $analyse['usines'] ?? 0), 'Analyse du '.Vue::instant($analyse['le']));
 }

@@ -9,7 +9,7 @@ class StrategieIa {
     const CIBLES_ETUDIEES = 12;
     const AVANTAGE_POURCENT = 150;
     const FICHE_PERIMEE_SECONDES = 3600;
-    const GARNISON_MINIMUM = 2;
+    const GARNISON = 2;
     const FERMES_PAR_COLONIE = 3;
     const PLANETES_PAR_DIPLOMATE = 4;
     const COLONIES_PAR_ECLAIREUR = 5;
@@ -277,11 +277,7 @@ class StrategieIa {
     // What the capital can spare once its garrison is counted.
     private function troupesDisponibles(): int {
         $enStock = Vaisseau::stockLibre($this->capitale->id, $this->ia->id)[Vaisseau::TROUPE] ?? 0;
-        return max(0, min($enStock, $enStock + $this->capitale->troupes - $this->garnisonVoulue($this->capitale)));
-    }
-
-    private function garnisonVoulue(Planete $planete): int {
-        return max(self::GARNISON_MINIMUM, $planete->garnisonRequise());
+        return max(0, min($enStock, $enStock + $this->capitale->troupes - self::GARNISON));
     }
 
     private function peutVaincre(Flotte $flotte, Planete $cible): bool {
@@ -462,7 +458,7 @@ class StrategieIa {
         $souhaits = array();
         foreach($this->colonies as $colonie){
             array_push($souhaits, ...$this->batir($colonie, Batiment::ACADEMIE, 1));
-            array_push($souhaits, ...$this->entrainer($colonie, $this->garnisonVoulue($colonie)));
+            array_push($souhaits, ...$this->entrainer($colonie, self::GARNISON));
         }
         return $souhaits;
     }
@@ -471,7 +467,7 @@ class StrategieIa {
         $souhaits = $this->souhaitsDeStation($niveauDeStation);
         $troupes = $barges * Vaisseau::capacite(Vaisseau::BARGE, Vaisseau::CAPACITE_TROUPES, $this->ia->id_camp);
         array_push($souhaits, ...$this->armer(Vaisseau::BARGE, $barges));
-        array_push($souhaits, ...$this->entrainer($this->capitale, $troupes + $this->garnisonVoulue($this->capitale)));
+        array_push($souhaits, ...$this->entrainer($this->capitale, $troupes + self::GARNISON));
         $navire = $this->navireManquant($navires);
         if($navire !== null){
             $souhaits[] = self::souhait(self::UNITE, $this->capitale, $navire);

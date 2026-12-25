@@ -1539,6 +1539,7 @@
         flex: none;
         width: 96px;
         height: auto;
+        min-height: 120px;
     }
 
     .perso-carte .portrait__etat {

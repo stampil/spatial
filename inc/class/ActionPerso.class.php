@@ -17,6 +17,7 @@ class ActionPerso {
 
     public function possibles(): array {
         return array_merge(
+            $this->affectations(),
             $this->assassinats(),
             $this->sabotages(),
             $this->vols(),
@@ -46,7 +47,8 @@ class ActionPerso {
             foreach(Vaisseau::porteursDePersos($this->lieu->id, $this->joueur->id) as $porteur){
                 $champs = array('action' => Perso::ACTION_MONTER_A_BORD, 'vaisseau' => $porteur->id);
                 $bouton = $this->boutonEmbarquer('Monter à bord');
-                $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, htmlspecialchars($porteur->nom));
+                $image = Vue::imageVaisseau($porteur->type, $this->joueur->id_camp);
+                $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, $image.htmlspecialchars($porteur->nom));
             }
         }
         return $actions;
@@ -68,6 +70,14 @@ class ActionPerso {
         }
         $detail .= ' · réussite '.Vue::pourcent($infiltration->chanceReussite($chance)).', repéré '.Vue::pourcent($infiltration->chanceReperage());
         return $this->action($page, $champs, $bouton, $detail);
+    }
+
+    private function affectations(): array {
+        if(!$this->perso->peutEtreAffecte()){
+            return array();
+        }
+        $bouton = Vue::boutonTexte(Icone::PLANETES, 'Affecter');
+        return array($this->action(Page::AFFECTER_GOUVERNEUR, array(), $bouton, 'Gouverneur de '.$this->lieu->getNom()));
     }
 
     private function assassinats(): array {
@@ -205,7 +215,7 @@ class ActionPerso {
         if(!$this->perso->peut(Perso::ROLE_DIPLOMATE) || !$this->perso->peutSoulever($this->lieu)){
             return array();
         }
-        $detail = 'Révolte +'.Vue::pourcent(Planete::POINTS_PAR_TROUPE).' · '.Tools::dureeLisible(Perso::dureeSoulevement());
+        $detail = 'Révolte +'.Vue::pourcent(Planete::POINTS_DU_SOULEVEMENT).' · '.Tools::dureeLisible(Perso::dureeSoulevement());
         $bouton = Vue::boutonTexte(Icone::REVOLTE, 'Soulever la population');
         return array($this->mission(Page::SOULEVER, array(), $bouton, $detail, $this->perso->chanceSoulevement($this->lieu)));
     }
