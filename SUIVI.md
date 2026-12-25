@@ -10,6 +10,23 @@ tout s'en t'arreter bordel ! » (23/12) : toute la liste s'enchaîne dans l'ordr
 « evite les ache arriere plan mon pc a freeze » (23/12) : aucune tâche en arrière-plan. Un essai à la fois, une seule base et un seul navigateur,
 arrêtés dès que l'essai est fini.
 
+### Tuto court et retraite
+
+« revoi le tuto pour le rendre moins long par ex 1 conquette planetaire complete avec deja l'interdictor pour empecher toute retraite, deja le bombardier
+pour detruire bouclier etc, faut que le tuto soit le plus court possible. » (25/12)
+
+Compris : le tuto tient en une seule conquête complète. Le joueur part avec la flotte qu'il faut, déjà prête : l'interdicteur qui empêche l'ennemi de fuir, le
+bombardier qui abat le bouclier, les troupes pour débarquer. Tout le reste sort du tuto et devient un conseil du journal.
+
+« verifie mais dans le tuto tout les combat sont tjrs a mort, j'ai jamais vu de retraite, alors que sa devrait etre le principe de base, pour rendre utile
+l'interdictor » (25/12)
+
+Compris : un ennemi qui perd doit se replier, au tuto comme ailleurs ; seul un interdicteur l'en empêche.
+
+### Renommer le système de départ
+
+« fait qu'on peut renommer notre premier systeme de départ » (25/12)
+
 ### Sources des chiffres
 
 Données du jeu d'origine : github.com/davidadas/rebellion2 (unités, réglages), github.com/tdimino/open-rebellion (formules relevées dans le programme).
@@ -21,6 +38,10 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« redesign l'accueil, c'est bof, et tu m'a vire rla time line pr scroll, le seul truc un peu sexy » (25/12) : l'accueil s'ouvre sur une affiche plein écran,
+le pupitre et nos pubs à son pied. Dessous, la frise se déroule au défilement autour d'une ligne de lumière : époques à gauche et à droite, une couleur par
+ère, l'année qui court de 2081 à 3046 en tête de la ligne, et l'image de l'époque lue en décor. « S'inscrire » reste en haut tout du long.
 
 « pour les troupes les armes speciale se recharge auto si elle est sur une planete conquise a a sa construction de troupe, la troupe peut etre en orbite ou
 debarqué » (25/12) : une troupe garde ce qu'elle a tiré d'une bataille à l'autre. Elle refait le plein d'un coup sur une planète à toi qui a le bâtiment où
@@ -224,7 +245,6 @@ Un seul bouton : « Donner ces ordres », éteint en « Ordres donnés » quand 
 Pirates, impérial pour la Rébellion.
 
 « les tuiles tjrs de la taille de celle qui prnd le plus, homognense » (23/12) : dans un même groupe, toutes les tuiles ont la taille de la plus grande.
-« Oui, élargis » (23/12) : celles de la frise de l'accueil font 280 px de large.
 
 « dans rebellion et empire at war on voit nos flottes en icone sur les planetes, on vois aussi si y a des usine, toi tu as mit que les hero, reprend
 les disposition de ce jeu, » (23/12) : chaque planète porte ses icônes aux places de Rebellion : usines en haut à gauche, flottes en haut à droite,

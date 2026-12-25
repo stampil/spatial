@@ -22,7 +22,7 @@ class Chronologie {
             'ere' => self::TERRE, 'date' => '2091',
             'titre' => 'La Fin nucléaire',
             'image' => 'univers/fin-nucleaire',
-            'texte' => 'La dernière guerre mondiale éclate : onze ogives s\'envolent.',
+            'texte' => 'La dernière guerre mondiale éclate'.ESPACE_INSECABLE.': onze ogives s\'envolent.',
         ),
         array(
             'ere' => self::TERRE, 'date' => '2091',
@@ -52,13 +52,13 @@ class Chronologie {
             'ere' => self::REFLUX, 'date' => '2163',
             'titre' => 'Le Cœur de saut',
             'image' => 'page/connection',
-            'texte' => 'Les derniers éveillés d\'ECKUME et ses ingénieurs enferment ce qui reste de la magie dans des cœurs scellés. Ces cœurs n\'ouvrent plus de portails : ils plient l\'espace le temps d\'un saut. Le premier vaisseau qui en est équipé porte le nom de la cité, ECKUME.',
+            'texte' => 'Les derniers éveillés d\'ECKUME et ses ingénieurs enferment ce qui reste de la magie dans des cœurs scellés. Ces cœurs n\'ouvrent plus de portails'.ESPACE_INSECABLE.': ils plient l\'espace le temps d\'un saut. Le premier vaisseau qui en est équipé porte le nom de la cité, ECKUME.',
         ),
         array(
             'ere' => self::ETOILES, 'date' => '2210 – 2600',
             'titre' => 'La Dispersion',
             'image' => 'evenement-decouverte',
-            'texte' => 'Les vaisseaux à cœur quittent une Terre épuisée. Des colonies naissent sur des milliers de mondes, reliées par de longues routes de convoyeurs. Les cœurs ne se fabriquent plus, ils se récupèrent : chaque épave devient un trésor.',
+            'texte' => 'Les vaisseaux à cœur quittent une Terre épuisée. Des colonies naissent sur des milliers de mondes, reliées par de longues routes de convoyeurs. Les cœurs ne se fabriquent plus, ils se récupèrent'.ESPACE_INSECABLE.': chaque épave devient un trésor.',
         ),
         array(
             'ere' => self::ETOILES, 'date' => '2710',
@@ -70,7 +70,7 @@ class Chronologie {
             'ere' => self::ETOILES, 'date' => '2950',
             'titre' => 'L\'effondrement des routes',
             'image' => 'camp/pirates',
-            'texte' => 'Un sursaut de magie, venu d\'on ne sait où, gonfle une bulle dans l\'espace des sauts. Quand elle éclate, les cœurs des convoyeurs s\'éteignent en plein saut et les routes commerciales s\'effondrent. L\'Empire rassemble dans ses archives les cartes des routes encore sûres, et en garde seul l\'accès. Les héritiers des Skull\'s et de leurs alliés Sauvages s\'emparent des convois perdus : ce sont les Pirates.',
+            'texte' => 'Un sursaut de magie, venu d\'on ne sait où, gonfle une bulle dans l\'espace des sauts. Quand elle éclate, les cœurs des convoyeurs s\'éteignent en plein saut et les routes commerciales s\'effondrent. L\'Empire rassemble dans ses archives les cartes des routes encore sûres, et en garde seul l\'accès. Les héritiers des Skull\'s et de leurs alliés Sauvages s\'emparent des convois perdus'.ESPACE_INSECABLE.': ce sont les Pirates.',
         ),
         array(
             'ere' => self::ETOILES, 'date' => '3012',
@@ -91,5 +91,14 @@ class Chronologie {
             'texte' => 'Les trois camps se disputent chaque planète.',
         ),
     );
+
+    public static function image(array $etape): string {
+        return Vue::DOSSIER_IMAGES.'/'.$etape['image'].'.'.Vue::EXTENSION_FOND;
+    }
+
+    // An event that lasts, such as '2210 – 2600', stands at its first year.
+    public static function annee(array $etape): int {
+        return (int) $etape['date'];
+    }
 
 }

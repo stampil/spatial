@@ -161,7 +161,10 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
     </main>
     <?php
     if(!isset($Joueur)){
-        require 'inc/pupitre.php';
+        // The welcome page lays the desk itself, at the foot of its first screen.
+        if($pageAffichee !== Page::ACCUEIL){
+            require 'inc/pupitre.php';
+        }
     }
     // A battle being played keeps the glass, and an order has no page of its own: the reports wait for the next page.
     elseif($pageAffichee !== Page::COMBAT && !Page::estUnOrdre()){
