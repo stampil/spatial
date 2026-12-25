@@ -197,26 +197,53 @@
 
 .onglet--tableauBord {
     --plaque: 4vh;
-    top: 79.8vh;
+    top: 79.7vh;
     bottom: 0;
-    left: 2.4vw;
-    width: 10.5vw;
+    left: 2.54vw;
+    width: 10.23vw;
     height: auto;
     padding: 0;
     background: none;
 }
 
+/* The screen takes the exact outline of its hole in the metal, corners cut. */
 .onglet__ecran {
+    --coupe-large: 0.66vw;
+    --coupe-haute: 1.06vh;
     position: absolute;
-    inset: 0 0 var(--plaque);
+    inset: 0 0 3.44vh;
     display: flex;
     align-items: flex-end;
     justify-content: center;
+    clip-path: polygon(
+        var(--coupe-large) 0,
+        calc(100% - var(--coupe-large)) 0,
+        100% var(--coupe-haute),
+        100% calc(100% - var(--coupe-haute)),
+        calc(100% - var(--coupe-large)) 100%,
+        var(--coupe-large) 100%,
+        0 calc(100% - var(--coupe-haute)),
+        0 var(--coupe-haute)
+    );
 }
 
-/* The width counts on a tall screen, where the frame is narrow: the face must stay whole. */
+/* The hole of the Rebellion has a second rim inside the first. */
+.cabine--rebellion .onglet__ecran {
+    --coupe-large: 0.39vw;
+    --coupe-haute: 0.62vh;
+    inset: 0.93vh 0.43vw 4.2vh 0.51vw;
+}
+
+.onglet__ecran::after {
+    box-shadow: inset 0 0 1.2vh rgba(0, 0, 0, 0.75);
+}
+
+/* The shoulders reach both sides of the screen, and on a tall one, where it is narrow, the face stays whole. */
 .onglet__portrait {
-    height: min(16vh, 14vw);
+    width: 100%;
+    height: min(95%, 14vw);
+    object-fit: cover;
+    object-position: top;
 }
 
 /* The portraits of the persos go down to the waist: only the bust shows on the screen. */
@@ -234,6 +261,7 @@
 }
 
 .onglet--tableauBord .onglet__nom {
+    position: relative;
     box-sizing: border-box;
     width: 100%;
     height: var(--plaque);

@@ -106,8 +106,8 @@
     --onde-couleur: rgb(143, 212, 255);
     overflow: hidden;
     background:
-        linear-gradient(rgba(143, 212, 255, 0.16) 1px, transparent 1px) 0 0 / 100% 14px,
-        linear-gradient(90deg, rgba(143, 212, 255, 0.16) 1px, transparent 1px) 0 0 / 14px 100%,
+        linear-gradient(rgba(143, 212, 255, 0.16) 1px, transparent 1px) center / 100% 14px,
+        linear-gradient(90deg, rgba(143, 212, 255, 0.16) 1px, transparent 1px) center / 14px 100%,
         linear-gradient(#041226, #0c3a69 45%, #041226);
 }
 
