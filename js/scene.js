@@ -23,6 +23,7 @@ window.Scene = (function () {
     const EFFET_ECLATS = 'eclats';
     const EFFET_IMPACT_AU_SOL = 'impact-sol';
     const EFFET_SOIN = 'soin';
+    const EFFET_ONDE = 'onde';
     const FUMEE = 'fumee';
     const IMAGES_AU_SOL = [EFFET_BLESSURE, EFFET_ECLATS, EFFET_IMPACT_AU_SOL, EFFET_DESTRUCTION_AU_SOL, EFFET_SOIN, FUMEE];
     const IMAGES_DANS_L_ESPACE = [EFFET_BOUCLIER, EFFET_COQUE, EFFET_DESTRUCTION, EFFET_SOIN, FUMEE];
@@ -33,6 +34,7 @@ window.Scene = (function () {
 
     class Scene {
         static DUREE_VOL = 380;
+        static TOUR_PERDU = '−1 tour';
         static EFFET_COQUE = EFFET_COQUE;
         static EFFET_IMPACT_AU_SOL = EFFET_IMPACT_AU_SOL;
 
@@ -109,6 +111,8 @@ window.Scene = (function () {
             unite.element.querySelector('.unite__jauge--coque .unite__niveau').style.width = Scene.part(donnees.vie, donnees.vieMax) + '%';
             unite.element.classList.toggle('unite--abimee', Scene.estAbime(donnees.vie, donnees.vieMax));
             unite.element.classList.toggle('unite--garde', donnees.garde);
+            unite.element.classList.toggle('unite--sonnee', donnees.sonne);
+            unite.element.classList.toggle('unite--arretee', donnees.arrete);
             unite.element.classList.toggle('unite--absente', !donnees.present);
         }
 
@@ -186,6 +190,12 @@ window.Scene = (function () {
             effet.addEventListener('animationend', () => effet.remove());
             this.calque.append(effet);
             return effet;
+        }
+
+        // The pulse leaves its ship and sweeps the whole field.
+        poserOnde(source) {
+            const lieu = this.centre(source);
+            this.poserEffet(EFFET_ONDE, lieu.x, lieu.y, 2 * Math.hypot(this.calque.clientWidth, this.calque.clientHeight));
         }
 
         // The shield glows on the side the shot came from.
@@ -273,6 +283,9 @@ window.Scene = (function () {
             if (coup.soin > 0) {
                 this.poserNombre('+' + coup.soin, 'degats--soin', lieu.x, haut);
             }
+            if (coup.sonne) {
+                this.poserNombre(Scene.TOUR_PERDU, 'degats--sonne', lieu.x, lieu.y + lieu.largeur / 5);
+            }
         }
 
         appliquerLeCoup(coup) {
@@ -281,6 +294,7 @@ window.Scene = (function () {
                 vie: coup.vie,
                 bouclier: coup.bouclierRestant,
                 nombre: coup.nombre,
+                sonne: unite.donnees.sonne || coup.sonne === true,
                 present: unite.donnees.present && !coup.detruit
             });
             this.afficherUnite(unite);

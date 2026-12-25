@@ -4,16 +4,27 @@
 class CombatAuSol extends CombatParTours {
 
     const SONS_FUSIL = array(self::ATTAQUE => Son::TIR_FUSIL, self::SPECIAL => Son::TIR_FUSIL);
-    const RAFALE = array('nom' => 'Rafale', 'zone' => true, 'sons' => self::SONS_FUSIL);
-    const OBUS = array('nom' => 'Obus', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::TIR_OBUS, self::SPECIAL => Son::TIR_OBUS));
-    const ROQUETTE = array('nom' => 'Roquette', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::MISSILE, self::SPECIAL => Son::MISSILE));
-    const GRENADES = array('nom' => 'Grenades', 'zone' => false, 'sons' => array(self::ATTAQUE => Son::TIR_FUSIL, self::SPECIAL => Son::TIR_OBUS));
+    const SONS_OBUS = array(self::ATTAQUE => Son::TIR_OBUS, self::SPECIAL => Son::TIR_OBUS);
+    const SONS_ONDE = array(self::ATTAQUE => Son::TIR_FUSIL, self::SPECIAL => Son::ONDE);
+    const RAFALE = array('nom' => 'Rafale', 'effet' => ArmeSpeciale::ZONE, 'texte' => 'Toute la ligne', 'pourcent' => 400, 'sons' => self::SONS_FUSIL);
+    const BARRAGE = array('nom' => 'Barrage', 'effet' => ArmeSpeciale::ZONE, 'texte' => 'Toute la ligne', 'pourcent' => 500, 'sons' => self::SONS_OBUS);
+    const OBUS = array('nom' => 'Obus', 'effet' => ArmeSpeciale::DIRECT, 'texte' => 'Dégâts ×3', 'pourcent' => 300, 'sons' => self::SONS_OBUS);
+    const ROQUETTE = array('nom' => 'Roquette', 'effet' => ArmeSpeciale::ENTRAVE, 'texte' => "Cible\u{00A0}: −1\u{00A0}tour", 'pourcent' => 150, 'sons' => array(self::ATTAQUE => Son::MISSILE, self::SPECIAL => Son::MISSILE));
+    const GRENADES = array('nom' => 'Grenades', 'effet' => ArmeSpeciale::ECLATS, 'texte' => "Voisins\u{00A0}: 50\u{00A0}%", 'pourcent' => 170, 'sons' => array(self::ATTAQUE => Son::TIR_FUSIL, self::SPECIAL => Son::TIR_OBUS));
+    const BROUILLAGE = array('nom' => 'Brouillage', 'effet' => ArmeSpeciale::BROUILLAGE, 'texte' => "Ennemis\u{00A0}: −1\u{00A0}tour", 'pourcent' => self::PERCENT, 'sons' => self::SONS_ONDE);
+    const IEM = array('nom' => 'IEM', 'effet' => ArmeSpeciale::IEM, 'texte' => "Machines\u{00A0}: −1\u{00A0}tour", 'pourcent' => self::PERCENT, 'sons' => self::SONS_ONDE);
     const ARMES = array(
+        Vaisseau::TROUPE => self::GRENADES,
+        Vaisseau::GARDE => self::GRENADES,
+        Vaisseau::ANDROIDE => self::GRENADES,
+        Vaisseau::ELITE => self::GRENADES,
+        Assaut::HABITANTS => self::GRENADES,
         Vaisseau::ANTICHAR => self::ROQUETTE,
+        Vaisseau::COMMANDO => self::IEM,
         Vaisseau::VEHICULE_LEGER => self::RAFALE,
-        Vaisseau::ANTIAERIEN => self::RAFALE,
+        Vaisseau::ANTIAERIEN => self::BROUILLAGE,
         Vaisseau::CHAR_LOURD => self::OBUS,
-        Vaisseau::ARTILLERIE => self::OBUS,
+        Vaisseau::ARTILLERIE => self::BARRAGE,
         Assaut::TOUR => self::OBUS,
         Assaut::TOURELLE_INFANTERIE => self::RAFALE,
         Assaut::TOURELLE_CHAR => self::OBUS,
@@ -136,7 +147,7 @@ class CombatAuSol extends CombatParTours {
     }
 
     public function arme(string $type): array {
-        return self::ARMES[$type] ?? self::GRENADES;
+        return self::ARMES[$type];
     }
 
     // New troops join a group already in the fight, or form their own.
@@ -362,7 +373,8 @@ class CombatAuSol extends CombatParTours {
         return array_column($detruits, 'type');
     }
 
-    protected function encaisser(string $id, int $degats): array {
+    // Nobody has a shield to go through here.
+    protected function encaisser(string $id, int $degats, bool $perce = false): array {
         $combattant = $this->combattant($id);
         $unites = $combattant['unites'];
         $restantes = array();
@@ -456,10 +468,23 @@ class CombatAuSol extends CombatParTours {
         return array_sum($this->tir($id)) > 0;
     }
 
-    public function degatsPrevus(array $tir, string $cible, float $duree): float {
+    public function degatsPrevus(array $tir, string $cible, float $duree, bool $perce = false): float {
         $combattant = $this->combattant($cible);
         $subis = self::PERCENT + $this->posture($combattant['cote'])['subis'];
         return $tir[self::famille($combattant['type'])] * $duree * $subis / self::PERCENT;
+    }
+
+    // An electromagnetic pulse stops everything that is not made of flesh.
+    protected function ciblesDeLIem(string $cote): array {
+        return array_values(array_filter($this->presents($cote), fn($id) => !self::estDeChair($this->combattant($id)['type']) && $this->peutPerdreUnTour($id)));
+    }
+
+    protected function effetDeLIem(array $cibles): float {
+        return $this->menaces($cibles);
+    }
+
+    protected function subirLIem(string $id): array {
+        return $this->perdreUnTour($id);
     }
 
     public function tirGroupe(string $cote): bool {

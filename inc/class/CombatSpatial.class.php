@@ -6,18 +6,33 @@ class CombatSpatial extends CombatParTours {
     const SECONDES_PAR_MINUTE = 60;
     const BOUCLIER_RENDU_POURCENT = 40;
     const SONS_MISSILE = array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::MISSILE);
-    const TORPILLE = array('nom' => 'Torpille', 'zone' => false, 'sons' => self::SONS_MISSILE);
-    const SALVE = array('nom' => 'Salve', 'zone' => true, 'sons' => array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::TIR_LOURD));
+    const SONS_LOURDS = array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::TIR_LOURD);
+    const SONS_ONDE = array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::ONDE);
+    const TORPILLE = array('nom' => 'Torpille', 'effet' => ArmeSpeciale::PERCE, 'texte' => 'Perce les boucliers', 'pourcent' => 170, 'sons' => self::SONS_MISSILE);
+    const BOMBES = array('nom' => 'Bombes', 'effet' => ArmeSpeciale::PERCE, 'texte' => 'Perce les boucliers', 'pourcent' => 200, 'sons' => self::SONS_MISSILE);
+    const MISSILES = array('nom' => 'Missiles', 'effet' => ArmeSpeciale::ECLATS, 'texte' => "Voisins\u{00A0}: 50\u{00A0}%", 'pourcent' => 170, 'sons' => self::SONS_MISSILE);
+    const IONIQUE = array('nom' => 'Ionique', 'effet' => ArmeSpeciale::ENTRAVE, 'texte' => "Cible\u{00A0}: −1\u{00A0}tour", 'pourcent' => 150, 'sons' => self::SONS_LOURDS);
+    const BROUILLAGE = array('nom' => 'Brouillage', 'effet' => ArmeSpeciale::BROUILLAGE, 'texte' => "Ennemis\u{00A0}: −1\u{00A0}tour", 'pourcent' => self::PERCENT, 'sons' => self::SONS_ONDE);
+    const IEM = array('nom' => 'IEM', 'effet' => ArmeSpeciale::IEM, 'texte' => 'Boucliers coupés', 'pourcent' => self::PERCENT, 'sons' => self::SONS_ONDE);
+    const SALVE = array('nom' => 'Salve', 'effet' => ArmeSpeciale::ZONE, 'texte' => 'Toute la ligne', 'pourcent' => 400, 'sons' => self::SONS_LOURDS);
+    const SUPERLASER = array('nom' => 'Superlaser', 'effet' => ArmeSpeciale::DIRECT, 'texte' => 'Dégâts ×3,5', 'pourcent' => 350, 'sons' => self::SONS_LOURDS);
     const ARMES = array(
         Vaisseau::CHASSEUR => self::TORPILLE,
-        Vaisseau::INTERCEPTEUR => self::TORPILLE,
+        Vaisseau::INTERCEPTEUR => self::IONIQUE,
         Vaisseau::TORPILLEUR => self::TORPILLE,
-        Vaisseau::CHASSEUR_LOURD => self::TORPILLE,
-        Vaisseau::CORVETTE => self::TORPILLE,
-        Vaisseau::CROISEUR_LEGER => self::TORPILLE,
-        Vaisseau::FREGATE => self::TORPILLE,
-        Vaisseau::PORTE_CHASSEURS => self::TORPILLE,
-        Vaisseau::BOMBARDIER => array('nom' => 'Bombes', 'zone' => false, 'sons' => self::SONS_MISSILE),
+        Vaisseau::CHASSEUR_LOURD => self::MISSILES,
+        Vaisseau::CORVETTE => self::BROUILLAGE,
+        Vaisseau::CROISEUR_LEGER => self::IEM,
+        Vaisseau::FREGATE => self::MISSILES,
+        Vaisseau::PORTE_CHASSEURS => self::SALVE,
+        Vaisseau::BOMBARDIER => self::BOMBES,
+        Vaisseau::CROISEUR_LOURD => self::IONIQUE,
+        Vaisseau::CAPITAL => self::SALVE,
+        Vaisseau::CUIRASSE => self::SALVE,
+        Vaisseau::SUPERCUIRASSE => self::SUPERLASER,
+        Vaisseau::RESTRICTOR => self::BROUILLAGE,
+        Vaisseau::ARME_ULTIME => self::SUPERLASER,
+        Vaisseau::STATION => self::SALVE,
     );
     const EFFET_TRACTEUR = 'tracteur';
     const EFFET_HANGAR = 'hangar';
@@ -106,7 +121,7 @@ class CombatSpatial extends CombatParTours {
     }
 
     public function arme(string $type): array {
-        return self::ARMES[$type] ?? self::SALVE;
+        return self::ARMES[$type];
     }
 
     private function vieDuCote(string $cote): int {
@@ -219,6 +234,9 @@ class CombatSpatial extends CombatParTours {
             $combattant = $this->combattant($id);
             if(isset($combattant['touche'])){
                 unset($this->etat['combattants'][$id]['touche']);
+                continue;
+            }
+            if($this->boucliersCoupes($id)){
                 continue;
             }
             foreach($combattant['unites'] as $rang => $unite){
@@ -339,12 +357,35 @@ class CombatSpatial extends CombatParTours {
         return $this->coup($id, array('coque' => $avant - $unites[0]['vie']) + $this->compterLesPertes($id, $unites));
     }
 
+    // An electromagnetic pulse only bites on the shields still up.
+    protected function ciblesDeLIem(string $cote): array {
+        return array_values(array_filter($this->presents($cote), fn($id) => $this->bouclier($id) > 0));
+    }
+
+    protected function effetDeLIem(array $cibles): float {
+        return array_sum(array_map(fn($id) => $this->bouclier($id), $cibles));
+    }
+
+    // Down at once, and nothing brings them back before the end of the next round.
+    protected function subirLIem(string $id): array {
+        $coupes = $this->bouclier($id);
+        foreach(array_keys($this->combattant($id)['unites']) as $rang){
+            $this->etat['combattants'][$id]['unites'][$rang]['bouclier'] = 0;
+        }
+        $this->etat['combattants'][$id]['coupesJusquAu'] = $this->tour() + 1;
+        return $this->coup($id, array('bouclier' => $coupes));
+    }
+
+    private function boucliersCoupes(string $id): bool {
+        return ($this->combattant($id)['coupesJusquAu'] ?? 0) >= $this->tour();
+    }
+
     public function zone(): ?string {
         return $this->etat['zone'];
     }
 
     // Big ships are aimed at one vital point after another.
-    protected function encaisser(string $id, int $degats): array {
+    protected function encaisser(string $id, int $degats, bool $perce = false): array {
         $unites = $this->combattant($id)['unites'];
         usort($unites, fn($premiere, $seconde) => $premiere['vie'] + $premiere['bouclier'] <=> $seconde['vie'] + $seconde['bouclier']);
         $bouclier = 0;
@@ -353,7 +394,7 @@ class CombatSpatial extends CombatParTours {
             if($degats === 0){
                 break;
             }
-            $absorbes = min($unite['bouclier'], $degats);
+            $absorbes = $perce ? 0 : min($unite['bouclier'], $degats);
             $portes = min($unite['vie'], $degats - $absorbes);
             $unites[$rang]['bouclier'] -= $absorbes;
             $unites[$rang]['vie'] -= $portes;
@@ -428,6 +469,9 @@ class CombatSpatial extends CombatParTours {
 
     protected function proteger(string $id): int {
         $rendu = 0;
+        if($this->boucliersCoupes($id)){
+            return $rendu;
+        }
         foreach($this->combattant($id)['unites'] as $rang => $unite){
             if(in_array(Bataille::BOUCLIERS, $unite['perdus'], true)){
                 continue;
@@ -520,14 +564,14 @@ class CombatSpatial extends CombatParTours {
     }
 
     // Nimble squadrons are hard to hit; torpedoes only bite on a big ship once its shield is down.
-    public function degatsPrevus(array $tir, string $cible, float $duree): float {
+    public function degatsPrevus(array $tir, string $cible, float $duree, bool $perce = false): float {
         $combattant = $this->combattant($cible);
         $encaissement = $this->encaissement($combattant['cote']);
         if(in_array($combattant['type'], Combat::LEGERS, true)){
             return $tir['escadrons'] * $duree / $combattant['vitesse'] * $encaissement;
         }
         $lasers = $tir['gros'] * $duree * $encaissement;
-        if($this->bouclier($cible) > 0){
+        if($this->bouclier($cible) > 0 && !$perce){
             return $lasers;
         }
         return $lasers + $tir['torpilles'] * $duree * $encaissement;

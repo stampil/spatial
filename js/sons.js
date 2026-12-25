@@ -8,6 +8,8 @@ window.Sons = (function () {
     const DOSSIER = 'audio/combat/';
     const EXTENSION = '.mp3';
     const VOLUME = 0.6;
+    // Milliseconds: a line hit at once makes one sound, not one per target.
+    const ECART_DU_MEME_SON = 50;
     const EN_MARCHE = 'running';
     const NOMS = {
         TIR_LASER: 'tir-laser',
@@ -30,6 +32,7 @@ window.Sons = (function () {
     };
     const memoire = window.Memoire.durable;
     const enregistrements = new Map();
+    const derniersJoues = new Map();
     let coupes = memoire.lire(CLE_MUET) === MUET;
     let contexte = null;
     let volume = null;
@@ -81,6 +84,11 @@ window.Sons = (function () {
         if (contexte.state !== EN_MARCHE || !enregistrements.has(nom)) {
             return;
         }
+        const maintenant = Date.now();
+        if (derniersJoues.has(nom) && maintenant - derniersJoues.get(nom) < ECART_DU_MEME_SON) {
+            return;
+        }
+        derniersJoues.set(nom, maintenant);
         const lecteur = contexte.createBufferSource();
         lecteur.buffer = enregistrements.get(nom);
         lecteur.connect(volume);

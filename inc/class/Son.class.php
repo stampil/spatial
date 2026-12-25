@@ -8,4 +8,5 @@ class Son {
     const MISSILE = 'missile';
     const TIR_FUSIL = 'tir-fusil';
     const TIR_OBUS = 'tir-obus';
+    const ONDE = 'bouclier-tombe';
 }

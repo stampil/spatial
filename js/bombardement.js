@@ -109,6 +109,8 @@ window.Bombardement = (function () {
                     nombre: etat.nombre,
                     taille: etat.maximum,
                     garde: false,
+                    sonne: false,
+                    arrete: false,
                     present: true
                 });
             });

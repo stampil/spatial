@@ -32,6 +32,9 @@
     const ORDRE_RELEVE = 'releve';
     const ORDRE_RETRAITE = 'retraite';
     const EFFET_VAGUE = 'vague';
+    const ARME_ECLATS = 'eclats';
+    const ARME_ZONE = 'zone';
+    const ARMES_A_ONDE = ['brouillage', 'iem'];
     const ACTION_COMMANDES = 'commandes';
     const ACTION_AUTO = 'auto';
     const ACTION_ORDRE = 'ordre';
@@ -42,7 +45,13 @@
     const DEUX_POINTS = '\u00A0: ';
     const ICONES = {
         attaque: 'M12 2v5M12 17v5M2 12h5M17 12h5M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10',
-        special: 'M12 1.5l2.4 6.3L20.5 5l-2.8 6 4.8 3-5.8 1L17 21l-5-4-5 4 .3-6-5.8-1 4.8-3-2.8-6 6.1 2.8z',
+        direct: 'M12 1.5l2.4 6.3L20.5 5l-2.8 6 4.8 3-5.8 1L17 21l-5-4-5 4 .3-6-5.8-1 4.8-3-2.8-6 6.1 2.8z',
+        perce: 'M12 2.5l8 3v6c0 5-3.4 8.4-8 10c-4.6-1.6-8-5-8-10v-6zM1 12h14M11.5 8.5L15 12l-3.5 3.5',
+        eclats: 'M12 9.5V2.5M9 5.5l3-3 3 3M10 13.5L4 17.5M8.2 18.2L4 17.5l.7-4.2M14 13.5l6 4M19.3 13.3l.7 4.2-4.2.7M12 11.2v1.6',
+        zone: 'M3 5h17M16.5 2L20 5l-3.5 3M3 12h17M16.5 9l3.5 3-3.5 3M3 19h17M16.5 16l3.5 3-3.5 3',
+        entrave: 'M6 2.5h12M6 21.5h12M7.5 2.5v4L16.5 17v4.5M16.5 2.5v4L7.5 17v4.5',
+        brouillage: 'M12 12v9.5M12 9a1.5 1.5 0 1 0 0 3a1.5 1.5 0 0 0 0-3M8 14.5a5.7 5.7 0 0 1 0-8M16 6.5a5.7 5.7 0 0 1 0 8M5 17.5a10 10 0 0 1 0-14M19 3.5a10 10 0 0 1 0 14',
+        iem: 'M13.5 2L5 13.5h6L10 22l9-12h-6.5z',
         defense: 'M12 2.5l8 3v6c0 5-3.4 8.4-8 10c-4.6-1.6-8-5-8-10v-6z',
         reparation: 'M20.5 7.5a5 5 0 0 1-6.6 5L6.8 19.6a2.2 2.2 0 0 1-3.1-3.1l7.1-7.1a5 5 0 0 1 6.3-6.3l-3 3 .7 2.7 2.7.7z',
         soin: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
@@ -155,6 +164,9 @@
         if (coup.soin > 0) {
             return nom + DEUX_POINTS + '+' + coup.soin;
         }
+        if (coup.sonne) {
+            return nom + DEUX_POINTS + window.Scene.TOUR_PERDU;
+        }
         if (coup.coque > 0) {
             return nom + DEUX_POINTS + coup.vie;
         }
@@ -174,7 +186,39 @@
         annonce.hidden = false;
     }
 
+    function appliquer(coup, source, batiment) {
+        if (!passe) {
+            montrerLeCoup(coup, source, batiment);
+        }
+        scene.appliquerLeCoup(coup);
+        noter(raconter(coup));
+    }
+
+    // What a wave, a salvo or a burst does, it does to everyone at the same time.
+    async function toucherEnsemble(evenement, acteur) {
+        const parEclats = evenement.effet === ARME_ECLATS;
+        const [premier, ...voisins] = evenement.coups;
+        if (!passe) {
+            if (ARMES_A_ONDE.includes(evenement.effet)) {
+                scene.poserOnde(acteur);
+            } else if (parEclats) {
+                tirer(acteur, premier, evenement.batiment, true);
+            } else {
+                evenement.coups.forEach((coup) => tirer(acteur, coup, evenement.batiment, false));
+            }
+            Sons.jouer(evenement.son);
+            await pause(DUREE_VOL);
+        }
+        appliquer(premier, acteur, evenement.batiment);
+        voisins.forEach((coup) => appliquer(coup, parEclats ? premier.cible : acteur, evenement.batiment));
+        await pause(DUREE_ENTRE_COUPS);
+    }
+
     async function jouerLesCoups(evenement, acteur) {
+        if ([ARME_ECLATS, ARME_ZONE, ...ARMES_A_ONDE].includes(evenement.effet)) {
+            await toucherEnsemble(evenement, acteur);
+            return;
+        }
         const tire = evenement.ordre === ORDRE_ATTAQUE || evenement.ordre === ORDRE_SPECIAL;
         for (const coup of evenement.coups) {
             if (tire && !passe) {
@@ -182,11 +226,7 @@
                 Sons.jouer(evenement.son);
                 await pause(DUREE_VOL);
             }
-            if (!passe) {
-                montrerLeCoup(coup, acteur, evenement.batiment);
-            }
-            scene.appliquerLeCoup(coup);
-            noter(raconter(coup));
+            appliquer(coup, acteur, evenement.batiment);
             await pause(DUREE_ENTRE_COUPS);
         }
     }
@@ -383,6 +423,9 @@
             bouton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'
                 + ICONES[ordre.icone] + '"></path></svg>';
             bouton.append(creer('span', 'combat-ordre__nom', ordre.nom));
+            if (ordre.effet !== null) {
+                bouton.append(creer('span', 'combat-ordre__effet', ordre.effet));
+            }
             if (ordre.reste !== null) {
                 bouton.append(creer('span', 'combat-ordre__reste', '×' + ordre.reste));
             }

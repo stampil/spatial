@@ -69,6 +69,15 @@
     scale: -1 1;
 }
 
+.unite--sonnee .unite__nom {
+    color: #c9a2ff;
+}
+
+/* The one whose lost turn is this one is left without power. */
+.unite--arretee .visuel {
+    filter: grayscale(1) brightness(0.55);
+}
+
 .unite--moi.unite--avance .unite__corps {
     transform: translateX(34px);
 }
@@ -262,6 +271,13 @@
     animation-timing-function: steps(12, jump-none);
 }
 
+/* As wide as twice the field: it has crossed it all when it is full size. */
+.effet--onde {
+    border-radius: 50%;
+    background: radial-gradient(closest-side, transparent 80%, rgba(169, 120, 255, 0.55) 94%, #e6d6ff 98%, transparent);
+    animation: balayer 0.7s ease-out both;
+}
+
 .degats {
     position: absolute;
     z-index: 11;
@@ -283,6 +299,11 @@
 
 .degats--soin {
     color: #8dff9e;
+}
+
+.degats--sonne {
+    color: #c9a2ff;
+    font-size: 32px;
 }
 
 .degats--manque {
@@ -314,6 +335,17 @@
 
     to {
         background-position: 100% 0;
+    }
+}
+
+@keyframes balayer {
+    from {
+        transform: scale(0.02);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1);
     }
 }
 
