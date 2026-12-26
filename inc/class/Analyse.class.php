@@ -14,6 +14,9 @@ class Analyse {
             'flotte' => Combat::defenseurs($planete),
             'batiments' => $planete->batimentsTotal(),
             'usines' => $planete->nombreDe(Batiment::USINES),
+            'fermes' => $planete->nombre(Batiment::FERME),
+            'familles' => self::parFamille($planete),
+            'terrain' => $planete->batimentsTotal(true),
             'defenses' => $planete->nombreDe(Batiment::DEFENSES),
             'boucliers' => $planete->nb_bouclier_planetaire,
             'canons' => $planete->nb_canon_orbital,
@@ -23,6 +26,17 @@ class Analyse {
         );
         $query = "REPLACE INTO analyse_planete (id_joueur,id_planete,donnees,analyse_le) VALUES (?,?,?,?)";
         MyPDO::getInstance()->query($query,$joueur->id,$planete->id,json_encode($donnees),Tools::now());
+    }
+
+    // How many of the slots each kind of building takes, apart from the ground defences.
+    private static function parFamille(Planete $planete): array {
+        $familles = array();
+        foreach(array_keys(Batiment::FAMILLES) as $famille){
+            if($famille !== Batiment::AU_SOL){
+                $familles[$famille] = $planete->nombreDe(Batiment::deLaFamille($famille));
+            }
+        }
+        return $familles;
     }
 
     public static function decouvrir(Joueur $joueur, Planete $planete, string $par): bool {

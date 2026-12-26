@@ -46,12 +46,12 @@ class Planete {
     const SITES = array(self::SITE_CANTINA => 'Repaire de contrebandiers', self::SITE_PALAIS => 'Fief de chasseurs de primes');
     const NOM_LONGUEUR_MAX = 32;
     const DOSSIER_TEXTURES = 'img/texture';
+    const DOSSIER_MINIATURES = self::DOSSIER_TEXTURES.'/mini';
+    const MINIATURE_DETRUITE = self::DOSSIER_MINIATURES.'/detruite.webp';
     const ORBITE_RAYON_MINIMUM = 100;
     const ORBITE_PAS = 30;
     const ORBITE_ANGLE_RADIANS = 2.399963229728653;
     const DIAMETRE_ORBITES = 2 * (self::ORBITE_RAYON_MINIMUM + (self::MAX_PLANETES - 1) * self::ORBITE_PAS);
-    const DIAMETRE_AFFICHE_MINIMUM = 28;
-    const DIAMETRE_AFFICHE_MAXIMUM = 62;
     const TRAJET_LOCAL_MINIMUM_SECONDES = 20;
     const TRAJET_LOCAL_MAXIMUM_SECONDES = 60;
     const ILLUSTRATION_REJOINT = 'evenement-rejoint';
@@ -193,13 +193,13 @@ class Planete {
         return $ret[0]->id;
     }
 
-    public static function create(Systeme $Systeme, int $numero, int $slot, ?int $id_camp, string $bonus, bool $avecGouverneur = false): int{
+    public static function create(Systeme $Systeme, int $slot, ?int $id_camp, string $bonus, bool $avecGouverneur = false): int{
         $gouverneurIa = null;
         if($avecGouverneur && random_int(1, self::PERCENT) <= self::GOUVERNEUR_POURCENT){
             $gouverneurIa = random_int(1, self::GOUVERNEUR_ETOILES_MAX);
         }
         $valeurs = array(
-            'nom' => preg_replace("/-[0-9]+/", ' '.$numero, $Systeme->nom),
+            'nom' => Toponyme::dePlanete($Systeme->id),
             'perc_revolte' => rand(0, self::INITIAL_REVOLTE_MAX),
             'slot' => $slot,
             'gouverneur' => 0,
@@ -461,7 +461,7 @@ class Planete {
             if($i==1){//premiere planete créer : base du joueur
                 $slot = self::SLOT_DEPART; //meme base de depart pour tout les joueurs et permettre une bonne expension
             }
-            $id_planete = self::create($Systeme, $i, $slot, null, $bonus[$i - 1]);
+            $id_planete = self::create($Systeme, $slot, null, $bonus[$i - 1]);
             if($i==1){
                 $Planete = new Planete($id_planete);
                 $Perso->goToPlanete($Planete);
@@ -479,7 +479,7 @@ class Planete {
             if($i==1 && $id_camp_premiere !== null){
                 $id_camp = $id_camp_premiere;
             }
-            self::create($Systeme, $i, rand(self::SLOT_MIN,self::SLOT_MAX), $id_camp, $bonus[$i - 1], true);
+            self::create($Systeme, rand(self::SLOT_MIN,self::SLOT_MAX), $id_camp, $bonus[$i - 1], true);
         }
     }
 
@@ -493,7 +493,7 @@ class Planete {
         $id_camps = array_pad(array_slice($infiltres, 0, $nb_planetes - 1), $nb_planetes, Camp::EMPIRE);
         shuffle($id_camps);
         foreach($id_camps as $i => $id_camp){
-            self::create($Systeme, $i + 1, rand(self::SLOT_MIN,self::SLOT_MAX), $id_camp, $bonus[$i], true);
+            self::create($Systeme, rand(self::SLOT_MIN,self::SLOT_MAX), $id_camp, $bonus[$i], true);
         }
     }
 
@@ -1189,6 +1189,14 @@ class Planete {
         return self::DOSSIER_TEXTURES.'/'.self::numeroTextureDe($id).'.jpg';
     }
 
+    // The small globe of the galaxy, made from the same texture by tools/generer-mini-planetes.py.
+    public static function cheminMiniatureDe(int $id, bool $detruite): string {
+        if($detruite){
+            return self::MINIATURE_DETRUITE;
+        }
+        return self::DOSSIER_MINIATURES.'/'.self::numeroTextureDe($id).'.webp';
+    }
+
     // What the ground of the planet looks like, from the colours of its picture.
     public function sol(): string {
         $texture = self::numeroTextureDe($this->id);
@@ -1202,10 +1210,6 @@ class Planete {
 
     public function cheminTexture(): string {
         return self::cheminTextureDe($this->id, $this->detruite);
-    }
-
-    public static function diametreAffiche(int $slot): int {
-        return (int) round(self::DIAMETRE_AFFICHE_MINIMUM + ($slot - self::SLOT_MIN) * (self::DIAMETRE_AFFICHE_MAXIMUM - self::DIAMETRE_AFFICHE_MINIMUM) / (self::SLOT_MAX - self::SLOT_MIN));
     }
 
     // The troops that hold the planet for its governor.

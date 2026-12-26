@@ -5,10 +5,12 @@ class Vue {
     const PERCENT = 100;
     const EMBLEME_TAILLE = 32;
     const EMBLEME_GRAND = 48;
+    const EMBLEME_SECTEUR = 28;
     const EMBLEME_VUE = 48;
     const ICONE_VAISSEAU_TAILLE = 24;
     const ICONE_FLOTTE_TAILLE = 32;
     const ICONE_STRUCTURE_TAILLE = 28;
+    const ICONE_CASE = 14;
     const ETOILE_VUE = 24;
     const ETOILE_DESSIN = 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z';
     const ETOILE_MOITIE_DESSIN = 'M12 3L9.4 8.6 3.3 9.3 7.8 13.5 6.6 19.5 12 16.5z';
@@ -93,20 +95,21 @@ class Vue {
         }
         $image = self::imageVaisseau($type, $idCamp, Vaisseau::estAbime($vie));
         $compteur = $nombre >= self::PILE_MINIMUM ? '<span class="combat__compteur">'.$nombre.'</span>' : '';
-        $insigne = $heros ? self::insigneHeros() : '';
+        $insigne = $heros ? self::insigneHeros($idCamp) : '';
         return '<span class="visuel-vaisseau">'.self::barreVie($vie['vie'], $vie['maximum']).$image.$compteur.$insigne.'</span>';
     }
 
     public static function avatarPlanete(Planete $planete, bool $heros, string $taille = ''): string {
         $classes = self::classes('avatar avatar--planete', $taille);
-        $insigne = $heros ? self::insigneHeros() : '';
+        $insigne = $heros ? self::insigneHeros(Joueur::observateur()->id_camp) : '';
         return '<span'.$classes.self::imageDeFond($planete->cheminTexture()).'>'.$insigne.'</span>';
     }
 
     // One icon however many heroes: it only tells that a hero is there.
-    private static function insigneHeros(): string {
+    private static function insigneHeros(int $idCamp): string {
         $nom = Perso::ROLES[Perso::ROLE_HEROS]['nom'];
-        return '<span class="insigne-heros" role="img" aria-label="'.$nom.'">'.Insigne::dessin(Insigne::FORMES[Insigne::HEROS], 'insigne-heros__dessin').'</span>';
+        $forme = Insigne::emblemeDuHeros($idCamp)['forme'];
+        return '<span class="insigne-heros" role="img" aria-label="'.$nom.'">'.Insigne::dessin($forme, 'insigne-heros__dessin').'</span>';
     }
 
     // The heaviest first.
@@ -204,6 +207,13 @@ class Vue {
         $camp = $idCamp === null ? '' : self::emblemeCamp($idCamp, self::ICONE_VAISSEAU_TAILLE).htmlspecialchars(Camp::nomDe($idCamp));
         return '<p class="hologramme__entete"><span class="hologramme__camp">'.$camp.'</span>'
             .'<time>'.date('H:i', strtotime($creato)).'</time></p>';
+    }
+
+    // A square key of the battle window; with a panel, it shows that panel and shows the picture again.
+    public static function toucheDeBataille(string $dessin, string $libelle, string $classes = '', ?string $volet = null): string {
+        $attributs = $volet === null ? '' : ' data-ouvre-volet="'.$volet.'" aria-pressed="false"';
+        return '<button type="button"'.self::classes('fenetre-bataille__touche', $classes).$attributs.'>'
+            .'<span class="fenetre-bataille__dessin">'.$dessin.'</span><span class="fenetre-bataille__nom">'.htmlspecialchars($libelle).'</span></button>';
     }
 
     public static function lienDuRapport(array $rapport): string {
@@ -327,6 +337,13 @@ class Vue {
             .$visuel.'<span class="catalogue__nom">'.htmlspecialchars($nom).'</span><span class="catalogue__mention">'.$mention.'</span>'.$compte.'</a>';
     }
 
+    // A building slot under a planet of the map, as given by PlaneteSurLaCarte: it opens its building, or the building site.
+    public static function caseDePlanete(array $case): string {
+        $classes = self::classes('case', 'case--'.$case['etat'], $case['famille'] === '' ? '' : 'case--'.$case['famille']);
+        $icone = $case['icone'] === null ? '' : Icone::html($case['icone'], self::ICONE_CASE);
+        return '<button type="button"'.$classes.' data-ouvre="'.$case['ouvre'].'"'.self::nomDeLIcone($case['libelle']).'>'.$icone.'</button>';
+    }
+
     public static function composition(array $nombres, ?int $idCamp = null, array $vies = array()): string {
         $html = '<div class="composition">';
         foreach($nombres as $type => $nombre){
@@ -412,17 +429,6 @@ class Vue {
 
     public static function decompte(string $fin): string {
         return '<span data-countdown="'.htmlspecialchars($fin).'"></span>';
-    }
-
-    // In a window of the map, which counts by itself: the map would reload whole at the end of a countdown.
-    public static function decompteDeFenetre(string $fin): string {
-        return '<span data-fin="'.strtotime($fin).'"></span>';
-    }
-
-    // One line of a window of the map: it opens the page where the player gives his orders.
-    public static function ligneDeFenetre(string $lien, string $visuel, string $nom, string $detail): string {
-        return '<a class="fenetre__ligne" href="'.$lien.'">'.$visuel
-            .'<span class="fenetre__nom">'.htmlspecialchars($nom).'</span><span class="fenetre__detail">'.$detail.'</span></a>';
     }
 
     // Green when the fleet is stronger than the defence, red when it is not, plain when the defence is unknown.

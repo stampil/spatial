@@ -44,11 +44,4 @@ $nombreDeBatiments = count($decor['batiments']);
         <strong>Choisir la cible</strong>
         <button type="button" class="plaque combat__annuler">Annuler</button>
     </div>
-    <section class="combat__fin fenetre" aria-label="Fin du combat" hidden>
-        <h2 class="fenetre__titre"></h2>
-        <div class="fenetre__ecran">
-            <dl class="combat__bilan"></dl>
-            <a class="plaque plaque--forte" href="<?= $sortie.'&'.Affrontement::PARAMETRE_VU.'='.$idAffrontement ?>">Rapport</a>
-        </div>
-    </section>
 </div>

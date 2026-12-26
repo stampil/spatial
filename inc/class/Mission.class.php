@@ -18,22 +18,22 @@ class Mission {
     const RAID = 'raid';
     const ARME = 'arme';
     const HEROS_VOULUS = 2;
-    // "colonne" is built on one planet of the player, "vaisseau" stands in his fleet, "camp" reserves the mission.
+    // "rubrique" opens in the window of a planet of the player, "colonne" is built there, "vaisseau" stands in his fleet, "camp" reserves the mission.
     const CATALOGUE = array(
         self::ORDRES => array('objectif' => 'Donner un ordre de bataille', 'page' => Page::FLOTTES.'#ordres', 'prime' => 200),
         self::ESCARMOUCHE => array('objectif' => 'Livrer un combat d\'entraînement', 'page' => Page::FLOTTES.'#escarmouche', 'prime' => 200),
-        self::STATION => array('objectif' => 'Construire une station', 'page' => Page::COLONIES, 'prime' => 300, 'colonne' => Station::NIVEAU),
-        self::CORVETTE => array('objectif' => 'Produire une corvette', 'page' => Page::COLONIES, 'prime' => 300, 'vaisseau' => Vaisseau::CORVETTE),
-        self::CASERNE => array('objectif' => 'Construire une caserne', 'page' => Page::COLONIES, 'prime' => 300, 'colonne' => Batiment::CASERNE),
-        self::VEHICULE => array('objectif' => 'Produire un véhicule léger', 'page' => Page::COLONIES, 'prime' => 400, 'vaisseau' => Vaisseau::VEHICULE_LEGER),
+        self::STATION => array('objectif' => 'Construire une station', 'rubrique' => PlaneteSurLaCarte::RUBRIQUE_STATION, 'prime' => 300, 'colonne' => Station::NIVEAU),
+        self::CORVETTE => array('objectif' => 'Produire une corvette', 'rubrique' => PlaneteSurLaCarte::RUBRIQUE_STATION, 'prime' => 300, 'vaisseau' => Vaisseau::CORVETTE),
+        self::CASERNE => array('objectif' => 'Construire une caserne', 'rubrique' => Batiment::ANCRE.Batiment::CASERNE, 'prime' => 300, 'colonne' => Batiment::CASERNE),
+        self::VEHICULE => array('objectif' => 'Produire un véhicule léger', 'rubrique' => PlaneteSurLaCarte::RUBRIQUE_BATIMENTS, 'prime' => 400, 'vaisseau' => Vaisseau::VEHICULE_LEGER),
         self::HEROS => array('objectif' => 'Réunir '.self::HEROS_VOULUS.' héros', 'page' => Page::PERSOS, 'prime' => 500),
-        self::BASE => array('objectif' => 'Construire un bouclier de base', 'page' => Page::COLONIES, 'prime' => 500, 'colonne' => Batiment::GENERATEUR_BOUCLIER),
-        self::ECOUTE => array('objectif' => 'Construire un poste d\'écoute', 'page' => Page::COLONIES, 'prime' => 400, 'colonne' => Batiment::POSTE_ECOUTE),
+        self::BASE => array('objectif' => 'Construire un bouclier de base', 'rubrique' => Batiment::ANCRE.Batiment::GENERATEUR_BOUCLIER, 'prime' => 500, 'colonne' => Batiment::GENERATEUR_BOUCLIER),
+        self::ECOUTE => array('objectif' => 'Construire un poste d\'écoute', 'rubrique' => Batiment::ANCRE.Batiment::POSTE_ECOUTE, 'prime' => 400, 'colonne' => Batiment::POSTE_ECOUTE),
         self::ROUTE => array('objectif' => 'Tenir les deux bouts d\'une route commerciale', 'page' => Page::CARTE, 'prime' => 600),
-        self::RECHERCHE => array('objectif' => 'Acheter une amélioration dans un centre de recherche', 'page' => Page::COLONIES, 'prime' => 800),
+        self::RECHERCHE => array('objectif' => 'Acheter une amélioration dans un centre de recherche', 'rubrique' => Batiment::ANCRE.Batiment::CENTRE_RECHERCHE, 'prime' => 800),
         self::CORRUPTION => array('objectif' => 'Corrompre une planète', 'page' => Page::PERSOS, 'prime' => 1000, 'camp' => Camp::PIRATES),
         self::RAID => array('objectif' => 'Prendre une planète par un raid furtif', 'page' => Page::CARTE, 'prime' => 1000, 'camp' => Camp::REBELLION),
-        self::ARME => array('objectif' => 'Construire l\'arme ultime', 'page' => Page::COLONIES, 'prime' => 3000, 'camp' => Camp::EMPIRE, 'vaisseau' => Vaisseau::ARME_ULTIME),
+        self::ARME => array('objectif' => 'Construire l\'arme ultime', 'rubrique' => PlaneteSurLaCarte::RUBRIQUE_BATIMENTS, 'prime' => 3000, 'camp' => Camp::EMPIRE, 'vaisseau' => Vaisseau::ARME_ULTIME),
     );
 
     private static function reussies(Joueur $joueur): array {
@@ -42,6 +42,16 @@ class Mission {
 
     public static function estReussie(Joueur $joueur, string $cle): bool {
         return in_array($cle, self::reussies($joueur), true);
+    }
+
+    // Where the mission is carried out.
+    public static function adresse(Joueur $joueur, string $cle): string {
+        $infos = self::CATALOGUE[$cle];
+        if(isset($infos['page'])){
+            return Page::lien($infos['page']);
+        }
+        $idPlanete = Planete::premiereGouvernee($joueur->id);
+        return $idPlanete === null ? Page::lien(Page::CARTE) : Page::planete($idPlanete, $infos['rubrique']);
     }
 
     private static function duCamp(Joueur $joueur): array {

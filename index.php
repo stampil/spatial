@@ -38,15 +38,6 @@ if(!empty($_SESSION[SESSION_JOUEUR])){
         exit();
     }
     $Joueur->resolveEvents();
-    if($Joueur->etape_tuto === Tuto::ETAPE_BIENVENUE){
-        if($pageAffichee === Page::FLOTTES){
-            $Joueur->etape_tuto = Tuto::ETAPE_ORBITE;
-            $Joueur->save();
-        }
-        elseif(!in_array($pageAffichee, Page::SORTIES_DE_LA_BIENVENUE, true)){
-            $pageAffichee = Page::BIENVENUE;
-        }
-    }
 }
 
 $titreDeLaPage = APP_TITLE;
@@ -79,6 +70,7 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
         <link rel="stylesheet" href="<?= Vue::ressource('css/hologramme.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/scene.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/bombardement.css') ?>" type="text/css">
+        <link rel="stylesheet" href="<?= Vue::ressource('css/bataille.css') ?>" type="text/css">
         <?php } ?>
         <?php if(is_file($feuilleDeLaPage)){ ?>
         <link rel="stylesheet" href="<?= Vue::ressource($feuilleDeLaPage) ?>" type="text/css">
@@ -93,6 +85,7 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
         <script src="<?= Vue::ressource('js/scene.js') ?>" defer></script>
         <script src="<?= Vue::ressource('js/bombardement.js') ?>" defer></script>
         <?php } ?>
+        <script src="<?= Vue::ressource('js/bataille.js') ?>" defer></script>
         <script src="<?= Vue::ressource('js/rapport.js') ?>" defer></script>
         <script src="<?= Vue::ressource('js/infobulle.js') ?>" defer></script>
         <?php if(isset($Joueur)){ ?>

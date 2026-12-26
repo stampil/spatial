@@ -119,6 +119,7 @@ window.Rubriques = (function () {
     });
     document.addEventListener('DOMContentLoaded', ouvrirLaPage);
     document.addEventListener('page-rafraichie', initialiser);
+    document.addEventListener('contenu-ajoute', initialiser);
 
     return {contenant: contenant, fermee: fermee, lien: lien, montrer: montrer};
 })();

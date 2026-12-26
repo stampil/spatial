@@ -427,6 +427,41 @@ abstract class CombatParTours {
         return $vue;
     }
 
+    // The two sides, as the windows before and after the battle show them.
+    public function vueDesForces(): array {
+        $vue = array('gauche' => $this->etat['gauche'], 'camps' => array(), 'initial' => $this->etat['initial'], 'noms' => array());
+        foreach(Combat::ADVERSAIRE as $cote => $adversaire){
+            $camp = $this->camp($cote);
+            $visuels = array();
+            $visuelsAbimes = array();
+            foreach($this->typesEngages($cote) as $type){
+                $visuels[$type] = static::visuel($type, $camp['id_camp']);
+                $visuelsAbimes[$type] = static::visuel($type, $camp['id_camp'], true);
+                $vue['noms'][$type] = $this->nomDuType($type);
+            }
+            $vue['camps'][$cote] = array('nom' => $camp['nom'], 'id_camp' => $camp['id_camp'], 'visuels' => $visuels, 'visuelsAbimes' => $visuelsAbimes, 'heros' => $camp['heros']);
+        }
+        return $vue;
+    }
+
+    protected function vueDuRapport(): array {
+        $issues = array();
+        foreach(Combat::ADVERSAIRE as $cote => $adversaire){
+            $issues[$cote] = $this->issue($cote);
+        }
+        return $this->vueDesForces() + array('issue' => $issues);
+    }
+
+    // Those who never left the reserve included.
+    private function typesEngages(string $cote): array {
+        $combattants = array_filter($this->combattants(), fn($combattant) => $combattant['cote'] === $cote);
+        return array_unique(array_merge(array_column($combattants, 'type'), array_column($this->survivants($cote, true), 'type')));
+    }
+
+    public function titre(): string {
+        return $this->etat['titre'];
+    }
+
     // What the page shows of the waves of a side: the one that fights, and who waits behind it.
     public function vueDeLaVague(string $cote): array {
         $idCamp = $this->camp($cote)['id_camp'];
@@ -440,12 +475,6 @@ abstract class CombatParTours {
         }
         $numero = $this->camp($cote)['vague'];
         return array('numero' => $numero, 'total' => $numero + count($this->reserves($cote)), 'attente' => array_values($attente));
-    }
-
-    // How many units a side still has, out of all those it threw into the battle.
-    public function effectif(string $cote): array {
-        $debout = count($this->survivants($cote, true));
-        return array('debout' => $debout, 'total' => $debout + array_sum($this->camp($cote)['pertes']));
     }
 
     public function jouer(string $ordre, ?string $cible): void {

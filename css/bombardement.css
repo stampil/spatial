@@ -1,4 +1,4 @@
-/* The bombardment is played behind the glass, before the shutters close on its report. */
+/* The bombardment is played behind the glass, before its report shows. */
 .bombardement {
     position: absolute;
     inset: 0;
@@ -9,46 +9,24 @@
     animation: bombardement-ouverture 0.4s both;
 }
 
-.bombardement-en-cours .projection__volet--haut {
-    transform: translateY(-101%);
-}
-
-.bombardement-en-cours .projection__volet--bas {
-    transform: translateY(101%);
-}
-
-.bombardement-en-cours .projection__penombre,
-.bombardement-en-cours .projection__faisceau,
-.bombardement-en-cours .projection__projecteur {
-    opacity: 0;
-    animation: none;
-}
-
 /* The report waits behind the scene: only its button to skip shows. */
-.rapport--en-scene {
-    top: var(--bord-haut);
-    right: var(--bord-cote);
-    bottom: var(--bord-bas);
-    left: var(--bord-cote);
-    display: block;
-    width: auto;
-    height: auto;
-    max-height: none;
-    background: none;
-    animation: none;
-}
-
-.rapport--en-scene .hologramme__gauche,
-.rapport--en-scene .hologramme__recit,
-.rapport--en-scene .lumiere {
-    visibility: hidden;
-}
-
-.rapport--en-scene .rapport__passer {
+.voile-de-bataille .rapport__passer {
     position: absolute;
-    bottom: 5%;
-    left: 2.5%;
-    background: rgba(4, 8, 14, 0.7);
+    bottom: calc(var(--bord-bas) + 3vh);
+    left: calc(var(--bord-cote) + 2vw);
+    display: none;
+}
+
+.voile-de-bataille.rapport--en-scene {
+    background: none;
+}
+
+.voile-de-bataille.rapport--en-scene > * {
+    display: none;
+}
+
+.voile-de-bataille.rapport--en-scene .rapport__passer {
+    display: block;
 }
 
 .bombardement__monde {
@@ -211,13 +189,8 @@
 }
 
 @media (max-width: 799px) {
-    .rapport--en-scene {
-        top: var(--fenetre-haut);
-        bottom: var(--fenetre-bas);
-    }
-
-    .rapport--en-scene .rapport__passer {
-        bottom: 12px;
+    .voile-de-bataille .rapport__passer {
+        bottom: calc(var(--fenetre-bas) + 12px);
         left: 10px;
     }
 

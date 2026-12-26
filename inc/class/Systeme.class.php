@@ -2,8 +2,6 @@
 
 class Systeme {
 
-    const NUMERO_MIN = 1000;
-    const NUMERO_MAX = 9999;
     const CARTE_LARGEUR = 1000;
     const CARTE_HAUTEUR = 1000;
     const ECART_MINIMUM = 80;
@@ -29,8 +27,6 @@ class Systeme {
     public int $x;
     public int $y;
     public array $planetes;
-    private static array $noms = array("Alpha","Beta","Gamma","Delta","Epsilon","Zeta","Eta","Theta","Iota","Kappa","Lambda","Mu","Nu","Ksi","Omicron","Pi",
-        "Rho","Sigma","Tau","Upsilon","Phi","Chi","Psi","Omega");
 
         
     public static function liste(): array {
@@ -138,14 +134,9 @@ class Systeme {
     }
     
     public static function create(bool $visible = false, ?array $position = null): int {
-        $nomsPris = array_column(self::liste(), 'nom');
-        do{
-            $nom = self::$noms[rand(0, count(self::$noms) - 1)].'-'.rand(self::NUMERO_MIN, self::NUMERO_MAX);
-        }while(in_array($nom, $nomsPris));
-
         list($x, $y) = $position ?? self::positionLibre();
         $query = "INSERT INTO systeme (nom,visible,x,y,creato) VALUES(?,?,?,?,now()) ";
-        MyPDO::getInstance()->query($query,$nom,(int) $visible,$x,$y);
+        MyPDO::getInstance()->query($query,Toponyme::deSysteme(),(int) $visible,$x,$y);
         $id = (int) MyPDO::getInstance()->lastInsertId();
         Route::relier($id);
         return $id;

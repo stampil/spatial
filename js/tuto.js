@@ -3,8 +3,6 @@
 
     const MARGE_ECRAN = 96;
     const HAUTEUR_TITRE = 60;
-    const PART_AU_MILIEU = 0.5;
-    const PART_SUR_UN_APPEL = 0.15;
     const DEFILEMENT_FLUIDE = 'smooth';
     const DEFILEMENT_IMMEDIAT = 'instant';
     const RESTAURATION_MANUELLE = 'manual';
@@ -31,7 +29,7 @@
     const SELECTEUR_PROJECTION = '#projection';
     const SELECTEUR_APPEL = '#appel';
     // While a report, a notice or a call to battle is open, the next step waits behind it.
-    const SELECTEUR_BOUTONS_FENETRE = '.rapport__resoudre, .rapport__fermer, .appel__prendre';
+    const SELECTEUR_BOUTONS_FENETRE = '.rapport__fermer, .appel__prendre';
     const CLASSE_FLECHE = 'tuto-fleche';
     const CLASSE_FLECHE_VERS_LE_HAUT = 'tuto-fleche--vers-le-haut';
     const CLASSE_FLECHE_SUR_RAPPORT = 'tuto-fleche--sur-rapport';
@@ -139,12 +137,6 @@
         return rectangle.bottom > basVisible() || rectangle.top < hautVisible();
     }
 
-    // In the middle of the button, the arrow would hide the countdown of the call to battle.
-    function abscisse(rectangle) {
-        const part = cible.closest(SELECTEUR_APPEL) ? PART_SUR_UN_APPEL : PART_AU_MILIEU;
-        return rectangle.left + rectangle.width * part;
-    }
-
     function placer() {
         if (!fleche || !cible) {
             return;
@@ -155,7 +147,7 @@
         const hauteurFleche = fleche.offsetHeight;
         const sousLaCible = rectangle.top - hauteurFleche < 0;
         fleche.classList.toggle(CLASSE_FLECHE_VERS_LE_HAUT, sousLaCible);
-        fleche.style.left = (abscisse(rectangle) - fleche.offsetWidth / 2) + 'px';
+        fleche.style.left = (rectangle.left + (rectangle.width - fleche.offsetWidth) / 2) + 'px';
         const entree = surLaConsole ? ENTREE_DANS_LA_TOUCHE : 0;
         fleche.style.top = (sousLaCible ? rectangle.bottom : rectangle.top - hauteurFleche + entree) + 'px';
     }
@@ -366,6 +358,7 @@
     ACTIONS_DU_JOUEUR.forEach((action) => document.addEventListener(action, noterUneAction, {passive: true}));
     DEPARTS_DE_L_OFFICIER.forEach((geste) => document.addEventListener(geste, congedierLOfficier, {passive: true}));
     document.addEventListener('page-rafraichie', relancer);
+    document.addEventListener('contenu-ajoute', reevaluer);
     window.addEventListener('load', placer);
     window.addEventListener('resize', placer);
 })();

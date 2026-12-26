@@ -12,7 +12,7 @@ OBJETS = ('vaisseau', 'batiment', 'role', 'bonus', 'logo', 'icone')
 DOSSIER_EVENEMENTS = 'evenement'
 TEXTURE_DETRUITE = 'detruite'
 FONDS = {'camp-pirates': 'camp/pirates', 'camp-empire': 'camp/empire', 'camp-rebellion': 'camp/rebellion', 'carte': 'carte', 'accueil': 'accueil', 'combat': 'combat', 'combat-terrestre': 'combat-terrestre'}
-FONDS.update({'page-' + page: 'page/' + page for page in ('tableauBord', 'listePlanete', 'listeVaisseau', 'listePerso', 'classement', 'listeCamp', 'inscription', 'connection', 'journal')})
+FONDS.update({'page-' + page: 'page/' + page for page in ('tableauBord', 'listeVaisseau', 'listePerso', 'classement', 'listeCamp', 'inscription', 'connection', 'journal')})
 EXTENSIONS = ('.png', '.jpg', '.jpeg', '.webp')
 COTE_OBJET = 512
 COTE_LOGO = 128

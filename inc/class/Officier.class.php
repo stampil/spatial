@@ -65,13 +65,13 @@ class Officier {
         foreach(Planete::listeGouvernees($joueur->id) as $ligne){
             $planete = new Planete((int) $ligne->id);
             if($planete->sousBlocus()){
-                return array('texte' => $planete->nom.' est sous blocus.', 'action' => 'Voir '.$planete->nom, 'adresse' => Page::lien(Page::PLANETE).'&id_planete='.$planete->id);
+                return array('texte' => $planete->nom.' est sous blocus.', 'action' => 'Voir '.$planete->nom, 'adresse' => Page::planete($planete->id));
             }
         }
         $mission = Mission::enCours($joueur);
         if($mission !== null){
             $infos = Mission::CATALOGUE[$mission['cle']];
-            return array('texte' => $infos['objectif'].' : +'.$infos['prime'].ESPACE_INSECABLE.'cr', 'action' => 'Y aller', 'adresse' => Page::lien($infos['page']));
+            return array('texte' => $infos['objectif'].' : +'.$infos['prime'].ESPACE_INSECABLE.'cr', 'action' => 'Y aller', 'adresse' => Mission::adresse($joueur, $mission['cle']));
         }
         return array('texte' => self::REPOS, 'action' => null, 'adresse' => null);
     }

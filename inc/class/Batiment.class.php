@@ -22,6 +22,8 @@ class Batiment {
     const ATELIER = 'nb_atelier';
     const CAPTEUR = 'nb_capteur';
     const CENTRE_RECHERCHE = 'nb_centre_recherche';
+    const ANCRE = 'bat-';
+    const ANCRE_ATELIER = 'atelier-';
     const AVANT_POSTE = 'nb_avant_poste';
     const POSTE_ECOUTE = 'nb_poste_ecoute';
     const CANTINA = 'nb_cantina';

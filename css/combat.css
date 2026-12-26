@@ -376,41 +376,6 @@
     line-height: 46px;
 }
 
-.combat__fin {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    z-index: 13;
-    width: min(460px, 92%);
-    transform: translate(-50%, -50%);
-}
-
-.combat:has(.combat__fin:not([hidden]))::after {
-    position: absolute;
-    inset: 0;
-    z-index: 12;
-    background: rgba(2, 4, 8, 0.55);
-    content: '';
-}
-
-.combat__fin .plaque {
-    display: block;
-}
-
-.combat__bilan {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 10px 16px;
-    margin: 0 0 20px;
-    font-size: 16px;
-}
-
-.combat__bilan dd {
-    margin: 0;
-    color: var(--cabine-signal);
-    font-weight: 700;
-}
-
 /* ---- The console */
 .combat-commandes,
 .combat-recit,

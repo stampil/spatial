@@ -12,6 +12,7 @@ class Escarmouche {
         'infanterie' => array('nom' => 'Infanterie', 'lieu' => self::SOL, 'unites' => array(Vaisseau::TROUPE => 8, Vaisseau::ANTICHAR => 2, Vaisseau::COMMANDO => 2)),
         'blindes' => array('nom' => 'Colonne blindée', 'lieu' => self::SOL, 'unites' => array(Vaisseau::TROUPE => 4, Vaisseau::VEHICULE_LEGER => 3, Vaisseau::ANTIAERIEN => 1, Vaisseau::ARTILLERIE => 1, Vaisseau::CHAR_LOURD => 2)),
     );
+    const BILAN = 'Simulation terminée.';
     const CLE_CAMP = 'camp-';
     const CLE_JOUEUR = 'joueur-';
 
@@ -81,27 +82,11 @@ class Escarmouche {
 
     // Nothing was lost: the battle only leaves its report.
     public static function terminer(array $contexte, array $resultat): array {
-        $rapport = $contexte['lieu'] === self::ESPACE ? self::rapportSpatial($resultat) : self::rapportAuSol($resultat);
-        $rapport['titre'] = self::titre($contexte['noms'][Combat::DEFENSEUR]);
-        $rapport['bilan'] = $resultat['vainqueur'] === null ? 'Aucun vainqueur.' : 'Victoire de '.$contexte['noms'][$resultat['vainqueur']].'.';
-        return array(Combat::ATTAQUANT => $rapport);
-    }
-
-    private static function rapportSpatial(array $resultat): array {
-        $rapport = $resultat['rapport'];
-        $rapport['illustration'] = Combat::ILLUSTRATION_SPATIALE;
-        $rapport['combat']['epaves'] = 0;
-        return $rapport;
-    }
-
-    private static function rapportAuSol(array $resultat): array {
-        return array(
-            'illustration' => Combat::ILLUSTRATION_TERRESTRE,
-            'barres' => array(),
-            'combat' => $resultat['combat'],
-            'etapes' => $resultat['etapes'],
-            'pertes' => $resultat['pertes'],
-        );
+        $titre = self::titre($contexte['noms'][Combat::DEFENSEUR]);
+        if($contexte['lieu'] === self::SOL){
+            return array(Combat::ATTAQUANT => Combat::rapportAuSol($titre, $resultat, self::BILAN));
+        }
+        return array(Combat::ATTAQUANT => array('bilan' => self::BILAN) + $resultat['rapport']);
     }
 
     private static function heros(array $camp): array {

@@ -90,6 +90,7 @@ class Perso {
     const SCORE_PAR_DEMI_ETOILE = 10;
     const ROLE_DIPLOMATE = 'diplomate';
     const ROLE_GOUVERNEUR = 'gouverneur';
+    const ANCRE = 'perso-';
     const ROLE_HEROS = 'heros';
     const ROLE_ASSASSIN = 'assassin';
     const ROLE_SABOTEUR = 'saboteur';
@@ -398,6 +399,17 @@ class Perso {
             AND ((p.sur_planete=? AND p.embarque=0) OR (v.id_planete=? AND v.arrivee IS NULL))
             ORDER BY p.id";
         return MyPDO::getInstance()->query($query,$joueur->id,$role,Tools::now(),$planete->id,$planete->id);
+    }
+
+    // Those on the ground, and the heroes aboard a ship in orbit.
+    public static function surPlace(Joueur $joueur, Planete $planete): array {
+        $persos = self::aTerreSur($joueur, $planete);
+        foreach(self::presents($joueur, $planete, self::ROLE_HEROS) as $heros){
+            if($heros->porteur !== null){
+                $persos[] = new Perso((int) $heros->id);
+            }
+        }
+        return $persos;
     }
 
     public static function surLaPlanete(Joueur $joueur, Planete $planete, string $role): array {

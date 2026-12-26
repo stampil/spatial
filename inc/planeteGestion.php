@@ -17,13 +17,13 @@ if(count($constructions) > 0){
             if($sortie !== null){
                 $etat = Vue::decompte($sortie);
             }
-            echo Vue::caseDeCatalogue('atelier-'.$lieu, Vue::visuel('batiment', $infosLieu['icone'], $infosLieu['icone']), $infosLieu['court'], $etat, $planete->nombre($lieu), false);
+            echo Vue::caseDeCatalogue(Batiment::ANCRE_ATELIER.$lieu, Vue::visuel('batiment', $infosLieu['icone'], $infosLieu['icone']), $infosLieu['court'], $etat, $planete->nombre($lieu), false);
         }
         echo Vue::caseDeCatalogue('chantier', Vue::visuel('batiment', Icone::CONSTRUIRE, Icone::CONSTRUIRE), 'Construire', $etatDuChantier, 0, false);
         ?>
     </nav>
     <?php foreach($lieuxDOrdres as $lieu){ ?>
-    <div class="rubrique atelier" id="atelier-<?= $lieu ?>" data-rubrique="atelier-<?= $lieu ?>" role="region" aria-label="<?= Batiment::CATALOGUE[$lieu]['nom'] ?>">
+    <div class="rubrique atelier" id="<?= Batiment::ANCRE_ATELIER.$lieu ?>" data-rubrique="<?= Batiment::ANCRE_ATELIER.$lieu ?>" role="region" aria-label="<?= Batiment::CATALOGUE[$lieu]['nom'] ?>">
         <?php require 'inc/atelier.php'; ?>
     </div>
     <?php } ?>

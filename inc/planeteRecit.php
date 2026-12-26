@@ -13,9 +13,9 @@
         require 'inc/gouverneur.php';
     }
     if(!$planete->detruite){
-        if(!$proprietaire){
+        if(!$proprietaire && !$sembleLibre){
     ?>
-    <p><?= $sembleLibre ? 'Gouverneur : voir la fiche de défense' : 'Joueur : '.$planete->getGouverneurNom() ?></p>
+    <p>Joueur : <?= $planete->getGouverneurNom() ?></p>
     <?php } ?>
     <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($planete)) ?></p>
     <?php } ?>

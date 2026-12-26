@@ -545,7 +545,7 @@
 
 /* On a very large screen the pages are drawn bigger, as the cabin around them. */
 @media (min-width: 2200px) and (min-height: 1200px) {
-    .jeu:is(.jeu--tableauBord, .jeu--listeCamp, .jeu--listePlanete, .jeu--listePerso, .jeu--journal, .jeu--affichePerso, .jeu--afficheJoueur, .jeu--afficheSysteme) > .md3-page > :not(.titre-vue, .messages),
+    .jeu:is(.jeu--tableauBord, .jeu--listeCamp, .jeu--listePerso, .jeu--journal, .jeu--affichePerso, .jeu--afficheJoueur, .jeu--afficheSysteme) > .md3-page > :not(.titre-vue, .messages),
     .mes-flottes {
         zoom: 1.25;
     }
@@ -589,78 +589,6 @@
     background: var(--md-sys-color-primary);
 }
 
-.combat {
-    display: grid;
-    grid-template-columns: 1fr 2px 1fr;
-    gap: 16px;
-    margin-bottom: 8px;
-}
-
-.combat__separation {
-    border-radius: var(--md-sys-shape-corner-full);
-    background: var(--md-sys-color-outline-variant);
-}
-
-.combat__nom {
-    margin: 0 0 8px;
-    font-weight: 500;
-}
-
-.combat__camp--droite .combat__nom {
-    text-align: right;
-}
-
-.combat__heros {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 14px;
-}
-
-.combat__camp--droite .combat__heros {
-    justify-content: flex-end;
-}
-
-.combat__heros .visuel {
-    width: 48px;
-    height: 48px;
-}
-
-/* Every portrait looks to the right: on the right side of a battle it turns to face the enemy. */
-.combat__camp--droite .combat__heros .visuel {
-    scale: -1 1;
-}
-
-.combat__meneur {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.combat__vaisseaux {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.combat__camp--droite .combat__vaisseaux {
-    justify-content: flex-end;
-}
-
-.combat__groupe .visuel {
-    width: 48px;
-    height: 48px;
-}
-
-.combat__groupe .vie__remplissage {
-    transition: width 0.9s var(--md-sys-motion-easing-standard);
-}
-
-.combat__groupe .vie__remplissage--immediat {
-    transition: none;
-}
-
 .insigne-heros {
     position: absolute;
     z-index: 2;
@@ -699,94 +627,6 @@
     font-size: 11px;
     line-height: 16px;
     text-align: center;
-}
-
-.combat__groupe--perdu .visuel {
-    opacity: 0.5;
-}
-
-.combat__groupe--perdu::after {
-    position: absolute;
-    inset: 4px;
-    background:
-        linear-gradient(45deg, transparent calc(50% - 2px), var(--md-sys-color-error-container) calc(50% - 2px), var(--md-sys-color-error-container) calc(50% + 2px), transparent calc(50% + 2px)),
-        linear-gradient(-45deg, transparent calc(50% - 2px), var(--md-sys-color-error-container) calc(50% - 2px), var(--md-sys-color-error-container) calc(50% + 2px), transparent calc(50% + 2px));
-    content: '';
-    pointer-events: none;
-}
-
-.combat .rapport__barre {
-    grid-template-columns: auto 1fr auto;
-}
-
-.rapport__pertes {
-    margin: 16px 0;
-}
-
-.rapport__pertes-titre {
-    margin: 0 0 8px;
-    font-size: var(--md-sys-typescale-title-medium-size);
-    font-weight: 500;
-}
-
-.rapport__phase {
-    list-style: none;
-    color: var(--md-sys-color-on-surface-variant);
-}
-
-.combat__issue {
-    display: block;
-    width: fit-content;
-    margin-top: 4px;
-    padding: 2px 8px;
-    border-radius: var(--md-sys-shape-corner-small);
-    font-size: 12px;
-    font-weight: 500;
-}
-
-.combat__camp--droite .combat__issue {
-    margin-left: auto;
-}
-
-/* Only one side fought: its name already stands above its ships. */
-.rapport__pertes .combat__camp:only-child .combat__nom {
-    display: none;
-}
-
-.rapport__detruit {
-    grid-column: -2 / -1;
-    margin-top: 0;
-}
-
-.combat__issue--victoire {
-    background: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
-}
-
-.combat__issue--defaite {
-    background: var(--md-sys-color-error-container);
-    color: var(--md-sys-color-on-error-container);
-}
-
-.combat__issue--retraite,
-.combat__issue--egalite {
-    background: var(--md-sys-color-secondary-container);
-    color: var(--md-sys-color-on-secondary-container);
-}
-
-.combat__aucune {
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: 14px;
-}
-
-.combat__epaves {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 2px 8px;
-    border-radius: var(--md-sys-shape-corner-small);
-    border: 1px solid var(--md-sys-color-outline-variant);
-    color: var(--md-sys-color-on-surface-variant);
-    font-size: 12px;
 }
 
 .embleme--image {
@@ -2405,4 +2245,150 @@
     border-color: transparent;
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
+}
+
+/* The sheet of a fleet, on its page and in the window of a planet. */
+.vitre {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2%;
+    height: 170px;
+    margin: 0 0 12px;
+    padding: 0 12px;
+    overflow: hidden;
+    background: url('../img/cabine/vitre.webp') center / 100% 100% no-repeat, url('../img/cabine/espace.jpg') 40% 30% / 240%;
+}
+
+.vitre .visuel {
+    flex: 0 1 90px;
+    width: auto;
+    height: 74px;
+    margin: 0;
+    border: 0;
+    background-color: transparent;
+    animation: derive 9s ease-in-out infinite alternate;
+}
+
+.vitre .visuel:first-child {
+    flex-basis: 260px;
+    height: 160px;
+}
+
+.vitre .visuel:nth-child(even) {
+    animation-delay: -4s;
+}
+
+.catalogue__choix {
+    margin-bottom: 16px;
+}
+
+/* On a computer the ships stand on the left of the orders. */
+@media (min-width: 800px) {
+    .fiche-flotte:not([hidden]) {
+        display: grid;
+        grid-template-rows: auto auto auto 1fr;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        column-gap: 20px;
+    }
+
+    .fiche-flotte > * {
+        grid-column: 2;
+    }
+
+    .fiche-flotte > .vitre {
+        grid-row: 1 / span 4;
+        grid-column: 1;
+    }
+
+    /* The panels opened by the orders take the whole width, under the ships. */
+    .fiche-flotte > [data-bloc] {
+        display: contents;
+    }
+
+    .fiche-flotte .actions-icones--flotte {
+        grid-column: 2;
+        align-self: start;
+    }
+
+    .fiche-flotte > [data-rubriques],
+    .fiche-flotte .panneau-action {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 799px) {
+    .vitre {
+        height: 120px;
+    }
+
+    .vitre .visuel:first-child {
+        height: 112px;
+    }
+}
+
+@keyframes derive {
+    from {
+        transform: translateY(-4px);
+    }
+
+    to {
+        transform: translateY(4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vitre .visuel {
+        animation: none;
+    }
+}
+
+.transfert__unites {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+}
+
+.transfert__unite {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 6px;
+    background: var(--cabine-creux);
+    box-shadow: inset 0 0 0 1px var(--cabine-filet);
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.transfert__unite:has(input:checked) {
+    box-shadow: inset 0 0 0 2px var(--cabine-signal);
+}
+
+.transfert__unite input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.transfert__vers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.transfert__flottes {
+    display: grid;
+    flex: 1 1 260px;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 8px;
 }

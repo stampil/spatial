@@ -611,24 +611,6 @@ class CombatAuSol extends CombatParTours {
         );
     }
 
-    private function vueDuRapport(): array {
-        $vue = array('gauche' => $this->etat['gauche'], 'camps' => array(), 'initial' => $this->etat['initial'], 'issue' => array(
-            Combat::ATTAQUANT => $this->issue(Combat::ATTAQUANT),
-            Combat::DEFENSEUR => $this->issue(Combat::DEFENSEUR),
-        ));
-        foreach(Combat::ADVERSAIRE as $cote => $adversaire){
-            $camp = $this->camp($cote);
-            $visuels = array();
-            $visuelsAbimes = array();
-            foreach(array_keys(Assaut::UNITES) as $type){
-                $visuels[$type] = self::visuel($type, $camp['id_camp']);
-                $visuelsAbimes[$type] = self::visuel($type, $camp['id_camp'], true);
-            }
-            $vue['camps'][$cote] = array('nom' => $camp['nom'], 'visuels' => $visuels, 'visuelsAbimes' => $visuelsAbimes, 'heros' => $camp['heros']);
-        }
-        return $vue;
-    }
-
     public static function visuel(string $type, ?int $idCamp, bool $abime = false): string {
         if(isset(Assaut::LOCAUX[$type])){
             $local = Assaut::LOCAUX[$type];

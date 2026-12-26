@@ -1,0 +1,468 @@
+/* The window before a battle, and the one after it: the picture and its words, and a column of square keys. */
+.voile-de-bataille {
+    position: fixed;
+    inset: 0;
+    z-index: var(--plan-rapport);
+    display: grid;
+    place-content: center;
+    background: rgba(2, 4, 8, 0.7);
+}
+
+/* The rank of the report stands in the title bar of its window. */
+.voile-de-bataille > * {
+    grid-area: 1 / 1;
+}
+
+.voile-de-bataille .hologramme__rang {
+    z-index: 1;
+    place-self: start end;
+    gap: 8px;
+    height: 52px;
+    margin-right: 40px;
+    font-size: 17px;
+}
+
+.voile-de-bataille .hologramme__rang .md3-button {
+    width: 36px;
+    height: 32px;
+}
+
+.fenetre-bataille {
+    --hauteur: min(82vh, 1180px);
+    --cadre: 66px;
+    --marge: 10px;
+    --ecart: 6px;
+    --proportion-touche: 1.389;
+    --touche: min(132px, calc((var(--hauteur) - var(--cadre) - 2 * var(--marge) - 4 * var(--ecart)) / 5 / var(--proportion-touche)));
+    --unite: clamp(60px, 11vh, 150px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: min(94vw, 150vh);
+    height: var(--hauteur);
+}
+
+.cabine .fenetre-bataille__titre {
+    right: 60px;
+    left: 60px;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--camp) 78%, #fff);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fenetre-bataille__ecran {
+    position: relative;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+}
+
+.fenetre-bataille__image,
+.fenetre-bataille__image::after,
+.fenetre-bataille__vue,
+.fenetre-bataille__volet {
+    position: absolute;
+    inset: 0;
+}
+
+.fenetre-bataille__image {
+    background-position: center;
+    background-size: cover;
+}
+
+.fenetre-bataille__image::after {
+    background: linear-gradient(rgba(4, 6, 12, 0.72), rgba(4, 6, 12, 0.12) 46%, rgba(4, 6, 12, 0.9) 82%);
+    content: '';
+}
+
+.fenetre-bataille__vue {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 3vh 2.4vw 7vh;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+}
+
+.fenetre-bataille__forces {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5vw;
+}
+
+.fenetre-bataille__recit {
+    text-align: center;
+}
+
+.fenetre-bataille__recit p {
+    max-width: 78ch;
+    margin: 0 auto;
+    font-size: clamp(15px, 2.1vh, 26px);
+    line-height: 1.4;
+}
+
+.fenetre-bataille__recit .fenetre-bataille__annonce {
+    max-width: none;
+    margin-bottom: 1vh;
+    color: color-mix(in srgb, var(--camp) 78%, #fff);
+    font: 700 clamp(23px, 4.2vh, 54px)/1.1 var(--cabine-titre);
+    text-shadow: 0 2px 8px #000;
+    text-wrap: balance;
+}
+
+/* ---- The forces of a side */
+.forces__nom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    margin: 0 0 12px;
+    color: color-mix(in srgb, var(--camp) 78%, #fff);
+    font: 700 clamp(20px, 3vh, 38px)/1.1 var(--cabine-titre);
+    text-shadow: 0 1px 6px #000;
+}
+
+.forces__issue {
+    color: #fff;
+    font-size: 0.72em;
+    font-weight: 600;
+}
+
+.forces__heros,
+.forces__unites,
+.forces__meneur {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 12px;
+}
+
+.forces__heros {
+    margin-bottom: 14px;
+}
+
+.forces__meneur {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+}
+
+.forces__meneur .visuel {
+    width: 48px;
+    height: 48px;
+}
+
+.forces__unites {
+    align-items: flex-end;
+}
+
+/* The enemy stands on the right. */
+.forces + .forces .forces__nom,
+.forces + .forces .forces__heros,
+.forces + .forces .forces__unites {
+    justify-content: flex-end;
+}
+
+/* The portraits look to the right and the units to the left: each side is turned towards the other. */
+.forces + .forces .forces__meneur .visuel,
+.forces:not(.forces + .forces) .unite-engagee .visuel {
+    scale: -1 1;
+}
+
+.unite-engagee {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.unite-engagee .vie {
+    position: static;
+    width: 80%;
+}
+
+.unite-engagee .visuel {
+    width: var(--unite);
+    height: var(--unite);
+    background-color: transparent;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.8));
+}
+
+.unite-engagee--absente .visuel {
+    filter: grayscale(1);
+    opacity: 0.4;
+}
+
+.unite-engagee__nombre {
+    font: 700 clamp(18px, 2.6vh, 34px)/1 var(--cabine-titre);
+    text-shadow: 0 1px 4px #000;
+}
+
+.unite-engagee__pertes,
+.detail-forces__pertes {
+    color: var(--cabine-alerte);
+}
+
+.unite-engagee__pertes {
+    margin-left: 6px;
+}
+
+.forces__barre {
+    display: grid;
+    grid-template-columns: 5.5em minmax(0, 1fr) 5.5em;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: clamp(15px, 2.1vh, 19px);
+}
+
+.forces__piste {
+    height: 12px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.forces__piste > span {
+    display: block;
+    height: 100%;
+    background: var(--camp);
+}
+
+.forces__valeur {
+    text-align: right;
+}
+
+/* ---- The panels the keys open over the picture */
+.fenetre-bataille__volet {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 3vh 2.4vw;
+    overflow: hidden auto;
+    background: rgba(4, 8, 14, 0.9);
+    scrollbar-width: thin;
+}
+
+.cabine .fenetre-bataille__sous-titre {
+    margin: 0 0 16px;
+    color: color-mix(in srgb, var(--camp) 78%, #fff);
+    font: 700 26px/1.1 var(--cabine-titre);
+}
+
+.detail-forces {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 8px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.detail-forces__ligne {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    border-bottom: 1px solid var(--cabine-filet);
+    font-size: clamp(17px, 1.7vh, 22px);
+}
+
+.detail-forces__ligne .visuel {
+    flex: none;
+    width: 56px;
+    height: 56px;
+}
+
+.detail-forces__nom {
+    flex: 1;
+    min-width: 0;
+}
+
+.fenetre-bataille__deroule {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    list-style: none;
+}
+
+.fenetre-bataille__deroule li {
+    display: grid;
+    gap: 2px;
+    font-size: clamp(16px, 1.7vh, 22px);
+    line-height: 1.45;
+}
+
+.fenetre-bataille__deroule strong {
+    color: var(--cabine-signal);
+}
+
+/* ---- The time left to answer */
+.fenetre-bataille__compte {
+    position: absolute;
+    bottom: 2vh;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(440px, 64%);
+    transform: translateX(-50%);
+}
+
+.fenetre-bataille__sablier {
+    flex: 1;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.fenetre-bataille__reste {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--camp);
+    transition: width 1s linear;
+}
+
+.fenetre-bataille__secondes {
+    min-width: 2.4em;
+    font: 700 22px/1 var(--cabine-titre);
+}
+
+/* ---- The keys */
+.fenetre-bataille__boutons {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--ecart);
+    padding: var(--marge);
+    background: var(--cabine-fond);
+}
+
+.fenetre-bataille__touche {
+    position: relative;
+    display: block;
+    width: var(--touche);
+    height: calc(var(--touche) * var(--proportion-touche));
+    padding: 0;
+    border: 0;
+    background: var(--cabine-touche) center / 100% 100% no-repeat;
+    color: var(--cabine-clair);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.fenetre-bataille__touche--forte,
+.fenetre-bataille__touche[aria-pressed='true'] {
+    background-image: var(--cabine-touche-active);
+}
+
+.fenetre-bataille__touche:hover {
+    filter: brightness(1.18);
+}
+
+.fenetre-bataille__dessin,
+.fenetre-bataille__nom {
+    position: absolute;
+    right: 8%;
+    left: 8%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fenetre-bataille__dessin {
+    top: 9%;
+    height: 57%;
+}
+
+.fenetre-bataille__dessin > * {
+    width: calc(var(--touche) * 0.48) !important;
+    height: calc(var(--touche) * 0.48) !important;
+}
+
+.fenetre-bataille__nom {
+    bottom: 6%;
+    height: 16%;
+    font: 700 calc(var(--touche) * 0.16)/1 var(--cabine-titre);
+}
+
+.combat-en-cours {
+    position: fixed;
+    top: calc(var(--fenetre-haut) + 60px);
+    left: 50%;
+    z-index: var(--plan-menu);
+    padding: 0 22px;
+    background: var(--cabine-signal);
+    box-shadow: 0 0 18px var(--cabine-signal);
+    color: #0b0d12;
+    font: 700 19px/40px var(--cabine-titre);
+    transform: translateX(-50%);
+}
+
+@media (max-width: 799px) {
+    .fenetre-bataille {
+        --hauteur: min(88dvh, 780px);
+        --touche: min(76px, calc((96vw - 28px - 2 * var(--marge) - 4 * var(--ecart)) / 5));
+        --unite: 54px;
+        grid-template-rows: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr);
+        width: 96vw;
+    }
+
+    .cabine .fenetre-bataille__titre {
+        right: 34px;
+        left: 34px;
+        font-size: 21px;
+    }
+
+    .voile-de-bataille:has(> .hologramme__rang) .fenetre-bataille__titre {
+        right: 160px;
+        text-align: left;
+    }
+
+    .voile-de-bataille .hologramme__rang {
+        margin-right: 26px;
+    }
+
+    .fenetre-bataille__vue {
+        padding: 14px 12px 46px;
+    }
+
+    .fenetre-bataille__volet {
+        padding: 14px 12px;
+    }
+
+    .fenetre-bataille__forces {
+        gap: 18px;
+    }
+
+    .fenetre-bataille__boutons {
+        flex-direction: row;
+        justify-content: space-evenly;
+    }
+
+    /* Alone on its line on both sides, or the ships would not start at the same height. */
+    .forces__issue {
+        flex-basis: 100%;
+    }
+
+    .forces + .forces .forces__issue {
+        text-align: right;
+    }
+
+    .forces__barre {
+        grid-template-columns: 1fr auto;
+        gap: 4px 8px;
+    }
+
+    .forces__piste {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
+    .fenetre-bataille__compte {
+        bottom: 14px;
+        width: 84%;
+    }
+}

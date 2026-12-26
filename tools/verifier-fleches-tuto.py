@@ -10,11 +10,11 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-PAGES_SIMPLES = ('tableauBord', 'carte', 'listePlanete', 'listeVaisseau', 'listePerso')
-CLES_DESSINEES_PAR_SCRIPT = ('systeme-', 'planete-')
+PAGES_SIMPLES = ('tableauBord', 'carte', 'listeVaisseau', 'listePerso')
+CLES_DESSINEES_PAR_SCRIPT = ('systeme-', 'planete-', 'flotte-')
 ETAPE_MINIMUM = 0
-ETAPE_MAXIMUM = 3
-ETAPE_APRES_TUTO = 4
+ETAPE_MAXIMUM = 2
+ETAPE_APRES_TUTO = 3
 CHAMP_MENU = 'data-tuto-menu'
 CHAMP_CIBLE = 'data-tuto-cible'
 

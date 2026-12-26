@@ -7,7 +7,7 @@ $obstacle = $planete->obstacleALaConstruction($Joueur, $batiment);
 $popin = 'popin-'.$batiment;
 $visuel = Vue::visuel('batiment', $infos['icone'], $infos['icone']);
 ?>
-<div class="rubrique catalogue__fiche" id="bat-<?= $batiment ?>" data-rubrique="bat-<?= $batiment ?>">
+<div class="rubrique catalogue__fiche" id="<?= Batiment::ANCRE.$batiment ?>" data-rubrique="<?= Batiment::ANCRE.$batiment ?>">
     <button type="button" class="visuel-bouton" data-popin="<?= $popin ?>" aria-label="Agrandir : <?= $infos['nom'] ?>"><?= $visuel ?></button>
     <dialog class="popin" id="<?= $popin ?>">
         <div class="popin__image"><?= $visuel ?></div>

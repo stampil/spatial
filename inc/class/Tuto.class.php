@@ -3,19 +3,18 @@
 // One whole conquest with a fleet given ready: win the orbit, bring the shield down, land the troops.
 class Tuto {
 
-    const ETAPE_BIENVENUE = 0;
-    const ETAPE_ORBITE = 1;
-    const ETAPE_BOMBARDEMENT = 2;
-    const ETAPE_DEBARQUEMENT = 3;
+    const ETAPE_ORBITE = 0;
+    const ETAPE_BOMBARDEMENT = 1;
+    const ETAPE_DEBARQUEMENT = 2;
     const DIVISEUR_DUREES_DEMO = 5;
     const ESCORTE = array(Vaisseau::RESTRICTOR, Vaisseau::BOMBARDIER);
     const TROUPES_EMBARQUEES = 3;
     const CLE_VOYAGER_FLOTTE = 'voyager-flotte';
+    const CLE_FLOTTE = 'flotte-';
     const CLE_PLANETE = 'planete-';
     const CLE_SYSTEME = 'systeme-';
     const CLE_GALAXIE = 'galaxie';
     const REFUS = 'Suivez d\'abord la consigne.';
-    const BIENVENUE = 'Bienvenue à bord, amiral. Votre flotte est prête.';
     const EN_ROUTE = 'Rien à faire, amiral. Flotte en route';
     const COMBAT_OUVERT = 'Le combat vous attend, amiral.';
     const ETAPE_REUSSIE = 'Tutoriel : étape réussie.';
@@ -82,7 +81,7 @@ class Tuto {
             return;
         }
         if($joueur->enTuto()){
-            Tools::addMessage(self::ETAPE_REUSSIE);
+            Journal::ajouter($joueur->id, self::ETAPE_REUSSIE);
         }
         else{
             self::terminer($joueur);
@@ -139,9 +138,6 @@ class Tuto {
 
     // The pages the step goes through, each with what the arrow points at and what the officer says there.
     private static function route(Joueur $joueur): array {
-        if($joueur->etape_tuto === self::ETAPE_BIENVENUE){
-            return array(self::niveau(Page::FLOTTES, null, self::BIENVENUE));
-        }
         $cible = self::planeteCible($joueur);
         if(Affrontement::enCoursSur($cible->id)){
             return array();
@@ -163,21 +159,47 @@ class Tuto {
         if(array_sum(Vaisseau::escadre($cible->id, $joueur->id)) > 0){
             return self::routeDOperation($cible, Combat::ACTION_ENGAGER, 'L\'ennemi tient encore l\'orbite de '.$cible->nom.'. Engagez le combat.');
         }
-        // The galaxy button comes last: the arrow falls back on it only when the player opened another system.
-        $surLaCarte = self::CLE_SYSTEME.$cible->id_systeme.' '.self::CLE_PLANETE.$cible->id.' '.self::CLE_GALAXIE;
+        $mere = new Planete(Planete::premiereGouvernee($joueur->id));
+        $depart = self::surLaCarte($mere, self::CLE_VOYAGER_FLOTTE.' '.self::CLE_FLOTTE.$mere->id);
+        $consigne = 'Bienvenue à bord, amiral. Envoyez la flotte prendre '.$cible->nom.' : notre Restrictor empêchera ses défenseurs de fuir.';
         return array(
-            self::niveau(Page::FLOTTES, self::CLE_VOYAGER_FLOTTE, 'Envoyez la flotte prendre '.$cible->nom.'. Notre Restrictor empêchera ses défenseurs de fuir.'),
-            self::niveau(Page::CARTE, $surLaCarte, 'Choisissez '.$cible->nom.' sur la carte.'),
+            self::niveau(Page::CARTE, $depart, $consigne, ordre: false),
+            self::niveau(Page::CARTE, self::surLaCarte($cible, self::CLE_PLANETE.$cible->id), 'Choisissez '.$cible->nom.' sur la carte.', ordre: true),
+            self::niveau(Page::FLOTTES, self::CLE_VOYAGER_FLOTTE, $consigne),
         );
     }
 
-    // The arrow leads to the fleets page, and the button of the planet page works as well.
+    // The arrow leads to the window of the planet, and the buttons of the other pages work as well.
     private static function routeDOperation(Planete $cible, string $action, string $consigne): array {
-        return array(self::niveau(Page::FLOTTES, $action, $consigne), self::niveau(Page::PLANETE, $action, $consigne, $cible->id));
+        return array(
+            self::niveau(Page::CARTE, self::surLaCarte($cible, $action.' '.self::CLE_PLANETE.$cible->id), $consigne),
+            self::niveau(Page::FLOTTES, $action, $consigne),
+            self::niveau(Page::PLANETE, $action, $consigne, $cible->id),
+        );
     }
 
-    private static function niveau(string $page, ?string $cle, string $consigne, ?int $idPlanete = null): array {
-        return array('page' => $page, 'cle' => $cle, 'consigne' => $consigne, 'planete' => $idPlanete);
+    // The galaxy button comes last: the arrow falls back on it only when the player opened another system.
+    private static function surLaCarte(Planete $planete, string $cles): string {
+        return $cles.' '.self::CLE_SYSTEME.$planete->id_systeme.' '.self::CLE_GALAXIE;
+    }
+
+    // "ordre" tells the map with a fleet in hand from the map without one; null accepts both.
+    private static function niveau(string $page, ?string $cle, string $consigne, ?int $idPlanete = null, ?bool $ordre = null): array {
+        return array('page' => $page, 'cle' => $cle, 'consigne' => $consigne, 'planete' => $idPlanete, 'ordre' => $ordre);
+    }
+
+    // The system the map opens on, null while a fleet crosses the galaxy or a battle waits.
+    public static function systemeDeLEtape(Joueur $joueur): ?int {
+        $route = self::route($joueur);
+        if(count($route) === 0 || $route[0]['cle'] === null){
+            return null;
+        }
+        foreach(explode(' ', $route[0]['cle']) as $cle){
+            if(str_starts_with($cle, self::CLE_SYSTEME)){
+                return (int) substr($cle, strlen(self::CLE_SYSTEME));
+            }
+        }
+        return null;
     }
 
     private static function arriveeSur(Joueur $joueur, Planete $planete): ?string {
@@ -189,9 +211,8 @@ class Tuto {
         if($niveau['page'] !== $page){
             return false;
         }
-        // Without an order in hand, a click on the map opens a planet instead of sending ships there.
-        if($page === Page::CARTE && $niveau['cle'] !== null){
-            return isset($_GET['ordre']);
+        if($niveau['ordre'] !== null){
+            return $niveau['ordre'] === isset($_GET['ordre']);
         }
         return $niveau['planete'] === null || (int) ($_GET['id_planete'] ?? 0) === $niveau['planete'];
     }

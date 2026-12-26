@@ -165,7 +165,7 @@ class Flotte {
         return $ret[0] ?? null;
     }
 
-    public function deplacer(Joueur $joueur, Planete $destination): ?string {
+    public function deplacer(Joueur $joueur, Planete $destination, int $dureeDuGroupe = 0): ?string {
         $depart = $this->planeteAuRepos();
         if($depart === null){
             return $this->nom.' est déjà en déplacement.';
@@ -176,7 +176,7 @@ class Flotte {
         if(!$joueur->peutCibler($destination->systeme)){
             return 'Destination inconnue.';
         }
-        $duree = 0;
+        $duree = $dureeDuGroupe;
         foreach(array_keys($this->composition()) as $type){
             $duree = max($duree, Vaisseau::dureeTrajet($joueur, $type, new Planete($depart), $destination));
         }

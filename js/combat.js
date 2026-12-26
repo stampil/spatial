@@ -8,7 +8,6 @@
     const annonce = racine.querySelector('.combat__annonce');
     const viseur = racine.querySelector('.combat__viseur');
     const batiments = [...racine.querySelectorAll('.batiment')];
-    const fin = racine.querySelector('.combat__fin');
     const avis = document.querySelector('.combat-recit__avis');
     const recit = document.querySelector('.combat-recit__lignes');
     const boutonsOrdres = document.querySelector('.combat-ordres');
@@ -65,6 +64,7 @@
     const DUREE_PAUSE = 160;
     const DUREE_ARRIVEE = 700;
     const DUREE_VAGUE = 1500;
+    const DUREE_FIN = 1800;
     const ATTENTE_ADVERSAIRE = 1500;
     const ATTENTE_PANNE = 4000;
     const MARGE_ECHEANCE = 500;
@@ -570,19 +570,15 @@
         return recu;
     }
 
-    function montrerLaFin() {
+    // The window of the outcome opens on the next page.
+    async function finir() {
         passe = false;
-        const autreCote = Object.keys(ecran.noms).find((cote) => cote !== scene.monCote);
-        fin.querySelector('.fenetre__titre').textContent = TITRES[ecran.issue];
-        fin.querySelector('.combat__bilan').replaceChildren(...[scene.monCote, autreCote].flatMap((cote) => {
-            const effectif = ecran.effectifs[cote];
-            return [creer('dt', '', ecran.noms[cote]), creer('dd', '', effectif.debout + ' / ' + effectif.total)];
-        }));
-        fin.hidden = false;
-        fin.querySelector('a').focus();
+        annoncer(TITRES[ecran.issue], true);
         if (ecran.issue in SONS_DE_FIN) {
             Sons.jouer(SONS_DE_FIN[ecran.issue]);
         }
+        await attendre(DUREE_FIN);
+        location.href = racine.dataset.sortie;
     }
 
     async function recevoir(recu) {
@@ -631,7 +627,7 @@
                 await attendre(aMoi ? finDuTour - Date.now() + MARGE_ECHEANCE : ATTENTE_ADVERSAIRE);
             }
         }
-        montrerLaFin();
+        await finir();
     }
 
     setInterval(afficherCompte, window.Duree.MILLISECONDES);

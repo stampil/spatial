@@ -78,9 +78,9 @@ class Ia {
         else{
             $db->query("UPDATE planete SET flotte_adverse=? WHERE id=?",$restants,$planete->id);
         }
-        Tools::addMessagePour($joueur->id, $bataille['bilan']);
+        Journal::ajouter($joueur->id, $bataille['bilan']);
         Combat::chasserLeSuivant($joueur, new Planete($planete->id), $contexte['suivants']);
-        return array(Combat::ATTAQUANT => Combat::rapportSpatial($bataille));
+        return array(Combat::ATTAQUANT => $bataille['rapport']);
     }
 
     private static function planetesADecider(): array {
@@ -293,7 +293,7 @@ class Ia {
         else{
             self::exploiterLaVictoire($cible, $contexte);
         }
-        return array(Combat::DEFENSEUR => Combat::rapportSpatial($bataille));
+        return array(Combat::DEFENSEUR => $bataille['rapport']);
     }
 
     // The orbit is won: the fighters strike the defence, then the troops land, or the fleet stays above the planet.
@@ -362,7 +362,7 @@ class Ia {
             self::poserLeBlocus($cible, $contexte);
         }
         Journal::ajouter($cible->gouverneur, $bilan);
-        return array(Combat::DEFENSEUR => Combat::rapportAuSol($contexte['titre'], $assaut, $contexte['camp'], $bilan));
+        return array(Combat::DEFENSEUR => Combat::rapportAuSol($contexte['titre'], $assaut, $bilan));
     }
 
     private static function leverLesBlocusAnciens(): void {

@@ -730,8 +730,7 @@ class CombatSpatial extends CombatParTours {
             'bilan' => $bilan,
             'rapport' => array(
                 'titre' => $this->etat['titre'],
-                'barres' => array(),
-                'combat' => $this->vueDuRapport($epaves),
+                'combat' => $this->vueDuRapport(),
                 'etapes' => $this->etapesDuRapport(),
                 'pertes' => array_map(fn($camp) => $camp['pertes'], $this->etat['camps']),
                 'bilan' => $bilan,
@@ -784,31 +783,6 @@ class CombatSpatial extends CombatParTours {
         return null;
     }
 
-    // Those who never left the reserve included.
-    private function typesEngages(string $cote): array {
-        $combattants = array_filter($this->combattants(), fn($combattant) => $combattant['cote'] === $cote);
-        return array_unique(array_merge(array_column($combattants, 'type'), array_column($this->survivants($cote, true), 'type')));
-    }
-
-    private function vueDuRapport(int $epaves): array {
-        $vue = array('gauche' => $this->etat['gauche'], 'camps' => array(), 'initial' => $this->etat['initial'], 'noms' => array(), 'epaves' => $epaves);
-        foreach(Combat::ESCADRE as $type){
-            $vue['noms'][$type] = Vaisseau::CATALOGUE[$type]['nom'];
-        }
-        foreach(Combat::ADVERSAIRE as $cote => $adversaire){
-            $camp = $this->camp($cote);
-            $visuels = array();
-            $visuelsAbimes = array();
-            foreach($this->typesEngages($cote) as $type){
-                $visuels[$type] = self::visuel($type, $camp['id_camp']);
-                $visuelsAbimes[$type] = self::visuel($type, $camp['id_camp'], true);
-            }
-            $vue['camps'][$cote] = array('nom' => $camp['nom'], 'visuels' => $visuels, 'visuelsAbimes' => $visuelsAbimes, 'heros' => $camp['heros']);
-            $vue['issue'][$cote] = $this->issue($cote);
-        }
-        return $vue;
-    }
-
     private function bilan(?string $vainqueur, array $pertes, int $epaves): string {
         $attaquant = $this->camp(Combat::ATTAQUANT);
         $defenseur = $this->camp(Combat::DEFENSEUR);
@@ -817,10 +791,9 @@ class CombatSpatial extends CombatParTours {
             $bilan = 'Aucun vaisseau de '.$defenseur['nom'].' en orbite : '.$attaquant['nom'].' domine l\'espace aérien.';
         }
         elseif($vainqueur !== null){
-            $perdusParLAttaquant = quantite('vaisseau', 'vaisseaux', array_sum($pertes[Combat::ATTAQUANT]));
-            $perdusParLeDefenseur = quantite('vaisseau', 'vaisseaux', array_sum($pertes[Combat::DEFENSEUR]));
-            $bilan = 'Victoire de '.$this->camp($vainqueur)['nom'].' : ';
-            $bilan .= $attaquant['nom'].' perd '.$perdusParLAttaquant.', '.$defenseur['nom'].' perd '.$perdusParLeDefenseur.'.';
+            $bilan = 'Victoire de '.$this->camp($vainqueur)['nom'].'. Pertes : ';
+            $bilan .= self::pertesDe($attaquant['nom'], $pertes[Combat::ATTAQUANT]).', ';
+            $bilan .= self::pertesDe($defenseur['nom'], $pertes[Combat::DEFENSEUR]).'.';
             $bilan .= ' Épaves récupérées : +'.$epaves.ESPACE_INSECABLE.'cr.';
         }
         foreach(array($attaquant, $defenseur) as $camp){
@@ -829,6 +802,11 @@ class CombatSpatial extends CombatParTours {
             }
         }
         return $bilan;
+    }
+
+    private static function pertesDe(string $nom, array $pertes): string {
+        $perdus = array_sum($pertes);
+        return ($perdus === 0 ? 'aucune' : quantite('vaisseau', 'vaisseaux', $perdus)).' pour '.$nom;
     }
 
     private static function valeurEpaves(array $pertes, ?int $idCamp): int {

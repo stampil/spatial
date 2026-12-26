@@ -624,21 +624,35 @@ class Vaisseau {
         return $erreur;
     }
 
+    // What leaves on one order arrives together, at the pace of the slowest.
+    private static function dureeDuGroupe(Joueur $joueur, Planete $depart, Planete $destination, array $nombres, array $nommes, array $flottes): int {
+        $types = array_merge(array_keys($nombres), array_column($nommes, 'type'));
+        foreach($flottes as $flotte){
+            $types = array_merge($types, array_keys($flotte->composition()));
+        }
+        $duree = 0;
+        foreach(array_unique($types) as $type){
+            $duree = max($duree, self::dureeTrajet($joueur, $type, $depart, $destination));
+        }
+        return $duree;
+    }
+
     private static function expedier(Joueur $joueur, Planete $depart, Planete $destination, array $nombres, array $nommes, array $flottes): ?string {
+        $duree = self::dureeDuGroupe($joueur, $depart, $destination, $nombres, $nommes, $flottes);
         foreach($nombres as $type => $nombre){
-            $erreur = self::envoyerType($joueur, $depart, $destination, $type, $nombre);
+            $erreur = self::envoyerType($joueur, $depart, $destination, $type, $nombre, $duree);
             if($erreur !== null){
                 return $erreur;
             }
         }
         foreach($nommes as $vaisseau){
-            $erreur = self::envoyerNomme($joueur, $depart, $destination, $vaisseau);
+            $erreur = self::envoyerNomme($joueur, $depart, $destination, $vaisseau, $duree);
             if($erreur !== null){
                 return $erreur;
             }
         }
         foreach($flottes as $flotte){
-            $erreur = $flotte->deplacer($joueur, $destination);
+            $erreur = $flotte->deplacer($joueur, $destination, $duree);
             if($erreur !== null){
                 return $erreur;
             }
@@ -863,9 +877,9 @@ class Vaisseau {
         return $lignes[0];
     }
 
-    private static function envoyerNomme(Joueur $joueur, Planete $depart, Planete $destination, object $vaisseau): ?string {
+    private static function envoyerNomme(Joueur $joueur, Planete $depart, Planete $destination, object $vaisseau, int $dureeDuGroupe = 0): ?string {
         $db = MyPDO::getInstance();
-        $duree = self::dureeTrajet($joueur, $vaisseau->type, $depart, $destination);
+        $duree = max($dureeDuGroupe, self::dureeTrajet($joueur, $vaisseau->type, $depart, $destination));
         $heureDepart = Tools::now();
         $arrivee = Tools::nowPlus($duree);
         $query = "UPDATE vaisseau SET id_destination=?, depart=?, arrivee=? WHERE id=? AND arrivee IS NULL AND id_flotte IS NULL";
@@ -1114,13 +1128,13 @@ class Vaisseau {
         return array_keys(array_filter(self::CATALOGUE, fn($infos) => isset($infos[self::CLE_PREFIXE])));
     }
 
-    private static function envoyerType(Joueur $joueur, Planete $depart, Planete $destination, string $type, int $nombre): ?string {
+    private static function envoyerType(Joueur $joueur, Planete $depart, Planete $destination, string $type, int $nombre, int $dureeDuGroupe = 0): ?string {
         $disponibles = self::stockLibre($depart->id, $joueur->id)[$type] ?? 0;
         if($nombre > $disponibles){
             return 'Pas assez de vaisseaux : '.self::CATALOGUE[$type]['nom'].' (disponibles : '.$disponibles.').';
         }
         $db = MyPDO::getInstance();
-        $duree = self::dureeTrajet($joueur, $type, $depart, $destination);
+        $duree = max($dureeDuGroupe, self::dureeTrajet($joueur, $type, $depart, $destination));
         $arrivee = Tools::nowPlus($duree);
         $query = "UPDATE vaisseau SET id_destination=?, depart=?, arrivee=?
             WHERE id_joueur=? AND id_planete=? AND type=? AND arrivee IS NULL AND id_flotte IS NULL AND id_hote IS NULL

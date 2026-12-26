@@ -20,10 +20,7 @@ else{
     foreach(Page::listeRecue('flotte') as $flotteId){
         array_push($flottes, new Flotte((int) $flotteId));
     }
-    $vaisseaux = array();
-    if(!empty($_POST['vaisseau'])){
-        array_push($vaisseaux, (int) $_POST['vaisseau']);
-    }
+    $vaisseaux = array_map(intval(...), Page::listeRecue('vaisseau'));
     $erreur = Vaisseau::ordonner($Joueur, $depart, new Planete(Page::entierRecu('destination')), $choix, $flottes, $vaisseaux);
     if($erreur !== null){
         Tools::addMessage($erreur);

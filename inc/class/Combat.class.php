@@ -24,8 +24,6 @@ class Combat {
     const INTERCEPTION_CAPTEUR_POURCENT = 25;
     const INTERCEPTION_MAXIMUM_POURCENT = 90;
     const PLANETE_ALLIEE = 'Cette planète est tenue par un allié.';
-    const ILLUSTRATION_SPATIALE = 'combat';
-    const ILLUSTRATION_TERRESTRE = 'combat-terrestre';
     const ILLUSTRATION_BOUCLIER_DETRUIT = 'evenement-bouclier-detruit';
     const ILLUSTRATION_CANON_DETRUIT = 'evenement-canon-detruit';
     const ILLUSTRATION_ATTAQUE_REPOUSSEE = 'evenement-attaque-repoussee';
@@ -196,15 +194,10 @@ class Combat {
             self::faireFuirLesDefenseurs($planete);
         }
         $camps = $bataille['rapport']['combat']['camps'];
-        Tools::addMessagePour($joueur->id, $bataille['bilan'], Heros::rapporteur($camps[self::ATTAQUANT]['heros']));
-        Tools::addMessagePour($assiegeant->id, $bataille['bilan'], Heros::rapporteur($camps[self::DEFENSEUR]['heros']));
+        Journal::ajouter($joueur->id, $bataille['bilan'], Heros::rapporteur($camps[self::ATTAQUANT]['heros']));
+        Journal::ajouter($assiegeant->id, $bataille['bilan'], Heros::rapporteur($camps[self::DEFENSEUR]['heros']));
         self::chasserLeSuivant($joueur, new Planete($planete->id), $contexte['suivants']);
-        $rapport = self::rapportSpatial($bataille);
-        return array(self::ATTAQUANT => $rapport, self::DEFENSEUR => $rapport);
-    }
-
-    public static function rapportSpatial(array $bataille): array {
-        return array('illustration' => self::ILLUSTRATION_SPATIALE) + $bataille['rapport'];
+        return array(self::ATTAQUANT => $bataille['rapport'], self::DEFENSEUR => $bataille['rapport']);
     }
 
     // The refuge may have been lost while the battle lasted: the fleet then stays where it is.
@@ -233,7 +226,7 @@ class Combat {
         $armees[self::DEFENSEUR]['inoffensif'] = $scripte;
         // A retreat breaks the fleet up, and the tutorial needs it whole.
         $armees[self::ATTAQUANT]['fuite'] = $armees[self::ATTAQUANT]['fuite'] && !$scripte;
-        $combat = CombatSpatial::engager('Combat aérien sur '.$planete->nom, $armees, self::ATTAQUANT, $scripte ? null : $planete->zone);
+        $combat = CombatSpatial::engager('Bataille de '.$planete->nom, $armees, self::ATTAQUANT, $scripte ? null : $planete->zone);
         $contexte = array('joueur' => $joueur->id, 'planete' => $planete->id, 'a_l_arrivee' => $aLArrivee);
         $joueurs = array(self::ATTAQUANT => $joueur->id, self::DEFENSEUR => $planete->gouverneur === 0 ? null : $planete->gouverneur);
         Affrontement::ouvrir($combat, Affrontement::ORBITE, $contexte, $planete->id, $joueurs);
@@ -270,12 +263,12 @@ class Combat {
         }
         $suite = $bataille['vainqueur'] === self::ATTAQUANT ? self::suiteDeLaVictoire($joueur, new Planete($planete->id), $survivants[self::ATTAQUANT]) : '';
         $heros = $bataille['rapport']['combat']['camps'][self::ATTAQUANT]['heros'];
-        Tools::addMessagePour($joueur->id, $bataille['bilan'].$suite, Heros::rapporteur($heros));
+        $bilan = $bataille['bilan'].$suite;
+        Journal::ajouter($joueur->id, $bilan, Heros::rapporteur($heros));
         if($contexte['a_l_arrivee']){
             self::assieger($joueur, $planete);
         }
-        $rapport = self::rapportSpatial($bataille);
-        return array(self::ATTAQUANT => $rapport, self::DEFENSEUR => $rapport);
+        return array(self::ATTAQUANT => array('bilan' => $bilan) + $bataille['rapport'], self::DEFENSEUR => $bataille['rapport']);
     }
 
     private static function suiteDeLaVictoire(Joueur $joueur, Planete $planete, array $survivants): string {
@@ -283,7 +276,7 @@ class Combat {
             return ' L\'ennemi tient encore l\'orbite.';
         }
         if(self::bombardiersUtiles($joueur->id_camp, $survivants, $planete->bouclier, $planete->canon) > 0){
-            return ' Espace aérien dominé : bombardez la défense de '.$planete->nom.' depuis sa fiche (Opérations).';
+            return ' La défense de '.$planete->nom.' est à portée de vos bombardiers.';
         }
         return '';
     }
@@ -359,22 +352,26 @@ class Combat {
         if(array_sum($defense) === 0){
             $epaves = ($planete->bouclier + $planete->canon) * self::EPAVE_CREDITS_PAR_POINT;
             $joueur->crediter($epaves);
-            $message .= ' Défense détruite : épaves récupérées, +'.$epaves.ESPACE_INSECABLE.'cr.';
-            $vue['issue'] = array(self::ATTAQUANT => self::ISSUE_VICTOIRE);
+            $message .= ' Épaves récupérées : +'.$epaves.ESPACE_INSECABLE.'cr.';
         }
-        Tools::addMessage($message, Heros::rapporteur($heros));
+        Journal::ajouter($joueur->id, $message, Heros::rapporteur($heros));
         $chutes = self::defensesTombees($planete, $defense[self::BOUCLIER], $defense[self::CANON]);
         $derniereChute = end($chutes);
         Tools::addRapport(array(
             'titre' => 'Bombardement de '.$planete->nom,
-            'barres' => array(
-                array('cle' => self::BOUCLIER, 'nom' => 'Bouclier', 'maximum' => $planete->bouclier),
-                array('cle' => self::CANON, 'nom' => 'Canon', 'maximum' => $planete->canon),
+            'lieu' => Affrontement::ESPACE,
+            'entrainement' => false,
+            'defense' => array(
+                'nom' => $planete->nom,
+                'id_camp' => $planete->id_camp,
+                'barres' => array(
+                    array('cle' => self::BOUCLIER, 'nom' => 'Bouclier', 'maximum' => $planete->bouclier),
+                    array('cle' => self::CANON, 'nom' => 'Canon', 'maximum' => $planete->canon),
+                ),
             ),
             'combat' => $vue,
             'scene' => array('nom' => $planete->nom, 'texture' => $planete->cheminTexture()),
             'etapes' => $passe['etapes'],
-            'chutes' => array_column($chutes, 'cle'),
             'illustration_finale' => $derniereChute === false ? null : Vue::fichierFond($derniereChute['illustration']),
             'pertes' => array(self::ATTAQUANT => $passe['pertes']),
             'bilan' => $message,
@@ -443,6 +440,7 @@ class Combat {
     private static function vueDuBombardement(Joueur $joueur, array $heros, array $lourds): array {
         $attaquant = array(
             'nom' => $joueur->nom,
+            'id_camp' => $joueur->id_camp,
             'visuels' => self::visuels($lourds, $joueur->id_camp, false),
             'visuelsAbimes' => self::visuels($lourds, $joueur->id_camp, true),
             'heros' => $heros,
@@ -471,7 +469,8 @@ class Combat {
             }
         }
         $listeDesPertes = count($perdus) > 0 ? implode(', ', $perdus) : 'aucune';
-        $message = 'Bombardement de '.$planete->nom.' : défense restante, bouclier '.$defense[self::BOUCLIER].' et canon '.$defense[self::CANON].'.';
+        $restante = array_sum($defense) === 0 ? 'plus aucune défense' : 'il reste '.$defense[self::BOUCLIER].' de bouclier et '.$defense[self::CANON].' de canon';
+        $message = 'Bombardement de '.$planete->nom.' : '.$restante.'.';
         $message .= ' Pertes : '.$listeDesPertes.'.';
         if($resistance > 0){
             $message .= ' Citadelle : défense +'.$resistance.ESPACE_INSECABLE.'%.';
@@ -734,8 +733,8 @@ class Combat {
             }
         }
         $heros = $assaut['combat']['camps'][self::ATTAQUANT]['heros'];
-        Tools::addMessagePour($joueur->id, $bilans[self::ATTAQUANT], Heros::rapporteur($heros));
-        return array_map(fn($bilan) => self::rapportAuSol($contexte['titre'], $assaut, $joueur->id_camp, $bilan), $bilans);
+        Journal::ajouter($joueur->id, $bilans[self::ATTAQUANT], Heros::rapporteur($heros));
+        return array_map(fn($bilan) => self::rapportAuSol($contexte['titre'], $assaut, $bilan), $bilans);
     }
 
     // The enemy still holds the orbit during a raid: no ship can support it.
@@ -750,25 +749,23 @@ class Combat {
         );
     }
 
-    public static function rapportAuSol(string $titre, array $assaut, int $idCampAttaquant, string $bilan): array {
+    public static function rapportAuSol(string $titre, array $assaut, string $bilan): array {
         $combat = $assaut['combat'];
         $pertes = $assaut['pertes'];
         foreach(array_count_values($assaut['batimentsDetruits']) as $batiment => $nombre){
             $icone = Batiment::CATALOGUE[$batiment]['icone'];
             $combat['camps'][self::DEFENSEUR]['visuels'][$batiment] = Vue::visuel('batiment', $icone, $icone);
+            $combat['noms'][$batiment] = Batiment::CATALOGUE[$batiment]['nom'];
             $pertes[self::DEFENSEUR][$batiment] = $nombre;
         }
         $rapport = array(
             'titre' => $titre,
-            'illustration' => self::ILLUSTRATION_TERRESTRE,
-            'barres' => array(),
             'combat' => $combat,
             'etapes' => $assaut['etapes'],
             'pertes' => $pertes,
             'bilan' => $bilan,
         );
         if($assaut['conquete']){
-            $rapport['id_camp'] = $idCampAttaquant;
             $rapport['illustration_finale'] = Vue::fichierFond(Planete::ILLUSTRATION_CONQUISE);
         }
         return $rapport;

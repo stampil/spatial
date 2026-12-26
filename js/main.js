@@ -21,6 +21,9 @@ $(function () {
     const CLASSE_REPLIE = 'panneau--replie';
     const CLASSE_CREATION_FLOTTE = 'flotte-creation';
     const ID_CARTE = 'carte';
+    const SELECTEUR_DONNEES_DE_LA_CARTE = '#carte-donnees';
+    const SELECTEUR_MESSAGES = '.messages';
+    const ATTRIBUTS_DE_PAGE = ['data-heure', 'data-tuto-cible', 'data-tuto-menu'];
     const CLE_REPLI = 'repli:';
     const REPLI_FERME = '1';
     const REPLI_OUVERT = '0';
@@ -50,7 +53,9 @@ $(function () {
             });
         });
         $('.jauge[data-restant]').each(function () {
-            $(this).data('debut', Date.now());
+            if ($(this).data('debut') === undefined) {
+                $(this).data('debut', Date.now());
+            }
         });
     }
 
@@ -107,21 +112,49 @@ $(function () {
         });
     }
 
-    function appliquerPage(html) {
-        // The map draws itself once from its data: swapping its page in would leave it blank.
-        if (document.getElementById(ID_CARTE)) {
-            location.reload();
-            return;
-        }
-        const page = new DOMParser().parseFromString(html, 'text/html');
-        const defilement = document.querySelector(SELECTEUR_PAGE).scrollTop;
-        SELECTEURS_REMPLACES.forEach((selecteur) => {
+    function remplacer(selecteurs, page) {
+        selecteurs.forEach((selecteur) => {
             const ancien = document.querySelector(selecteur);
             const nouveau = page.querySelector(selecteur);
             if (ancien && nouveau) {
                 ancien.replaceWith(nouveau);
             }
         });
+    }
+
+    // The map draws itself from its data: it stays in place, with what the player has open on it, and only gets fresh data.
+    function actualiserLaCarte(page) {
+        const actuelle = document.querySelector(SELECTEUR_PAGE);
+        const nouvelle = page.querySelector(SELECTEUR_PAGE);
+        const messages = nouvelle.querySelector(SELECTEUR_MESSAGES);
+        if (messages !== null) {
+            $(actuelle).find(SELECTEUR_MESSAGES).remove();
+            actuelle.prepend(messages);
+        }
+        ATTRIBUTS_DE_PAGE.forEach((attribut) => {
+            if (nouvelle.hasAttribute(attribut)) {
+                actuelle.setAttribute(attribut, nouvelle.getAttribute(attribut));
+            } else {
+                actuelle.removeAttribute(attribut);
+            }
+        });
+        remplacer([...SELECTEURS_REMPLACES.filter((selecteur) => selecteur !== SELECTEUR_PAGE), SELECTEUR_DONNEES_DE_LA_CARTE], page);
+    }
+
+    function appliquerPage(html) {
+        const page = new DOMParser().parseFromString(html, 'text/html');
+        const surLaCarte = document.getElementById(ID_CARTE) !== null;
+        // Another page came back, the sign-in one for example.
+        if (surLaCarte && page.getElementById(ID_CARTE) === null) {
+            location.reload();
+            return;
+        }
+        const defilement = document.querySelector(SELECTEUR_PAGE).scrollTop;
+        if (surLaCarte) {
+            actualiserLaCarte(page);
+        } else {
+            remplacer(SELECTEURS_REMPLACES, page);
+        }
         initialiserPage();
         document.querySelector(SELECTEUR_PAGE).scrollTop = defilement;
         poursuivreLesAnimations();
@@ -192,7 +225,7 @@ $(function () {
     // ---- The actions, sent without leaving the page
 
     function afficherErreur(texte) {
-        let conteneur = $('.messages');
+        let conteneur = $(SELECTEUR_MESSAGES);
         if (conteneur.length === 0) {
             conteneur = $('<div class="messages" role="status" aria-live="polite"></div>').appendTo(SELECTEUR_PAGE);
         }
@@ -417,5 +450,11 @@ $(function () {
         avancerCredits();
     }, MILLISECONDES);
 
+    document.addEventListener('contenu-ajoute', () => {
+        lancerLesComptesARebours();
+        restaurerReplis();
+    });
+    document.addEventListener('page-a-rafraichir', () => rafraichir());
+    document.addEventListener('action-faite', () => rafraichirApresAction());
     initialiserPage();
 });

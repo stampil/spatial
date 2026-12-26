@@ -15,6 +15,8 @@ return array(
     'emplacements' => 'emplacements',
     'vaisseau' => 'vaisseau',
     'vaisseaux' => 'vaisseaux',
+    'unite' => 'unité',
+    'unites' => 'unités',
     'troupe' => 'troupe',
     'victoire' => 'victoire',
     'victoires' => 'victoires',

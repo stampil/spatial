@@ -15,6 +15,8 @@ class Camp {
         self::REBELLION => 'Invisible sur la carte tant qu\'on ne l\'a pas découverte. Ses escadrons ont un bouclier et voyagent seuls.',
     );
     const VISUELS = array(self::PIRATES => 'pirates', self::EMPIRE => 'empire', self::REBELLION => 'rebellion');
+    const APPARTENANCES = array(self::PIRATES => 'des Pirates', self::EMPIRE => 'de l\'Empire', self::REBELLION => 'de la Rébellion');
+    const SANS_CAMP_APPARTENANCE = 'des habitants';
     const SANS_CAMP_NOM = 'Neutre';
     const SANS_CAMP_COULEUR = '#79747E';
 
@@ -102,6 +104,11 @@ class Camp {
 
     public static function nomDe(?int $idCamp): string {
         return $idCamp === null ? self::SANS_CAMP_NOM : (new Camp($idCamp))->nom;
+    }
+
+    // After a noun: "La flotte de l'Empire".
+    public static function du(?int $idCamp): string {
+        return $idCamp === null ? self::SANS_CAMP_APPARTENANCE : self::APPARTENANCES[$idCamp];
     }
 
     public static function libelle(?int $id_camp): string {

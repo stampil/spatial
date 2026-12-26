@@ -10,4 +10,4 @@ if(in_array($batiment, $enChantier, true)){
 }
 $visuel = Vue::visuel('batiment', $infos['icone'], $infos['icone']);
 $verrouille = $planete->obstacleALaConstruction($Joueur, $batiment) !== null;
-echo Vue::caseDeCatalogue('bat-'.$batiment, $visuel, $infos['court'], $mention, $planete->nombre($batiment), $verrouille);
+echo Vue::caseDeCatalogue(Batiment::ANCRE.$batiment, $visuel, $infos['court'], $mention, $planete->nombre($batiment), $verrouille);

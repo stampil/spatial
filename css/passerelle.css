@@ -60,7 +60,7 @@
     color: var(--cabine-clair);
 }
 
-/* Its menu opens over the button of the map. */
+/* Its menu opens over the buttons of the map. */
 .barre__outils {
     right: 2.4vw;
     z-index: calc(var(--plan-navigation) + 1);
@@ -179,7 +179,7 @@
     height: var(--icone) !important;
 }
 
-.onglet--listePlanete {
+.onglet--carte {
     left: 32.1vw;
 }
 
@@ -279,25 +279,6 @@
     border-left: 1px solid var(--cabine-filet);
     background: none;
     color: var(--cabine-signal);
-}
-
-/* The way back to the stars sits on the title bar of the window, where a window closes. */
-.onglet--carte {
-    --icone: 20px;
-    top: calc(var(--fenetre-haut) + 8px);
-    right: calc(var(--fenetre-cote) + 26px);
-    flex-direction: row;
-    gap: 8px;
-    width: auto;
-    height: 36px;
-    padding: 0 18px;
-    background: var(--cabine-plaque) center / 100% 100% no-repeat;
-    color: var(--cabine-clair);
-    font-size: 18px;
-}
-
-.onglet--carte.onglet--actif {
-    display: none;
 }
 
 .retour {
@@ -607,29 +588,14 @@
 
     .barre__outils {
         top: calc(var(--fenetre-haut) + 6px);
-        right: 112px;
+        right: 12px;
         height: 36px;
         gap: 6px;
-    }
-
-    .jeu--afficheSysteme .barre__outils {
-        right: 16px;
     }
 
     .barre__outil {
         width: 36px;
         height: 36px;
-    }
-
-    .jeu--carte .barre__outils {
-        top: auto;
-        right: 12px;
-        bottom: calc(var(--console) + var(--guide-place, 0px) + 20px);
-    }
-
-    .jeu--carte .md3-menu__liste {
-        top: auto;
-        bottom: 44px;
     }
 
     .officier,
@@ -676,7 +642,7 @@
         line-height: 12px;
     }
 
-    .onglet--listePlanete {
+    .onglet--carte {
         left: 17.8vw;
     }
 
@@ -694,19 +660,6 @@
 
     .onglet--journal {
         left: 82.6vw;
-    }
-
-    .onglet--carte {
-        top: calc(var(--fenetre-haut) + 6px);
-        right: 16px;
-        bottom: auto;
-        width: auto;
-        height: 36px;
-        padding: 0 14px;
-        border-image: none;
-        background: var(--cabine-plaque) center / 100% 100% no-repeat;
-        color: var(--cabine-clair);
-        font-size: 17px;
     }
 
     .retour {
@@ -734,7 +687,7 @@
 @media (min-width: 1300px) {
     .jeu:has(.titre-vue) .messages {
         top: calc(var(--fenetre-haut) + 5px);
-        right: calc(var(--fenetre-cote) + 150px);
+        right: calc(var(--fenetre-cote) + 24px);
         bottom: auto;
         left: calc(var(--fenetre-gauche, var(--fenetre-cote)) + 240px);
     }
@@ -752,58 +705,4 @@
         top: calc(var(--fenetre-haut) + var(--titre-hauteur) + 88px);
         bottom: auto;
     }
-}
-
-/* The call to a battle: it covers the page until the player answers, or until his time is up. */
-.appel {
-    position: fixed;
-    inset: 0;
-    z-index: var(--plan-rapport);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(2, 4, 8, 0.7);
-}
-
-.appel[hidden] {
-    display: none;
-}
-
-.appel__fenetre {
-    width: min(460px, 94vw);
-}
-
-.appel .fenetre__ecran {
-    display: grid;
-    gap: 12px;
-}
-
-.appel__lieu,
-.appel__minuteur {
-    margin: 0;
-    color: #fff;
-    font: 700 24px/1.2 var(--cabine-titre);
-    text-align: center;
-}
-
-.appel__minuteur {
-    color: var(--cabine-signal);
-    font-size: 44px;
-}
-
-.combat-en-cours {
-    position: fixed;
-    top: calc(var(--fenetre-haut) + 60px);
-    left: 50%;
-    z-index: var(--plan-menu);
-    padding: 0 22px;
-    background: var(--cabine-signal);
-    box-shadow: 0 0 18px var(--cabine-signal);
-    color: #0b0d12;
-    font: 700 19px/40px var(--cabine-titre);
-    transform: translateX(-50%);
-}
-
-.combat-en-cours[hidden] {
-    display: none;
 }

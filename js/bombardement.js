@@ -10,7 +10,6 @@ window.Bombardement = (function () {
     const CANON = 'canon';
     const RIPOSTE = 'Riposte du canon';
     const SELECTEUR_PROJECTION = '.projection';
-    const CLASSE_EN_COURS = 'bombardement-en-cours';
     const CLASSE_AVANCE = 'unite--avance';
     const CLASSE_FEU = 'bombardement__canon--feu';
     const CLASSE_CANON_DETRUIT = 'bombardement__canon--detruit';
@@ -21,7 +20,6 @@ window.Bombardement = (function () {
     const DUREE_AVANCE = 300;
     const DUREE_CHOC = 800;
     const DUREE_FINALE = 900;
-    const DUREE_VOLETS = 600;
 
     const SALVES_MAXIMUM = 3;
     // Where each salvo lands: on the edge of the shield, then around the cannon, in parts of the planet's width.
@@ -39,7 +37,7 @@ window.Bombardement = (function () {
             this.niveaux = {};
             this.defense = {};
             this.construire(rapport.scene);
-            rapport.barres.forEach((barre) => this.ajouterUneDefense(barre));
+            rapport.defense.barres.forEach((barre) => this.ajouterUneDefense(barre));
             this.aligner(rapport.combat);
         }
 
@@ -91,8 +89,6 @@ window.Bombardement = (function () {
         aligner(combat) {
             const camp = combat.camps[COTE];
             const etats = combat.initial[COTE];
-            // The reports from before the damaged pictures only hold the intact ones.
-            const abimes = camp.visuelsAbimes || camp.visuels;
             Object.keys(etats).forEach((type) => {
                 const etat = etats[type];
                 this.scene.creerUnite({
@@ -100,7 +96,7 @@ window.Bombardement = (function () {
                     cote: COTE,
                     nom: combat.noms[type],
                     visuel: camp.visuels[type],
-                    visuelAbime: abimes[type],
+                    visuelAbime: camp.visuelsAbimes[type],
                     impact: Scene.EFFET_COQUE,
                     vie: etat.vie,
                     vieMax: etat.maximum,
@@ -126,7 +122,6 @@ window.Bombardement = (function () {
 
         async jouer() {
             document.querySelector(SELECTEUR_PROJECTION).prepend(this.noeud);
-            document.body.classList.add(CLASSE_EN_COURS);
             this.scene.placerLesCamps();
             await this.attendre(DUREE_ARRIVEE);
             for (const etape of this.etapes) {
@@ -135,11 +130,13 @@ window.Bombardement = (function () {
             await this.attendre(DUREE_FINALE);
         }
 
-        // The shutters close over the scene before it goes.
-        arreter() {
+        figer() {
             this.minuteurs.forEach(clearTimeout);
-            document.body.classList.remove(CLASSE_EN_COURS);
-            setTimeout(() => this.noeud.remove(), DUREE_VOLETS);
+        }
+
+        retirer() {
+            this.figer();
+            this.noeud.remove();
         }
 
         annoncer(texte) {

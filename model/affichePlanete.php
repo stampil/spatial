@@ -9,6 +9,8 @@ if(!$planete->systeme->estConnuDe($Joueur->id)){
 $proprietaire = $planete->gouverneur === $Joueur->id;
 $campApparent = $planete->campPour($Joueur);
 $couleur = Camp::couleurDe($campApparent);
+$zone = $planete->zone === null ? null : Bataille::ZONES[$planete->zone];
+$sembleLibre = $planete->sembleLibrePour($Joueur);
 $herosSurPlanete = Perso::herosParPlanete($Joueur);
 ?>
 <h1 class="titre-vue"><span class="titre-vue__nom"><?= htmlspecialchars($planete->nom) ?></span></h1>
@@ -25,49 +27,10 @@ if($proprietaire){
     require 'inc/planeteOnglets.php';
 }
 ?>
-<div class="rubrique" id="rubrique-defense" data-rubrique="defense">
 <?php
-if(!$planete->detruite){
-    require 'inc/planeteDefense.php';
-}
-require 'inc/armeUltime.php';
-if(count(Operation::possibles($Joueur, $planete)) > 0 || Combat::obstacleAuDebarquement($Joueur, $planete) !== null){
-?>
-<section class="panneau">
-    <h2 class="panneau__titre"><?= Icone::html(Icone::CANON) ?>Opérations</h2>
-    <div class="md3-actions">
-        <?php require 'inc/operations.php'; ?>
-    </div>
-</section>
-<?php
-}
-if($planete->corruption !== null && ($proprietaire || $planete->corrupteur === $Joueur->id)){
-    require 'inc/corruption.php';
-}
-if($proprietaire && !$Joueur->enTuto() && QuartierRebelle::estSur($planete)){
-    require 'inc/quartierRebelle.php';
-}
-if(!$planete->detruite || $planete->bonus !== null || $zone !== null){
-    require 'inc/planeteRecit.php';
-}
-?>
-</div>
-<?php
+require 'inc/rubriqueDefense.php';
 if($proprietaire){
-?>
-<div class="rubrique" id="rubrique-station" data-rubrique="station">
-<?php
-    $stock = Vaisseau::stock($planete->id, $Joueur->id);
-    require 'inc/station.php';
-    if($planete->travailleA(Station::NIVEAU)){
-        $lieu = Station::NIVEAU;
-?>
-<section class="panneau">
-    <?php require 'inc/atelier.php'; ?>
-</section>
-<?php } ?>
-</div>
-<?php
+    require 'inc/rubriqueStation.php';
     require 'inc/planeteGestion.php';
 ?>
 </div>

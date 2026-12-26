@@ -2,6 +2,13 @@
 
 ## À faire
 
+### Deuxième étape de l'interface (26/12)
+
+« tu refera de sprompt de design ui pour coller a ces nouvelles contrainte » ; « les prompt ui ne doivent pas etre bloquant, tu travail sans t'arreter tu
+n'attend rien » ; « fait tes propre design, on ameliorera dans une 2ieme etape plutot » ; « idem tes propre son etc » (26/12) : le jeu tourne avec mes propres
+dessins et mes sons. Ensuite, un par un : les prompts d'images des nouvelles fenêtres (planète, bataille, filtres) pour le téléphone, le portable, le PC et
+l'ultra-large.
+
 ### En cours, au premier plan
 
 « limite attente integre et apres reprend au premier plan les travail des agents » (23/12) ; « tu fait
@@ -21,6 +28,34 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 Aucune.
 
 ## Choix retenus
+
+« faut faire un vrai rework deja sur colonie  on retire cette vue, dans la vue planetaire on doit voir le nb de construction prise et restante en carré comme
+les jeux d'origine + le taux de revolte et corruption. » ; « les carreaux doivent etre cliquable etc  la vue systemes au lieu f'afficher une grosse etoile,
+meaerialise les planetes comme empire at war  avec comme ce jeu des filtre pour mettre en valeur ceux qui ont des armée des fermes etc » ; « la vue syteme
+doit avoir toutes les vrai info , pareil cloiqcke commele jeu » ; « il faut des popin comme dans le jeu qui ouvre des action precise pourla gestion de flotte
+etc... » (26/12) : la page Colonies n'existe plus, « Carte » prend sa place dans la console. La galaxie montre les planètes de chaque système, cerclées de la
+couleur de leur camp, et douze filtres qui font ressortir les miennes, les flottes, les troupes, les usines, les fermes, les stations, les défenses, les
+héros, les missions, la révolte, la corruption et les planètes où bâtir. Sous chaque planète : un carré par emplacement (pris, en chantier, libre), la
+révolte, la corruption, le revenu. Tout se clique et ouvre la fenêtre de la planète, sur la bonne section (Bâtiments, Flottes, Défense, Station, Persos).
+Les ordres partent de cette fenêtre, qui reste ouverte. Une flotte se glisse d'une planète à l'autre. « Fiche complète » mène à l'ancienne page.
+
+« plus de quetion a la con, si un choix a faire c comme les mateiaux d'origine, t'arrete pas et refait le jeu jouable, le but et que si on joue a empireat
+war, on ai pas besoin de tuto por le notre » (26/12) : tout choix se tranche comme dans Rebellion et Empire at War, sans rien demander. Tout ce qui part sur
+un même ordre arrive ensemble, au rythme du plus lent. Le tutoriel se joue sur la carte, en trois étapes, sans page de bienvenue.
+
+« pour la representation des hero tu voisx que c pa une icone de perso a la con, mais le symbole du camps etc » (26/12) : l'icône des héros autour d'une
+planète est l'emblème de leur camp.
+
+« seule la mechanique de combat reste originale en JRPG » ; « mais les ecran avant et apres bataille doivent reprendre le materiaux d'origine » (26/12) : une
+seule fenêtre annonce la bataille et en donne le résultat : la scène, les forces de chaque camp, la phrase du vainqueur, le récit court, et les touches
+carrées à droite (Commander, Auto, puis Fermer, Déroulé, les forces de chaque camp, la planète). « Déroulé » donne les pertes tour par tour. Le résultat
+s'affiche tout de suite. La retraite se donne pendant le combat.
+
+« adapté pour mobile  ecran pc portable, ecran pc et ultrawide » (26/12) : la galaxie, les planètes, leur fenêtre et celle des batailles prennent la taille
+de l'écran. Sur portable, la fenêtre de la planète prend la moitié de l'écran, l'ordre à côté de la liste, et les filtres se réduisent à leurs icônes.
+
+« fait un generateur de nom de systeme et de nom de planete les incrément c t flemmard et on s'y perd » (26/12) : chaque système et chaque planète reçoit un
+nom inventé, unique dans la galaxie, et les planètes d'un même système ne commencent jamais par la même lettre.
 
 « si on a des diplmate sur la planete le tux de revolte ne bouge plus, si on a des troupe sa peut remonter jusuq'a 40% si on a ni troupe ni diplomate sa
 peut augmenter a 100% a partir de 75% la planete repasse en pirates » ; « equilibre, la revolte doit prendre du temps faut pas passer tout son temps a

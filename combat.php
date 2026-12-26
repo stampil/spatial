@@ -11,7 +11,14 @@ Affrontement::avancerTout();
 
 $id = (int) ($_GET['id'] ?? 0);
 if($id === 0){
-    echo json_encode(array('appel' => Affrontement::appel($Joueur)));
+    $appel = Affrontement::appel($Joueur);
+    if($appel !== null && $appel['attend']){
+        $bataille = Affrontement::presenter($Joueur, $appel['id']);
+        ob_start();
+        require 'inc/bataille.php';
+        $appel['html'] = ob_get_clean();
+    }
+    echo json_encode(array('appel' => $appel));
     // The machines live only while somebody plays, and never make the pages of that player wait.
     session_write_close();
     CampIa::jouer();

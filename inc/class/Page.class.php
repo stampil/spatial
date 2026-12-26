@@ -5,7 +5,6 @@ class Page {
 
     const CARTE = 'carte';
     const QUARTIER_GENERAL = 'tableauBord';
-    const COLONIES = 'listePlanete';
     const FLOTTES = 'listeVaisseau';
     const PERSOS = 'listePerso';
     const CAMPS = 'listeCamp';
@@ -19,7 +18,6 @@ class Page {
     const CONNEXION = 'connection';
     const INSCRIPTION = 'inscription';
     const INTROUVABLE = '404';
-    const BIENVENUE = 'tuto_0';
 
     const AFFECTER_GOUVERNEUR = 'affecterGouverneur';
     const ACHETER_EQUIPEMENT = 'acheterEquipement';
@@ -73,12 +71,9 @@ class Page {
     const ACCUEIL_VISITEUR = self::ACCUEIL;
     const ENTREE_JEU = '?p='.self::ACCUEIL_JOUEUR.'&'.CADRE_PARAMETRE.'='.CADRE_ACTIF;
     const PUBLIQUES = array(self::ACCUEIL, self::CONNEXION, self::CONNECTER, self::INSCRIPTION, self::INSCRIRE, self::RECONNECTER, self::INTROUVABLE);
-    // What a new player can still ask for while the welcome page waits.
-    const SORTIES_DE_LA_BIENVENUE = array(self::RESET, self::RESET_SOLO, self::QUITTER_TUTO);
     const MENU_JOUEUR = array(
         self::CARTE => 'Carte',
         self::QUARTIER_GENERAL => 'Quartier général',
-        self::COLONIES => 'Colonies',
         self::FLOTTES => 'Flottes',
         self::PERSOS => 'Persos',
         self::CAMPS => 'Camps',
@@ -87,7 +82,6 @@ class Page {
     const MENU_ICONES = array(
         self::CARTE => Icone::CARTE,
         self::QUARTIER_GENERAL => Icone::QUARTIER,
-        self::COLONIES => Icone::PLANETES,
         self::FLOTTES => Icone::FUSEE,
         self::PERSOS => Icone::PERSOS,
         self::CAMPS => Icone::MISSION,
@@ -99,7 +93,7 @@ class Page {
     const PARENTS = array(
         self::SYSTEME => self::CARTE,
         self::PERSO => self::PERSOS,
-        self::PLANETE => self::COLONIES,
+        self::PLANETE => self::CARTE,
         self::JOUEUR => self::CAMPS,
     );
     const TITRES = self::MENU_JOUEUR + array(
@@ -111,7 +105,6 @@ class Page {
         self::PERSO => 'Perso',
         self::JOUEUR => 'Joueur',
         self::COMBAT => 'Combat',
-        self::BIENVENUE => 'Bienvenue',
     );
     // The pages that change something in the game: the tutorial checks each of them against its arrow.
     const ACTIONS = array(
@@ -162,7 +155,16 @@ class Page {
         return $lien;
     }
 
-    public static function planete(int $idPlanete): string {
+    // The window of the planet on the map, open on the wanted part.
+    public static function planete(int $idPlanete, ?string $rubrique = null): string {
+        $parametres = array('planete' => $idPlanete);
+        if($rubrique !== null){
+            $parametres['rubrique'] = $rubrique;
+        }
+        return self::lien(self::CARTE, $parametres);
+    }
+
+    public static function fichePlanete(int $idPlanete): string {
         return self::lien(self::PLANETE, array('id_planete' => $idPlanete));
     }
 

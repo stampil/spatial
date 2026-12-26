@@ -30,14 +30,13 @@ class Affrontement {
 
     const VERROU = 'spatial_affrontement_';
     const VERROU_SECONDES = 10;
-    // Carried by the link that leaves a battle the player has seen to its end.
-    const PARAMETRE_VU = 'combat_vu';
     const MESSAGE_EN_COURS = 'Combat en cours sur cette planète.';
     const MESSAGE_INCONNU = 'Ce combat est terminé.';
     const MESSAGE_DEJA_JOUE = 'Ce tour est déjà joué.';
     const MESSAGE_OCCUPE = 'Combat occupé, réessayez.';
 
     private int $id;
+    private string $lieu;
     private string $suite;
     private array $contexte;
     private CombatParTours $combat;
@@ -85,7 +84,7 @@ class Affrontement {
 
     // The battle a player has to answer first, or the one he is in; null when he has none.
     public static function appel(Joueur $joueur): ?array {
-        $query = "SELECT a.id, a.id_planete, a.suite, a.echeance, c.commande FROM affrontement a JOIN affrontement_camp c ON c.id_affrontement=a.id
+        $query = "SELECT a.id, a.echeance, c.commande FROM affrontement a JOIN affrontement_camp c ON c.id_affrontement=a.id
             WHERE c.id_joueur=? AND a.fin IS NULL ORDER BY c.commande=? DESC, a.id LIMIT 1";
         $lignes = MyPDO::getInstance()->query($query,$joueur->id,self::ATTENTE);
         if(count($lignes) === 0){
@@ -94,10 +93,16 @@ class Affrontement {
         $ligne = $lignes[0];
         return array(
             'id' => (int) $ligne->id,
-            'lieu' => $ligne->id_planete === null ? 'Entraînement' : (new Planete((int) $ligne->id_planete))->nom,
             'attend' => $ligne->commande === self::ATTENTE,
             'secondes' => max(0, strtotime($ligne->echeance) - time()),
         );
+    }
+
+    public static function presenter(Joueur $joueur, int $id): EcranDeBataille {
+        $affrontement = self::lire($id, true);
+        $forces = $affrontement->combat->vueDesForces();
+        $forces['gauche'] = $affrontement->coteDe($joueur);
+        return EcranDeBataille::avant(elider($affrontement->combat->titre()), $affrontement->lieu, $forces, $affrontement->suite === self::ENTRAINEMENT);
     }
 
     // All the battle screen shows, with the events that came after the last one it has played.
@@ -112,11 +117,9 @@ class Affrontement {
         $aMoi = !$fini && !$affrontement->attendUneReponse() && $combat->coteQuiJoue() === $cote && $affrontement->camps[$cote]['commande'] === self::JOUEUR;
         $noms = array();
         $vagues = array();
-        $effectifs = array();
         foreach(Combat::ADVERSAIRE as $unCote => $adversaire){
             $noms[$unCote] = $combat->camp($unCote)['nom'];
             $vagues[$unCote] = $combat->vueDeLaVague($unCote);
-            $effectifs[$unCote] = $combat->effectif($unCote);
         }
         $query = "SELECT contenu FROM affrontement_evenement WHERE id_affrontement=? AND numero>? ORDER BY numero";
         $evenements = MyPDO::getInstance()->query($query,$id,$dernierEvenement);
@@ -131,7 +134,6 @@ class Affrontement {
             'coup' => $combat->coups(),
             'noms' => $noms,
             'vagues' => $vagues,
-            'effectifs' => $effectifs,
             'file' => $combat->file(),
             'combattants' => $combat->vueDesCombattants(),
             'touches' => array_column($combat->batiments(), 'touches'),
@@ -221,6 +223,7 @@ class Affrontement {
         $etat = json_decode($lignes[0]->etat, true);
         $affrontement = new Affrontement();
         $affrontement->id = $id;
+        $affrontement->lieu = $lignes[0]->lieu;
         $affrontement->suite = $lignes[0]->suite;
         $affrontement->contexte = json_decode($lignes[0]->contexte, true);
         $affrontement->combat = $lignes[0]->lieu === self::ESPACE ? new CombatSpatial($etat) : new CombatAuSol($etat);
@@ -343,6 +346,8 @@ class Affrontement {
         };
         foreach($rapports as $cote => $rapport){
             $rapport['combat']['gauche'] = $cote;
+            $rapport['lieu'] = $this->lieu;
+            $rapport['entrainement'] = $this->suite === self::ENTRAINEMENT;
             $rapport['id_planete'] = $this->contexte['planete'] ?? null;
             $rapport['creato'] = Tools::now();
             $query = "UPDATE affrontement_camp SET rapport=? WHERE id_affrontement=? AND cote=? AND id_joueur IS NOT NULL";
@@ -357,13 +362,10 @@ class Affrontement {
         $db = MyPDO::getInstance();
         $query = "SELECT id_affrontement, cote, rapport FROM affrontement_camp WHERE id_joueur=? AND rapport IS NOT NULL ORDER BY id_affrontement";
         $lignes = $db->query($query,$joueur->id);
-        $idVu = (int) ($_GET[self::PARAMETRE_VU] ?? 0);
         foreach($lignes as $ligne){
             $db->query("UPDATE affrontement_camp SET rapport=NULL WHERE id_affrontement=? AND cote=? AND rapport IS NOT NULL",$ligne->id_affrontement,$ligne->cote);
             if($db->lastRowCount === 1){
-                $rapport = json_decode($ligne->rapport, true);
-                $rapport['vu'] = (int) $ligne->id_affrontement === $idVu;
-                Tools::addRapport($rapport);
+                Tools::addRapport(json_decode($ligne->rapport, true));
             }
         }
         if(count($lignes) > 0){
