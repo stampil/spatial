@@ -83,6 +83,7 @@ class Vaisseau {
     const MUNITIONS_GROS = 3;
     const REPARATION_DIVISEUR = 2;
     const CLE_REPARATION = 'reparation-';
+    const ANCRE = 'unite-';
 
     const CATALOGUE = array(
         'chasseur' => array('icone' => Icone::CHASSEUR, 'nom' => 'Chasseur', 'usine' => Batiment::USINE_LEGERE, 'duree' => 30, 'places' => 1, 'vitesse' => 100, 'vehicules' => 0),
@@ -1196,6 +1197,7 @@ class Vaisseau {
     private static function annoncerReconnaissance(Joueur $joueur, Planete $planete, int $nombre): void {
         Tools::addMessage($nombre.' × '.self::CATALOGUE[self::RECONNAISSANCE]['nom'].' : arrivée sur '.$planete->nom.'.');
         $premiereAnalyse = Analyse::decouvrir($joueur, $planete, Analyse::PAR_RECONNAISSANCE);
+        Mission::reussir($joueur, Mission::SONDE);
         $systemeNeuf = Decouverte::ajouter($joueur->id, $planete->id_systeme);
         if(!$premiereAnalyse && !$systemeNeuf){
             Tools::addMessage($planete->nom.' : fiche mise à jour.');

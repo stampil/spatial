@@ -57,7 +57,7 @@ $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQ
             $detail .= ' · débloque : '.implode(', ', $debloques);
         }
         $champs = array('planete' => $planete->id, 'action' => Station::ACTION_AMELIORER);
-        $bouton = Vue::boutonTexte(Icone::CONSTRUIRE, $niveau === 0 ? 'Construire' : 'Améliorer');
+        $bouton = Vue::boutonTexte(Icone::CONSTRUIRE, $niveau === 0 ? 'Construire' : 'Améliorer', '', Tuto::cible(PlaneteSurLaCarte::RUBRIQUE_STATION));
         echo Vue::action(Page::GERER_STATION, $champs, $bouton, $detail);
     }
     foreach(Station::MODULES as $module => $infosModule){

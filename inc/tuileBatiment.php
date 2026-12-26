@@ -4,6 +4,7 @@ $prixBatiment = $planete->prixLocal($Joueur, $infos['prix']);
 $dureeBatiment = $planete->dureeDeConstruction($batiment);
 $maximum = $planete->maximumConstructible($Joueur, $batiment);
 $obstacle = $planete->obstacleALaConstruction($Joueur, $batiment);
+$fleche = $maximum > 0 && !in_array($batiment, $enChantier, true) ? Tuto::cible(Batiment::ANCRE.$batiment) : '';
 $popin = 'popin-'.$batiment;
 $visuel = Vue::visuel('batiment', $infos['icone'], $infos['icone']);
 ?>
@@ -27,7 +28,7 @@ $visuel = Vue::visuel('batiment', $infos['icone'], $infos['icone']);
             <?php if($maximum > 0){ ?>
             <?= Vue::curseurDeCommande($maximum, 'Nombre à construire : '.$infos['nom']) ?>
             <?php } ?>
-            <?= Vue::boutonTexte(Icone::CONSTRUIRE, 'Construire', '', $maximum === 0 ? ' disabled' : '') ?>
+            <?= Vue::boutonTexte(Icone::CONSTRUIRE, 'Construire', '', $maximum === 0 ? ' disabled' : $fleche) ?>
         </form>
         <?php } ?>
         <?php if($planete->nombre($batiment) > 0){ ?>

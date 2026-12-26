@@ -6,6 +6,9 @@
 <span class="onglet onglet--tableauBord"><span class="onglet__ecran onde-radio"><img class="onglet__portrait" src="<?= Officier::portrait($Joueur->id_camp) ?>" alt=""></span></span>
 <section class="combat-recit">
     <strong class="officier__nom"><?= Officier::NOMS[$Joueur->id_camp] ?></strong>
+    <?php if($Joueur->enTuto() && isset(Tuto::ORDRES_AU_COMBAT[$Joueur->etape_tuto])){ ?>
+    <span><?= Tuto::ORDRES_AU_COMBAT[$Joueur->etape_tuto] ?></span>
+    <?php } ?>
     <span class="combat-recit__avis"></span>
     <ol class="combat-recit__lignes"></ol>
 </section>

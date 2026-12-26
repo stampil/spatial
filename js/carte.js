@@ -51,6 +51,7 @@
     const MILLISECONDES = window.Duree.MILLISECONDES;
     const ADRESSE_DES_AUTRES = 'trajets.php';
     const ADRESSE_CARTE = '?p=carte';
+    const PARAMETRE_FLECHE = 'fleche';
     const ADRESSE_DEPART = '?p=deplacer';
     const ADRESSE_FENETRE = 'fenetre.php?planete=';
     const ADRESSE_SECTEUR = 'secteur.php?systeme=';
@@ -1650,9 +1651,10 @@
         }
     }
 
-    // The address loses the request: opening the page again must not open the window a second time.
+    // The address only keeps the objective the arrow points at: opening the page again must not open the window a second time.
     async function montrerLaDemande(focus) {
-        history.replaceState(null, '', ADRESSE_CARTE);
+        const objectif = new URLSearchParams(location.search).get(PARAMETRE_FLECHE);
+        history.replaceState(null, '', objectif === null ? ADRESSE_CARTE : ADRESSE_CARTE + '&' + PARAMETRE_FLECHE + '=' + objectif);
         centrerSur(positions[focus.systeme], aLaTailleDuVerre(ECHELLE_BASE));
         await ouvrirSysteme(focus.systeme);
         const astre = secteur.querySelector('[data-planete="' + focus.planete + '"]');

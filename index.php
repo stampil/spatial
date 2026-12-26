@@ -51,6 +51,14 @@ $feuilleDeLaPage = 'css/'.$pageAffichee.'.css';
 $scriptDeLaPage = 'js/'.$pageAffichee.'.js';
 // The arrow of the tutorial waits outside: a battle has its own orders.
 $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
+$flecheDemandee = isset($Joueur) && !$Joueur->enTuto() && isset($_GET[Mission::PARAMETRE_FLECHE]);
+$attributsFleche = '';
+if($guide){
+    $attributsFleche = Tuto::attributsFleche($Joueur, $pageAffichee);
+}
+elseif($flecheDemandee){
+    $attributsFleche = Mission::attributsFleche($Joueur);
+}
 
 ?>
 <!DOCTYPE html>
@@ -94,7 +102,7 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
         <?php if($pageAffichee !== Page::COMBAT){ ?>
         <script src="<?= Vue::ressource('js/appel.js') ?>" defer></script>
         <?php } ?>
-        <?php if($guide){ ?>
+        <?php if($guide || $flecheDemandee){ ?>
         <script src="<?= Vue::ressource('js/tuto.js') ?>" defer></script>
         <?php } ?>
         <?php } else { ?>
@@ -121,7 +129,7 @@ $guide = isset($Joueur) && $Joueur->enTuto() && $pageAffichee !== Page::COMBAT;
     <?php if(isset($Joueur)){ ?>
     <div id="consignes"><?php if($guide){ require 'inc/tuto.php'; } ?></div>
     <?php } ?>
-    <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= $guide ? Tuto::attributsFleche($Joueur, $pageAffichee) : '' ?>>
+    <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= $attributsFleche ?>>
     <?php
     $messages = Tools::takeMessages();
     if(count($messages) > 0){

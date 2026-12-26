@@ -29,6 +29,12 @@ Aucune.
 
 ## Choix retenus
 
+« et pour le tuto reprend aussi celui du materiaux d'origine » (26/12) : comme dans Empire at War, on apprend par une liste d'objectifs à cocher. Le tutoriel
+guidé reste la courte conquête, avec ses quatre objectifs cochés à droite du poste (« 1 / 4 » à côté du nom de l'officier sur téléphone) ; en combat, l'officier
+donne l'ordre. Après lui, six leçons facultatives au QG, dans l'ordre de l'original : Production, Agents, Défense, Commandement, Entraînement, Suprématie.
+Leurs objectifs se font dans l'ordre qu'on veut, chacun paie sa prime une fois. « Y aller » ouvre l'endroit exact avec la flèche sur le bouton ; s'il manque un
+bâtiment, un agent ou un éclaireur, il mène d'abord à ce qui manque. Les anciennes missions sont toutes dans les leçons.
+
 « faut faire un vrai rework deja sur colonie  on retire cette vue, dans la vue planetaire on doit voir le nb de construction prise et restante en carré comme
 les jeux d'origine + le taux de revolte et corruption. » ; « les carreaux doivent etre cliquable etc  la vue systemes au lieu f'afficher une grosse etoile,
 meaerialise les planetes comme empire at war  avec comme ce jeu des filtre pour mettre en valeur ceux qui ont des armée des fermes etc » ; « la vue syteme

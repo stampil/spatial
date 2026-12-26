@@ -147,7 +147,7 @@ class ActionPerso {
             return array();
         }
         $palier = $this->joueur->palier + 1;
-        $bouton = Vue::boutonTexte(Icone::VOLER, 'Voler le palier '.$palier);
+        $bouton = Vue::boutonTexte(Icone::VOLER, 'Voler le palier '.$palier, '', Tuto::cible(Mission::VOL));
         return array($this->mission(Page::VOLER, array(), $bouton, 'Palier '.$palier, $this->perso->chanceInfiltration()));
     }
 
@@ -186,7 +186,7 @@ class ActionPerso {
             $bouton = Vue::boutonTexte(Icone::CORROMPRE, $infos['nom'], '', ' disabled');
             return $this->action(Page::CORROMPRE, $champs, $bouton, $detail.' · requiert : '.Corruption::nom($infos['requiert']));
         }
-        $bouton = Vue::boutonTexte(Icone::CORROMPRE, $infos['nom']);
+        $bouton = Vue::boutonTexte(Icone::CORROMPRE, $infos['nom'], '', Tuto::cible(Mission::CORRUPTION));
         return $this->mission(Page::CORROMPRE, $champs, $bouton, $detail, $this->perso->chanceInfiltration());
     }
 
@@ -216,7 +216,7 @@ class ActionPerso {
             return array();
         }
         $detail = 'Révolte +'.Vue::pourcent(Planete::POINTS_DU_SOULEVEMENT).' · '.Tools::dureeLisible(Perso::dureeSoulevement());
-        $bouton = Vue::boutonTexte(Icone::REVOLTE, 'Soulever la population');
+        $bouton = Vue::boutonTexte(Icone::REVOLTE, 'Soulever la population', '', Tuto::cible(Mission::DIPLOMATIE));
         return array($this->mission(Page::SOULEVER, array(), $bouton, $detail, $this->perso->chanceSoulevement($this->lieu)));
     }
 
@@ -249,12 +249,12 @@ class ActionPerso {
         }
         if($this->lieu->gouverneur === 0 && !$this->lieu->detruite){
             $detail = $this->detailDeDiplomatie(Perso::ACTION_CONQUETE);
-            $bouton = Vue::boutonTexte(Icone::NEGOCIER, 'Faire de la diplomatie');
+            $bouton = Vue::boutonTexte(Icone::NEGOCIER, 'Faire de la diplomatie', '', Tuto::cible(Mission::DIPLOMATIE));
             return array($this->action(Page::FAIRE_DIPLOMATIE, array('action' => Perso::ACTION_CONQUETE), $bouton, $detail));
         }
         if($this->lieu->gouverneur === $this->joueur->id && $this->lieu->perc_revolte > 0){
             $detail = $this->detailDeDiplomatie(Perso::ACTION_APAISER);
-            $bouton = Vue::boutonTexte(Icone::APAISER, 'Apaiser la révolte', Vue::BOUTON_TONAL);
+            $bouton = Vue::boutonTexte(Icone::APAISER, 'Apaiser la révolte', Vue::BOUTON_TONAL, Tuto::cible(Mission::DIPLOMATIE));
             return array($this->action(Page::FAIRE_DIPLOMATIE, array('action' => Perso::ACTION_APAISER), $bouton, $detail));
         }
         return array();

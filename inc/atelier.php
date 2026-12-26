@@ -7,7 +7,9 @@ $prixHeros = $planete->prixLocal($Joueur, $Joueur->prixRole(Perso::ROLE_HEROS));
 if($lieu === $planete->lieuDuPalier()){
     require 'inc/palier.php';
 }
-foreach($planete->fileDe($lieu) as $ligne){
+$file = $planete->fileDe($lieu);
+$enFabrication = array_column($file, 'type');
+foreach($file as $ligne){
     $complement = '';
     if($ligne['en_pause']){
         $complement = $planete->sousBlocus() ? ' · blocus' : ' · crédits insuffisants';
@@ -74,7 +76,7 @@ if($nombreDeFamilles > 0){
                 $prixRole = $planete->prixLocal($Joueur, $Joueur->prixRole($role));
                 $enCours = Commande::enCours($Joueur, Commande::PERSO, $role, $planete) !== null;
                 $mention = $enCours ? 'En cours' : Vue::prix($prixRole);
-                echo Vue::caseDeCatalogue('role-'.$role, Vue::visuel('role', $role, $infosRole['icone']), $infosRole['nom'], $mention, 0, $prixRole > $Joueur->credits);
+                echo Vue::caseDeCatalogue(Perso::ANCRE_ROLE.$role, Vue::visuel('role', $role, $infosRole['icone']), $infosRole['nom'], $mention, 0, $prixRole > $Joueur->credits);
             }
             ?>
         </div>

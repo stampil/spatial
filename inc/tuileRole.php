@@ -4,7 +4,7 @@ $recrutement = Commande::enCours($Joueur, Commande::PERSO, $role, $planete);
 $prixRole = $planete->prixLocal($Joueur, $Joueur->prixRole($role));
 $dureeRecrutement = Commande::duree($planete, Commande::PERSO);
 ?>
-<div class="rubrique catalogue__fiche" id="role-<?= $role ?>" data-rubrique="role-<?= $role ?>">
+<div class="rubrique catalogue__fiche" id="<?= Perso::ANCRE_ROLE.$role ?>" data-rubrique="<?= Perso::ANCRE_ROLE.$role ?>">
     <?= Vue::visuel('role', $role, $infosRole['icone']) ?>
     <div class="catalogue__texte">
         <strong><?= $infosRole['nom'] ?></strong>
@@ -18,7 +18,7 @@ $dureeRecrutement = Commande::duree($planete, Commande::PERSO);
         <?= Commande::progression($recrutement) ?>
         <?php } else { ?>
         <?= Vue::formulaire(Page::RECRUTER, array('planete' => $planete->id, 'role' => $role)) ?>
-            <?= Vue::boutonTexte(Icone::RECRUTER, 'Recruter') ?>
+            <?= Vue::boutonTexte(Icone::RECRUTER, 'Recruter', '', Tuto::cible(Perso::ANCRE_ROLE.$role)) ?>
         </form>
         <?php } ?>
     </div>

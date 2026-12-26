@@ -28,7 +28,7 @@ if($type === Vaisseau::RECONNAISSANCE){
         <?= Vue::formulaire(Page::DEPLACER, $champsDeLExpedition, '') ?>
             <?= Vue::boutonIcone(Icone::CHERCHER, 'Chercher', false, Vue::BOUTON_TONAL) ?>
         </form>
-        <?= Vue::lienIcone($lienDeLaReconnaissance, Icone::RECONNAITRE, 'Reconnaître') ?>
+        <?= Vue::lienIcone($lienDeLaReconnaissance, Icone::RECONNAITRE, 'Reconnaître', false, '', Tuto::cible(Mission::SONDE)) ?>
     </div>
 </div>
 <?php

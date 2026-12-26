@@ -15,7 +15,7 @@ $dureeRecrutement = Commande::duree($planete, Commande::HEROS);
         <?= Commande::progression($recrutement) ?>
         <?php } else { ?>
         <?= Vue::formulaire(Page::RECRUTER, array('planete' => $planete->id, 'role' => Perso::ROLE_HEROS, 'heros' => $cleHeros)) ?>
-            <?= Vue::boutonTexte(Icone::RECRUTER, 'Recruter') ?>
+            <?= Vue::boutonTexte(Icone::RECRUTER, 'Recruter', '', Tuto::cible(Perso::ANCRE_ROLE.Perso::ROLE_HEROS)) ?>
         </form>
         <?php } ?>
     </div>

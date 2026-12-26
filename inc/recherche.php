@@ -33,7 +33,7 @@
         <div class="tuile__refus"><?= Vue::pastille('Palier '.$palierAmelioration.' requis.', Vue::PASTILLE_ALERTE) ?></div>
         <?php } elseif(!$auMaximum){ ?>
         <?= Vue::formulaire(Page::RECHERCHER, array('planete' => $planete->id, 'amelioration' => $cleAmelioration)) ?>
-            <?= Vue::boutonTexte(Icone::TECHNOLOGIE, 'Améliorer', Vue::BOUTON_TONAL) ?>
+            <?= Vue::boutonTexte(Icone::TECHNOLOGIE, 'Améliorer', Vue::BOUTON_TONAL, Tuto::cible(Batiment::ANCRE_ATELIER.$lieu)) ?>
         </form>
         <?php } ?>
     </div>

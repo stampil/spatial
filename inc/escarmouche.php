@@ -46,6 +46,6 @@ $adversaireChoisi = array_key_first($adversaires);
                 </div>
             </fieldset>
         </div>
-        <button type="submit" class="plaque plaque--forte bataille__donner">Combattre</button>
+        <button type="submit" class="plaque plaque--forte bataille__donner"<?= Tuto::cible(Mission::ESCARMOUCHE) ?>>Combattre</button>
     </form>
 </section>

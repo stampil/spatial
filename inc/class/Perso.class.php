@@ -91,6 +91,7 @@ class Perso {
     const ROLE_DIPLOMATE = 'diplomate';
     const ROLE_GOUVERNEUR = 'gouverneur';
     const ANCRE = 'perso-';
+    const ANCRE_ROLE = 'role-';
     const ROLE_HEROS = 'heros';
     const ROLE_ASSASSIN = 'assassin';
     const ROLE_SABOTEUR = 'saboteur';

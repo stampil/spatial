@@ -22,8 +22,8 @@ class Officier {
         if($perso !== null){
             return $perso;
         }
-        $officier = array('nom' => self::NOMS[$joueur->id_camp], 'portrait' => self::portrait($joueur->id_camp), 'perso' => false, 'fin' => null);
-        return $officier + self::message($joueur);
+        $officier = array('nom' => self::NOMS[$joueur->id_camp], 'portrait' => self::portrait($joueur->id_camp), 'perso' => false, 'fin' => null, 'suivi' => null);
+        return array_merge($officier, self::message($joueur));
     }
 
     private static function dernierPerso(Joueur $joueur): ?array {
@@ -45,6 +45,7 @@ class Officier {
             'portrait' => $perso->portrait(),
             'perso' => true,
             'fin' => $decompte ? $perso->fin_diplomatie : null,
+            'suivi' => null,
             'texte' => self::sansSonNom($perso->nom, $compteRendu->message),
             'action' => 'Voir',
             'adresse' => Page::perso($perso->id),
@@ -68,10 +69,18 @@ class Officier {
                 return array('texte' => $planete->nom.' est sous blocus.', 'action' => 'Voir '.$planete->nom, 'adresse' => Page::planete($planete->id));
             }
         }
-        $mission = Mission::enCours($joueur);
-        if($mission !== null){
-            $infos = Mission::CATALOGUE[$mission['cle']];
-            return array('texte' => $infos['objectif'].' : +'.$infos['prime'].ESPACE_INSECABLE.'cr', 'action' => 'Y aller', 'adresse' => Mission::adresse($joueur, $mission['cle']));
+        $lecons = Mission::lecons($joueur);
+        $numero = $joueur->enTuto() ? null : Mission::leconEnCours($lecons);
+        if($numero !== null){
+            $objectifs = $lecons[$numero]['objectifs'];
+            $cle = array_search(false, $objectifs, true);
+            $infos = Mission::CATALOGUE[$cle];
+            return array(
+                'texte' => $infos['objectif'].' : +'.$infos['prime'].ESPACE_INSECABLE.'cr',
+                'action' => 'Y aller',
+                'adresse' => Mission::adresse($joueur, $cle),
+                'suivi' => $lecons[$numero]['titre'].' '.count(array_filter($objectifs)).ESPACE_INSECABLE.'/'.ESPACE_INSECABLE.count($objectifs),
+            );
         }
         return array('texte' => self::REPOS, 'action' => null, 'adresse' => null);
     }

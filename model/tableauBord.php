@@ -7,7 +7,7 @@ require 'inc/qgChiffres.php';
     <?php require 'inc/qgColonies.php'; ?>
     <div class="qg__colonne">
         <?php
-        require 'inc/mission.php';
+        require 'inc/lecon.php';
         require 'inc/qgTrajets.php';
         require 'inc/qgCorruption.php';
         require 'inc/qgCamp.php';

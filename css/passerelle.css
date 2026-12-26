@@ -422,6 +422,11 @@
     width: 21vw;
 }
 
+.depeches .objectifs {
+    flex: 1;
+    justify-content: space-evenly;
+}
+
 .depeches__ligne {
     display: flex;
     gap: 12px;

@@ -44,6 +44,6 @@ $attributsOrdres = Mission::estReussie($Joueur, Mission::ORDRES) ? 'data-donnes'
                 <div class="ordre__crans"><?= $panneauOrdres->crans('sol_repli') ?></div>
             </fieldset>
         </div>
-        <button type="submit" class="plaque plaque--forte bataille__donner">Donner ces ordres</button>
+        <button type="submit" class="plaque plaque--forte bataille__donner"<?= Tuto::cible(Mission::ORDRES) ?>>Donner ces ordres</button>
     </form>
 </section>

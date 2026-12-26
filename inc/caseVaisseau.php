@@ -9,4 +9,4 @@ if($palierVaisseau > $Joueur->palier){
     $mention = 'Palier '.$palierVaisseau;
 }
 $verrouille = Vaisseau::obstacleALaProduction($Joueur, $planete, $type, 1) !== null;
-echo Vue::caseDeCatalogue('unite-'.$type, Vue::visuelVaisseau($type, $Joueur->id_camp), Vaisseau::CATALOGUE[$type]['nom'], $mention, $stock[$type] ?? 0, $verrouille);
+echo Vue::caseDeCatalogue(Vaisseau::ANCRE.$type, Vue::visuelVaisseau($type, $Joueur->id_camp), Vaisseau::CATALOGUE[$type]['nom'], $mention, $stock[$type] ?? 0, $verrouille);

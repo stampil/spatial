@@ -99,6 +99,18 @@
     .jeu .guide__nom {
         font: 700 16px/18px var(--cabine-titre);
     }
+
+    .guide__rang {
+        flex: 1;
+        color: var(--cabine-clair);
+    }
+}
+
+@media (min-width: 800px) {
+    /* The list of the objectives stands in the box on the right. */
+    .guide__rang {
+        display: none;
+    }
 }
 
 /* He calls by video: a blue screen ruled in squares, and now and then the picture slips. */
@@ -1170,19 +1182,103 @@
     font-variant-numeric: tabular-nums;
 }
 
-.mission {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+.lecon {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px 16px;
+    justify-content: space-between;
+    gap: 10px 16px;
 }
 
-.mission > :nth-child(even) {
-    justify-self: end;
-}
-
-.mission :is(.panneau__titre, p) {
+.lecon .panneau__titre {
     margin: 0;
+    white-space: nowrap;
+}
+
+.lecon .objectifs {
+    flex: 1 0 100%;
+}
+
+.lecon .objectif {
+    min-height: 32px;
+}
+
+.lecon__choix {
+    display: flex;
+    gap: 4px;
+}
+
+.lecon__case {
+    box-sizing: border-box;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--cabine-lettre-douce);
+    color: var(--cabine-lettre);
+    font: 700 14px/24px var(--cabine-titre);
+    text-align: center;
+    text-decoration: none;
+}
+
+.lecon__case--finie {
+    border-color: var(--cabine-signal);
+    background: var(--cabine-signal);
+    color: #0b0d12;
+}
+
+.lecon__case[aria-current] {
+    outline: 2px solid var(--cabine-clair);
+    outline-offset: 1px;
+}
+
+/* The squares of the lesson are those of the planets: empty, then filled once the thing is there. */
+.objectifs {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.objectif {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--cabine-lettre-douce);
+}
+
+.objectif[aria-current] {
+    color: #fff;
+    font-weight: 700;
+}
+
+.objectif__case {
+    flex: none;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 1px solid currentColor;
+}
+
+.objectif[aria-current] .objectif__case {
+    border: 2px solid var(--cabine-signal);
+}
+
+.objectif--fait .objectif__case {
+    border-color: var(--cabine-signal);
+    background: var(--cabine-signal);
+}
+
+.objectif__lien {
+    flex: 1;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--cabine-signal);
+    text-underline-offset: 4px;
+}
+
+.objectif__prime {
+    color: var(--cabine-signal);
+    font-variant-numeric: tabular-nums;
 }
 
 .chiffres-cles {

@@ -59,6 +59,10 @@
         return rectangle.width > 0 && rectangle.height > 0;
     }
 
+    function enTutoriel() {
+        return document.querySelector(SELECTEUR_GUIDE) !== null;
+    }
+
     // What the current step waits for: the elements that carry one of these keys.
     function clesDeLEtape() {
         const page = document.querySelector(SELECTEUR_PAGE);
@@ -102,7 +106,8 @@
         const selecteurs = clesDeLEtape().map((cle) => '[data-tuto~="' + cle + '"]');
         let trouve = premierVisible(selecteurs);
         const rubrique = trouve ? null : dansUneRubriqueFermee(selecteurs);
-        if (rubrique !== null && rubrique === rubriqueOuverte) {
+        // Once he plays freely, the player opens the tabs himself.
+        if (rubrique !== null && (rubrique === rubriqueOuverte || !enTutoriel())) {
             return window.Rubriques.lien(window.Rubriques.fermee(rubrique));
         }
         if (rubrique !== null) {
@@ -164,8 +169,11 @@
         return (noeud.getAttribute('data-tuto') || '').split(' ').some((cle) => cles.includes(cle));
     }
 
-    // During a step, the other actions of the page and the other destinations are locked.
+    // During a step of the tutorial, the other actions of the page and the other destinations are locked.
     function griserHorsEtape() {
+        if (!enTutoriel()) {
+            return;
+        }
         const cles = clesDeLEtape();
         chercherTout(SELECTEUR_FORMULAIRES_ACTION).forEach((formulaire) => {
             const elements = Array.from(formulaire.elements);
@@ -332,8 +340,14 @@
         }
     }
 
+    // After the tutorial nobody speaks: a new target stands for a new order.
+    function consigneEnCours() {
+        const texte = document.querySelector(SELECTEUR_TEXTE);
+        return texte === null ? clesDeLEtape().join(' ') : texte.dataset.consigne;
+    }
+
     function relancer() {
-        const texte = document.querySelector(SELECTEUR_TEXTE)?.dataset.consigne ?? '';
+        const texte = consigneEnCours();
         if (texte !== consigneAffichee) {
             consigneAffichee = texte;
             compterLInactivite();
@@ -350,6 +364,8 @@
     // A reload must land on the arrow, not on the scroll position the browser remembers.
     history.scrollRestoration = RESTAURATION_MANUELLE;
     document.addEventListener('DOMContentLoaded', () => {
+        // The player has just asked for this arrow.
+        joueurInactif = !enTutoriel();
         relancer();
         window.requestAnimationFrame(suivre);
     });

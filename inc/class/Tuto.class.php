@@ -14,6 +14,11 @@ class Tuto {
     const CLE_PLANETE = 'planete-';
     const CLE_SYSTEME = 'systeme-';
     const CLE_GALAXIE = 'galaxie';
+    const TITRE = 'Tutoriel · Conquête';
+    const ORDRES_AU_COMBAT = array(
+        self::ETAPE_ORBITE => 'Éliminez les chasseurs ennemis.',
+        self::ETAPE_DEBARQUEMENT => 'Éliminez les défenseurs.',
+    );
     const REFUS = 'Suivez d\'abord la consigne.';
     const EN_ROUTE = 'Rien à faire, amiral. Flotte en route';
     const COMBAT_OUVERT = 'Le combat vous attend, amiral.';
@@ -129,6 +134,18 @@ class Tuto {
 
     public static function trajetDeDemo(Joueur $joueur, int $idSysteme): bool {
         return $joueur->enTuto() && $idSysteme === $joueur->id_systeme_voisin;
+    }
+
+    // The objectives of the conquest, each one done or not.
+    public static function objectifs(Joueur $joueur): array {
+        $cible = self::planeteCible($joueur);
+        $etape = $joueur->etape_tuto;
+        return array(
+            'Envoyer la flotte sur '.$cible->nom => $etape > self::ETAPE_ORBITE || array_sum(Vaisseau::escadre($cible->id, $joueur->id)) > 0,
+            'Gagner l\'orbite' => $etape > self::ETAPE_ORBITE,
+            'Abattre le bouclier' => $etape > self::ETAPE_BOMBARDEMENT,
+            'Débarquer les troupes' => $etape > self::ETAPE_DEBARQUEMENT,
+        );
     }
 
     // The HTML attribute that lets the arrow find an element.
