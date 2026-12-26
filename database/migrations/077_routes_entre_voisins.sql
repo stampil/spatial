@@ -1,0 +1,1 @@
+INSERT IGNORE INTO `route` (`id_systeme_a`, `id_systeme_b`) SELECT a.`id`, b.`id` FROM `systeme` a JOIN `systeme` b ON a.`id`<b.`id` WHERE NOT EXISTS (SELECT 1 FROM `systeme` c WHERE c.`id` NOT IN (a.`id`, b.`id`) AND GREATEST(POW(c.`x`-a.`x`,2)+POW(c.`y`-a.`y`,2), POW(c.`x`-b.`x`,2)+POW(c.`y`-b.`y`,2)) < POW(a.`x`-b.`x`,2)+POW(a.`y`-b.`y`,2));

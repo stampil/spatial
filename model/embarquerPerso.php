@@ -1,27 +1,17 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$perso = new Perso((int) ($_POST['perso'] ?? 0));
-$action = giveInputString($_POST, 'action');
-
-if($Joueur->id !== $perso->joueur->id){
-    exit("Ce perso ne vous appartient pas");
-}
-if($action === 'embarquer'){
+Page::exigerJeton();
+$perso = Page::persoRecu($Joueur);
+$action = Page::texteRecu('action');
+if($action === Perso::ACTION_EMBARQUER){
     $erreur = $perso->embarquer();
-    Tools::addMessage($erreur ?? $perso->nom.' est monté dans un transport : il partira avec lui.');
 }
-elseif($action === 'descendre'){
+elseif($action === Perso::ACTION_MONTER_A_BORD){
+    $erreur = $perso->monterABord(Page::entierRecu('vaisseau'));
+}
+elseif($action === Perso::ACTION_DESCENDRE){
     $erreur = $perso->descendre();
-    Tools::addMessage($erreur ?? $perso->nom.' est descendu du transport.');
 }
 else{
-    Tools::addMessage('Action inconnue.');
+    $erreur = 'Action inconnue.';
 }
-
-?>
-
-<script>
-    location.href='?p=affichePerso&id=<?= $perso->id ?>';
-</script>
+Page::terminerAction($erreur, Page::perso($perso->id));

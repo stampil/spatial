@@ -1,43 +1,40 @@
 <?php
+const NOM_DEJA_UTILISE = 'Nom déjà utilisé';
 
-$email = giveInputString($_POST, 'email');
-$nom = giveInputString($_POST, 'nom');
-$mdp = giveInputString($_POST, 'mdp');
-$id_camp = (int) giveInputString($_POST, 'camp');
+$nom = Page::texteRecu('nom');
+$motDePasse = Page::texteRecu('mdp');
+$idCamp = Page::entierRecu('camp');
 
 $erreur = '';
-if($email === '' || $nom === '' || $mdp === ''){
+if($nom === '' || $motDePasse === ''){
     $erreur = 'Tous les champs sont obligatoires';
 }
-elseif(!filter_var($email, FILTER_VALIDATE_EMAIL)){
-    $erreur = 'Email invalide';
+elseif(!Moderation::estAccepte($nom)){
+    $erreur = Moderation::MESSAGE_REFUSE;
 }
-elseif(strlen($mdp) < PASSWORD_MIN_LENGTH){
-    $erreur = 'Mot de passe trop court';
+elseif(CampIa::estReserve($nom)){
+    $erreur = NOM_DEJA_UTILISE;
 }
-elseif(!Camp::estJouable($id_camp)){
+elseif(!Camp::estJouable($idCamp)){
     $erreur = 'Camp invalide';
 }
 else{
-    $Joueur = Joueur::inscrire(
-        array(
-            'nom' =>$nom,
-            'mdp' =>Tools::crypte($mdp),
-            'email' =>$email,
-            'id_camp' =>$id_camp,
-        )        
-    );  
+    $campBonus = Camp::moinsPeuple();
+    $Joueur = Joueur::inscrire(array('nom' => $nom, 'mdp' => Tools::crypte($motDePasse), 'id_camp' => $idCamp));
     if($Joueur === null){
-        $erreur = 'Email ou nom déjà utilisé';
+        $erreur = NOM_DEJA_UTILISE;
+    }
+    elseif($idCamp === $campBonus){
+        $Joueur->crediter(Camp::BONUS_INSCRIPTION);
+        Tools::addMessage('Bonus de bienvenue : +'.Camp::BONUS_INSCRIPTION.ESPACE_INSECABLE.'cr pour avoir rejoint le camp le moins peuplé.');
     }
 }
 
 if($erreur !== ''){
-    header('Location: ?p=inscription&erreur='.urlencode($erreur));
+    header('Location: '.Page::lien(Page::INSCRIPTION, array('erreur' => urlencode($erreur))));
+    exit();
 }
-else{
-    $Joueur->ouvrirSession();
-    header('Location: index.php?p='.HOME_PAGE);
-}
+$Joueur->ouvrirSession();
+$jeton = $Joueur->creerJeton();
+require 'inc/memoriser.php';
 exit();
-?>

@@ -1,0 +1,365 @@
+/* The pages before the game: the view outside, the desk below and the mug on it. */
+/* The view is a layer of its own: iOS stretches a fixed background over the whole page. */
+.dehors {
+    --vue: url('../img/cabine/page-accueil.jpg');
+    --vue-cadrage: 78% top;
+    --vue-voile: linear-gradient(rgba(3, 5, 9, 0.55), rgba(3, 5, 9, 0.2) 45%, rgba(3, 5, 9, 0.72));
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.dehors::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--vue-voile), var(--vue) var(--vue-cadrage) / cover;
+    content: '';
+}
+
+.dehors--connection {
+    --vue: url('../img/cabine/page-connexion.jpg');
+    --vue-cadrage: center top;
+    --vue-voile: linear-gradient(rgba(3, 5, 9, 0.5), rgba(3, 5, 9, 0.25));
+}
+
+.dehors--inscription {
+    --vue: url('../img/cabine/page-inscription.jpg');
+    --vue-cadrage: 62% top;
+    --vue-voile: linear-gradient(rgba(3, 5, 9, 0.5), rgba(3, 5, 9, 0.35));
+}
+
+.dehors .md3-page {
+    flex: 1;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 24px 40px 40px;
+}
+
+.enseigne {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 40px 0;
+}
+
+.nom-du-jeu {
+    color: #fff;
+    font: 700 40px/56px var(--cabine-titre);
+    font-style: normal;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+}
+
+.nom-du-jeu__annee,
+.devise strong {
+    color: var(--cabine-signal);
+}
+
+.devise {
+    margin: 0;
+    color: #fff;
+    font-size: 20px;
+    line-height: 28px;
+    text-shadow: 0 1px 6px #000;
+}
+
+.guichet {
+    width: 460px;
+    max-width: 100%;
+    margin: 72px auto 0;
+}
+
+.guichet--large {
+    width: 1020px;
+    margin: 12px 0 0 110px;
+}
+
+.guichet__formulaire {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.guichet__champs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.guichet__portes {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+}
+
+.guichet__portes .plaque {
+    flex: 0 1 200px;
+    min-width: 0;
+}
+
+.guichet .md3-alert {
+    margin: 0 0 16px;
+}
+
+.camps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.camp {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 236px;
+    box-sizing: border-box;
+    padding: 72px 16px 14px;
+    outline: 1px solid rgba(255, 255, 255, 0.18);
+    background-position: center;
+    background-size: cover;
+    cursor: pointer;
+}
+
+.camp:hover {
+    outline-color: rgba(255, 255, 255, 0.5);
+}
+
+.camp:has(input:checked) {
+    outline: 3px solid var(--cabine-signal);
+}
+
+.camp:has(input:focus-visible) {
+    box-shadow: 0 0 0 6px #fff;
+}
+
+.camp::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(5, 6, 8, 0.15), rgba(5, 6, 8, 0.93) 45%);
+    content: '';
+}
+
+.camp > * {
+    position: relative;
+}
+
+.camp > :last-child {
+    margin-top: auto;
+}
+
+.camp > .camp__choix {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+}
+
+.camp__nom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+    font: 700 30px/32px var(--cabine-titre);
+}
+
+.camp__texte {
+    color: #f0eade;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.camp__avantage {
+    color: var(--cabine-signal);
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.camp > .camp__vaisseaux {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 6px;
+}
+
+.camp__vaisseaux .visuel {
+    width: 56px;
+    height: 56px;
+    background-color: transparent;
+    object-fit: contain;
+}
+
+.camp__bonus {
+    align-self: flex-start;
+    padding: 2px 8px;
+    background: var(--cabine-signal);
+    color: var(--cabine-encre);
+    font: 700 16px/22px var(--cabine-titre);
+}
+
+.pupitre {
+    position: relative;
+    flex: none;
+    height: 196px;
+    overflow-x: clip;
+    background: url('../img/cabine/console-nue.webp') center / 100% 100% no-repeat;
+}
+
+/* The opening of the screen has the exact size of a standard advertisement: the metal frame is added around it. */
+.pupitre__ecran {
+    position: absolute;
+    top: 36px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: content-box;
+    width: 728px;
+    height: 90px;
+    border: solid transparent;
+    border-width: 20px 14px;
+    border-image: url('../img/cabine/cadre-ecran.webp') 48 / 24px stretch;
+    background: #000 padding-box;
+    text-align: center;
+    transform: translateX(-50%);
+}
+
+.pupitre .sante {
+    position: absolute;
+    top: 40%;
+    left: 4%;
+    color: var(--cabine-lettre-douce);
+    font-family: var(--cabine-texte);
+}
+
+.pupitre__credit {
+    position: absolute;
+    top: 40%;
+    right: 4%;
+    color: var(--cabine-lettre-douce);
+    font: 12px/16px var(--cabine-texte);
+    text-decoration: none;
+    opacity: 0.7;
+}
+
+.pupitre__credit:hover,
+.pupitre__credit:focus-visible {
+    opacity: 1;
+    text-decoration: underline;
+}
+
+@media (max-width: 1100px) {
+    .guichet--large {
+        margin: 12px auto 0;
+    }
+
+    .pupitre__ecran {
+        top: 50px;
+        width: 468px;
+        height: 60px;
+    }
+
+    .pupitre__ecran.devise {
+        font-size: 16px;
+        line-height: 24px;
+    }
+
+    .pupitre .sante {
+        left: 2%;
+        padding: 0;
+    }
+
+    .pupitre__credit {
+        right: 2%;
+    }
+}
+
+@media (max-width: 719px) {
+    .dehors .md3-page {
+        padding: 20px 14px 110px;
+    }
+
+    .enseigne {
+        justify-content: center;
+        height: 134px;
+        box-sizing: border-box;
+        padding: 6px 0 0;
+        background: url('../img/cabine/console-haut.webp') center / 100% 100% no-repeat;
+    }
+
+    .enseigne .nom-du-jeu {
+        font-size: 46px;
+    }
+
+    .guichet,
+    .guichet--large {
+        margin-top: 8px;
+    }
+
+    .fenetre__ecran {
+        padding: 14px 10px;
+    }
+
+    .guichet__champs {
+        grid-template-columns: 1fr;
+    }
+
+    .guichet__portes {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .guichet__portes .plaque {
+        flex: none;
+    }
+
+    .camps {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .camp {
+        min-height: 0;
+        padding: 12px 12px 10px;
+        gap: 4px;
+    }
+
+    .camp__nom {
+        font-size: 23px;
+        line-height: 25px;
+    }
+
+    .camp__texte {
+        font-size: 13px;
+        line-height: 17px;
+    }
+
+    .pupitre {
+        height: 96px;
+        background-image: url('../img/cabine/console-bas.webp');
+    }
+
+    .pupitre__ecran {
+        display: none;
+    }
+
+    .pupitre .sante {
+        top: 50%;
+        left: 32px;
+        transform: translateY(-50%);
+    }
+
+    .pupitre .sante__texte {
+        display: inline;
+    }
+}

@@ -1,34 +1,26 @@
-<h1 class="titre-vue"><?= Icone::html('persos') ?>Persos</h1>
-<?php if($Joueur->etape_tuto==1){ ?>
-<details class="mission" open>
-    <summary><?= Icone::html('mission') ?>Mission : découvrir votre perso</summary>
-    <p class="mission__texte">Voici la liste de tous les persos disponibles. Pour l'instant il n'y a que vous, mais vous pourrez recruter par la suite des espions, diplomates et autres. Touchez votre perso pour afficher ses caractéristiques et actions possibles.</p>
-</details>
-<?php } ?>
+<h1 class="titre-vue"><?= Icone::html(Icone::PERSOS) ?>Persos</h1>
 <div class="fiches">
 <?php
 foreach(Perso::liste($Joueur) as $ligne){
     $perso = new Perso($ligne->id);
-    $couleur = (new Camp($perso->joueur->id_camp))->couleur;
     $etat = Perso::ETATS[$perso->etat()];
+    $lieu = $perso->sur_planete === null ? '' : ' · sur '.$perso->sur_planete->getNom();
+    $classePortrait = $etat['variante'] === Vue::PASTILLE_ALERTE ? 'portrait portrait--grise' : 'portrait';
 ?>
-    <section class="panneau" style="--accent:<?= htmlspecialchars($couleur) ?>">
-        <div class="fiche__tete">
-            <div class="avatar" style="--accent:<?= htmlspecialchars($couleur) ?>"><?= Icone::html(Perso::ROLES[$perso->role]['icone']) ?></div>
-            <div>
-                <h2 class="fiche__nom"><a href="?p=affichePerso&id=<?= $perso->id ?>"><?= htmlspecialchars($perso->nom) ?></a></h2>
-                <div class="pastilles">
-                    <?= Vue::pastille($perso->getRole()) ?>
-                    <?= Vue::pastille($etat['libelle'], $etat['variante']) ?>
-                </div>
-            </div>
+    <section class="panneau fiche--lien perso-carte" style="--accent:<?= htmlspecialchars(Camp::couleurDe($perso->joueur->id_camp)) ?>">
+        <div class="<?= $classePortrait ?>">
+            <?= $perso->visuel() ?>
+            <span class="portrait__etat"><?= Vue::pastille($etat['libelle'], $etat['variante']) ?></span>
         </div>
-        <?= Vue::jauge('Force', $perso->FO, Perso::MAX_STARS, 'force') ?>
-        <?= Vue::jauge('Endurance', $perso->PV, Perso::MAX_STARS, 'endurance') ?>
-        <?= Vue::jauge('Diplomatie', $perso->diplomatie, Perso::MAX_STARS, 'diplomatie') ?>
-        <?php if($perso->sur_planete !== null){ ?>
-        <p class="md3-secondary">Sur <?= $perso->sur_planete->getNom() ?></p>
-        <?php } ?>
+        <div class="perso-carte__corps">
+            <h2 class="fiche__nom"><a href="<?= Page::perso($perso->id) ?>"><?= htmlspecialchars($perso->nom) ?></a><?php require 'inc/titrePerso.php'; ?></h2>
+            <p class="md3-secondary"><?= htmlspecialchars($perso->getRole()).$lieu ?></p>
+            <?php
+            if($perso->polyvalent()){
+                echo Vue::caracteristiques($perso);
+            }
+            ?>
+        </div>
     </section>
 <?php } ?>
 </div>

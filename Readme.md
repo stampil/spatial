@@ -68,7 +68,5 @@ but du jeu : avoir la plus grosse flotte et conquerir le + de planete
 
 source de revenue : 1 ressource 'argent' : generer par planete et recup d'epave auto si victoire fin de combat
 
-toute les constructions ont un coup de maintenance qui se deduit du revenue.
-
-revenu peut etre negatif mais plus de construction possible.
+chaque unite prend des places (1 a 10), donnees par les planetes, les fermes et les avant-postes. plus de place = plus de nouvelle unite, rien n'est demonte d'office.
 

@@ -1,42 +1,30 @@
 <?php
-if(!Tools::isValidCsrfToken($_POST[CSRF_KEY] ?? null)){
-    exit('Jeton invalide');
-}
-$depart = new Planete((int) ($_POST['depart'] ?? 0));
-$exploration = giveInputString($_POST, 'destination') === Vaisseau::DESTINATION_EXPLORATION;
-$destination = $exploration ? Vaisseau::cibleExploration($Joueur) : new Planete((int) ($_POST['destination'] ?? 0));
-$nombres = is_array($_POST['nombre'] ?? null) ? $_POST['nombre'] : array();
+Page::exigerJeton();
+$nombres = Page::listeRecue('nombre');
 
-if($destination === null){
-    Tools::addMessage('Aucun secteur inconnu à explorer pour le moment.');
+if(isset($_POST['ordre'])){
+    $envoi = Depart::lire($Joueur, $_POST);
+    $message = $envoi === null ? Depart::DEJA_PARTI : $envoi->lancer(new Planete(Page::entierRecu('destination')));
+}
+elseif(Page::texteRecu('destination') === Vaisseau::DESTINATION_EXPLORATION){
+    $nombre = (int) giveInputString($nombres, Vaisseau::RECONNAISSANCE);
+    $retour = Tools::chrono(Vaisseau::dureeExpedition());
+    $risque = Vaisseau::EXPLORATION_PERTE_POURCENT.ESPACE_INSECABLE.'%';
+    $annonce = $nombre.' × '.Vaisseau::CATALOGUE[Vaisseau::RECONNAISSANCE]['nom'].' : départ vers l\'inconnu';
+    $message = Vaisseau::explorer($Joueur, new Planete(Page::entierRecu('depart')), $nombre)
+        ?? $annonce.', retour dans '.$retour.' (risque de ne pas revenir : '.$risque.').';
 }
 else{
-    $troupes = (int) giveInputString($nombres, Vaisseau::TROUPE);
-    $capacite = (int) giveInputString($nombres, Vaisseau::BARGE) * Vaisseau::CAPACITE_BARGE;
-    $ordres = 0;
-    foreach(Vaisseau::CATALOGUE as $type => $infos){
-        $nombre = (int) giveInputString($nombres, $type);
-        if($nombre < 1 || $troupes > $capacite){
-            continue;
-        }
-        $ordres++;
-        if($exploration && $type !== Vaisseau::RECONNAISSANCE){
-            Tools::addMessage($infos['nom'].' : seul un vaisseau de reconnaissance explore un secteur inconnu.');
-            continue;
-        }
-        $erreur = Vaisseau::deplacer($Joueur, $depart, $destination, $type, $nombre, $exploration);
-        Tools::addMessage($erreur ?? $nombre.' × '.$infos['nom'].' : départ vers '.($exploration ? 'un secteur inconnu' : $destination->nom).', arrivée dans '.gmdate('i:s', Vaisseau::dureeTrajet($Joueur, $type, $depart, $destination)).'.');
+    $choix = array();
+    foreach(array_keys(Vaisseau::CATALOGUE) as $type){
+        $choix[$type] = (int) giveInputString($nombres, $type);
     }
-    if($troupes > $capacite){
-        Tools::addMessage('Les troupes voyagent en barge : '.$troupes.' troupes demandent '.intdiv($troupes + Vaisseau::CAPACITE_BARGE - 1, Vaisseau::CAPACITE_BARGE).' barge(s), '.Vaisseau::CAPACITE_BARGE.' troupes par barge.');
+    $flottes = array();
+    foreach(Page::listeRecue('flotte') as $flotteId){
+        array_push($flottes, new Flotte((int) $flotteId));
     }
-    elseif($ordres === 0){
-        Tools::addMessage('Aucun vaisseau choisi.');
-    }
+    $vaisseaux = array_map(intval(...), Page::listeRecue('vaisseau'));
+    $depart = new Planete(Page::entierRecu('depart'));
+    $message = Vaisseau::ordonner($Joueur, $depart, new Planete(Page::entierRecu('destination')), $choix, $flottes, $vaisseaux);
 }
-
-?>
-
-<script>
-    location.href='?p=listeVaisseau';
-</script>
+Page::terminerAction($message, Page::lien(Page::FLOTTES));

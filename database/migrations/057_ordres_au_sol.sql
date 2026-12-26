@@ -1,0 +1,1 @@
+ALTER TABLE `joueur` ADD COLUMN `ordre_sol_posture` varchar(16) NOT NULL DEFAULT 'equilibree', ADD COLUMN `ordre_sol_cible` varchar(16) NOT NULL DEFAULT 'chacun', ADD COLUMN `ordre_sol_repli` int(11) NOT NULL DEFAULT 100;

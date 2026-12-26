@@ -1,0 +1,7 @@
+ALTER TABLE `planete` ADD COLUMN `nb_caserne` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_usine_vehicules` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_usine_chars` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_generateur_energie` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_generateur_bouclier` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_tour_laser` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_tourelle_infanterie` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_tourelle_char` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_tourelle_air` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_station_soin` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_atelier` int(11) NOT NULL DEFAULT 0, ADD COLUMN `nb_capteur` int(11) NOT NULL DEFAULT 0, ADD COLUMN `habitants` int(11) NOT NULL DEFAULT 0, ADD COLUMN `habitants_camp` int(11) DEFAULT NULL;
+
+UPDATE `planete` SET `habitants`=1+`id` % 4, `habitants_camp`=1+`id` % 3 WHERE `id` % 5 IN (1, 3);
+
+UPDATE `planete` SET `nb_caserne`=1 WHERE `gouverneur`=0 AND `id_camp` IS NOT NULL AND `slot`>=10 AND `id_systeme` NOT IN (SELECT `id_systeme_voisin` FROM `joueur` WHERE `etape_tuto`<25 AND `id_systeme_voisin` IS NOT NULL);
+
+UPDATE `planete` SET `nb_generateur_energie`=1, `nb_generateur_bouclier`=1, `nb_tour_laser`=1 WHERE `gouverneur`=0 AND `id_camp` IS NOT NULL AND `slot`>=13 AND `id_systeme` NOT IN (SELECT `id_systeme_voisin` FROM `joueur` WHERE `etape_tuto`<25 AND `id_systeme_voisin` IS NOT NULL);

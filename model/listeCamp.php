@@ -1,30 +1,27 @@
-<h1 class="titre-vue"><?= Icone::html('mission') ?>Camps</h1>
-<div class="fiches">
+<h1 class="titre-vue"><?= Icone::html(Icone::MISSION) ?>Camps</h1>
 <?php
-$comptes = array();
-foreach(Classement::camps() as $ligne){
-    $comptes[$ligne['id']] = $ligne['planetes'];
-}
-$total = array_sum($comptes);
-foreach(Camp::liste() as $ligne){
-    $camp = new Camp($ligne->id);
-    $adversaires = array();
-    foreach($camp->adversaires() as $adversaire){
-        array_push($adversaires, htmlspecialchars($adversaire->nom));
-    }
+$planetesParCamp = array_column(Classement::camps(), 'planetes', 'id');
+$neutres = Classement::planetesNeutres();
+$planetesDeLUnivers = array_sum($planetesParCamp) + $neutres;
+$joueursParCamp = Classement::joueursParCamp();
+$campsDuSienAuxAutres = array_unique(array_merge(array($Joueur->id_camp), array_keys(Camp::VISUELS)));
 ?>
-<section class="panneau" style="--accent:<?= htmlspecialchars($camp->couleur) ?>">
-    <div class="fiche__tete">
-        <?= Vue::emblemeCamp($camp->id, 48) ?>
-        <div>
-            <h2 class="fiche__nom"><?= htmlspecialchars($camp->nom) ?></h2>
-            <?= Vue::pastille($camp->jouable ? 'Jouable' : 'Piloté par l\'IA', $camp->jouable ? 'ok' : '') ?>
-        </div>
+<div class="camps" data-rubriques="camps">
+    <nav class="camps__choix" aria-label="Camps">
+        <?php
+        foreach($campsDuSienAuxAutres as $idCamp){
+            require 'inc/caseCamp.php';
+        }
+        ?>
+    </nav>
+    <?php require 'inc/repartition.php'; ?>
+    <div class="camps__corps">
+        <?php
+        foreach($campsDuSienAuxAutres as $idCamp){
+            $camp = new Camp($idCamp);
+            require 'inc/ficheCamp.php';
+        }
+        require 'inc/palmares.php';
+        ?>
     </div>
-    <p class="md3-secondary"><?= htmlspecialchars($camp->histoire) ?></p>
-    <p><strong>Avantage :</strong> <?= htmlspecialchars($camp->avantage()) ?></p>
-    <?= Vue::jauge('Planètes', $comptes[$camp->id], $total, 'planetes') ?>
-    <p class="md3-secondary">Adversaires : <?= implode(', ', $adversaires) ?></p>
-</section>
-<?php } ?>
 </div>

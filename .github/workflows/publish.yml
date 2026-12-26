@@ -1,5 +1,5 @@
-# Publishes the game on InfinityFree at each push on revival: tools/package.sh builds the site, and only the files that
-# changed go up by FTP. The passwords are the secrets HOSTING_PASSWORD and DB_PASSWORD, the database the variables DB_HOST and DB_NAME.
+# Publishes the game on InfinityFree at each push on revival: tools/package.sh builds the site, and tools/publish-site.py
+# sends only the files that changed by FTP. The passwords are the secrets HOSTING_PASSWORD and DB_PASSWORD, the database the variables DB_HOST and DB_NAME.
 name: Publish
 
 on:
@@ -12,6 +12,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   publish:
@@ -39,6 +40,8 @@ jobs:
       - name: Check out
         if: steps.hosting.outputs.ready == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Build the site
         if: steps.hosting.outputs.ready == 'true'
@@ -48,12 +51,12 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
         run: bash tools/package.sh
 
-      - name: Upload what changed
+      - name: Upload what changed and check it on the hosting
         if: steps.hosting.outputs.ready == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
-        with:
-          server: ${{ env.FTP_SERVER }}
-          username: ${{ env.HOSTING_USER }}
-          password: ${{ secrets.HOSTING_PASSWORD }}
-          local-dir: build/htdocs/
-          server-dir: htdocs/
+        env:
+          HOSTING_PASSWORD: ${{ secrets.HOSTING_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PUBLISHED_COMMIT=$(gh run list --workflow publish.yml --branch revival --limit 100 --json headSha,conclusion --jq 'map(select(.conclusion == "success"))[0].headSha // ""')
+          export PUBLISHED_COMMIT
+          python3 tools/publish-site.py build/htdocs htdocs

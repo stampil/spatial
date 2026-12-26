@@ -2,8 +2,11 @@
 
 class MyPDO extends PDO {
 
-    const DB_FLAG = '';
     const QUERY_FAILED = -1;
+    // Where PDOStatement::errorInfo() keeps the text of the error.
+    const ERREUR_TEXTE = 2;
+    const ERREUR_DOUBLON = 'Duplicate entry';
+    const VERROU_OBTENU = 1;
 
     public static array $cache = array();
     public int $lastRowCount = 0;
@@ -23,7 +26,8 @@ class MyPDO extends PDO {
             parent::__construct($path, $DB_USER, $DB_PASS);
         }
         catch(Exception $e){
-                exit('Erreur de connexion à la BDD '.$DB_NAME.' sur la DB '.$DB_HOST.' avec l\'user '.$DB_USER.': '.$e->getMessage());
+            error_log($e->getMessage());
+            exit('Erreur de connexion à la base de données.');
         }
         $this->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT);
         $this->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
@@ -37,6 +41,29 @@ class MyPDO extends PDO {
         }
 
         return self::$_instance;
+    }
+
+    // One question mark per value, for the "IN (?,?,?)" conditions.
+    public static function marques(array $valeurs): string {
+        return implode(',', array_fill(0, count($valeurs), '?'));
+    }
+
+    // For the queries that only ask "SELECT COUNT(*) AS nombre".
+    public function compter(string $query, ...$args): int {
+        return (int) $this->query($query, ...$args)[0]->nombre;
+    }
+
+    // The cache would answer a second request for the same lock without asking the server, or keep what was read before it.
+    public function verrouiller(string $nom, int $secondes): bool {
+        MyPDO::$cache = array();
+        $ret = $this->query("SELECT GET_LOCK(?, ?) AS obtenu", $nom, $secondes);
+        MyPDO::$cache = array();
+        return $ret !== self::QUERY_FAILED && (int) $ret[0]->obtenu === self::VERROU_OBTENU;
+    }
+
+    public function liberer(string $nom): void {
+        $this->query("SELECT RELEASE_LOCK(?)", $nom);
+        MyPDO::$cache = array();
     }
 
     #[\ReturnTypeWillChange]
@@ -53,12 +80,11 @@ class MyPDO extends PDO {
         $reponse = parent::prepare($query);
         $reponse->execute($args);
         $this->lastRowCount = $reponse->rowCount();
-        $err = $reponse->errorInfo();
-        if (@$err[2]) {
-            if (preg_match("/Duplicate entry/", $err[2])) {
-                return self::QUERY_FAILED;
+        $erreur = $reponse->errorInfo()[self::ERREUR_TEXTE];
+        if ($erreur !== null) {
+            if (!str_contains($erreur, self::ERREUR_DOUBLON)) {
+                error_log($erreur . ' | ' . $query);
             }
-            error_log($err[2] . ' | ' . $query);
             return self::QUERY_FAILED;
         }
 

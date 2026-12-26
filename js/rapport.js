@@ -1,115 +1,163 @@
+// The reports that wait for the player, shown one at a time: the battles in their window, the news on the holo-projector.
 (function () {
     'use strict';
 
-    const DELAI_ETAPE = 1400;
-    const POURCENT = 100;
     const TOUCHE_ECHAP = 'Escape';
-    const dialogues = Array.from(document.querySelectorAll('.md3-dialog'));
-    const mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const SELECTEUR_VUES = '.rapport, .information';
+    const SELECTEUR_INFORMATION = '.information';
+    const CLASSE_PROJECTION_OUVERTE = 'projection-ouverte';
+    const CLASSE_SUITE = 'hologramme--suite';
+    const CLASSE_EN_SCENE = 'rapport--en-scene';
 
-    function creer(nom, classe, texte) {
-        const noeud = document.createElement(nom);
-        noeud.className = classe || '';
-        if (texte !== undefined) {
-            noeud.textContent = texte;
+    class Rapport {
+        constructor(dialogue, apresFermeture) {
+            this.dialogue = dialogue;
+            this.apresFermeture = apresFermeture;
+            this.boutonFermer = dialogue.querySelector('.rapport__fermer');
+            this.boutonPasser = dialogue.querySelector('.rapport__passer');
+            this.scene = null;
+            this.surTouche = this.surTouche.bind(this);
+            this.boutonFermer.addEventListener('click', () => this.apresFermeture());
+            if (this.boutonPasser !== null) {
+                this.boutonPasser.addEventListener('click', () => this.passerLaScene());
+            }
         }
-        return noeud;
+
+        ouvrir() {
+            document.addEventListener('keydown', this.surTouche);
+            this.dialogue.hidden = false;
+            // A bombardment is played behind the glass, once, before its outcome shows.
+            if (this.boutonPasser !== null && this.scene === null) {
+                this.jouerLaScene();
+                return;
+            }
+            this.boutonFermer.focus();
+        }
+
+        cacher() {
+            document.removeEventListener('keydown', this.surTouche);
+            this.dialogue.hidden = true;
+            if (this.scene !== null) {
+                this.scene.retirer();
+            }
+        }
+
+        surTouche(evenement) {
+            if (evenement.key !== TOUCHE_ECHAP) {
+                return;
+            }
+            if (this.dialogue.classList.contains(CLASSE_EN_SCENE)) {
+                this.passerLaScene();
+            } else {
+                this.apresFermeture();
+            }
+        }
+
+        async jouerLaScene() {
+            const donnees = JSON.parse(this.dialogue.querySelector('.rapport__scene').textContent);
+            this.scene = new window.Bombardement(donnees);
+            this.dialogue.classList.add(CLASSE_EN_SCENE);
+            this.boutonPasser.focus();
+            await this.scene.jouer();
+            this.montrerLIssue();
+        }
+
+        passerLaScene() {
+            this.scene.figer();
+            this.montrerLIssue();
+        }
+
+        montrerLIssue() {
+            this.dialogue.classList.remove(CLASSE_EN_SCENE);
+            this.boutonFermer.focus();
+        }
     }
 
-    function jouer(indice) {
-        if (indice >= dialogues.length) {
-            document.body.classList.remove('md3-dialog-ouvert');
-            return;
-        }
-        const dialogue = dialogues[indice];
-        const rapport = JSON.parse(dialogue.querySelector('.rapport__donnees').textContent);
-        const conteneurBarres = dialogue.querySelector('.rapport__barres');
-        const journal = dialogue.querySelector('.rapport__journal');
-        const bilan = dialogue.querySelector('.rapport__bilan');
-        const passer = dialogue.querySelector('.rapport__passer');
-        const fermer = dialogue.querySelector('.rapport__fermer');
-        const barres = {};
-        const minuteurs = [];
-        let termine = false;
-
-        rapport.barres.forEach((barre) => {
-            const remplissage = creer('div', 'rapport__remplissage rapport__remplissage--' + barre.cle);
-            const valeur = creer('span', 'rapport__valeur');
-            const ligne = creer('div', 'rapport__barre');
-            const piste = creer('div', 'rapport__piste');
-            piste.appendChild(remplissage);
-            ligne.appendChild(creer('span', 'rapport__nom', barre.nom));
-            ligne.appendChild(piste);
-            ligne.appendChild(valeur);
-            conteneurBarres.appendChild(ligne);
-            barres[barre.cle] = {maximum: barre.maximum, remplissage: remplissage, valeur: valeur};
-            appliquer(barre.cle, barre.maximum);
-        });
-
-        function appliquer(cle, valeur) {
-            const barre = barres[cle];
-            const part = barre.maximum === 0 ? 0 : (valeur / barre.maximum) * POURCENT;
-            barre.remplissage.style.width = part + '%';
-            barre.valeur.textContent = valeur + ' / ' + barre.maximum;
-        }
-
-        function montrerEtape(etape) {
-            journal.appendChild(creer('li', '', etape.texte));
-            Object.keys(etape.valeurs).forEach((cle) => {
-                appliquer(cle, etape.valeurs[cle]);
+    // A notice: the shutters close behind it, the browser itself holds the window and closes it.
+    class Information {
+        constructor(dialogue, apresFermeture) {
+            this.dialogue = dialogue;
+            this.ouverte = false;
+            dialogue.addEventListener('close', () => {
+                if (this.ouverte) {
+                    apresFermeture();
+                }
             });
         }
 
-        function conclure() {
-            if (termine) {
+        ouvrir() {
+            this.ouverte = true;
+            document.body.classList.add(CLASSE_PROJECTION_OUVERTE);
+            this.dialogue.showModal();
+        }
+
+        cacher() {
+            this.ouverte = false;
+            document.body.classList.remove(CLASSE_PROJECTION_OUVERTE);
+            this.dialogue.close();
+        }
+    }
+
+    class Projecteur {
+        constructor(dialogues) {
+            this.dialogues = dialogues;
+            this.lus = dialogues.map(() => false);
+            this.vues = dialogues.map((dialogue, rang) => {
+                const Vue = dialogue.matches(SELECTEUR_INFORMATION) ? Information : Rapport;
+                return new Vue(dialogue, () => this.lire(rang));
+            });
+            this.courant = null;
+            dialogues.forEach((dialogue, rang) => {
+                this.brancher(dialogue.querySelector('.hologramme__precedent'), rang - 1);
+                this.brancher(dialogue.querySelector('.hologramme__suivant'), rang + 1);
+            });
+        }
+
+        brancher(bouton, rang) {
+            if (bouton !== null) {
+                bouton.addEventListener('click', () => this.montrer(rang));
+            }
+        }
+
+        montrer(rang) {
+            if (this.courant !== null) {
+                this.vues[this.courant].cacher();
+                this.dialogues[rang].classList.add(CLASSE_SUITE);
+            }
+            this.courant = rang;
+            this.vues[rang].ouvrir();
+        }
+
+        lire(rang) {
+            this.lus[rang] = true;
+            const suivant = this.lus.indexOf(false);
+            if (suivant !== -1) {
+                this.montrer(suivant);
                 return;
             }
-            termine = true;
-            minuteurs.forEach(clearTimeout);
-            while (journal.children.length < rapport.etapes.length) {
-                montrerEtape(rapport.etapes[journal.children.length]);
-            }
-            bilan.textContent = rapport.bilan;
-            bilan.hidden = false;
-            passer.hidden = true;
-            fermer.hidden = false;
-            fermer.focus();
+            this.eteindre();
         }
 
-        function fermerDialogue() {
-            dialogue.hidden = true;
-            document.removeEventListener('keydown', surTouche);
-            jouer(indice + 1);
+        eteindre() {
+            this.vues[this.courant].cacher();
         }
-
-        function surTouche(evenement) {
-            if (evenement.key === TOUCHE_ECHAP) {
-                if (termine) {
-                    fermerDialogue();
-                } else {
-                    conclure();
-                }
-            }
-        }
-
-        passer.addEventListener('click', conclure);
-        fermer.addEventListener('click', fermerDialogue);
-        document.addEventListener('keydown', surTouche);
-        dialogue.hidden = false;
-        document.body.classList.add('md3-dialog-ouvert');
-        passer.focus();
-
-        if (mouvementReduit) {
-            conclure();
-            return;
-        }
-        rapport.etapes.forEach((etape, position) => {
-            minuteurs.push(setTimeout(() => montrerEtape(etape), DELAI_ETAPE * (position + 1)));
-        });
-        minuteurs.push(setTimeout(conclure, DELAI_ETAPE * (rapport.etapes.length + 1)));
     }
 
-    if (dialogues.length > 0) {
-        jouer(0);
+    let projecteur = null;
+
+    // A refreshed page brings its own reports: those of the page it replaces are gone.
+    function lancer() {
+        if (projecteur !== null) {
+            projecteur.eteindre();
+            projecteur = null;
+        }
+        const dialogues = Array.from(document.querySelectorAll(SELECTEUR_VUES));
+        if (dialogues.length > 0) {
+            projecteur = new Projecteur(dialogues);
+            projecteur.montrer(0);
+        }
     }
+
+    document.addEventListener('page-rafraichie', lancer);
+    lancer();
 })();
