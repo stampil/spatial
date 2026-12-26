@@ -4,11 +4,15 @@ $types = Vaisseau::typesPour($lieu, $Joueur->id_camp);
 $rolesARecruter = Perso::rolesARecruter($planete, $lieu, $Joueur->id_camp);
 $herosARecruter = $lieu === Batiment::ACADEMIE ? Heros::aRecruter($Joueur) : array();
 $prixHeros = $planete->prixLocal($Joueur, $Joueur->prixRole(Perso::ROLE_HEROS));
-if($lieu === $planete->lieuDuPalier()){
+$recherche = $lieu === Batiment::CENTRE_RECHERCHE;
+if(!$recherche && $lieu === $planete->lieuDuPalier()){
     require 'inc/palier.php';
 }
 $file = $planete->fileDe($lieu);
 $enFabrication = array_column($file, 'type');
+?>
+<div class="files">
+<?php
 foreach($file as $ligne){
     $complement = '';
     if($ligne['en_pause']){
@@ -25,16 +29,22 @@ foreach($file as $ligne){
     </form>
     <?php } ?>
 </div>
-<?php
-}
-if($lieu === Batiment::CENTRE_RECHERCHE){
+<?php } ?>
+</div>
+<?php if($recherche){ ?>
+<div data-pages="recherche">
+    <?php
+    require 'inc/palier.php';
     require 'inc/recherche.php';
+    ?>
+</div>
+<?php
 }
 $nombreDeFamilles = count(array_filter(array($types, $herosARecruter, $rolesARecruter)));
 if($nombreDeFamilles > 0){
 ?>
 <div class="catalogue catalogue--large" data-rubriques="catalogue-<?= $lieu ?>">
-    <nav class="catalogue__choix" aria-label="À produire">
+    <nav class="catalogue__choix" data-pages="catalogue-<?= $lieu ?>" aria-label="À produire">
         <?php
         if(count($types) > 0){
             if($nombreDeFamilles > 1){

@@ -6,8 +6,10 @@ $viesDeLaFlotte = Vaisseau::viesParType($flotte->vaisseaux());
 ?>
 <section class="panneau rubrique fiche-flotte" id="<?= $ancreFlotte ?>" data-rubrique="<?= $ancreFlotte ?>">
     <?= Vue::vitre(array_keys($flotte->composition()), $Joueur->id_camp, $viesDeLaFlotte, $auRepos === null ? '' : Vue::poignee(array('ordre' => $auRepos, 'flotte' => $flotte->id))) ?>
-    <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= htmlspecialchars($flotte->nom) ?></h2>
-    <?= Vue::munitions($flotte->armement()) ?>
+    <div class="fiche-flotte__tete">
+        <h2 class="panneau__titre"><?= Icone::html(Icone::FLOTTE) ?><?= htmlspecialchars($flotte->nom) ?></h2>
+        <?= Vue::munitions($flotte->armement()) ?>
+    </div>
     <?php
     if($auRepos !== null){
         require 'inc/flotteAuRepos.php';

@@ -7,12 +7,11 @@ $posees = count($libresSurPlace) === 0 ? array() : array($planete->id => $libres
 ?>
 <div class="rubrique" id="<?= PlaneteSurLaCarte::RUBRIQUE_FLOTTES ?>" data-rubrique="flottes">
     <?php if(count($autresFlottes) > 0){ ?>
-    <section class="panneau">
-        <h2 class="panneau__titre">En orbite</h2>
+    <div class="en-orbite">
         <?php foreach($autresFlottes as $insigne){ ?>
-        <p class="en-orbite"><?= Insigne::dessinDe($insigne, 'en-orbite__dessin') ?><?= htmlspecialchars($insigne['libelle']) ?></p>
+        <p class="en-orbite__lot"><?= Insigne::dessinDe($insigne, 'en-orbite__dessin') ?><?= htmlspecialchars($insigne['libelle']) ?></p>
         <?php } ?>
-    </section>
+    </div>
     <?php } ?>
     <?php if(count($flottes) + count($posees) > 0){ ?>
     <div class="catalogue" data-rubriques="flottes-<?= $planete->id ?>">

@@ -10,7 +10,6 @@ window.Fenetres = (function () {
     // What covers the page keeps its plain links: a window would open behind it.
     const SELECTEUR_PAR_DESSUS = '#projection, #appel, dialog';
     const SELECTEUR_PAR_DESSUS_OUVERT = '.projection-ouverte, dialog[open]';
-    const SELECTEUR_ONGLETS = '.fenetre-planete';
     const PARAMETRE_FLECHE = 'fleche';
     const PARAMETRE_ORDRE = 'ordre';
     const PARAMETRE_DESTINATION = 'destination';
@@ -29,6 +28,7 @@ window.Fenetres = (function () {
     const TOUCHE_ECHAP = 'Escape';
     const LIBELLE_FERMER = 'Fermer';
     const CROIX = '×';
+    const NOM_DE_LA_LISTE = 'liste';
     // On a phone the windows cover the whole glass.
     const TELEPHONE = window.matchMedia('(max-width: 799px)');
 
@@ -48,21 +48,22 @@ window.Fenetres = (function () {
         tete.className = 'feuille__tete';
         const nom = document.createElement('h2');
         nom.className = 'feuille__titre';
+        const outils = document.createElement('div');
+        outils.className = 'feuille__outils';
+        outils.dataset.bloc = '';
         const bouton = document.createElement('button');
         bouton.type = 'button';
         bouton.className = 'feuille__fermer';
         bouton.setAttribute('aria-label', LIBELLE_FERMER);
         bouton.textContent = CROIX;
-        tete.append(nom, bouton);
+        tete.append(nom, outils, bouton);
         const corps = document.createElement('div');
         corps.className = 'feuille__corps';
         noeud.append(tete, corps);
-        const fenetre = {cle: cle, planete: null, adresse: null, rubrique: null, noeud: noeud, titre: nom, corps: corps, html: null, defilement: 0};
+        noeud.dataset.fenetre = cle;
+        const fenetre = {cle: cle, planete: null, adresse: null, rubrique: null, noeud: noeud, titre: nom, outils: outils, corps: corps, contenu: null};
         bouton.addEventListener('click', () => fermer(fenetre));
         noeud.addEventListener('pointerdown', () => passerDevant(fenetre));
-        corps.addEventListener('scroll', () => {
-            fenetre.defilement = corps.scrollTop;
-        }, {passive: true});
         return fenetre;
     }
 
@@ -130,7 +131,11 @@ window.Fenetres = (function () {
     function ouvrirListe(cle, titre, lignes) {
         const fenetre = obtenir(cle);
         nommer(fenetre, titre, titre);
-        fenetre.corps.replaceChildren(...lignes);
+        const liste = document.createElement('div');
+        liste.dataset.pages = NOM_DE_LA_LISTE;
+        liste.append(...lignes);
+        fenetre.corps.replaceChildren(liste);
+        window.Pages.rafraichir();
     }
 
     function fermer(fenetre) {
@@ -180,7 +185,6 @@ window.Fenetres = (function () {
     }
 
     function montrer(fenetre, contenu) {
-        const defilement = fenetre.defilement;
         nommer(fenetre, contenu.nom, contenu.titre);
         // From now on it shows a planet, where a unit can be dropped.
         if (fenetre.planete !== null) {
@@ -188,12 +192,13 @@ window.Fenetres = (function () {
             fenetre.noeud.dataset.nom = contenu.nom;
         }
         // The same content: nothing moves under the pointer.
-        if (fenetre.html !== contenu.html) {
+        const recu = contenu.outils + contenu.html;
+        if (fenetre.contenu !== recu) {
+            fenetre.outils.innerHTML = contenu.outils;
             fenetre.corps.innerHTML = contenu.html;
-            fenetre.html = contenu.html;
+            fenetre.contenu = recu;
             document.dispatchEvent(new Event(EVENEMENT_CONTENU_AJOUTE));
         }
-        fenetre.corps.scrollTop = defilement;
         ouvrirLaRubrique(fenetre);
     }
 
@@ -203,12 +208,8 @@ window.Fenetres = (function () {
         fenetre.rubrique = null;
         const noeud = cherchee === null ? null : fenetre.corps.querySelector('#' + CSS.escape(cherchee));
         const rubrique = window.Rubriques.contenant(noeud);
-        if (rubrique === null) {
-            return;
-        }
-        window.Rubriques.montrer(rubrique);
-        if (rubrique.parentElement.matches(SELECTEUR_ONGLETS)) {
-            fenetre.corps.scrollTop = 0;
+        if (rubrique !== null) {
+            window.Rubriques.montrer(rubrique);
         }
     }
 
@@ -217,9 +218,8 @@ window.Fenetres = (function () {
         const page = document.querySelector(SELECTEUR_PAGE);
         if (conteneur.parentElement !== page) {
             page.append(conteneur);
-            fenetres.forEach((fenetre) => {
-                fenetre.corps.scrollTop = fenetre.defilement;
-            });
+            // Out of the document for a moment, each part lost its page.
+            window.Pages.rafraichir();
         }
         fenetres.filter((fenetre) => fenetre.adresse !== null).forEach(remplir);
     }

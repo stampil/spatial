@@ -128,14 +128,7 @@ class Batiment {
             $texte .= ' En défense'.ESPACE_INSECABLE.': '.$nombre.' × '.Vaisseau::CATALOGUE[$type]['nom'].'.';
         }
         if($batiment === self::ACADEMIE){
-            $roles = array();
-            foreach(Perso::ROLES as $infosRole){
-                if(($infosRole['camps'] ?? null) === array()){
-                    continue;
-                }
-                array_push($roles, $infosRole['nom']);
-            }
-            $texte = 'Recrute des persos ('.implode(', ', $roles).'). '.$texte;
+            $texte = 'Recrute les persos. '.$texte;
         }
         return $texte;
     }

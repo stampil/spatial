@@ -69,7 +69,6 @@ class Icone {
     const CANON_HYPERVITESSE = 'canon_hypervitesse';
     const BARGE = 'barge';
     const TROUPE = 'troupe';
-    const EMPLACEMENTS = 'emplacements';
     const AJOUTER = 'ajouter';
     const REPLI = 'repli';
     const CONSTRUIRE = 'construire';
@@ -174,7 +173,6 @@ class Icone {
         self::CANON_HYPERVITESSE => '<path d="M5 21h14M8 21l1-5h6l1 5"/><path d="M11 16V3h2v13"/><path d="M8 6h8M8 10h8"/>',
         self::BARGE => '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
         self::TROUPE => '<path d="M6 10l6-5 6 5M6 16l6-5 6 5"/>',
-        self::EMPLACEMENTS => '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
         self::AJOUTER => '<path d="M12 5v14M5 12h14"/>',
         self::REPLI => '<path class="repli__trait" d="M12 5v14"/><path d="M5 12h14"/>',
         self::CONSTRUIRE => '<path d="M15 4a4 4 0 0 0-4 5l-7 7 3 3 7-7a4 4 0 0 0 5-4l-3 2-2-2 2-3z"/>',

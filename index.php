@@ -100,6 +100,7 @@ elseif($flecheDemandee){
         <?php if(isset($Joueur)){ ?>
         <script src="<?= Vue::ressource('js/musique.js') ?>" defer></script>
         <script src="<?= Vue::ressource('js/rubriques.js') ?>" defer></script>
+        <script src="<?= Vue::ressource('js/pages.js') ?>" defer></script>
         <?php if($pageAffichee !== Page::COMBAT){ ?>
         <script src="<?= Vue::ressource('js/appel.js') ?>" defer></script>
         <script src="<?= Vue::ressource('js/glisser.js') ?>" defer></script>

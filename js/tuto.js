@@ -119,7 +119,7 @@
         if (trouve === null && page && page.dataset.tutoMenu) {
             return lienDeMenu(page.dataset.tutoMenu);
         }
-        return trouve;
+        return trouve === null ? null : window.Pages.acces(trouve);
     }
 
     function basVisible() {

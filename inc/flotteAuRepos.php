@@ -8,7 +8,7 @@ foreach($flotte->vaisseaux() as $membre){
     $membresParType[$membre->type][] = $membre;
 }
 ?>
-<p>Au repos sur <?= $planete->getNom() ?></p>
+<p class="fiche-flotte__lieu">Au repos sur <?= $planete->getNom() ?></p>
 <div data-bloc>
     <div class="actions-icones actions-icones--flotte">
         <?= Vue::lienTexte($lienDuVoyage, Icone::VOYAGER, 'Voyager', '', Tuto::cible(Tuto::CLE_VOYAGER_FLOTTE)) ?>
@@ -58,7 +58,7 @@ echo Vue::onglets(array(
     Flotte::RUBRIQUE_PERSOS => 'Persos '.count($passagers),
 ), 'Unités de la flotte', 'onglets-fiche--panneau');
 ?>
-<div class="rubrique" data-rubrique="<?= Flotte::RUBRIQUE_VAISSEAUX ?>">
+<div class="rubrique" data-rubrique="<?= Flotte::RUBRIQUE_VAISSEAUX ?>" data-pages="flotte-<?= Flotte::RUBRIQUE_VAISSEAUX ?>">
 <div class="vaisseaux-nommes">
 <?php
 foreach($membresParType as $type => $membres){
@@ -75,11 +75,11 @@ foreach($membresParType as $type => $membres){
 </div>
 </div>
 <?php foreach($soute as $rubrique => $nombres){ ?>
-<div class="rubrique" data-rubrique="<?= $rubrique ?>">
+<div class="rubrique" data-rubrique="<?= $rubrique ?>" data-pages="flotte-<?= $rubrique ?>">
     <?= Vue::composition($nombres, $Joueur->id_camp) ?>
 </div>
 <?php } ?>
-<div class="rubrique" data-rubrique="<?= Flotte::RUBRIQUE_PERSOS ?>">
+<div class="rubrique" data-rubrique="<?= Flotte::RUBRIQUE_PERSOS ?>" data-pages="flotte-<?= Flotte::RUBRIQUE_PERSOS ?>">
     <div class="composition">
         <?php foreach($passagers as $passager){ ?>
         <a class="composition__element" href="<?= Page::perso($passager->id) ?>"><?= $passager->visuel() ?><?= htmlspecialchars($passager->nom) ?></a>

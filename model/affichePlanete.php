@@ -27,8 +27,13 @@ if($proprietaire){
     require 'inc/planeteOnglets.php';
 }
 ?>
+<div class="rubrique" id="rubrique-defense" data-rubrique="defense">
+    <?php
+    require 'inc/planeteOperations.php';
+    require 'inc/planetePanneaux.php';
+    ?>
+</div>
 <?php
-require 'inc/rubriqueDefense.php';
 if($proprietaire){
     require 'inc/rubriqueStation.php';
     require 'inc/planeteGestion.php';

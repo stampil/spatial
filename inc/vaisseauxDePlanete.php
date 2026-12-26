@@ -24,19 +24,20 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
             <?= Vue::formulaire(Page::CREER_FLOTTE, array('planete' => $planete->id), '', 'id="creation-flotte-'.$planete->id.'" hidden') ?></form>
             <?php } ?>
         </div>
+        <?php
+        if($transports > 0){
+            $embarques = array();
+            foreach(Perso::embarques($Joueur, $planete) as $ligneEmbarque){
+                $perso = new Perso($ligneEmbarque->id);
+                $embarques[] = $perso->getNom();
+            }
+            $occupation = count($embarques).'/'.$transports * Vaisseau::CAPACITE_TRANSPORT_PERSO;
+            $noms = count($embarques) === 0 ? 'aucun' : implode(', ', $embarques);
+        ?>
+        <p class="panneau__passagers md3-secondary hors-creation">Persos embarqués (<?= $occupation ?>) : <?= $noms ?></p>
+        <?php } ?>
     </div>
-    <?php
-    if($transports > 0){
-        $embarques = array();
-        foreach(Perso::embarques($Joueur, $planete) as $ligneEmbarque){
-            $perso = new Perso($ligneEmbarque->id);
-            $embarques[] = $perso->getNom();
-        }
-        $occupation = count($embarques).'/'.$transports * Vaisseau::CAPACITE_TRANSPORT_PERSO;
-        $noms = count($embarques) === 0 ? 'aucun' : implode(', ', $embarques);
-    ?>
-    <p class="md3-secondary hors-creation">Persos embarqués (<?= $occupation ?>) : <?= $noms ?>. Ils partent avec le transport.</p>
-    <?php } ?>
+    <div data-pages="vaisseaux">
     <div class="vaisseaux-nommes">
     <?php
     foreach($nommesPlanete as $vaisseau){
@@ -73,4 +74,5 @@ $transports = $libres[Vaisseau::TRANSPORT_PERSO] ?? 0;
         }
     }
     ?>
+    </div>
 </section>

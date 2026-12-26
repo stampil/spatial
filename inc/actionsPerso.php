@@ -7,7 +7,7 @@ if($perso->canAct()){
     if(count($actions) === 0){
         echo '<p class="md3-secondary">Aucune mission possible sur '.$perso->sur_planete->getNom().'.</p>';
     }
-    echo '<div class="actions-perso__grille">'.implode('', $actions).implode('', $actionsPerso->embarquements()).'</div>';
+    echo '<div data-pages="missions"><div class="actions-perso__grille">'.implode('', $actions).implode('', $actionsPerso->embarquements()).'</div></div>';
 }
 elseif($perso->peutDescendre()){
     $libelle = $perso->id_vaisseau === null ? 'Descendre du transport' : 'Descendre du vaisseau';

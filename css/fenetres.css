@@ -36,6 +36,7 @@
     border-width: 52px 14px 14px;
     border-image: var(--cabine-fenetre) 104 56 28 56 / 52px 28px 14px 28px stretch;
     pointer-events: auto;
+    container: fenetre / size;
 }
 
 .feuille:focus {
@@ -76,14 +77,37 @@
 }
 
 .feuille__corps {
-    flex: 1;
-    min-height: 0;
-    padding: 0 12px 12px;
+    padding: 6px 12px;
     background: var(--cabine-ecran);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    container: fenetre / inline-size;
+}
+
+/* The orders on the place itself, beside its name. */
+.feuille__outils {
+    flex: none;
+    margin-left: auto;
+}
+
+.feuille__outils .actions-icones {
+    flex-wrap: nowrap;
+    gap: 0;
+}
+
+.md3-page .feuille__outils .md3-button {
+    border-image: none;
+    background: none;
+    color: var(--cabine-clair);
+}
+
+.feuille__outils .panneau-action {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: -14px;
+    z-index: var(--plan-onglets);
+    margin: 0;
+    padding: 12px;
+    border-bottom: 1px solid var(--cabine-signal);
+    background: var(--cabine-fond);
 }
 
 /* ---- What can be taken, where it can be dropped */
@@ -219,6 +243,124 @@
     padding: 12px 8px 0;
 }
 
+/* ---- Nothing scrolls in a window: each level fills what is left, and the parts that can be long turn their pages */
+
+.feuille__corps,
+.fenetre-planete,
+.feuille :is(.rubrique, .catalogue, .station, .base, .fiche-flotte):not([hidden]),
+.feuille .fiche-flotte .panneau-action:not([hidden]),
+.feuille .panneau-action > form,
+.feuille .fiche-flotte > [data-rubriques] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+}
+
+.feuille .catalogue {
+    gap: 6px;
+}
+
+.feuille :is(.base, .fiche-flotte, .actions-perso, .catalogue > .panneau) {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.feuille [data-pages] {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    columns: 270px;
+    column-fill: auto;
+    column-gap: 14px;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+/* What makes its own columns takes the whole width of the page. */
+.feuille [data-pages]:has(> :is(.catalogue__cases, .vaisseaux-nommes, .transfert__unites, .composition, .actions-perso__grille)) {
+    columns: 1;
+}
+
+.feuille [data-pages] :is(.catalogue__case, .tuile, .vaisseau-nomme, .action, .ligne-jeu, .ligne-jeu__info, .jauge, .ligne-planete, .transfert__unite, .composition__element, p) {
+    break-inside: avoid;
+}
+
+.feuille [data-pages] :is(h2, h3) {
+    break-after: avoid;
+}
+
+.pages {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    height: 34px;
+    border-top: 1px solid var(--cabine-filet);
+}
+
+.pages--unique {
+    display: none;
+}
+
+.pages__fleche {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 48px;
+    height: 100%;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--cabine-signal);
+    font: 700 24px/1 var(--cabine-titre);
+    cursor: pointer;
+}
+
+.pages__fleche:last-child {
+    flex-direction: row-reverse;
+    justify-self: end;
+}
+
+.pages__fleche:is(:hover, :focus-visible) {
+    background: var(--md-sys-color-secondary-container);
+}
+
+.pages__fleche:disabled {
+    visibility: hidden;
+}
+
+.pages__titre {
+    overflow: hidden;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pages__milieu {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.pages__courante {
+    display: none;
+    color: var(--cabine-signal);
+    font: 700 16px/1 var(--cabine-titre);
+}
+
+.pages__rang {
+    color: var(--cabine-lettre-douce);
+    font: 600 14px/1 var(--cabine-titre);
+}
+
 /* ---- The window of a planet */
 
 .filtre__dessin {
@@ -233,32 +375,15 @@
     height: 22px;
 }
 
-.fenetre-planete__tete {
-    padding: 10px 0;
-}
-
-.fenetre-planete__etat {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.fenetre-planete__etat .pastilles {
-    flex: 1;
-    margin: 0;
-}
-
-.fenetre-planete__etat .actions-icones {
-    flex-wrap: nowrap;
-}
-
 /* The same drawings as around the planet. */
 .fenetre-planete > .onglets-fiche--dessins {
+    position: static;
     display: grid;
+    flex: none;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
     gap: 0;
+    margin: 0 0 6px;
     padding: 0;
 }
 
@@ -268,148 +393,309 @@
     padding: 0 6px;
 }
 
-.fenetre-planete .panneau {
-    margin: 0 0 12px;
-}
-
 /* A choice of one is no choice. */
 .fenetre-planete > .onglets-fiche:has(> :only-child) {
     display: none;
 }
 
-.fenetre-planete .catalogue__case .avatar {
-    width: 44px;
-    height: 44px;
+.feuille .onglets-fiche--panneau {
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 0 0 6px;
 }
 
-/* A window is as narrow as a phone: the order goes under the picture and its text. */
-.fenetre-planete .catalogue__fiche {
-    bottom: -12px;
+.feuille .onglets-fiche--panneau a {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 4px;
+    font-size: 15px;
+    white-space: nowrap;
+}
+
+.feuille .panneau {
+    margin: 0 0 10px;
+    padding: 10px;
+}
+
+.feuille .panneau__titre {
+    margin-bottom: 8px;
+    font-size: 17px;
+}
+
+.feuille .pastilles {
+    margin: 0 0 8px;
+}
+
+.feuille .operations {
+    flex: none;
+}
+
+.fenetre-planete :is(.base, .atelier) {
+    gap: 5px;
+}
+
+/* What is built, in one row: the drawings, and the name of the open one. */
+.fenetre-planete .base__plan {
+    display: flex;
+    flex: none;
+    gap: 3px;
+}
+
+.md3-page .fenetre-planete .base__plan .catalogue__case {
+    flex: 1 1 0;
+    grid-template-rows: 26px auto;
+    align-content: center;
+    min-width: 0;
+    gap: 0 6px;
+    padding: 3px 1px;
+}
+
+.fenetre-planete .base__plan .visuel {
+    width: 26px;
+    height: 26px;
+}
+
+.fenetre-planete .base__plan .catalogue__nom {
+    display: none;
+}
+
+.md3-page .fenetre-planete .base__plan .catalogue__case[aria-current] {
+    flex: none;
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: 26px minmax(0, auto);
+    justify-items: start;
+    padding: 3px 6px;
+}
+
+.fenetre-planete .base__plan [aria-current] .visuel {
+    grid-row: 1 / -1;
+}
+
+.fenetre-planete .base__plan [aria-current] .catalogue__nom {
+    display: block;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fenetre-planete .base__plan [aria-current]:has(.catalogue__mention:empty) .catalogue__nom {
+    grid-row: 1 / -1;
+}
+
+.md3-page .fenetre-planete .base__plan .catalogue__case:has([data-countdown]) {
+    flex-shrink: 0;
+    flex-basis: auto;
+}
+
+/* A building at rest says nothing. */
+.fenetre-planete .base__plan .catalogue__mention:empty {
+    display: none;
+}
+
+.feuille .files {
+    flex: none;
+}
+
+.feuille .files:not(:has(*)) {
+    display: none;
+}
+
+/* The choice: a grid of drawings, page after page. */
+.feuille .catalogue__choix {
+    display: block;
+}
+
+.feuille .catalogue__famille {
+    padding: 0 0 4px;
+    line-height: 18px;
+}
+
+.feuille .catalogue__cases {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 4px;
+}
+
+.feuille .catalogue--large .catalogue__cases {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+}
+
+.md3-page .feuille .catalogue__choix .catalogue__case {
+    grid-template-rows: 34px 26px 14px;
+    padding: 3px 2px;
+    line-height: 13px;
+}
+
+.feuille .catalogue__choix :is(.visuel, .avatar) {
+    width: 34px;
+    height: 34px;
+}
+
+/* The fleets and the people: one row of tiles, the chosen one opens under it. */
+.feuille .catalogue__choix:is([data-pages='flottes'], [data-pages='persos']) {
+    flex: none;
+    height: 84px;
+}
+
+/* All of them are at this planet: no need to write it. */
+.feuille .catalogue__choix[data-pages='flottes'] {
+    height: 70px;
+}
+
+.md3-page .feuille .catalogue__choix[data-pages='flottes'] .catalogue__case {
+    grid-template-rows: 34px 26px;
+}
+
+.feuille [data-pages='flottes'] .catalogue__mention {
+    display: none;
+}
+
+
+/* The chosen one and its order never leave the window. */
+.feuille .catalogue__fiche:not([hidden]) {
+    position: static;
+    display: grid;
+    flex: none;
     grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 10px;
+    margin: 0;
+    padding: 6px 0 0;
 }
 
-.fenetre-planete .catalogue__ordres {
+.feuille .catalogue__fiche .visuel {
+    width: 48px;
+    height: 48px;
+}
+
+/* The name and the price on one line, what it brings under them. */
+.feuille .catalogue__texte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 5px;
+}
+
+.feuille .catalogue__texte .md3-secondary {
+    margin-left: auto;
+}
+
+.feuille .catalogue__texte p {
+    flex-basis: 100%;
+    order: 1;
+    margin: 0;
+    font-size: 13px;
+    line-height: 15px;
+}
+
+.feuille .catalogue__ordres {
     grid-column: 1 / -1;
+    gap: 6px;
 }
 
-/* With room, the whole choice stays in sight beside the order: nothing covers it. */
-@container fenetre (max-width: 559px) {
-    .fenetre-planete > .onglets-fiche--dessins a {
-        display: grid;
-        align-content: center;
-        justify-items: center;
-        gap: 3px;
-        min-height: 52px;
-        padding: 0 2px;
-        font-size: 15px;
-    }
+/* A fleet: its name, its orders, then what it is made of. */
+.feuille .fiche-flotte__lieu,
+.feuille .fiche-flotte:has(.panneau-action:not([hidden])) > [data-rubriques] {
+    display: none;
 }
 
-@container fenetre (min-width: 560px) {
-    .fenetre-planete__tete {
-        padding: 4px 0;
-    }
-
-    .fenetre-planete .base__plan {
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    }
-
-    .md3-page .fenetre-planete .base__plan .catalogue__case {
-        grid-template-rows: auto auto;
-        grid-template-columns: 38px minmax(0, 1fr);
-        justify-items: start;
-        gap: 0 10px;
-        padding: 4px 8px;
-        text-align: left;
-    }
-
-    .fenetre-planete .base__plan .avatar,
-    .fenetre-planete .base__plan .visuel {
-        grid-row: 1 / -1;
-        width: 38px;
-        height: 38px;
-    }
-
-    .fenetre-planete .atelier {
-        margin-top: 6px;
-    }
-
-    .fenetre-planete .catalogue:has(> .catalogue__fiche) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) clamp(210px, 26cqi, 320px);
-        align-items: start;
-        gap: 14px;
-    }
-
-    .fenetre-planete .catalogue__choix {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
-        margin-bottom: 8px;
-    }
-
-    .fenetre-planete .catalogue__cases {
-        grid-template-columns: repeat(auto-fill, minmax(clamp(66px, 10cqi, 116px), 1fr));
-    }
-
-    .md3-page .fenetre-planete .catalogue__case {
-        padding-inline: 0;
-    }
-
-    .fenetre-planete .catalogue__fiche {
-        position: sticky;
-        top: 58px;
-        bottom: auto;
-        align-items: start;
-        gap: 8px 10px;
-        margin-top: 0;
-        padding: 10px;
-        border: 1px solid var(--cabine-signal);
-    }
-
-    .fenetre-planete .catalogue__fiche .visuel {
-        width: 56px;
-        height: 56px;
-    }
-
-    .fenetre-planete > .onglets-fiche--dessins {
-        margin-bottom: 4px;
-    }
-
-    .fenetre-planete .panneau {
-        padding: 8px;
-    }
-
-    .fenetre-planete .catalogue__ordres .action {
-        flex-wrap: wrap;
-        justify-content: stretch;
-    }
-
-    .fenetre-planete .catalogue__ordres .curseur {
-        flex-basis: 100%;
-    }
-
-    .fenetre-planete .catalogue__ordres .md3-button {
-        flex: 1;
-    }
+.feuille .fiche-flotte > [data-bloc] {
+    display: contents;
 }
 
-@container fenetre (min-width: 1000px) {
-    .md3-page .fenetre-planete .catalogue__choix .catalogue__case {
-        grid-template-rows: 54px 34px 18px;
-        font-size: 14px;
-        line-height: 17px;
-    }
+.feuille .fiche-flotte__tete {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin-bottom: 6px;
+}
 
-    .fenetre-planete .catalogue__choix :is(.avatar, .visuel) {
-        width: 54px;
-        height: 54px;
-    }
+.feuille .fiche-flotte__tete > * {
+    margin: 0;
+}
+
+.feuille .vitre {
+    display: none;
+}
+
+.feuille .actions-icones--flotte {
+    position: relative;
+    display: flex;
+    flex: none;
+    margin: 0 0 6px;
+    gap: 6px;
+}
+
+.feuille .actions-icones--flotte .md3-button {
+    width: auto;
+    padding: 0 12px;
+}
+
+.feuille .fiche-flotte .panneau-action {
+    padding: 8px 0 0;
+}
+
+/* The loose ships of the planet, under its own name already. */
+.feuille .panneau__tete {
+    flex: none;
+    margin-bottom: 6px;
+}
+
+.feuille .panneau__tete .panneau__titre {
+    display: none;
+}
+
+.feuille .panneau__passagers {
+    flex: 1 1 0;
+    order: -1;
+}
+
+.feuille .vaisseaux-nommes {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+.feuille .vaisseau-nomme {
+    padding: 8px;
+}
+
+.feuille .ligne-jeu {
+    gap: 4px 12px;
+    padding: 6px 0;
+}
+
+.feuille .actions-perso .fiche__tete {
+    flex: none;
+    margin: 0 0 8px;
+}
+
+.feuille .actions-perso .fiche__tete .avatar {
+    width: 56px;
+    height: 56px;
+}
+
+.feuille .actions-perso__grille {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+    gap: 8px;
+}
+
+.feuille .actions-perso__grille .action {
+    padding: 8px;
 }
 
 .en-orbite {
+    flex: none;
+}
+
+.en-orbite__lot {
     display: flex;
     align-items: center;
     gap: 10px;
+    margin: 0 0 6px;
 }
 
 .en-orbite__dessin {
@@ -417,6 +703,245 @@
     width: 28px;
     height: 24px;
     fill: var(--camp);
+}
+
+/* One family at a time, its name between the arrows, and never less than a whole row of drawings. */
+@container fenetre (max-width: 559px) {
+    .feuille .catalogue__choix {
+        min-height: 68px;
+    }
+
+    .fenetre-planete .base__plan > :not([aria-current]) .catalogue__mention:not(:has([data-countdown])) {
+        display: none;
+    }
+
+    /* What an order opens takes the place of the choice too. */
+    .feuille .catalogue:has(.fiche-flotte .panneau-action:not([hidden])) > .catalogue__choix {
+        display: none;
+    }
+
+    .feuille .catalogue__famille {
+        height: 0;
+        padding: 0;
+        overflow: hidden;
+        break-before: column;
+    }
+
+    .feuille .catalogue > .pages {
+        order: -1;
+        height: 30px;
+        border-top: 0;
+        border-bottom: 1px solid var(--cabine-filet);
+    }
+
+    .catalogue__choix + .pages .pages__courante {
+        display: inline;
+    }
+
+    .md3-page .feuille .catalogue__choix[data-pages='catalogue-batiments'] .catalogue__case {
+        grid-template-rows: 34px auto 14px;
+    }
+
+    .feuille .catalogue__ordres .md3-button {
+        height: 40px;
+        padding: 0 16px;
+    }
+
+    .cabine .feuille__titre {
+        font-size: 21px;
+        line-height: 1.05;
+    }
+
+    .feuille__titre small {
+        display: block;
+        color: var(--cabine-lettre-douce);
+        font-size: 14px;
+    }
+
+    .fenetre-planete > .onglets-fiche--dessins a {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 2px;
+        min-height: 42px;
+        padding: 0 2px;
+        font-size: 14px;
+    }
+}
+
+/* With room, the choice stands on the left and the chosen one on the right, as high as the window. */
+@container fenetre (min-width: 560px) {
+    .feuille .catalogue:has(> .catalogue__choix:not([hidden])) {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr) clamp(210px, 38cqi, 360px);
+        gap: 0 14px;
+    }
+
+    .feuille .catalogue:has(> .catalogue__choix:is([data-pages='flottes'], [data-pages='persos']):not([hidden])) {
+        grid-template-columns: clamp(130px, 22cqi, 220px) minmax(0, 1fr);
+    }
+
+    .feuille .catalogue__cases + .catalogue__famille {
+        padding-top: 6px;
+    }
+
+    .feuille .catalogue > .catalogue__choix {
+        grid-area: 1 / 1;
+        height: auto;
+    }
+
+    .feuille .catalogue > .pages {
+        grid-area: 2 / 1;
+    }
+
+    .feuille .catalogue > .rubrique:not([hidden]) {
+        grid-row: 1 / -1;
+        grid-column: 2;
+    }
+
+    .feuille .catalogue__fiche:not([hidden]) {
+        display: block;
+        align-self: start;
+        padding: 8px;
+        border: 1px solid var(--cabine-signal);
+    }
+
+    /* The text runs around the drawing. */
+    .feuille .catalogue__fiche > :first-child {
+        float: left;
+        margin-right: 10px;
+    }
+
+    .feuille .catalogue__texte {
+        display: block;
+    }
+
+    .feuille .catalogue__ordres {
+        clear: both;
+        gap: 4px;
+        padding-top: 4px;
+    }
+
+    /* The number on its own line, then the orders side by side. */
+    .feuille .catalogue__ordres:has(.curseur) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .feuille .catalogue__ordres .action:has(.curseur) {
+        display: contents;
+    }
+
+    .feuille .catalogue__ordres .curseur,
+    .feuille .catalogue__ordres .action:only-child .md3-button {
+        grid-column: 1 / -1;
+        height: 40px;
+    }
+
+    .feuille .catalogue__ordres .md3-button {
+        width: 100%;
+        height: 40px;
+        padding: 0 6px;
+        font-size: 16px;
+    }
+}
+
+/* Too low for the names: the drawings alone, the sheet names the chosen one. */
+@container fenetre (max-width: 559px) and (max-height: 400px) {
+    .md3-page .fenetre-planete > .onglets-fiche--dessins a {
+        min-height: 28px;
+    }
+
+    .fenetre-planete > .onglets-fiche--dessins .filtre__dessin {
+        display: none;
+    }
+
+    .feuille .catalogue__choix {
+        min-height: 42px;
+    }
+
+    .feuille .catalogue__fiche:not([hidden]) {
+        gap: 2px;
+        padding-top: 4px;
+    }
+
+    .feuille .catalogue__ordres {
+        gap: 2px;
+    }
+
+    /* The chosen tile already shows it. */
+    .feuille .catalogue__fiche > :first-child {
+        display: none;
+    }
+
+    .feuille .actions-perso .fiche__tete .avatar {
+        width: 40px;
+        height: 40px;
+    }
+
+    /* What it risks, then its button on the same line. */
+    .feuille .actions-perso__grille .action {
+        flex-direction: row-reverse;
+        align-items: center;
+        padding: 4px 8px;
+    }
+
+    .feuille .actions-perso__grille .md3-button {
+        flex: none;
+        max-width: 60%;
+    }
+
+    .md3-page .feuille .catalogue__choix .catalogue__case,
+    .md3-page .feuille .catalogue__choix[data-pages='catalogue-batiments'] .catalogue__case,
+    .md3-page .feuille .catalogue__choix[data-pages='flottes'] .catalogue__case {
+        grid-template-rows: 34px;
+    }
+
+    .feuille .catalogue__choix :is(.catalogue__nom, .catalogue__mention) {
+        display: none;
+    }
+
+    .feuille .catalogue__choix:is([data-pages='flottes'], [data-pages='persos']) {
+        height: 42px;
+    }
+
+    .feuille .catalogue__cases,
+    .feuille .catalogue--large .catalogue__cases {
+        grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+    }
+}
+
+@container fenetre (min-width: 560px) and (min-height: 480px) {
+    .md3-page .feuille .catalogue__choix .catalogue__case {
+        grid-template-rows: 48px 30px 16px;
+        font-size: 13px;
+        line-height: 15px;
+    }
+
+    .feuille .catalogue__choix :is(.visuel, .avatar) {
+        width: 48px;
+        height: 48px;
+    }
+
+    .feuille .catalogue__cases {
+        grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+        gap: 6px;
+    }
+
+    .feuille .catalogue--large .catalogue__cases {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    }
+
+    .feuille .vitre {
+        display: flex;
+        flex: none;
+        height: 130px;
+        margin: 0 0 8px;
+    }
+
+    .feuille .vitre .visuel:first-child {
+        height: 120px;
+    }
 }
 
 @media (max-width: 1500px) {
@@ -453,6 +978,7 @@
     .feuille--derriere {
         flex: none;
         order: 0;
+        border-bottom-width: 0;
     }
 
     .feuille--derriere .feuille__corps {
@@ -475,6 +1001,11 @@
     }
 
     .feuille__corps {
-        padding: 0 8px 8px;
+        padding: 4px 8px 6px;
+    }
+
+    .feuille .pages,
+    .feuille .catalogue > .pages {
+        height: 40px;
     }
 }

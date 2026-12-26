@@ -9,8 +9,8 @@ $coutReparation = Vue::prixEtDuree(
 );
 $reparationCoque = Commande::enCours($Joueur, Commande::REPARATION, Station::COQUE, $planete);
 ?>
-<section class="panneau" id="station">
-    <h2 class="panneau__titre"><?= Icone::html(Icone::STATION) ?>Station spatiale<?= Vue::boutonRepli('station') ?></h2>
+<section class="panneau" id="station" data-pages="station">
+    <h2 class="panneau__titre"><?= Icone::html(Icone::STATION) ?>Station spatiale</h2>
     <?php if($niveau > 0){ ?>
     <div class="pastilles">
         <?= Vue::pastille('Niveau '.$niveau, Vue::PASTILLE_OK) ?>

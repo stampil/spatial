@@ -8,6 +8,7 @@ foreach($flottes as $autre){
 $destinations[Flotte::NOUVELLE] = 'Nouvelle flotte';
 ?>
 <?= Vue::formulaire(Page::GERER_FLOTTE, array('flotte' => $flotte->id, 'action' => Flotte::ACTION_TRANSFERER), 'transfert') ?>
+    <div data-pages="transferer">
     <div class="transfert__unites">
         <?php foreach($flotte->vaisseaux() as $membre){ ?>
         <label class="transfert__unite">
@@ -16,6 +17,7 @@ $destinations[Flotte::NOUVELLE] = 'Nouvelle flotte';
             <span><?= htmlspecialchars($membre->nom) ?></span>
         </label>
         <?php } ?>
+    </div>
     </div>
     <div class="transfert__vers">
         <div class="transfert__flottes" role="radiogroup" aria-label="Flotte de destination">

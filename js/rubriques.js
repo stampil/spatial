@@ -45,9 +45,11 @@ window.Rubriques = (function () {
     }
 
     // The sheet of a catalogue comes up whole at the bottom of the window, a tab starts at its top,
-    // and a panel stays under the row it was picked in.
+    // and a panel stays under the row it was picked in. In a window nothing scrolls: the page of the choice shows.
     function amener(rubrique) {
-        if (rubrique.matches(SELECTEUR_FICHE)) {
+        if (rubrique.closest(SELECTEUR_FENETRE) !== null) {
+            window.Pages.amener(lien(rubrique));
+        } else if (rubrique.matches(SELECTEUR_FICHE)) {
             rubrique.scrollIntoView({block: 'nearest'});
         } else if (rubrique.matches(SELECTEUR_ATELIER)) {
             amenerAtelier(rubrique);

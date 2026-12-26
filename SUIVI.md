@@ -2,13 +2,6 @@
 
 ## À faire
 
-### Fenêtres de planète sans défilement (26/12)
-
-« j'aime pa sc vue ou faut scroller tu a literallement acces a tout les creen du materiaux d'origine pourtan ! » : dans les fenêtres d'une planète, rien ne défile,
-à une ou deux fenêtres ouvertes, du téléphone au très grand écran. Comme dans l'original : une grille d'icônes, et la fiche du choix avec son ordre toujours dessous.
-« cherche sur le net sur des site non officiel les cpature steam n'est pas exuahstif, a mins que tu peut aller aussi sur la partie cmomunautaiere / forum du
-jeu » (26/12) : la disposition se reprend sur les captures des joueurs, des guides et des sites de fans, pas seulement sur celles de la boutique.
-
 ### Deuxième étape de l'interface (26/12)
 
 « tu refera de sprompt de design ui pour coller a ces nouvelles contrainte » ; « les prompt ui ne doivent pas etre bloquant, tu travail sans t'arreter tu
@@ -36,6 +29,15 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
   encore partirait avec elles.
 
 ## Choix retenus
+
+### Fenêtres sans défilement (26/12)
+
+« j'aime pa sc vue ou faut scroller tu a literallement acces a tout les creen du materiaux d'origine pourtan ! » ; « cherche sur le net sur des site non
+officiel les cpature steam n'est pas exuahstif, a mins que tu peut aller aussi sur la partie cmomunautaiere / forum du jeu » (26/12) : rien ne défile dans une
+fenêtre de planète ou de système, seule ou à deux, du téléphone au très grand écran. Disposition reprise des captures d'un guide de joueurs : une rangée de petits
+dessins pour les bâtiments, une grille de choix, et la fiche du choix avec son ordre toujours visible. Ce qui ne tient pas passe à la page suivante, tournée par
+deux flèches qui disent où elles mènent, à la molette ou au doigt. La flèche du tutoriel montre la page à tourner. Sur un écran très bas, les dessins restent seuls
+et la fiche donne le nom. La liste de la page Flottes tient en lignes, à gauche de la fiche.
 
 ### Planètes et systèmes cliquables, en fenêtres (26/12)
 

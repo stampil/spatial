@@ -1,27 +1,14 @@
 <?php
 $planetes = Carte::planetesDe($Joueur, array($systeme))[$systeme->id];
 $idCamp = $systeme->getIdCampPour($Joueur);
-$renommable = $systeme->peutEtreRenommePar($Joueur);
 $voisins = Route::voisinsConnus($Joueur, $systeme->id);
 ?>
 <div class="fenetre-planete">
-    <div class="fenetre-planete__tete" data-bloc>
-        <div class="fenetre-planete__etat">
-            <div class="pastilles">
-                <?= Vue::emblemeCamp($idCamp, Vue::EMBLEME_SECTEUR) ?>
-                <?= Vue::pastille(quantite('planete', 'planetes', count($planetes))) ?>
-            </div>
-            <div class="actions-icones">
-                <?php if($renommable){ ?>
-                <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer le système', false, Vue::BOUTON_TONAL) ?>
-                <?php } ?>
-                <?= Vue::lienVersLaCarte($systeme->id) ?>
-            </div>
-        </div>
-        <?php if($renommable){ ?>
-        <?= Vue::panneauRenommer(Page::NOMMER_SYSTEME, array('systeme' => $systeme->id), $systeme->nom, Planete::NOM_LONGUEUR_MAX, 'Nom du système', 'Renommer le système') ?>
-        <?php } ?>
+    <div class="pastilles">
+        <?= Vue::emblemeCamp($idCamp, Vue::EMBLEME_SECTEUR) ?>
+        <?= Vue::pastille(quantite('planete', 'planetes', count($planetes))) ?>
     </div>
+    <div data-pages="planetes">
     <?php foreach($planetes as $planete){ ?>
     <a class="ligne-planete" href="<?= Page::planete($planete->id) ?>" data-planete="<?= $planete->id ?>" data-nom="<?= htmlspecialchars($planete->nom) ?>" style="--camp:<?= Insigne::couleurDe($planete->camp) ?>">
         <span class="ligne-planete__globe"<?= Vue::imageDeFond($planete->miniature()) ?>></span>
@@ -37,6 +24,7 @@ $voisins = Route::voisinsConnus($Joueur, $systeme->id);
         <?php } ?>
     </a>
     <?php } ?>
+    </div>
     <?php if(count($voisins) > 0){ ?>
     <nav class="fenetre-planete__voisins" aria-label="Routes commerciales">
         <?= Icone::html(Icone::ROUTE_COMMERCIALE) ?>

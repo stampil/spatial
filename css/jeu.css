@@ -817,12 +817,6 @@
     text-align: right;
 }
 
-.jauges-cote-a-cote {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 0 24px;
-}
-
 /* The base: what is built stands in a row, and the chosen building opens under it with its own orders. */
 .base__plan {
     display: grid;
@@ -2094,6 +2088,11 @@
         order: 1;
         width: 100%;
     }
+}
+
+.panneau__passagers {
+    flex: 1 0 100%;
+    margin: 0;
 }
 
 .panneau__outils {

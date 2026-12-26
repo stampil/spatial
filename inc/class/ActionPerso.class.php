@@ -37,11 +37,11 @@ class ActionPerso {
         $champs = array('action' => Perso::ACTION_EMBARQUER);
         if(Perso::placesLibres($this->joueur, $this->lieu) > 0){
             $bouton = $this->boutonEmbarquer('Monter dans un transport');
-            $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, 'sur '.$this->lieu->getNom());
+            $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, '');
         }
         else{
             $bouton = $this->boutonEmbarquer('Monter dans un transport', ' disabled');
-            $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, 'Aucune place libre sur '.$this->lieu->getNom());
+            $actions[] = $this->action(Page::EMBARQUER_PERSO, $champs, $bouton, 'Aucune place libre');
         }
         if(in_array($this->perso->role, Perso::ROLES_A_BORD, true)){
             foreach(Vaisseau::porteursDePersos($this->lieu->id, $this->joueur->id) as $porteur){
@@ -63,13 +63,16 @@ class ActionPerso {
     }
 
     // A mission the guards may spoil: the decoy chosen on the page goes with it.
-    private function mission(string $page, array $champs, string $bouton, string $detail, int $chance): string {
+    private function mission(string $page, array $champs, string $bouton, string $cible, int $chance): string {
         $infiltration = $this->perso->infiltration();
         if($this->perso->leurre !== null){
             $champs[self::CHAMP_LEURRE] = $this->perso->leurre->id;
         }
-        $detail .= ' · réussite '.Vue::pourcent($infiltration->chanceReussite($chance)).', repéré '.Vue::pourcent($infiltration->chanceReperage());
-        return $this->action($page, $champs, $bouton, $detail);
+        $risques = 'Réussite '.Vue::pourcent($infiltration->chanceReussite($chance)).', repéré '.Vue::pourcent($infiltration->chanceReperage());
+        if($cible !== ''){
+            $risques = $cible.' · '.$risques;
+        }
+        return $this->action($page, $champs, $bouton, $risques);
     }
 
     private function affectations(): array {
@@ -225,7 +228,7 @@ class ActionPerso {
             return array();
         }
         $bouton = Vue::boutonTexte(Icone::RECONNAITRE, 'Reconnaître', Vue::BOUTON_TONAL);
-        return array($this->mission(Page::RECONNAITRE, array(), $bouton, 'sur '.$this->lieu->getNom(), Chance::MAX));
+        return array($this->mission(Page::RECONNAITRE, array(), $bouton, '', Chance::MAX));
     }
 
     // Who draws the guards away during the next mission.
@@ -261,7 +264,7 @@ class ActionPerso {
     }
 
     private function detailDeDiplomatie(int $action): string {
-        return 'sur '.$this->lieu->getNom().' · réussite '.Vue::pourcent($this->perso->chanceDiplomatie($action));
+        return 'Réussite '.Vue::pourcent($this->perso->chanceDiplomatie($action));
     }
 
 }

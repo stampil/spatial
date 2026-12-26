@@ -13,11 +13,13 @@ if(count($constructions) > 0){
         foreach($lieuxDOrdres as $lieu){
             $infosLieu = Batiment::CATALOGUE[$lieu];
             $sortie = $planete->prochaineSortie($Joueur, $lieu);
-            $etat = count($planete->fileDe($lieu)) > 0 ? Vue::EN_PAUSE : 'Libre';
+            $etat = count($planete->fileDe($lieu)) > 0 ? Vue::EN_PAUSE : '';
             if($sortie !== null){
                 $etat = Vue::decompte($sortie);
             }
-            echo Vue::caseDeCatalogue(Batiment::ANCRE_ATELIER.$lieu, Vue::visuel('batiment', $infosLieu['icone'], $infosLieu['icone']), $infosLieu['court'], $etat, $planete->nombre($lieu), false);
+            $exemplaires = $planete->nombre($lieu);
+            $nombreAffiche = $exemplaires > 1 ? $exemplaires : 0;
+            echo Vue::caseDeCatalogue(Batiment::ANCRE_ATELIER.$lieu, Vue::visuel('batiment', $infosLieu['icone'], $infosLieu['icone']), $infosLieu['court'], $etat, $nombreAffiche, false);
         }
         echo Vue::caseDeCatalogue('chantier', Vue::visuel('batiment', Icone::CONSTRUIRE, Icone::CONSTRUIRE), 'Construire', $etatDuChantier, 0, false);
         ?>

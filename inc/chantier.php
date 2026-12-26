@@ -3,8 +3,12 @@
 $enChantier = array_column($constructions, 'batiment');
 $familles = array();
 foreach(Batiment::FAMILLES as $famille => $titre){
-    if($famille === Batiment::AU_SOL && $Joueur->enTuto()){
-        continue;
+    if($famille === Batiment::AU_SOL){
+        if($Joueur->enTuto()){
+            continue;
+        }
+        $defensesAuSol = Batiment::EMPLACEMENTS_TERRAIN - $planete->emplacementsPour(true);
+        $titre .= ' · '.Vue::fraction($defensesAuSol, Batiment::EMPLACEMENTS_TERRAIN);
     }
     foreach(Batiment::deLaFamille($famille) as $batiment){
         if($planete->accueille($batiment)){
@@ -13,12 +17,7 @@ foreach(Batiment::FAMILLES as $famille => $titre){
     }
 }
 ?>
-<div class="jauges-cote-a-cote">
-    <?= Vue::jauge('Bâtiments', $planete->slot - $planete->emplacementsLibres(), $planete->slot, Icone::EMPLACEMENTS) ?>
-    <?php if(!$Joueur->enTuto()){ ?>
-    <?= Vue::jauge('Au sol', Batiment::EMPLACEMENTS_TERRAIN - $planete->emplacementsPour(true), Batiment::EMPLACEMENTS_TERRAIN, Icone::TOUR_LASER) ?>
-    <?php } ?>
-</div>
+<div class="files">
 <?php
 foreach($constructions as $construction){
     $infos = Batiment::CATALOGUE[$construction->batiment];
@@ -26,8 +25,9 @@ foreach($constructions as $construction){
     echo Vue::progression($nomDuChantier, strtotime($construction->fin) - time(), (int) $construction->duree, $infos['icone']);
 }
 ?>
+</div>
 <div class="catalogue" data-rubriques="catalogue-batiments">
-    <nav class="catalogue__choix" aria-label="Bâtiments">
+    <nav class="catalogue__choix" data-pages="catalogue-batiments" aria-label="Bâtiments">
         <?php foreach($familles as $titre => $batiments){ ?>
         <h2 class="catalogue__famille"><?= $titre ?></h2>
         <div class="catalogue__cases">

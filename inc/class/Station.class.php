@@ -20,6 +20,9 @@ class Station {
     // The station level of an AI planet by its size, the biggest first.
     const IA_NIVEAU_DES_SLOT = array(12 => 2, 8 => 1);
     const PRIX = array(1 => 150, 2 => 250, 3 => 400, 4 => 600, 5 => 1000);
+    // The two tabs of the station once it builds ships.
+    const RUBRIQUE_CHANTIER = 'chantier-naval';
+    const RUBRIQUE_ETAT = 'etat-station';
     const COQUE = 'coque';
     const PUITS = 'station_puits';
     const SCANNER = 'station_scanner';

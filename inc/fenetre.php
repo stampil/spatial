@@ -29,27 +29,23 @@ foreach($onglets as $rubrique => list($dessin, $libelle)){
 }
 ?>
 <div class="fenetre-planete" data-rubriques="fenetre-<?= $planete->id ?>">
-    <div class="fenetre-planete__tete" data-bloc>
-        <div class="fenetre-planete__etat">
-            <?php require 'inc/planetePastilles.php'; ?>
-            <div class="actions-icones">
-                <?php
-                if($proprietaire){
-                    require 'inc/planeteRenommer.php';
-                }
-                echo Vue::lienIcone(Page::fichePlanete($planete->id), Icone::PLANETES, 'Fiche complète', false, Vue::BOUTON_TONAL);
-                ?>
-            </div>
-        </div>
-        <?php require 'inc/planetePanneauNom.php'; ?>
-    </div>
     <?php
     echo Vue::onglets($libelles, 'Sections de la planète', 'onglets-fiche--dessins');
     if($proprietaire){
         require 'inc/planeteGestion.php';
         require 'inc/rubriqueStation.php';
     }
-    require 'inc/rubriqueDefense.php';
+    ?>
+    <div class="rubrique" id="rubrique-defense" data-rubrique="defense">
+        <?php require 'inc/planeteOperations.php'; ?>
+        <div data-pages="defense">
+            <?php
+            require 'inc/planetePastilles.php';
+            require 'inc/planetePanneaux.php';
+            ?>
+        </div>
+    </div>
+    <?php
     if(isset($onglets['flottes'])){
         require 'inc/rubriqueFlottes.php';
     }

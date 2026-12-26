@@ -1,6 +1,6 @@
 <div class="rubrique" id="<?= PlaneteSurLaCarte::RUBRIQUE_PERSOS ?>" data-rubrique="persos">
     <div class="catalogue" data-rubriques="persos-<?= $planete->id ?>">
-        <nav class="catalogue__choix" aria-label="Persos sur la planète"<?= count($persosSurPlace) === 1 ? ' hidden' : '' ?>>
+        <nav class="catalogue__choix" data-pages="persos" aria-label="Persos sur la planète"<?= count($persosSurPlace) === 1 ? ' hidden' : '' ?>>
             <div class="catalogue__cases">
                 <?php
                 foreach($persosSurPlace as $perso){

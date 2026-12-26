@@ -11,6 +11,7 @@ foreach($nommes[$planete->id] ?? array() as $isole){
 }
 ?>
 <?= Vue::formulaire(Page::RECOMPOSER_FLOTTE, array('flotte' => $flotte->id), 'systeme-details__corps') ?>
+    <div data-pages="composer">
     <?php
     foreach($candidats as $candidat){
         $vaisseau = $candidat['vaisseau'];
@@ -20,6 +21,7 @@ foreach($nommes[$planete->id] ?? array() as $isole){
         <input type="checkbox" name="vaisseau[]" value="<?= $vaisseau->id ?>"<?= $candidat['membre'] ? ' checked' : '' ?> />
     </label>
     <?php } ?>
+    </div>
     <div class="ligne-jeu">
         <?= Vue::boutonIcone(Icone::VALIDER, 'Valider la flotte', false, Vue::BOUTON_TONAL) ?>
     </div>

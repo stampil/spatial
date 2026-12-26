@@ -1,4 +1,4 @@
-<nav class="catalogue__choix" aria-label="Mes flottes"<?= count($flottes) + count($posees) === 1 ? ' hidden' : '' ?>>
+<nav class="catalogue__choix" data-pages="flottes" aria-label="Mes flottes"<?= count($flottes) + count($posees) === 1 ? ' hidden' : '' ?>>
     <div class="catalogue__cases">
         <?php
         foreach($flottes as $flotte){
