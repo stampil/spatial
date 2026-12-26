@@ -103,8 +103,7 @@ window.Bombardement = (function () {
                     bouclier: etat.bouclier,
                     bouclierMax: etat.bouclierMaximum,
                     nombre: etat.nombre,
-                    taille: etat.maximum,
-                    garde: false,
+                    taille: camp.tailles[type],
                     sonne: false,
                     arrete: false,
                     present: true

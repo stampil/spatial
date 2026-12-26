@@ -4,7 +4,6 @@
 class CombatSpatial extends CombatParTours {
 
     const SECONDES_PAR_MINUTE = 60;
-    const BOUCLIER_RENDU_POURCENT = 40;
     const SONS_MISSILE = array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::MISSILE);
     const SONS_LOURDS = array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::TIR_LOURD);
     const SONS_ONDE = array(self::ATTAQUE => Son::TIR_LASER, self::SPECIAL => Son::ONDE);
@@ -15,13 +14,14 @@ class CombatSpatial extends CombatParTours {
     const BROUILLAGE = array('nom' => 'Brouillage', 'effet' => ArmeSpeciale::BROUILLAGE, 'texte' => "Ennemis\u{00A0}: −1\u{00A0}tour", 'pourcent' => self::PERCENT, 'sons' => self::SONS_ONDE);
     const IEM = array('nom' => 'IEM', 'effet' => ArmeSpeciale::IEM, 'texte' => 'Boucliers coupés', 'pourcent' => self::PERCENT, 'sons' => self::SONS_ONDE);
     const SALVE = array('nom' => 'Salve', 'effet' => ArmeSpeciale::ZONE, 'texte' => 'Toute la ligne', 'pourcent' => 400, 'sons' => self::SONS_LOURDS);
+    const SURCHARGE = array('nom' => 'Surcharge', 'effet' => ArmeSpeciale::DIRECT, 'texte' => 'Dégâts ×2,5', 'pourcent' => 250, 'sons' => self::SONS_LOURDS);
     const SUPERLASER = array('nom' => 'Superlaser', 'effet' => ArmeSpeciale::DIRECT, 'texte' => 'Dégâts ×3,5', 'pourcent' => 350, 'sons' => self::SONS_LOURDS);
     const ARMES = array(
         Vaisseau::CHASSEUR => self::TORPILLE,
         Vaisseau::INTERCEPTEUR => self::IONIQUE,
         Vaisseau::TORPILLEUR => self::TORPILLE,
         Vaisseau::CHASSEUR_LOURD => self::MISSILES,
-        Vaisseau::CORVETTE => self::BROUILLAGE,
+        Vaisseau::CORVETTE => self::SURCHARGE,
         Vaisseau::CROISEUR_LEGER => self::IEM,
         Vaisseau::FREGATE => self::MISSILES,
         Vaisseau::PORTE_CHASSEURS => self::SALVE,
@@ -34,6 +34,8 @@ class CombatSpatial extends CombatParTours {
         Vaisseau::ARME_ULTIME => self::SUPERLASER,
         Vaisseau::STATION => self::SALVE,
     );
+    // Drawn sizes: three are enough to tell a squadron from a corvette, and a corvette from a capital ship.
+    const TAILLES = array(Vaisseau::LEGER => 0.35, Vaisseau::MOYEN => 0.65, Vaisseau::GROS => 1.0);
     const EFFET_TRACTEUR = 'tracteur';
     const EFFET_HANGAR = 'hangar';
     const EFFET_PUITS = 'puits';
@@ -115,7 +117,11 @@ class CombatSpatial extends CombatParTours {
     }
 
     protected function taille(array $combattant): float {
-        return $combattant['vieMax'] / $combattant['nombre'];
+        return self::tailleDe($combattant['type']);
+    }
+
+    public static function tailleDe(string $type): float {
+        return self::TAILLES[Vaisseau::gabarit($type)];
     }
 
     protected static function munitionsMax(string $type): int {
@@ -456,34 +462,17 @@ class CombatSpatial extends CombatParTours {
         }
     }
 
-    // The rest of a shot avoids the ships on their guard.
     protected function semblables(string $id): array {
         $cible = $this->combattant($id);
         $semblables = array();
         foreach($this->presents($cible['cote']) as $autre){
             $combattant = $this->combattant($autre);
-            if($autre !== $id && $combattant['type'] === $cible['type'] && !$combattant['garde']){
+            if($autre !== $id && $combattant['type'] === $cible['type']){
                 $semblables[$autre] = $this->resistance($autre);
             }
         }
         asort($semblables);
         return array_keys($semblables);
-    }
-
-    protected function proteger(string $id): int {
-        $rendu = 0;
-        if($this->boucliersCoupes($id)){
-            return $rendu;
-        }
-        foreach($this->combattant($id)['unites'] as $rang => $unite){
-            if(in_array(Bataille::BOUCLIERS, $unite['perdus'], true)){
-                continue;
-            }
-            $part = min($unite['bouclierMax'] - $unite['bouclier'], intdiv($unite['bouclierMax'] * self::BOUCLIER_RENDU_POURCENT, self::PERCENT));
-            $this->etat['combattants'][$id]['unites'][$rang]['bouclier'] += $part;
-            $rendu += $part;
-        }
-        return $rendu;
     }
 
     protected function dureeTemoin(): float {

@@ -113,7 +113,7 @@ class ArmeUltime {
             return $raison;
         }
         self::charger($joueur->id, $planete);
-        Tools::addMessage('Tir sur '.$planete->nom.' dans '.Tools::dureeLisible(self::dureeDeCharge()).'.');
+        Tools::addMessage('Tir sur '.$planete->nomComplet().' dans '.Tools::dureeLisible(self::dureeDeCharge()).'.');
         return null;
     }
 
@@ -121,7 +121,7 @@ class ArmeUltime {
     private static function charger(int $idJoueur, Planete $cible): void {
         $db = MyPDO::getInstance();
         $db->query("INSERT INTO tir_ultime (id_joueur,id_depart,id_cible,fin) VALUES (?,?,?,?)",$idJoueur,$cible->id,$cible->id,Tools::nowPlus(self::dureeDeCharge()));
-        $texte = 'Cible : '.$cible->nom.', système '.$cible->systeme->nom.'. Tir dans '.Tools::dureeLisible(self::dureeDeCharge()).'.';
+        $texte = 'Cible : '.$cible->nomComplet().'. Tir dans '.Tools::dureeLisible(self::dureeDeCharge()).'.';
         foreach($db->query("SELECT id FROM joueur WHERE id=? OR (id_camp=? AND etape_tuto>=?)",$cible->gouverneur,Camp::REBELLION,Joueur::TUTO_END_STEP) as $ligne){
             Tools::addInfoPour((int) $ligne->id, 'Arme ultime', $texte, self::ILLUSTRATION_ALERTE, Camp::EMPIRE);
         }
@@ -184,10 +184,10 @@ class ArmeUltime {
             Tools::addInfo('Attaque manquée', 'L\'escadrille de '.$meneur.' n\'a pas percé l\'arme ultime : '.$pertes, Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $joueur->id_camp);
             return null;
         }
-        $texte = 'L\'escadrille de '.$meneur.' a détruit l\'arme ultime au-dessus de '.$planete->nom.'.';
+        $texte = 'L\'escadrille de '.$meneur.' a détruit l\'arme ultime au-dessus de '.$planete->nomComplet().'.';
         self::perdre($cible, $planete, $texte);
         Tools::addInfo('Arme ultime détruite', $texte.' '.$pertes, self::ILLUSTRATION_DETRUITE, $joueur->id_camp);
-        Victoire::remporter(Victoire::ARME_DETRUITE, Camp::REBELLION, Camp::EMPIRE, $planete->nom);
+        Victoire::remporter(Victoire::ARME_DETRUITE, Camp::REBELLION, Camp::EMPIRE, $planete->nomComplet());
         return null;
     }
 
@@ -238,7 +238,7 @@ class ArmeUltime {
     }
 
     private static function annoncerLArret(object $tir, Planete $cible): void {
-        $texte = 'Le tir de l\'arme ultime sur '.$cible->nom.' est interrompu.';
+        $texte = 'Le tir de l\'arme ultime sur '.$cible->nomComplet().' est interrompu.';
         self::prevenirLeGouverneur($cible, 'Tir interrompu', $texte, null);
         if((int) $tir->id_joueur !== $cible->gouverneur){
             Tools::addInfoPour((int) $tir->id_joueur, 'Tir interrompu', $texte, null, Camp::EMPIRE);
@@ -246,14 +246,14 @@ class ArmeUltime {
     }
 
     private static function faireFeu(object $tir, Planete $cible): void {
-        $texte = $cible->nom.' a été détruite par l\'arme ultime.';
+        $texte = $cible->nomComplet().' a été détruite par l\'arme ultime.';
         self::prevenirLeGouverneur($cible, 'Planète détruite', $texte, self::ILLUSTRATION_TIR);
         Tools::addInfoPour((int) $tir->id_joueur, 'Planète détruite', $texte, self::ILLUSTRATION_TIR, Camp::EMPIRE);
         Perso::perirSur($cible);
         Vaisseau::perirAuSol($cible);
         $cible->detruire();
         if($cible->id_camp !== null){
-            Victoire::remporter(Victoire::ARME_TIREE, Camp::EMPIRE, $cible->id_camp, $cible->nom);
+            Victoire::remporter(Victoire::ARME_TIREE, Camp::EMPIRE, $cible->id_camp, $cible->nomComplet());
             Victoire::siCampChasse($cible->id_camp, Camp::EMPIRE);
             QuartierRebelle::tomberAvec($cible, Camp::EMPIRE);
         }

@@ -7,6 +7,8 @@ if(($analyse['station'] ?? 0) > 0){
     $structures[] = 'station de niveau '.$analyse['station'];
 }
 $orbite = array_filter($analyse['flotte']);
+// Already told with the structures.
+unset($orbite[Vaisseau::STATION]);
 $vies = $planete->gouverneur === 0 ? Vaisseau::viesPleines($orbite, $planete->id_camp) : array();
 $gouverneur = 'aucun';
 if($analyse['gouverneur'] !== null){

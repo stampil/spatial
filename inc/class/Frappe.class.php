@@ -105,19 +105,19 @@ class Frappe {
             return Affrontement::MESSAGE_EN_COURS;
         }
         if($planete->bouclier + $planete->canon > 0 || $planete->nombre(Batiment::BOUCLIER_PLANETAIRE) > 0){
-            return 'La défense de '.$planete->nom.' tient encore.';
+            return 'La défense de '.$planete->nomComplet().' tient encore.';
         }
         if(array_sum(Combat::defenseurs($planete)) > 0){
-            return 'Des vaisseaux ennemis tiennent encore l\'orbite de '.$planete->nom.'.';
+            return 'Des vaisseaux ennemis tiennent encore l\'orbite de '.$planete->nomComplet().'.';
         }
         if(self::points($joueur, $planete) === 0){
-            return 'Aucun vaisseau capable de bombarder sur '.$planete->nom.'.';
+            return 'Aucun vaisseau capable de bombarder sur '.$planete->nomComplet().'.';
         }
         if(count(self::cibles($planete, $genre)) === 0){
-            return 'Plus aucune cible sur '.$planete->nom.'.';
+            return 'Plus aucune cible sur '.$planete->nomComplet().'.';
         }
         if($planete->frappe_maj !== null && strtotime($planete->frappe_maj) + Planete::SECONDS_PER_HOUR > time()){
-            return 'Une seule salve par heure sur '.$planete->nom.'.';
+            return 'Une seule salve par heure sur '.$planete->nomComplet().'.';
         }
         return null;
     }
@@ -176,13 +176,11 @@ class Frappe {
         foreach(array_count_values(array_column($detruites, 'nom')) as $nom => $nombre){
             $pertes[] = $nombre.' × '.$nom;
         }
-        $texte = self::LIBELLES[$genre].' de '.$planete->nom.'. Détruit : '.(count($pertes) === 0 ? 'rien' : implode(', ', $pertes)).'.';
-        Tools::addMessage($texte);
-        Journal::ajouter($joueur->id, $texte);
+        $texte = self::LIBELLES[$genre].' de '.$planete->nomComplet().'. Détruit : '.(count($pertes) === 0 ? 'rien' : implode(', ', $pertes)).'.';
+        Tools::addMessagePour($joueur->id, $texte);
         if($planete->gouverneur !== 0){
             $texteDuGouverneur = $joueur->nom.' : '.$texte;
             Tools::addMessagePour($planete->gouverneur, $texteDuGouverneur);
-            Journal::ajouter($planete->gouverneur, $texteDuGouverneur);
         }
     }
 

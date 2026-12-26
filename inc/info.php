@@ -7,7 +7,7 @@
         <div class="hologramme__recit">
             <?= Vue::enteteDuRapport($info['id_camp'], $info['creato']) ?>
             <h3><?= htmlspecialchars($info['titre']) ?></h3>
-            <p><?= htmlspecialchars($info['texte']) ?></p>
+            <p><?= Lieu::lier($info['texte']) ?></p>
         </div>
         <?php if($info['nommage'] === null){ ?>
         <form method="dialog" class="hologramme__actions">

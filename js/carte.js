@@ -869,7 +869,12 @@
         boutonRetour.hidden = true;
         dessinerTrajetsDuSysteme();
         appliquerLeFiltre();
-        appliquerVue();
+        // The banner of the order may cover the star the officer points at.
+        if (ordre !== null && systemeDuTuto() !== null) {
+            cadrerAvecLeTuto(ordre.systeme);
+        } else {
+            appliquerVue();
+        }
     }
 
     function toucherSysteme(systemeId) {

@@ -9,13 +9,13 @@ if($operation === Planete::OPERATION_CONSTRUIRE){
     $nombre = Page::entierRecu('nombre');
     $erreur = $planete->construire($Joueur, $batiment, $nombre);
     if($erreur === null){
-        $succes = 'Construction lancée : '.$nombre.' × '.Batiment::CATALOGUE[$batiment]['nom'].' sur '.$planete->nom.'.';
+        $succes = 'Construction lancée : '.$nombre.' × '.Batiment::CATALOGUE[$batiment]['nom'].' sur '.$planete->nomComplet().'.';
     }
 }
 elseif($operation === Planete::OPERATION_DEMOLIR){
     $erreur = $planete->demolir($Joueur, $batiment);
     if($erreur === null){
-        $succes = Batiment::CATALOGUE[$batiment]['nom'].' démolie sur '.$planete->nom.'.';
+        $succes = Batiment::CATALOGUE[$batiment]['nom'].' démolie sur '.$planete->nomComplet().'.';
     }
 }
 else{

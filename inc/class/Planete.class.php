@@ -376,19 +376,21 @@ class Planete {
         $ilYAUneHeure = Tools::formatDate(time() - self::SECONDS_PER_HOUR);
         $tenueParLIa = "gouverneur=0 AND " . Corruption::sqlSans(Corruption::POT_DE_VIN);
         $flotte = self::valeurRegeneree('flotte_ia', self::expressionFlotteDeBase());
+        $marques = MyPDO::marques(Combat::ESCADRE);
+        $orbiteTenue = "id IN (SELECT id_planete FROM vaisseau WHERE arrivee IS NULL AND type IN ($marques))";
         $renforts = "troupes + TIMESTAMPDIFF(HOUR, defense_maj, ?) * " . self::TROUPES_PAR_HEURE;
         $troupes = "GREATEST(troupes, LEAST(" . self::expressionTroupesDeBase() . ", " . $renforts . "))";
         $query = "UPDATE planete SET "
             . self::expressionRegeneration('bouclier', self::expressionBouclierMax()) . ", "
             . self::expressionRegeneration('canon', self::expressionCanonMax()) . ", "
-            . "flotte_ia = IF(" . $tenueParLIa . ", " . $flotte . ", flotte_ia), "
+            . "flotte_ia = IF(" . $tenueParLIa . " AND NOT " . $orbiteTenue . ", " . $flotte . ", flotte_ia), "
             . "troupes = IF(" . $tenueParLIa . ", " . $troupes . ", troupes), "
             . "defense_maj = DATE_ADD(defense_maj, INTERVAL TIMESTAMPDIFF(HOUR, defense_maj, ?) HOUR) "
             . "WHERE defense_maj IS NOT NULL AND defense_maj <= ? "
             . "AND id NOT IN (SELECT id_cible FROM tir_ultime WHERE issue IS NULL) "
             . "AND id NOT IN (" . Affrontement::PLANETES_EN_COMBAT . ") "
             . "AND id_systeme NOT IN (SELECT id_systeme_voisin FROM joueur WHERE etape_tuto < ? AND id_systeme_voisin IS NOT NULL)";
-        $db->query($query,$maintenant,$maintenant,$maintenant,$maintenant,$maintenant,$ilYAUneHeure,Joueur::TUTO_END_STEP);
+        $db->query($query,$maintenant,$maintenant,...Combat::ESCADRE,...array($maintenant,$maintenant,$maintenant,$ilYAUneHeure,Joueur::TUTO_END_STEP));
         $query = "UPDATE planete SET defense_maj=NULL
             WHERE defense_maj IS NOT NULL
             AND bouclier>=" . self::expressionBouclierMax() . " AND canon>=" . self::expressionCanonMax() . "
@@ -430,7 +432,7 @@ class Planete {
         }
         $query = "UPDATE planete SET reparation_defense_fin=? WHERE id=? AND reparation_defense_fin IS NULL";
         $this->bdd->query($query,Tools::nowPlus($this->dureeReparationDefense()),$this->id);
-        Tools::addMessage('Réparation de la défense de '.$this->nom.' lancée : '.$cout.ESPACE_INSECABLE.'cr.');
+        Tools::addMessage('Réparation de la défense de '.$this->nomComplet().' lancée : '.$cout.ESPACE_INSECABLE.'cr.');
         return null;
     }
 
@@ -442,7 +444,7 @@ class Planete {
             $query = "UPDATE planete SET bouclier=GREATEST(bouclier, ?), canon=GREATEST(canon, ?), reparation_defense_fin=NULL WHERE id=? AND reparation_defense_fin IS NOT NULL";
             $db->query($query,$planete->bouclierMax(),$planete->canonMax(),$planete->id);
             if($db->lastRowCount === 1){
-                Tools::addMessage('Défense de '.$planete->nom.' réparée.');
+                Tools::addMessage('Défense de '.$planete->nomComplet().' réparée.');
             }
         }
     }
@@ -769,14 +771,8 @@ class Planete {
 
     // The players whose warships hold the orbit of a planet they are free to attack.
     public function assiegeants(): array {
-        $marques = MyPDO::marques(Combat::ESCADRE);
-        $query = "SELECT DISTINCT v.id_joueur
-            FROM vaisseau v
-            JOIN joueur j ON j.id=v.id_joueur
-            WHERE v.id_planete=? AND v.arrivee IS NULL AND v.id_joueur<>? AND (j.id_camp<>? OR j.id_camp=?) AND v.type IN ($marques)";
         $assiegeants = array();
-        foreach($this->bdd->query($query,$this->id,$this->gouverneur,$this->id_camp,Camp::PIRATES,...Combat::ESCADRE) as $ligne){
-            $idJoueur = (int) $ligne->id_joueur;
+        foreach(Vaisseau::joueursArmes($this->id, $this->gouverneur) as $idJoueur){
             if($this->raisonInattaquable(new Joueur($idJoueur)) === null){
                 $assiegeants[] = $idJoueur;
             }
@@ -992,7 +988,7 @@ class Planete {
         foreach($terminees as $planeteId => $batiments){
             $planete = new Planete($planeteId);
             foreach($batiments as $batiment => $nombre){
-                Tools::addMessage($nombre.' × '.Batiment::CATALOGUE[$batiment]['nom'].' : construction terminée sur '.$planete->nom.'.');
+                Tools::addMessage($nombre.' × '.Batiment::CATALOGUE[$batiment]['nom'].' : construction terminée sur '.$planete->nomComplet().'.');
             }
         }
     }
@@ -1129,7 +1125,7 @@ class Planete {
         $this->bdd->query($query,$points,$this->id);
         $this->bdd->query("UPDATE planete SET occupee=0 WHERE id=? AND occupee=1 AND perc_revolte=0",$this->id);
         if($this->bdd->lastRowCount === 1){
-            Tools::addMessage($this->nom.' est désormais pleinement acquise.');
+            Tools::addMessage($this->nomComplet().' est désormais pleinement acquise.');
         }
     }
 
@@ -1296,9 +1292,8 @@ class Planete {
     }
 
     public function annoncerBlocus(string $par, int $idCamp): void {
-        $texte = $this->nom.' est sous blocus de '.$par.' : plus aucune unité produite, revenu à '.(self::PERCENT - self::BLOCUS_REVENU_POURCENT).ESPACE_INSECABLE.'%.';
+        $texte = $this->nomComplet().' est sous blocus de '.$par.' : plus aucune unité produite, revenu à '.(self::PERCENT - self::BLOCUS_REVENU_POURCENT).ESPACE_INSECABLE.'%.';
         Tools::addInfoPour($this->gouverneur, 'Planète sous blocus', $texte, self::ILLUSTRATION_BLOCUS, $idCamp, idPlanete: $this->id);
-        Journal::ajouter($this->gouverneur, $texte);
     }
 
     public function dureeProduction(int $duree): int {
@@ -1345,7 +1340,7 @@ class Planete {
     }
 
     private function passerAuxPirates(): void {
-        $texte = $this->nom.' passe aux Pirates : '.self::REVOLTE_PIRATE.ESPACE_INSECABLE.'% de révolte, ni troupes ni diplomate.';
+        $texte = $this->nomComplet().' passe aux Pirates : '.self::REVOLTE_PIRATE.ESPACE_INSECABLE.'% de révolte, ni troupes ni diplomate.';
         Tools::addInfo('Une planète vous échappe', $texte, self::ILLUSTRATION_ECHAPPE, $this->id_camp, idPlanete: $this->id);
         $this->reprendreParIa(Camp::PIRATES, self::troupesDeBase($this->slot), 0);
     }
@@ -1354,13 +1349,13 @@ class Planete {
         if(!$soulevee || $this->soulevee){
             return;
         }
-        $texte = $this->nom.' se soulève : ni troupes ni diplomate sur place.';
+        $texte = $this->nomComplet().' se soulève : ni troupes ni diplomate sur place.';
         Tools::addInfo('Soulèvement', $texte, self::ILLUSTRATION_REVOLTE, $this->id_camp, idPlanete: $this->id);
     }
 
     // Same as nomPour(), without the link nor the camp.
     public function nomSimplePour(Joueur $joueur): string {
-        return $this->systeme->estConnuDe($joueur->id) ? $this->nom : 'secteur inconnu';
+        return $this->systeme->estConnuDe($joueur->id) ? $this->nomComplet() : 'secteur inconnu';
     }
 
     // The destination of a trip stays unknown as long as its system is not discovered.
@@ -1371,7 +1366,15 @@ class Planete {
     public function getNom(): string {
         $observateur = Joueur::observateur();
         $camp = $observateur === null ? $this->id_camp : $this->campPour($observateur);
-        return Vue::nomAvecCamp(Page::planete($this->id), 'nomPlanete', $this->nom, $camp);
+        return Vue::nomAvecCamp(Page::planete($this->id), 'nomPlanete', $this->nom, $camp).' ('.Lieu::lien(Page::systemeSurLaCarte($this->id_systeme), $this->nomDuSysteme()).')';
+    }
+
+    public function nomComplet(): string {
+        return $this->nom.' ('.$this->nomDuSysteme().')';
+    }
+
+    public function nomDuSysteme(): string {
+        return Lieu::PREFIXE_SYSTEME.$this->systeme->nom;
     }
 
 }

@@ -141,7 +141,7 @@ class Tuto {
         $cible = self::planeteCible($joueur);
         $etape = $joueur->etape_tuto;
         return array(
-            'Envoyer la flotte sur '.$cible->nom => $etape > self::ETAPE_ORBITE || array_sum(Vaisseau::escadre($cible->id, $joueur->id)) > 0,
+            'Envoyer la flotte sur '.$cible->nomComplet() => $etape > self::ETAPE_ORBITE || array_sum(Vaisseau::escadre($cible->id, $joueur->id)) > 0,
             'Gagner l\'orbite' => $etape > self::ETAPE_ORBITE,
             'Abattre le bouclier' => $etape > self::ETAPE_BOMBARDEMENT,
             'Débarquer les troupes' => $etape > self::ETAPE_DEBARQUEMENT,
@@ -163,9 +163,9 @@ class Tuto {
             return self::routeDOrbite($joueur, $cible);
         }
         if($joueur->etape_tuto === self::ETAPE_BOMBARDEMENT){
-            return self::routeDOperation($cible, Combat::ACTION_BOMBARDER, 'Bombardez '.$cible->nom.' : tant que son bouclier tient, nos troupes ne débarquent pas.');
+            return self::routeDOperation($cible, Combat::ACTION_BOMBARDER, 'Bombardez '.$cible->nomComplet().' : tant que son bouclier tient, nos troupes ne débarquent pas.');
         }
-        return self::routeDOperation($cible, Combat::ACTION_DEBARQUER, 'La voie est libre. Débarquez les troupes sur '.$cible->nom.' pour prendre la planète.');
+        return self::routeDOperation($cible, Combat::ACTION_DEBARQUER, 'La voie est libre. Débarquez les troupes sur '.$cible->nomComplet().' pour prendre la planète.');
     }
 
     private static function routeDOrbite(Joueur $joueur, Planete $cible): array {
@@ -174,14 +174,14 @@ class Tuto {
             return array(self::niveau(Page::CARTE, null, self::EN_ROUTE));
         }
         if(array_sum(Vaisseau::escadre($cible->id, $joueur->id)) > 0){
-            return self::routeDOperation($cible, Combat::ACTION_ENGAGER, 'L\'ennemi tient encore l\'orbite de '.$cible->nom.'. Engagez le combat.');
+            return self::routeDOperation($cible, Combat::ACTION_ENGAGER, 'L\'ennemi tient encore l\'orbite de '.$cible->nomComplet().'. Engagez le combat.');
         }
         $mere = new Planete(Planete::premiereGouvernee($joueur->id));
         $depart = self::surLaCarte($mere, self::CLE_VOYAGER_FLOTTE.' '.self::CLE_FLOTTE.$mere->id);
-        $consigne = 'Bienvenue à bord, amiral. Envoyez la flotte prendre '.$cible->nom.' : notre Restrictor empêchera ses défenseurs de fuir.';
+        $consigne = 'Bienvenue à bord, amiral. Envoyez la flotte prendre '.$cible->nomComplet().' : notre Restrictor empêchera ses défenseurs de fuir.';
         return array(
             self::niveau(Page::CARTE, $depart, $consigne, ordre: false),
-            self::niveau(Page::CARTE, self::surLaCarte($cible, self::CLE_PLANETE.$cible->id), 'Choisissez '.$cible->nom.' sur la carte.', ordre: true),
+            self::niveau(Page::CARTE, self::surLaCarte($cible, self::CLE_PLANETE.$cible->id), 'Choisissez '.$cible->nomComplet().' sur la carte.', ordre: true),
             self::niveau(Page::FLOTTES, self::CLE_VOYAGER_FLOTTE, $consigne),
         );
     }

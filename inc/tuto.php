@@ -2,7 +2,7 @@
 // The officer of the bridge speaks: what to do now, and why.
 $bulle = Tuto::bulle($Joueur, $pageAffichee);
 $objectifs = Tuto::objectifs($Joueur);
-$consigne = htmlspecialchars(elider($bulle['consigne']));
+$consigne = Lieu::lier(elider($bulle['consigne']));
 if($bulle['echeance'] !== null){
     $consigne .= ' : '.Vue::decompte($bulle['echeance']);
 }

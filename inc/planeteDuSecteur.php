@@ -10,7 +10,7 @@ if($planete->moi){
 }
 $details = array_merge(array($planete->nom, $planete->statut), array_column($planete->insignes, 'libelle'));
 ?>
-<article class="<?= implode(' ', $classes) ?>" style="--camp:<?= Insigne::couleurDe($planete->camp) ?>" data-planete="<?= $planete->id ?>" data-nom="<?= htmlspecialchars($planete->nom) ?>" data-statut="<?= $planete->statut ?>" data-filtres="<?= implode(' ', $planete->filtres()) ?>">
+<article class="<?= implode(' ', $classes) ?>" style="--camp:<?= Insigne::couleurDe($planete->camp) ?>" data-planete="<?= $planete->id ?>" data-nom="<?= htmlspecialchars($planete->nom.' ('.Lieu::PREFIXE_SYSTEME.$systeme->nom.')') ?>" data-statut="<?= $planete->statut ?>" data-filtres="<?= implode(' ', $planete->filtres()) ?>">
     <div class="astre__ciel">
         <button type="button" class="astre__globe" data-ouvre="<?= $planete->rubriquePrincipale() ?>" data-tuto="planete-<?= $planete->id ?>" style="--part:<?= $planete->partDuDiametre() ?>;background-image:url(<?= $planete->texture() ?>)" aria-label="<?= htmlspecialchars(implode(', ', $details)) ?>"></button>
         <?php foreach(PlaneteSurLaCarte::COINS as $coin => $places){ ?>

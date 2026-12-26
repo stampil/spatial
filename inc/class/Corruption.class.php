@@ -70,19 +70,19 @@ class Corruption {
 
     public static function installer(Planete $planete, int $corrupteur, string $genre): void {
         MyPDO::getInstance()->query("UPDATE planete SET corruption=?, corrupteur=?, corrompue_le=? WHERE id=?",$genre,$corrupteur,Tools::now(),$planete->id);
-        $texte = $planete->nom.' : '.self::nom($genre).'. '.self::CATALOGUE[$genre]['effet'];
+        $texte = $planete->nomComplet().' : '.self::nom($genre).'. '.self::CATALOGUE[$genre]['effet'];
         if($planete->gouverneur !== 0){
             Tools::addInfoPour($planete->gouverneur, 'Planète corrompue', $texte, self::ILLUSTRATION, Camp::PIRATES, idPlanete: $planete->id);
         }
         if($planete->corrupteur !== null && $planete->corrupteur !== self::PAR_IA && $planete->corrupteur !== $corrupteur){
-            Journal::ajouter($planete->corrupteur, 'Un autre corrupteur vous a évincé de '.$planete->nom.'.');
+            Journal::ajouter($planete->corrupteur, 'Un autre corrupteur vous a évincé de '.$planete->nomComplet().'.');
         }
     }
 
     public static function lever(Planete $planete): void {
         MyPDO::getInstance()->query("UPDATE planete SET corruption=NULL, corrupteur=NULL, corrompue_le=NULL WHERE id=?",$planete->id);
         if($planete->corrupteur !== null && $planete->corrupteur !== self::PAR_IA){
-            Journal::ajouter($planete->corrupteur, $planete->nom.' : '.self::nom($planete->corruption).' terminé.');
+            Journal::ajouter($planete->corrupteur, $planete->nomComplet().' : '.self::nom($planete->corruption).' terminé.');
         }
     }
 

@@ -10,7 +10,6 @@ window.Scene = (function () {
     const LIGNES_AU_SOL = 3;
     const LIGNES_EN_HAUTEUR = 5;
     const ECART_DES_NOMBRES = 42;
-    const TAILLE_MINIMUM = 0.45;
     const PERCENT = 100;
     // The same share as Vaisseau::estAbime.
     const VIE_SANS_DEGAT_VISIBLE = 2 / 3;
@@ -110,7 +109,6 @@ window.Scene = (function () {
             unite.element.querySelector('.unite__jauge--bouclier .unite__niveau').style.width = Scene.part(donnees.bouclier, donnees.bouclierMax) + '%';
             unite.element.querySelector('.unite__jauge--coque .unite__niveau').style.width = Scene.part(donnees.vie, donnees.vieMax) + '%';
             unite.element.classList.toggle('unite--abimee', Scene.estAbime(donnees.vie, donnees.vieMax));
-            unite.element.classList.toggle('unite--garde', donnees.garde);
             unite.element.classList.toggle('unite--sonnee', donnees.sonne);
             unite.element.classList.toggle('unite--arretee', donnees.arrete);
             unite.element.classList.toggle('unite--absente', !donnees.present);
@@ -140,17 +138,9 @@ window.Scene = (function () {
                 style.setProperty('--colonne', colonne);
                 style.setProperty('--ligne', hauteur);
                 style.setProperty('--decalage', ligne % 2);
-                style.setProperty('--taille', this.proportion(unite.donnees.taille, plusGrande));
+                style.setProperty('--taille', unite.donnees.taille / plusGrande);
                 style.setProperty('--profondeur', Math.ceil(hauteur) + 1);
             });
-        }
-
-        // The share of its place a unit fills: in space the gap between the small and the big ones is narrowed.
-        proportion(taille, plusGrande) {
-            if (this.auSol) {
-                return taille / plusGrande;
-            }
-            return TAILLE_MINIMUM + (1 - TAILLE_MINIMUM) * Math.log(1 + taille) / Math.log(1 + plusGrande);
         }
 
         // The same unit is as big in both camps.
@@ -253,7 +243,7 @@ window.Scene = (function () {
             const lieu = this.centre(coup.cible);
             const {corps, donnees} = this.unites.get(coup.cible);
             const haut = lieu.y - lieu.largeur / 5;
-            if (coup.bouclier > 0 || coup.rendu > 0) {
+            if (coup.bouclier > 0) {
                 this.poserBouclier(lieu, source, lieu.largeur);
             }
             if (coup.detruit) {
@@ -276,9 +266,6 @@ window.Scene = (function () {
             }
             if (coup.coque > 0) {
                 this.poserNombre(coup.coque, coup.critique ? 'degats--critique' : 'degats--coque', lieu.x + ecart, haut);
-            }
-            if (coup.rendu > 0) {
-                this.poserNombre('+' + coup.rendu, 'degats--bouclier', lieu.x, haut);
             }
             if (coup.soin > 0) {
                 this.poserNombre('+' + coup.soin, 'degats--soin', lieu.x, haut);

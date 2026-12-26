@@ -4,6 +4,7 @@ require_once 'inc/reponseJson.php';
 
 const ACTION_COMMANDES = 'commandes';
 const ACTION_AUTO = 'auto';
+const ACTION_RESOUDRE = 'resoudre';
 const ACTION_ORDRE = 'ordre';
 
 Presence::signaler($Joueur);
@@ -31,6 +32,7 @@ if(Page::estUnOrdre()){
     $erreur = match(Page::texteRecu('action')){
         ACTION_COMMANDES => Affrontement::prendreLesCommandes($Joueur, $id),
         ACTION_AUTO => Affrontement::passerEnAuto($Joueur, $id),
+        ACTION_RESOUDRE => Affrontement::resoudre($Joueur, $id),
         ACTION_ORDRE => Affrontement::donnerOrdre($Joueur, $id, Page::entierRecu('coup'), Page::texteRecu('ordre'), $cible === '' ? null : $cible),
         default => 'Action inconnue.',
     };

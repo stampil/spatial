@@ -6,10 +6,10 @@
     const appel = document.getElementById('appel');
     const enCours = document.getElementById('combat-en-cours');
     const SELECTEUR_PRENDRE = '.appel__prendre';
-    const SELECTEUR_AUTO = '.appel__auto';
+    const SELECTEUR_RESOUDRE = '.appel__resoudre';
     const POURCENT = 100;
     const ACTION_COMMANDES = 'commandes';
-    const ACTION_AUTO = 'auto';
+    const ACTION_RESOUDRE = 'resoudre';
     let combat = null;
     let echeance = 0;
     let delai = 0;
@@ -93,7 +93,7 @@
     // Once both sides leave it to the AI the battle is over: the report waits on the next page.
     async function resoudre() {
         try {
-            await repondre(ACTION_AUTO);
+            await repondre(ACTION_RESOUDRE);
             location.reload();
         } catch (erreur) {
             window.Requete.signalerUnePanne();
@@ -103,7 +103,7 @@
     appel.addEventListener('click', (evenement) => {
         if (evenement.target.closest(SELECTEUR_PRENDRE)) {
             prendre();
-        } else if (evenement.target.closest(SELECTEUR_AUTO)) {
+        } else if (evenement.target.closest(SELECTEUR_RESOUDRE)) {
             resoudre();
         }
     });

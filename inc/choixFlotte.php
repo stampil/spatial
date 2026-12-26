@@ -7,12 +7,12 @@
             $vies = Vaisseau::viesParType($flotte->vaisseaux());
             $visuelFlotte = Vue::imageVaisseau($plusGros, $Joueur->id_camp, Vaisseau::estAbime($vies[$plusGros]));
             $auRepos = $flotte->planeteAuRepos();
-            $lieu = $auRepos === null ? 'En route' : htmlspecialchars((new Planete($auRepos))->nom);
+            $lieu = $auRepos === null ? 'En route' : Vue::nomEtSysteme(new Planete($auRepos));
             echo Vue::caseDeCatalogue(Flotte::ANCRE.$flotte->id, $visuelFlotte, $flotte->nom, $lieu, array_sum($composition), false);
         }
         foreach($posees as $idPlanete => $libres){
             $planete = new Planete($idPlanete);
-            echo Vue::caseDeCatalogue(Page::ANCRE_PLANETE.$idPlanete, Vue::avatarPlanete($planete, false, Vue::AVATAR_CASE), $planete->nom, 'Sans flotte', array_sum($libres), false);
+            echo Vue::caseDeCatalogue(Page::ANCRE_PLANETE.$idPlanete, Vue::avatarPlanete($planete, false, Vue::AVATAR_CASE), $planete->nom, htmlspecialchars($planete->nomDuSysteme()), array_sum($libres), false);
         }
         ?>
     </div>

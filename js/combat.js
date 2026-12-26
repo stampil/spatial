@@ -19,6 +19,10 @@
     const CLASSE_SOL = 'combat--sol';
     const CLASSE_CHEZ_MOI = 'combat--chez-moi';
     const CLASSE_VAGUES = 'combat--vagues';
+    const CLASSE_REPRISE = 'combat-ordre--reprise';
+    const CLASSE_PRET = 'combat-ordre--pret';
+    const CLASSE_AVANCE = 'unite--avance';
+    const JAUGE_PLEINE = 100;
     const AU_SOL = racine.classList.contains(CLASSE_SOL);
     const {creer, part, estAbime, DUREE_VOL, EFFET_COQUE, EFFET_IMPACT_AU_SOL} = window.Scene;
     const Sons = window.Sons;
@@ -27,7 +31,7 @@
     const GENRE_RENFORT = 'renfort';
     const ORDRE_ATTAQUE = 'attaque';
     const ORDRE_SPECIAL = 'special';
-    const ORDRE_DEFENSE = 'defense';
+    const ORDRE_ASSAUT = 'assaut';
     const ORDRE_RELEVE = 'releve';
     const ORDRE_RETRAITE = 'retraite';
     const EFFET_VAGUE = 'vague';
@@ -36,6 +40,7 @@
     const ARMES_A_ONDE = ['brouillage', 'iem'];
     const ACTION_COMMANDES = 'commandes';
     const ACTION_AUTO = 'auto';
+    const ACTION_RESOUDRE = 'resoudre';
     const ACTION_ORDRE = 'ordre';
     const COMMANDE_JOUEUR = 'joueur';
     const TITRES = {victoire: 'Victoire', defaite: 'Défaite', retraite: 'Retraite', egalite: 'Égalité'};
@@ -51,10 +56,11 @@
         entrave: 'M6 2.5h12M6 21.5h12M7.5 2.5v4L16.5 17v4.5M16.5 2.5v4L7.5 17v4.5',
         brouillage: 'M12 12v9.5M12 9a1.5 1.5 0 1 0 0 3a1.5 1.5 0 0 0 0-3M8 14.5a5.7 5.7 0 0 1 0-8M16 6.5a5.7 5.7 0 0 1 0 8M5 17.5a10 10 0 0 1 0-14M19 3.5a10 10 0 0 1 0 14',
         iem: 'M13.5 2L5 13.5h6L10 22l9-12h-6.5z',
-        defense: 'M12 2.5l8 3v6c0 5-3.4 8.4-8 10c-4.6-1.6-8-5-8-10v-6z',
         reparation: 'M20.5 7.5a5 5 0 0 1-6.6 5L6.8 19.6a2.2 2.2 0 0 1-3.1-3.1l7.1-7.1a5 5 0 0 1 6.3-6.3l-3 3 .7 2.7 2.7.7z',
         soin: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
-        releve: 'M3 8h16M14.5 3.5L19 8l-4.5 4.5M21 16H5M9.5 11.5L5 16l4.5 4.5'
+        assaut: 'M3 5l6 7-6 7M9 5l6 7-6 7M15 5l6 7-6 7',
+        releve: 'M3 8h16M14.5 3.5L19 8l-4.5 4.5M21 16H5M9.5 11.5L5 16l4.5 4.5',
+        reprise: 'M12 12V2.8M12 12l-8 4.6M12 12l8 4.6M12 2.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 0 0 0-19M12 9.8a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 0 0 0-4.4'
     };
 
     // Milliseconds; a whole event must stay under the two seconds the server grants it.
@@ -214,7 +220,28 @@
         await pause(DUREE_ENTRE_COUPS);
     }
 
+    // The whole line steps forward and fires, one ship close behind the other.
+    async function donnerLAssaut(evenement) {
+        const tireurs = evenement.coups.map((coup) => unites.get(coup.tireur).element);
+        tireurs.forEach((element) => element.classList.add(CLASSE_AVANCE));
+        await pause(DUREE_AVANCE);
+        await Promise.all(evenement.coups.map(async (coup, rang) => {
+            await pause(rang * DUREE_ENTRE_COUPS);
+            if (!passe) {
+                tirer(coup.tireur, coup, evenement.batiment, false);
+                Sons.jouer(evenement.son);
+            }
+            await pause(DUREE_VOL);
+            appliquer(coup, coup.tireur, evenement.batiment);
+        }));
+        tireurs.forEach((element) => element.classList.remove(CLASSE_AVANCE));
+    }
+
     async function jouerLesCoups(evenement, acteur) {
+        if (evenement.ordre === ORDRE_ASSAUT) {
+            await donnerLAssaut(evenement);
+            return;
+        }
         if ([ARME_ECLATS, ARME_ZONE, ...ARMES_A_ONDE].includes(evenement.effet)) {
             await toucherEnsemble(evenement, acteur);
             return;
@@ -249,19 +276,16 @@
             await quitterLaLigne(evenement);
         } else if (evenement.genre === GENRE_ORDRE) {
             const acteur = unites.get(evenement.acteur);
-            acteur.element.classList.add('unite--avance');
+            acteur.element.classList.add(CLASSE_AVANCE);
             annoncer(evenement.nom, false);
             await pause(DUREE_AVANCE);
-            if (evenement.ordre === ORDRE_DEFENSE && !passe) {
-                Sons.jouer(Sons.DEFENSE);
-            }
             await jouerLesCoups(evenement, evenement.acteur);
             if (evenement.batiment !== null) {
                 toucherLeBatiment(evenement.batiment);
             }
             await pause(DUREE_CHOC);
             acteur.donnees.munitions = evenement.munitions;
-            acteur.element.classList.remove('unite--avance');
+            acteur.element.classList.remove(CLASSE_AVANCE);
         } else if (evenement.genre === GENRE_RENFORT) {
             const nouvelleVague = evenement.cle === EFFET_VAGUE;
             annoncer(evenement.nom, nouvelleVague);
@@ -319,7 +343,7 @@
             const avant = {...combattant};
             if (coup !== undefined) {
                 avant.vie = coup.vie + coup.coque - coup.soin;
-                avant.bouclier = coup.bouclierRestant + coup.bouclier - coup.rendu;
+                avant.bouclier = coup.bouclierRestant + coup.bouclier;
                 avant.nombre = coup.nombre + coup.pertes;
                 avant.present = true;
             }
@@ -415,24 +439,55 @@
         }
     }
 
+    function creerBouton(icone, nom) {
+        const bouton = creer('button', 'combat-ordre plaque');
+        bouton.type = 'button';
+        bouton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'
+            + ICONES[icone] + '"></path></svg>';
+        bouton.append(creer('span', 'combat-ordre__nom', nom));
+        return bouton;
+    }
+
+    // While the AI plays for him, the player can take over at any time, even in the middle of a shot.
+    function afficherReprise() {
+        boutonAuto.setAttribute('aria-pressed', 'true');
+        const pose = boutonsOrdres.querySelector('.' + CLASSE_REPRISE);
+        if (pose !== null) {
+            pose.disabled = prochainEnvoi !== null;
+            return;
+        }
+        const bouton = creerBouton('reprise', 'Reprendre la main');
+        bouton.classList.add(CLASSE_REPRISE);
+        bouton.addEventListener('click', () => {
+            bouton.disabled = true;
+            reprendre();
+        });
+        boutonsOrdres.replaceChildren(bouton);
+    }
+
     function afficherOrdres() {
         const ordres = ecran.ordres.filter((ordre) => ordre.cle !== ORDRE_RETRAITE);
         boutonsOrdres.replaceChildren(...ordres.map((ordre) => {
-            const bouton = creer('button', 'combat-ordre plaque');
-            bouton.type = 'button';
+            const bouton = creerBouton(ordre.icone, ordre.nom);
             bouton.disabled = !ordre.possible;
-            bouton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'
-                + ICONES[ordre.icone] + '"></path></svg>';
-            bouton.append(creer('span', 'combat-ordre__nom', ordre.nom));
             if (ordre.effet !== null) {
                 bouton.append(creer('span', 'combat-ordre__effet', ordre.effet));
             }
             if (ordre.reste !== null) {
                 bouton.append(creer('span', 'combat-ordre__reste', '×' + ordre.reste));
             }
+            if (ordre.jauge !== null) {
+                const jauge = creer('span', 'combat-ordre__jauge');
+                jauge.style.setProperty('--part', ordre.jauge + '%');
+                bouton.append(jauge);
+                bouton.classList.toggle(CLASSE_PRET, ordre.jauge === JAUGE_PLEINE && ordre.possible);
+            }
             bouton.addEventListener('click', () => choisir(ordre));
             return bouton;
         }));
+    }
+
+    function afficherRetraite() {
         const retraite = ecran.ordres.find((ordre) => ordre.cle === ORDRE_RETRAITE);
         boutonRetraite.disabled = retraite === undefined || !retraite.possible;
         delete boutonRetraite.dataset.confirmer;
@@ -444,10 +499,12 @@
         afficherVagues(ecran.vagues);
         afficherFile();
         afficherEquipe();
-        afficherOrdres();
-        finDuTour = ecran.fini ? null : Date.now() + ecran.secondes * window.Duree.MILLISECONDES;
-        afficherCompte();
         const enMain = ecran.commande === COMMANDE_JOUEUR;
+        if (enMain) {
+            afficherOrdres();
+        }
+        afficherRetraite();
+        afficherCompte();
         boutonAuto.setAttribute('aria-pressed', String(!enMain));
         boutonAuto.disabled = ecran.fini;
         boutonPasser.disabled = ecran.fini;
@@ -475,7 +532,7 @@
 
     function figerLesOrdres() {
         annulerLaVisee();
-        boutonsOrdres.querySelectorAll('button').forEach((bouton) => {
+        boutonsOrdres.querySelectorAll('button:not(.' + CLASSE_REPRISE + ')').forEach((bouton) => {
             bouton.disabled = true;
         });
         boutonRetraite.disabled = true;
@@ -487,6 +544,14 @@
         if (reveiller !== null) {
             reveiller();
         }
+    }
+
+    // What is still being shown is cut short: the player waits for nothing.
+    function reprendre() {
+        passe = true;
+        calque.replaceChildren();
+        boutonAuto.setAttribute('aria-pressed', 'false');
+        envoyer(ACTION_COMMANDES, {});
     }
 
     function donner(ordre, cible) {
@@ -534,15 +599,17 @@
         donner(ORDRE_RETRAITE, '');
     });
     boutonAuto.addEventListener('click', () => {
-        const enMain = boutonAuto.getAttribute('aria-pressed') === 'false';
-        boutonAuto.setAttribute('aria-pressed', String(enMain));
-        passe = false;
-        envoyer(enMain ? ACTION_AUTO : ACTION_COMMANDES, {});
+        if (boutonAuto.getAttribute('aria-pressed') === 'true') {
+            reprendre();
+            return;
+        }
+        boutonAuto.setAttribute('aria-pressed', 'true');
+        envoyer(ACTION_AUTO, {});
     });
     boutonPasser.addEventListener('click', () => {
         passe = true;
         calque.replaceChildren();
-        envoyer(ACTION_AUTO, {});
+        envoyer(ACTION_RESOUDRE, {});
     });
 
     // ---- The battle, from one answer of the server to the next
@@ -582,8 +649,19 @@
     }
 
     async function recevoir(recu) {
+        // The time left runs from the answer, not from the end of what it shows.
+        const limite = Date.now() + recu.secondes * window.Duree.MILLISECONDES;
         ecran = null;
+        if (recu.commande === COMMANDE_JOUEUR) {
+            passe = false;
+        }
         figerLesOrdres();
+        afficherCompte();
+        if (recu.fini) {
+            boutonsOrdres.replaceChildren();
+        } else if (recu.commande !== COMMANDE_JOUEUR) {
+            afficherReprise();
+        }
         if (premierAffichage) {
             premierAffichage = false;
             scene.monCote = recu.cote;
@@ -599,6 +677,7 @@
             await jouerEvenement(evenement, combattants);
         }
         ecran = recu;
+        finDuTour = ecran.fini ? null : limite;
         afficherEcran();
         if (ecran.ordres.length > 0) {
             Sons.jouer(Sons.TOUR);
@@ -623,8 +702,8 @@
                 continue;
             }
             if (!ecran.fini && prochainEnvoi === null) {
-                const aMoi = ecran.ordres.length > 0;
-                await attendre(aMoi ? finDuTour - Date.now() + MARGE_ECHEANCE : ATTENTE_ADVERSAIRE);
+                const reste = Math.max(0, finDuTour - Date.now());
+                await attendre(ecran.ordres.length > 0 ? reste + MARGE_ECHEANCE : Math.min(reste, ATTENTE_ADVERSAIRE));
             }
         }
         await finir();

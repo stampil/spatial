@@ -106,7 +106,7 @@ class Station {
         if(count($unites) === 0){
             $db->query("UPDATE planete SET " . self::SQL_RASEE . " WHERE id=?",$planete->id);
             if($planete->gouverneur !== 0){
-                Tools::addInfoPour($planete->gouverneur, 'Station détruite', 'La station de '.$planete->nom.' a été détruite.', Combat::ILLUSTRATION_BOUCLIER_DETRUIT, $planete->id_camp, idPlanete: $planete->id);
+                Tools::addInfoPour($planete->gouverneur, 'Station détruite', 'La station de '.$planete->nomComplet().' a été détruite.', Combat::ILLUSTRATION_BOUCLIER_DETRUIT, $planete->id_camp, idPlanete: $planete->id);
             }
             return;
         }
@@ -169,7 +169,7 @@ class Station {
             $db->query("UPDATE planete SET station_niveau=station_niveau+1, station_fin=NULL WHERE id=? AND station_fin IS NOT NULL",$ligne->id);
             if($db->lastRowCount === 1){
                 $planete = new Planete((int) $ligne->id);
-                Tools::addMessage('Station de '.$planete->nom.' : niveau '.$planete->station_niveau.'.');
+                Tools::addMessage('Station de '.$planete->nomComplet().' : niveau '.$planete->station_niveau.'.');
             }
         }
     }
@@ -194,7 +194,7 @@ class Station {
         if(!$joueur->payer($planete->prixLocal($joueur, self::MODULES[$module]['prix']))){
             return 'Crédits insuffisants.';
         }
-        Commande::lancer($joueur, $planete, Commande::MODULE, $module, self::MODULES[$module]['nom'].' sur '.$planete->nom);
+        Commande::lancer($joueur, $planete, Commande::MODULE, $module, self::MODULES[$module]['nom'].' sur '.$planete->nomComplet());
         return null;
     }
 
@@ -203,7 +203,7 @@ class Station {
         $db = MyPDO::getInstance();
         $db->query("UPDATE planete SET $module=1 WHERE id=? AND gouverneur=? AND station_niveau>0",$planete->id,$joueur->id);
         if($db->lastRowCount === 1){
-            Tools::addMessage('Module installé : '.self::MODULES[$module]['nom'].' sur '.$planete->nom.'.');
+            Tools::addMessage('Module installé : '.self::MODULES[$module]['nom'].' sur '.$planete->nomComplet().'.');
         }
     }
 
@@ -228,7 +228,7 @@ class Station {
         if(!$joueur->payer($planete->prixLocal($joueur, self::prixReparation($planete)))){
             return 'Crédits insuffisants.';
         }
-        Commande::lancer($joueur, $planete, Commande::REPARATION, $partie, self::nomDePartie($partie).' sur '.$planete->nom);
+        Commande::lancer($joueur, $planete, Commande::REPARATION, $partie, self::nomDePartie($partie).' sur '.$planete->nomComplet());
         return null;
     }
 
@@ -245,7 +245,7 @@ class Station {
         $query = "UPDATE planete SET station_degats=LEAST(station_degats, ?), station_points=? WHERE id=? AND gouverneur=? AND station_niveau>0";
         $db->query($query,$degats,implode(',', $restants),$planete->id,$joueur->id);
         if($db->lastRowCount === 1){
-            Tools::addMessage('Réparation terminée : '.self::nomDePartie($partie).' sur '.$planete->nom.'.');
+            Tools::addMessage('Réparation terminée : '.self::nomDePartie($partie).' sur '.$planete->nomComplet().'.');
         }
     }
 

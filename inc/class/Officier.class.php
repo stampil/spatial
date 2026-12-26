@@ -66,7 +66,7 @@ class Officier {
         foreach(Planete::listeGouvernees($joueur->id) as $ligne){
             $planete = new Planete((int) $ligne->id);
             if($planete->sousBlocus()){
-                return array('texte' => $planete->nom.' est sous blocus.', 'action' => 'Voir '.$planete->nom, 'adresse' => Page::planete($planete->id));
+                return array('texte' => $planete->nomComplet().' est sous blocus.', 'action' => 'Voir la planète', 'adresse' => Page::planete($planete->id));
             }
         }
         $lecons = Mission::lecons($joueur);

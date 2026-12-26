@@ -9,7 +9,7 @@ $flottes = Flotte::flottesDe($Joueur->id);
 $productionsEnCours = array();
 foreach(Planete::coloniesDe($Joueur->id) as $colonie){
     foreach(Vaisseau::enFile($colonie->id) as $production){
-        $productionsEnCours[] = array('ligne' => $production, 'planete' => $colonie->nom);
+        $productionsEnCours[] = array('ligne' => $production, 'planete' => $colonie->nomComplet());
     }
 }
 

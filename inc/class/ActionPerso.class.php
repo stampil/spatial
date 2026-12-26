@@ -98,7 +98,7 @@ class ActionPerso {
 
     private function assassinatDuGouverneur(): string {
         $endurance = quantite('etoile', 'etoiles', $this->lieu->pnj_endurance);
-        $detail = 'Gouverneur de '.htmlspecialchars($this->lieu->nom).' ('.$endurance.')';
+        $detail = 'Gouverneur de '.htmlspecialchars($this->lieu->nomComplet()).' ('.$endurance.')';
         $bouton = Vue::boutonTexte(Icone::ASSASSIN, 'Assassiner');
         return $this->mission(Page::ASSASSINER_GOUVERNEUR, array(), $bouton, $detail, $this->perso->chanceAssassinatGouverneur($this->lieu));
     }

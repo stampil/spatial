@@ -2488,3 +2488,24 @@
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 8px;
 }
+
+/* ---- The places named in a message or a list */
+.lieu {
+    color: var(--cabine-signal);
+    font-style: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+}
+
+.nom-et-systeme {
+    display: inline-flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+}
+
+.nom-et-systeme small {
+    color: var(--cabine-lettre-douce);
+    font-size: 0.8em;
+}

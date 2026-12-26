@@ -410,10 +410,6 @@ class CombatAuSol extends CombatParTours {
         return array_keys($semblables);
     }
 
-    protected function proteger(string $id): int {
-        return 0;
-    }
-
     protected function dureeTemoin(): float {
         return 1;
     }

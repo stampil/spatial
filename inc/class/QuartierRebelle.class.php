@@ -44,18 +44,18 @@ class QuartierRebelle {
 
     // The planets that can shelter it, by id: those of the players, those of the machine while no player holds any.
     public static function abris(): array {
-        $query = "SELECT p.id, p.nom
+        $query = "SELECT p.id
             FROM planete p
             JOIN joueur j ON j.id=p.gouverneur
             WHERE p.id_camp=? AND p.detruite=0 AND j.etape_tuto>=?
             ORDER BY p.nom";
         $lignes = MyPDO::getInstance()->query($query,Camp::REBELLION,Joueur::TUTO_END_STEP);
         if(count($lignes) === 0){
-            $lignes = MyPDO::getInstance()->query("SELECT id, nom FROM planete WHERE id_camp=? AND detruite=0 AND gouverneur=0",Camp::REBELLION);
+            $lignes = MyPDO::getInstance()->query("SELECT id FROM planete WHERE id_camp=? AND detruite=0 AND gouverneur=0",Camp::REBELLION);
         }
         $abris = array();
         foreach($lignes as $ligne){
-            $abris[(int) $ligne->id] = $ligne->nom;
+            $abris[(int) $ligne->id] = (new Planete((int) $ligne->id))->nomComplet();
         }
         return $abris;
     }
@@ -82,7 +82,7 @@ class QuartierRebelle {
         $destination = new Planete($idDestination);
         $duree = self::dureeDuTrajet($joueur, $depart, $destination);
         self::poser($destination->id, Tools::nowPlus($duree));
-        self::prevenir(self::NOM.' en route vers '.$destination->nom.' : '.Tools::dureeLisible($duree).'.');
+        self::prevenir(self::NOM.' en route vers '.$destination->nomComplet().' : '.Tools::dureeLisible($duree).'.');
         return null;
     }
 
@@ -103,12 +103,12 @@ class QuartierRebelle {
             return;
         }
         MyPDO::getInstance()->query("REPLACE INTO quartier_trouve (id_joueur) VALUES (?)",$joueur->id);
-        Tools::addInfo(self::NOM.' trouvé', 'Il est caché sur '.$planete->nom.'.', Victoire::ILLUSTRATION, $joueur->id_camp, idPlanete: $planete->id);
+        Tools::addInfo(self::NOM.' trouvé', 'Il est caché sur '.$planete->nomComplet().'.', Victoire::ILLUSTRATION, $joueur->id_camp, idPlanete: $planete->id);
     }
 
     public static function tomberAvec(Planete $planete, int $idCampVainqueur): void {
         if(self::estSur($planete)){
-            Victoire::remporter(Victoire::QUARTIER, $idCampVainqueur, Camp::REBELLION, $planete->nom);
+            Victoire::remporter(Victoire::QUARTIER, $idCampVainqueur, Camp::REBELLION, $planete->nomComplet());
         }
     }
 

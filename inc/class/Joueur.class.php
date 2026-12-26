@@ -327,6 +327,7 @@ class Joueur {
         Commande::resoudre($this);
         Vaisseau::resolveProduction($this);
         Vaisseau::resolveArrivees($this);
+        Combat::disputerLesOrbites($this);
         Vaisseau::resoudreExpeditions($this);
         if(!$this->enTuto()){
             Repos::reparer($this);

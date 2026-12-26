@@ -10,4 +10,4 @@ if(!$planete->systeme->estConnuDe($Joueur->id)){
 }
 ob_start();
 require 'inc/fenetre.php';
-echo json_encode(array('titre' => $planete->nom, 'html' => ob_get_clean()));
+echo json_encode(array('titre' => $planete->nomComplet(), 'html' => ob_get_clean()));

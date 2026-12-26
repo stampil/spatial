@@ -2,6 +2,12 @@
 
 ## À faire
 
+### Planètes et systèmes cliquables, en fenêtres (26/12)
+
+« chaque info planete ou systeme doit etre clickable et afficher un popin d'action 2 popin peuvnet avoir le drag and drop comme le materoiaux d'origine ! »
+(26/12) : un nom de planète ou de système, où qu'il soit écrit, ouvre sur place sa fenêtre d'ordres, sans quitter la page. Deux fenêtres peuvent rester
+ouvertes côte à côte, et on glisse une flotte, des vaisseaux, des troupes ou un perso de l'une à l'autre pour les y envoyer.
+
 ### Deuxième étape de l'interface (26/12)
 
 « tu refera de sprompt de design ui pour coller a ces nouvelles contrainte » ; « les prompt ui ne doivent pas etre bloquant, tu travail sans t'arreter tu
@@ -29,6 +35,35 @@ Aucune.
 
 ## Choix retenus
 
+### Bataille, orbites et noms des lieux (26/12)
+
+« ta rien tester j'imagine quand je clique sur une icone d eplanete l'icone s'ouvre et se ferme » ; « verifie sur ma page chrome ouverte » (26/12) : la fenêtre
+d'une planète neutre qui a une station ne plante plus.
+
+« sa c interdit  peut pas cohabiter des adversaire sans un combat qu'i chasse ou eradicte l'autr » ; « l'encart lotte enemi en orbite dan une info de flotte est
+interdit de la mee raison, c combat et resolution auto, pas de cohabitation » (26/12) : deux ennemis ne restent jamais en orbite de la même planète. Des vaisseaux
+de guerre se battent d'office. Des vaisseaux sans armes et sans escorte se replient, chacun avec un risque d'être abattu (5 % par vaisseau ennemi, 2 % par
+escadron) ; sous un puits de gravité ou sans refuge, tous sont perdus. Un joueur protégé garde la place, l'autre repart. Chez soi, sous blocus, les vaisseaux
+sans armes attendent au sol. Le raid furtif des rebelles reste possible. La défense d'une planète neutre ne repousse pas tant que l'orbite est tenue.
+
+« fait une sorte de ration peut etre 3 taille differente pour vaisseau leger moyen et gros, mais la les chasseur sont trop gros par raaport au autre » (26/12) :
+en bataille, trois tailles dessinées : escadrons, corvettes à bombardiers, gros vaisseaux.
+
+« enleve defense, c nul comme interaction » ; « ducoup pour la defence retiré il manque un btn par quoi le remplacer qui pourrai animer le combat? » (26/12) :
+l'ordre « Défense » laisse sa place à « Assaut ». Sa jauge monte à chaque tir, des deux côtés, et se remplit en trois tours environ ; toute la ligne tire alors
+d'un coup, à 120 %. L'adversaire y a droit aussi. Les batailles durent moins d'ordres (18 au lieu de 28 à deux corvettes contre deux) et aucun côté n'y gagne.
+« Retraite » reste en haut.
+
+« quand le combat se joue a notre place car le decompte est fini, on doit tjrs pouvoir reprendre la main et finir le combat » (26/12) : après le décompte, ou
+deux tours manqués, l'ordinateur joue au rythme de l'écran et la touche « Reprendre la main » rend les ordres aussitôt. « Auto » fait pareil à la demande ;
+« Résoudre » donne le résultat tout de suite.
+
+« le brouillage c que interdictor et antiarean, rouve d'autre chose pour les corvette par ex. » (26/12) : le brouillage n'appartient qu'au Restrictor et à
+l'antiaérien. L'arme spéciale de la corvette est la Surcharge : dégâts ×2,5.
+
+« une planete doit tjrs avoir son systeme décrit a coté ! » (26/12) : une planète s'écrit partout « Gorodus (système Emburen) », ou sur deux lignes dans les
+listes. Dans la vue d'un système, dont le nom est le titre, l'étiquette sous le globe garde le nom seul.
+
 « et pour le tuto reprend aussi celui du materiaux d'origine » (26/12) : comme dans Empire at War, on apprend par une liste d'objectifs à cocher. Le tutoriel
 guidé reste la courte conquête, avec ses quatre objectifs cochés à droite du poste (« 1 / 4 » à côté du nom de l'officier sur téléphone) ; en combat, l'officier
 donne l'ordre. Après lui, six leçons facultatives au QG, dans l'ordre de l'original : Production, Agents, Défense, Commandement, Entraînement, Suprématie.
@@ -54,7 +89,7 @@ planète est l'emblème de leur camp.
 
 « seule la mechanique de combat reste originale en JRPG » ; « mais les ecran avant et apres bataille doivent reprendre le materiaux d'origine » (26/12) : une
 seule fenêtre annonce la bataille et en donne le résultat : la scène, les forces de chaque camp, la phrase du vainqueur, le récit court, et les touches
-carrées à droite (Commander, Auto, puis Fermer, Déroulé, les forces de chaque camp, la planète). « Déroulé » donne les pertes tour par tour. Le résultat
+carrées à droite (Commander, Résoudre, puis Fermer, Déroulé, les forces de chaque camp, la planète). « Déroulé » donne les pertes tour par tour. Le résultat
 s'affiche tout de suite. La retraite se donne pendant le combat.
 
 « adapté pour mobile  ecran pc portable, ecran pc et ultrawide » (26/12) : la galaxie, les planètes, leur fenêtre et celle des batailles prennent la taille
@@ -163,7 +198,7 @@ sa flèche sortent tout de suite, les 5 secondes ne valent qu'au milieu d'un ord
 menu. Les conseils s'écrivent au journal quand le tuto finit ou qu'on le quitte.
 
 « les aprems speciales limité doivent apporter un avantage [...] faut des speciale par arme » (25/12) : chaque arme limitée a son effet, écrit sous son nom.
-Espace : torpille et bombes percent les boucliers ; missiles, 50 % aux deux voisins ; ionique, la cible perd un tour ; brouillage (corvette, Restrictor), tous
+Espace : torpille et bombes percent les boucliers ; missiles, 50 % aux deux voisins ; ionique, la cible perd un tour ; surcharge (corvette), dégâts ×2,5 ; brouillage (Restrictor), tous
 les ennemis perdent un tour ; IEM (croiseur léger), boucliers coupés jusqu'à la fin du tour suivant ; salve, toute la ligne ; superlaser, dégâts ×3,5.
 Sol : grenades, 50 % aux deux voisins ; roquette, la cible perd un tour ; rafale et barrage, toute la ligne ; obus, dégâts ×3 ; brouillage (antiaérien) ; IEM
 (commando), les machines perdent un tour. Le tour perdu est le suivant, et une même unité ne peut pas en perdre deux de suite. L'IA s'en sert aussi.
@@ -336,7 +371,7 @@ pub, aux formats standard de Google : 728 × 90, 468 × 60 sous 1100 px de large
 écran trop bas (moins de 640 px), les plaques restent en haut : la molette cacherait ce qu'il faut toucher. Sur ordinateur, rien ne change.
 
 « quel ia de son gratuite me conseille tu » ; « prend la commande sur navigateur et genere les son » ; « Oui, garde » (23/12) : les combats et le
-bombardement ont 17 sons, dans `audio/combat/`. Le tir de laser vient de Stable Audio 3, la victoire et la défaite sont faites par moi, les 14 autres sont des mélanges de sons de Kenney. Le bouton de la musique
+bombardement ont 16 sons, dans `audio/combat/`. Le tir de laser vient de Stable Audio 3, la victoire et la défaite sont faites par moi, les 13 autres sont des mélanges de sons de Kenney. Le bouton de la musique
 les coupe aussi.
 
 « rework les ordre de batailles » ; « Go » (23/12) : le panneau « Ordres de bataille » montre tous les choix d'un coup, avec leur effet. L'énergie, la

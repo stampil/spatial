@@ -46,7 +46,7 @@ class Ia {
         $camp = new Camp((int) $planete->camp_adverse);
         $assiegeante = Combat::armee($camp->nom, $camp->id, Combat::flotteIA(array(Vaisseau::CHASSEUR => $planete->flotte_adverse), $camp->id), 0, array());
         $assiegeante['fuite'] = $planete->blocus_source !== null;
-        $combat = CombatSpatial::engager('Blocus '.$camp->nom.' sur '.$planete->nom, array(
+        $combat = CombatSpatial::engager('Blocus '.$camp->nom.' sur '.$planete->nomComplet(), array(
             Combat::ATTAQUANT => Combat::armeeDuJoueur($joueur, $planete, Combat::bonusDefenseur($planete)),
             Combat::DEFENSEUR => $assiegeante,
         ), Combat::ATTAQUANT, $planete->zone);
@@ -73,7 +73,7 @@ class Ia {
         }
         if($restants === 0){
             $db->query("UPDATE planete SET flotte_adverse=0, camp_adverse=NULL, blocus_source=NULL, blocus_debut=NULL WHERE id=?",$planete->id);
-            Tools::addMessagePour($joueur->id, 'Blocus levé sur '.$planete->nom.'.');
+            Tools::addMessagePour($joueur->id, 'Blocus levé sur '.$planete->nomComplet().'.');
         }
         else{
             $db->query("UPDATE planete SET flotte_adverse=? WHERE id=?",$restants,$planete->id);
@@ -223,7 +223,7 @@ class Ia {
         }
         if(Combat::raidIntercepte($cible) || !self::reprendre($cible, $contexte, true)){
             if($contexte['chasseurs'] === 0){
-                $texte = 'Un raid '.Camp::nomDe($contexte['camp']).' a été arrêté sur '.$cible->nom.'.';
+                $texte = 'Un raid '.Camp::nomDe($contexte['camp']).' a été arrêté sur '.$cible->nomComplet().'.';
                 Tools::addInfoPour($cible->gouverneur, 'Raid repoussé', $texte, Combat::ILLUSTRATION_ATTAQUE_REPOUSSEE, $cible->id_camp, idPlanete: $cible->id);
             }
             self::continuerSansTroupes($cible, $contexte);
@@ -266,7 +266,7 @@ class Ia {
             Combat::DEFENSEUR => Combat::armeeDuJoueur(new Joueur($cible->gouverneur), $cible, Combat::bonusDefenseur($cible)),
         );
         $armees[Combat::ATTAQUANT]['fuite'] = true;
-        $combat = CombatSpatial::engager('Attaque '.$camp->nom.' sur '.$cible->nom, $armees, Combat::DEFENSEUR, $cible->zone);
+        $combat = CombatSpatial::engager('Attaque '.$camp->nom.' sur '.$cible->nomComplet(), $armees, Combat::DEFENSEUR, $cible->zone);
         $joueurs = array(Combat::ATTAQUANT => null, Combat::DEFENSEUR => $cible->gouverneur);
         Affrontement::ouvrir($combat, Affrontement::ATTAQUE_IA, $contexte, $cible->id, $joueurs);
     }
@@ -335,7 +335,7 @@ class Ia {
             Combat::DEFENSEUR => Combat::bataillonDefenseur($cible),
         );
         $contexte['raid'] = $raid;
-        $contexte['titre'] = ($raid ? 'Raid ' : 'Débarquement ').$camp->nom.' sur '.$cible->nom;
+        $contexte['titre'] = ($raid ? 'Raid ' : 'Débarquement ').$camp->nom.' sur '.$cible->nomComplet();
         $contexte['bataillons'] = Combat::bataillonsEngages($bataillons);
         $combat = CombatAuSol::engager($contexte['titre'], $bataillons, Assaut::terrain($cible), Assaut::base($cible), array('raids' => 0, 'capitaux' => 0), false);
         $joueurs = array(Combat::ATTAQUANT => null, Combat::DEFENSEUR => $cible->gouverneur);
@@ -346,13 +346,13 @@ class Ia {
     public static function terminerReprise(array $contexte, array $assaut): array {
         $cible = new Planete($contexte['planete']);
         $nomDuCamp = Camp::nomDe($contexte['camp']);
-        $bilan = $nomDuCamp.' a échoué à reprendre '.$cible->nom.'.'.Combat::bilanDesRuines($assaut);
+        $bilan = $nomDuCamp.' a échoué à reprendre '.$cible->nomComplet().'.'.Combat::bilanDesRuines($assaut);
         Combat::affaiblirLaDefense($cible, $contexte['bataillons'][Combat::DEFENSEUR], $assaut);
         $gouverneur = new Joueur($cible->gouverneur);
         if($assaut['conquete'] && !$gouverneur->estEpargneParLesIa()){
             $gouverneur->noterUnePerteFaceAUneIa();
             $cible->reprendreParIa($contexte['camp'], count($assaut['survivants'][Combat::ATTAQUANT]), $contexte['chasseurs']);
-            $bilan = $cible->nom.' a été reprise par '.$nomDuCamp.'.'.Combat::sortDesMeneurs($contexte['bataillons'], true);
+            $bilan = $cible->nomComplet().' a été reprise par '.$nomDuCamp.'.'.Combat::sortDesMeneurs($contexte['bataillons'], true);
             Tools::addInfoPour($cible->gouverneur, 'Planète reprise', $bilan, Planete::ILLUSTRATION_REPRISE, $contexte['camp'], idPlanete: $cible->id);
         }
         elseif($contexte['raid']){
@@ -379,7 +379,7 @@ class Ia {
                 self::lancer((int) $planete->camp_adverse, $planete, new Planete($planete->blocus_source), $planete->flotte_adverse, 0);
             }
             $campAdverse = new Camp((int) $planete->camp_adverse);
-            $texte = 'La flotte '.$campAdverse->nom.' quitte '.$planete->nom.'.';
+            $texte = 'La flotte '.$campAdverse->nom.' quitte '.$planete->nomComplet().'.';
             Tools::addInfoPour($planete->gouverneur, 'Blocus levé', $texte, Planete::ILLUSTRATION_BLOCUS_LEVE, $planete->camp_adverse, idPlanete: $planete->id);
         }
     }

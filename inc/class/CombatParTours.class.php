@@ -6,18 +6,19 @@ abstract class CombatParTours {
     const PERCENT = 100;
     const ATTAQUE = 'attaque';
     const SPECIAL = 'special';
-    const DEFENSE = 'defense';
+    // The whole line fires at once, when the shots given and taken have filled its gauge.
+    const ASSAUT = 'assaut';
     const REPARATION = 'reparation';
     const SOIN = 'soin';
     const RELEVE = 'releve';
     const RETRAITE = 'retraite';
-    // Plays nothing: the harmless fleet of the tutorial.
+    // Plays nothing: the harmless fleet of the tutorial, or a unit held fast.
     const ATTENTE = 'attente';
-    const ORDRES = array(self::ATTAQUE, self::SPECIAL, self::DEFENSE, self::REPARATION, self::RELEVE, self::RETRAITE);
+    const ORDRES = array(self::ATTAQUE, self::SPECIAL, self::ASSAUT, self::REPARATION, self::RELEVE, self::RETRAITE);
     // The special weapon has the name of what it fires.
     const NOMS_DES_ORDRES = array(
         self::ATTAQUE => 'Attaque',
-        self::DEFENSE => 'Défense',
+        self::ASSAUT => 'Assaut',
         self::REPARATION => 'Réparer',
         self::SOIN => 'Soigner',
         self::RELEVE => 'Relève',
@@ -25,6 +26,7 @@ abstract class CombatParTours {
         self::ATTENTE => 'Attente',
     );
     const ORDRES_AVEC_CIBLE = array(self::ATTAQUE, self::SPECIAL, self::REPARATION);
+    const TIRS = array(self::ATTAQUE, self::SPECIAL, self::ASSAUT);
     // What a hit throws out of a unit, by the name of its picture.
     const IMPACT_COQUE = 'coque';
     const IMPACT_BLESSURE = 'blessure';
@@ -35,8 +37,11 @@ abstract class CombatParTours {
     const COUP_MAXIMUM_POURCENT = 65;
     const CRITIQUE_POURCENT = 160;
     const CHANCE_DE_CRITIQUE_POURCENT = 10;
-    const GARDE_POURCENT = 50;
     const REPARATION_POURCENT = 35;
+    const ASSAUT_POURCENT = 120;
+    const TEXTE_ASSAUT = 'Tir groupé';
+    // How many rounds of fire fill the gauge, however many units there are.
+    const TOURS_POUR_UN_ASSAUT = 3;
     // Since the last wave came in.
     const TOURS_MAXIMUM = 30;
     // The first round is worth this share of the time a side needs to destroy the other, each next one lasts longer: a battle always ends.
@@ -110,7 +115,6 @@ abstract class CombatParTours {
     abstract protected function encaisser(string $id, int $degats, bool $perce = false): array;
     abstract protected function ciblesDeLIem(string $cote): array;
     abstract protected function subirLIem(string $id): array;
-    abstract protected function proteger(string $id): int;
     abstract protected function semblables(string $id): array;
     abstract protected function replier(string $cote): void;
     abstract protected function arreterSansVainqueur(): void;
@@ -138,6 +142,7 @@ abstract class CombatParTours {
             $camps[$cote]['repli'] = false;
             $camps[$cote]['cible'] = null;
             $camps[$cote]['infliges'] = 0;
+            $camps[$cote]['elan'] = 0;
             $camps[$cote]['vague'] = 0;
             $camps[$cote]['reserves'] = array();
         }
@@ -342,15 +347,16 @@ abstract class CombatParTours {
         if($ordre === self::RELEVE){
             return $this->peutEtreReleve($id) ? null : 'Relève impossible.';
         }
+        if($ordre === self::ASSAUT){
+            $pret = $this->camp($cote)['elan'] === self::PERCENT && count($this->tireurs($cote)) > 0;
+            return $pret ? null : 'Assaut impossible.';
+        }
         if($ordre === self::REPARATION){
             $legale = $cible !== null && $this->estPresent($cible) && $this->combattant($cible)['cote'] === $cote;
             if(!$legale){
                 return 'Cible impossible.';
             }
             return $this->reparationPossible($id, $cible) > 0 ? null : 'Rien à '.mb_strtolower(self::NOMS_DES_ORDRES[$this->gesteDeRemiseEnEtat(array($cible))]).'.';
-        }
-        if($ordre === self::DEFENSE){
-            return null;
         }
         if(!$this->peutTirer($id)){
             return 'Armes bloquées.';
@@ -386,13 +392,32 @@ abstract class CombatParTours {
                 'cle' => $ordre,
                 'icone' => $ordre === self::SPECIAL ? $arme['effet'] : $geste,
                 'nom' => $this->nomDeLOrdre($geste, $arme),
-                'effet' => $ordre === self::SPECIAL ? $arme['texte'] : null,
+                'effet' => $this->effetDeLOrdre($ordre, $arme),
                 'reste' => $this->reste($id, $ordre),
+                'jauge' => $ordre === self::ASSAUT ? $this->camp($this->coteQuiJoue())['elan'] : null,
                 'cibles' => $viseUneCible ? $cibles : null,
                 'possible' => $viseUneCible ? count($cibles) > 0 : $this->refus($ordre, null) === null,
             );
         }
         return $ordres;
+    }
+
+    // A unit held fast, with nothing to mend and nobody to relieve it, has no order to give.
+    public function peutAgir(): bool {
+        foreach($this->ordresPossibles() as $ordre){
+            if($ordre['possible'] && $ordre['cle'] !== self::RETRAITE){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function effetDeLOrdre(string $ordre, array $arme): ?string {
+        return match($ordre){
+            self::SPECIAL => $arme['texte'],
+            self::ASSAUT => self::TEXTE_ASSAUT,
+            default => null,
+        };
     }
 
     private function nomDeLOrdre(string $geste, array $arme): string {
@@ -415,7 +440,6 @@ abstract class CombatParTours {
                 'bouclier' => $this->bouclier($id),
                 'bouclierMax' => $combattant['bouclierMax'],
                 'munitions' => $this->munitions($id),
-                'garde' => $combattant['garde'],
                 'sonne' => $this->estSonne($id),
                 'arrete' => $combattant['tourPerdu'] === $this->etat['tour'],
                 'present' => $this->estPresent($id),
@@ -489,9 +513,8 @@ abstract class CombatParTours {
             $coups = $this->tirerLeSpecial($id, $cible, $arme);
             $this->depenserUneMunition($id);
         }
-        elseif($ordre === self::DEFENSE){
-            $this->etat['combattants'][$id]['garde'] = true;
-            $coups = array($this->coup($id, array('rendu' => $this->proteger($id))));
+        elseif($ordre === self::ASSAUT){
+            $coups = $this->donnerLAssaut($this->coteQuiJoue());
         }
         elseif($ordre === self::REPARATION){
             $coups = array($this->reparer($id, $cible));
@@ -504,12 +527,13 @@ abstract class CombatParTours {
             $this->replier($this->coteQuiJoue());
         }
         $this->etat['camps'][$this->coteQuiJoue()]['infliges'] += array_sum(array_column($coups, 'coque'));
+        $this->monterLElan($ordre);
         $this->noterEvenement(self::EVENEMENT_ORDRE, array(
             'acteur' => $id,
             'ordre' => $ordre,
             'nom' => $this->nomDeLOrdre($ordre, $arme),
             'effet' => $ordre === self::SPECIAL ? $arme['effet'] : null,
-            'son' => $arme['sons'][$ordre] ?? null,
+            'son' => $arme['sons'][$ordre === self::ASSAUT ? self::ATTAQUE : $ordre] ?? null,
             'munitions' => $this->munitions($id),
             'coups' => $coups,
             'releves' => array_map(fn($releve) => $this->coup($releve, array()), $releves),
@@ -519,6 +543,43 @@ abstract class CombatParTours {
             $this->faireLaReleve($releves);
         }
         $this->passerAuSuivant();
+    }
+
+    private function tireurs(string $cote): array {
+        return array_values(array_filter($this->presents($cote), fn($id) => $this->peutTirer($id)));
+    }
+
+    // Each one fires at the target that suits it best among those still standing.
+    private function donnerLAssaut(string $cote): array {
+        $coups = array();
+        foreach($this->tireurs($cote) as $tireur){
+            if(count($this->presents(Combat::ADVERSAIRE[$cote])) === 0){
+                break;
+            }
+            $cible = Tactique::cible($this, $cote, $this->tir($tireur));
+            foreach($this->tirer($tireur, $cible, self::ASSAUT_POURCENT, false) as $coup){
+                $coups[] = $coup + array('tireur' => $tireur);
+            }
+        }
+        return $coups;
+    }
+
+    // Both sides warm up with every shot, whoever fires it.
+    private function monterLElan(string $ordre): void {
+        if(!in_array($ordre, self::TIRS, true)){
+            return;
+        }
+        $presents = 0;
+        foreach(Combat::ADVERSAIRE as $cote => $adversaire){
+            $presents += count($this->presents($cote));
+        }
+        $gain = (int) ceil(self::PERCENT / ($presents * self::TOURS_POUR_UN_ASSAUT));
+        foreach(Combat::ADVERSAIRE as $cote => $adversaire){
+            $this->etat['camps'][$cote]['elan'] = min(self::PERCENT, $this->camp($cote)['elan'] + $gain);
+        }
+        if($ordre === self::ASSAUT){
+            $this->etat['camps'][$this->coteQuiJoue()]['elan'] = 0;
+        }
     }
 
     // The combatants of the same side and type: they leave the line together or not at all.
@@ -688,9 +749,9 @@ abstract class CombatParTours {
         return min($resistance, $this->coupMaximum($cible, $perce), $degats);
     }
 
-    // What one shot takes off a target in this round, its guard included, luck aside.
+    // What one shot takes off a target in this round, luck aside.
     public function degatsAttendus(array $tir, string $cible, bool $perce = false): float {
-        return $this->surLaGarde($cible, $this->degatsPrevus($tir, $cible, $this->duree(), $perce));
+        return $this->degatsPrevus($tir, $cible, $this->duree(), $perce);
     }
 
     private function tirerLeSpecial(string $id, ?string $cible, array $arme): array {
@@ -783,10 +844,6 @@ abstract class CombatParTours {
         return $this->coup($cible, $this->encaisser($cible, $degats) + $chance);
     }
 
-    private function surLaGarde(string $cible, float $degats): float {
-        return $this->combattant($cible)['garde'] ? $degats * self::GARDE_POURCENT / self::PERCENT : $degats;
-    }
-
     // What the first target cannot take goes to the others of its kind, the closest to their end first.
     private function tirer(string $id, string $cible, float $pourcent, bool $perce): array {
         $tir = $this->tir($id);
@@ -865,7 +922,7 @@ abstract class CombatParTours {
         if($chance['critique']){
             $degats = $degats * self::CRITIQUE_POURCENT / self::PERCENT;
         }
-        return (int) round($this->surLaGarde($cible, $degats));
+        return (int) round($degats);
     }
 
     private function reparer(string $id, string $cible): array {
@@ -890,7 +947,6 @@ abstract class CombatParTours {
             'coque' => $valeurs['coque'] ?? 0,
             'pertes' => $valeurs['pertes'] ?? 0,
             'pannes' => $valeurs['pannes'] ?? array(),
-            'rendu' => $valeurs['rendu'] ?? 0,
             'sonne' => $valeurs['sonne'] ?? false,
             'soin' => $valeurs['soin'] ?? 0,
             'detruit' => count($this->combattant($cible)['unites']) === 0,
@@ -920,9 +976,6 @@ abstract class CombatParTours {
             $this->finirLeTour();
             $this->commencerUnTour();
         }
-        elseif(!$this->estFini()){
-            $this->baisserLaGarde($this->acteur());
-        }
         if($this->estFini()){
             $this->terminer();
         }
@@ -948,7 +1001,6 @@ abstract class CombatParTours {
         $this->ouvrirLeTour();
         if(!$this->estFini()){
             $this->etat['file'] = $this->fileDuTour();
-            $this->baisserLaGarde($this->acteur());
         }
     }
 
@@ -991,11 +1043,6 @@ abstract class CombatParTours {
             }
         }
         return $file;
-    }
-
-    // A guard lasts until the next turn of the one who took it.
-    private function baisserLaGarde(string $id): void {
-        $this->etat['combattants'][$id]['garde'] = false;
     }
 
     private function terminer(): void {
@@ -1217,7 +1264,6 @@ abstract class CombatParTours {
             'vitesse' => $this->vitesse($type, $unites),
             'reparations' => min(array($this->reparationsMax($type), ...array_column($unites, 'reparations'))),
             'entree' => $this->etat['tour'],
-            'garde' => false,
             'tourPerdu' => null,
             'bloque' => false,
             'enFuite' => false,

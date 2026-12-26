@@ -11,7 +11,7 @@ $recents = array_slice(Journal::page($Joueur->id, 1)['evenements'], 0, PASSERELL
 </nav>
 <aside class="officier">
     <strong class="officier__nom"><?= htmlspecialchars($interlocuteur['nom']) ?></strong>
-    <span class="officier__texte"><?= htmlspecialchars($interlocuteur['texte']) ?></span>
+    <span class="officier__texte"><?= Lieu::lier($interlocuteur['texte']) ?></span>
     <?php if($interlocuteur['action'] !== null){ ?>
     <div class="officier__pied">
         <a class="officier__action" href="<?= $interlocuteur['adresse'] ?>"><?= htmlspecialchars($interlocuteur['action']) ?></a>
@@ -31,7 +31,7 @@ $recents = array_slice(Journal::page($Joueur->id, 1)['evenements'], 0, PASSERELL
 <?php } else { ?>
 <aside class="depeches" aria-label="<?= Page::MENU_JOUEUR[Page::JOURNAL] ?>">
     <?php foreach($recents as $evenement){ ?>
-    <span class="depeches__ligne"><time class="depeches__heure"><?= date('H:i', strtotime($evenement->creato)) ?></time><span class="depeches__texte"><?= htmlspecialchars($evenement->message) ?></span></span>
+    <span class="depeches__ligne"><time class="depeches__heure"><?= date('H:i', strtotime($evenement->creato)) ?></time><span class="depeches__texte"><?= Lieu::lier($evenement->message) ?></span></span>
     <?php } ?>
 </aside>
 <?php } ?>

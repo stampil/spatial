@@ -559,7 +559,7 @@ class Perso {
         }
         $cible = new Perso($this->mission_cible);
         if($cible->sur_planete->id !== $this->sur_planete->id || $cible->arrivee !== null){
-            $this->rendreCompte($cible->nom.' a quitté '.$this->sur_planete->nom.' : l\'assassinat est annulé.');
+            $this->rendreCompte($cible->nom.' a quitté '.$this->sur_planete->nomComplet().' : l\'assassinat est annulé.');
             return;
         }
         if(!self::tuer($cible->id)){
@@ -586,7 +586,7 @@ class Perso {
                 $db->query("UPDATE perso SET sur_planete=? WHERE id=?",$refuge->id,$ligne->id);
             }
             if(self::tuer((int) $ligne->id)){
-                Journal::ajouter((int) $ligne->id_joueur, $ligne->nom.' est mort dans la destruction de '.$planete->nom.'.');
+                Journal::ajouter((int) $ligne->id_joueur, $ligne->nom.' est mort dans la destruction de '.$planete->nomComplet().'.');
             }
         }
     }
@@ -610,7 +610,7 @@ class Perso {
             return "Cette planète n'a pas de gouverneur.";
         }
         $issue = $this->tirer($this->chanceAssassinatGouverneur($planete));
-        $depart = 'part assassiner le gouverneur de '.$planete->nom;
+        $depart = 'part assassiner le gouverneur de '.$planete->nomComplet();
         return $this->lancerMission(self::ACTION_ASSASSINAT_GOUVERNEUR, self::ROLE_ASSASSIN, $issue, null, null, $depart);
     }
 
@@ -622,10 +622,10 @@ class Perso {
         $planete = $this->sur_planete;
         $this->bdd->query("UPDATE planete SET pnj_endurance=NULL WHERE id=? AND pnj_endurance IS NOT NULL",$planete->id);
         if($this->bdd->lastRowCount !== 1){
-            $this->rendreCompte('Le gouverneur de '.$planete->nom.' a été éliminé entre-temps.');
+            $this->rendreCompte('Le gouverneur de '.$planete->nomComplet().' a été éliminé entre-temps.');
             return;
         }
-        $this->rendreCompte($this->nom.' a assassiné le gouverneur de '.$planete->nom.' : la planète n\'a plus de gouverneur.');
+        $this->rendreCompte($this->nom.' a assassiné le gouverneur de '.$planete->nomComplet().' : la planète n\'a plus de gouverneur.');
     }
 
     private function lancerMission(int $action, string $specialite, Issue $issue, ?int $cible, ?string $objet, string $depart): ?string {
@@ -658,7 +658,7 @@ class Perso {
             $this->fail();
             return;
         }
-        $this->rendreCompte($this->nom.' a détourné la garde sur '.$this->sur_planete->nom.'.');
+        $this->rendreCompte($this->nom.' a détourné la garde sur '.$this->sur_planete->nomComplet().'.');
     }
 
     private function dureeSelonEtoiles(int $secondes, string $caracteristique, string $specialite): int {
@@ -681,7 +681,7 @@ class Perso {
             return 'Vous avez déjà le dernier palier.';
         }
         if(!$this->volPossible($planete)){
-            return 'Aucun plan du palier '.($this->joueur->palier + 1).' sur '.$planete->nom.'.';
+            return 'Aucun plan du palier '.($this->joueur->palier + 1).' sur '.$planete->nomComplet().'.';
         }
         return null;
     }
@@ -692,7 +692,7 @@ class Perso {
         if($erreur !== null){
             return $erreur;
         }
-        $depart = 'part voler les plans du palier '.($this->joueur->palier + 1).' sur '.$planete->nom;
+        $depart = 'part voler les plans du palier '.($this->joueur->palier + 1).' sur '.$planete->nomComplet();
         return $this->lancerMission(self::ACTION_VOL, self::ROLE_INFILTRATEUR, $this->tirer($this->chanceInfiltration()), null, null, $depart);
     }
 
@@ -709,7 +709,7 @@ class Perso {
         }
         Technologie::monter($this->joueur);
         $debloques = Technologie::debloques($this->joueur, $this->joueur->palier);
-        $texte = $this->nom.' a volé les plans du palier '.$this->joueur->palier.' sur '.$planete->nom.' : '.$debloques.'.';
+        $texte = $this->nom.' a volé les plans du palier '.$this->joueur->palier.' sur '.$planete->nomComplet().' : '.$debloques.'.';
         Tools::addInfo('Vol de technologie', $texte, Technologie::ILLUSTRATION_VOL, $this->joueur->id_camp, idPerso: $this->id);
     }
 
@@ -724,9 +724,9 @@ class Perso {
         }
         $planete = $this->sur_planete;
         if(!$this->peutReconnaitre($planete)){
-            return 'Rien à reconnaître sur '.$planete->nom.'.';
+            return 'Rien à reconnaître sur '.$planete->nomComplet().'.';
         }
-        return $this->lancerMission(self::ACTION_RECONNAISSANCE, self::ROLE_INFILTRATEUR, $this->tirer(Chance::MAX), null, null, 'part en reconnaissance sur '.$planete->nom);
+        return $this->lancerMission(self::ACTION_RECONNAISSANCE, self::ROLE_INFILTRATEUR, $this->tirer(Chance::MAX), null, null, 'part en reconnaissance sur '.$planete->nomComplet());
     }
 
     private function terminerReconnaissance(): void {
@@ -736,7 +736,7 @@ class Perso {
         }
         $planete = $this->sur_planete;
         Analyse::enregistrer($this->joueur, $planete);
-        $this->rendreCompte($this->nom.' a reconnu '.$planete->nom.'.');
+        $this->rendreCompte($this->nom.' a reconnu '.$planete->nomComplet().'.');
         QuartierRebelle::chercher($this->joueur, $planete);
     }
 
@@ -778,7 +778,7 @@ class Perso {
             $this->rendreCompte($cible->nom.' n\'est plus en prison.');
             return;
         }
-        $texte = $this->nom.' a libéré '.$cible->nom.' sur '.$this->sur_planete->nom.'.';
+        $texte = $this->nom.' a libéré '.$cible->nom.' sur '.$this->sur_planete->nomComplet().'.';
         $this->rendreCompte($texte);
         if($cible->joueur->id !== $this->joueur->id){
             Tools::addMessagePour($cible->joueur->id, $texte);
@@ -806,10 +806,10 @@ class Perso {
         }
         $planete = $this->sur_planete;
         if(!$this->peutSoulever($planete)){
-            return 'Impossible de soulever '.$planete->nom.'.';
+            return 'Impossible de soulever '.$planete->nomComplet().'.';
         }
         $issue = $this->tirer($this->chanceSoulevement($planete));
-        return $this->partir(self::ACTION_SOULEVEMENT, self::dureeSoulevement(), $issue, null, null, 'part soulever '.$planete->nom);
+        return $this->partir(self::ACTION_SOULEVEMENT, self::dureeSoulevement(), $issue, null, null, 'part soulever '.$planete->nomComplet());
     }
 
     private function terminerSoulevement(): void {
@@ -819,13 +819,13 @@ class Perso {
         }
         $planete = $this->sur_planete;
         if(!$this->peutSoulever($planete)){
-            $this->rendreCompte($planete->nom.' n\'est plus à soulever : la mission de '.$this->nom.' est annulée.');
+            $this->rendreCompte($planete->nomComplet().' n\'est plus à soulever : la mission de '.$this->nom.' est annulée.');
             return;
         }
         $planete->attiser(Planete::POINTS_DU_SOULEVEMENT);
         $revolte = 'révolte +'.Planete::POINTS_DU_SOULEVEMENT.ESPACE_INSECABLE.'%';
-        $this->rendreCompte($this->nom.' a soulevé '.$planete->nom.' : '.$revolte.'.');
-        Tools::addMessagePour($planete->gouverneur, 'Des agitateurs ont soulevé '.$planete->nom.' : '.$revolte.'.');
+        $this->rendreCompte($this->nom.' a soulevé '.$planete->nomComplet().' : '.$revolte.'.');
+        Tools::addMessagePour($planete->gouverneur, 'Des agitateurs ont soulevé '.$planete->nomComplet().' : '.$revolte.'.');
     }
 
     // Before a player starts over, whoever was after his persos is called back, the hunters with their bounty.
@@ -874,7 +874,7 @@ class Perso {
         $prime = self::primeDe($cible);
         if($cible->sur_planete->id !== $this->sur_planete->id || $cible->arrivee !== null){
             $this->joueur->crediter($prime);
-            $this->rendreCompte($cible->nom.' a quitté '.$this->sur_planete->nom.' : capture annulée, prime remboursée.');
+            $this->rendreCompte($cible->nom.' a quitté '.$this->sur_planete->nomComplet().' : capture annulée, prime remboursée.');
             return;
         }
         $query = "UPDATE perso
@@ -889,7 +889,7 @@ class Perso {
         $duree = Tools::dureeLisible(self::PRISON_SECONDS);
         $annonce = $this->nom.' a capturé '.$cible->nom.' de '.$cible->joueur->nom.' : prison '.$duree.'.';
         Tools::addInfo('Capture', $annonce, self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp, idPerso: $this->id);
-        $avis = $cible->nom.' a été capturé par un chasseur de primes sur '.$this->sur_planete->nom.' : prison '.$duree.'.';
+        $avis = $cible->nom.' a été capturé par un chasseur de primes sur '.$this->sur_planete->nomComplet().' : prison '.$duree.'.';
         Tools::addInfoPour($cible->joueur->id, 'Perso capturé', $avis, self::ILLUSTRATION_CAPTURE, $this->joueur->id_camp);
     }
 
@@ -919,7 +919,7 @@ class Perso {
         }
         $prix = Corruption::CATALOGUE[$genre]['prix'];
         $issue = $this->tirer($this->chanceInfiltration());
-        $depart = 'part corrompre '.$planete->nom.' ('.Corruption::nom($genre).')';
+        $depart = 'part corrompre '.$planete->nomComplet().' ('.Corruption::nom($genre).')';
         return $this->lancerMissionPayee($prix, self::ACTION_CORRUPTION, self::ROLE_CORRUPTEUR, $issue, null, $genre, $depart);
     }
 
@@ -931,11 +931,11 @@ class Perso {
         $planete = $this->sur_planete;
         $genre = $this->mission_objet;
         if(!in_array($genre, Corruption::possibles($this->joueur, $planete), true)){
-            $this->rendreCompte($planete->nom.' n\'est plus à corrompre : la mission de '.$this->nom.' est annulée.');
+            $this->rendreCompte($planete->nomComplet().' n\'est plus à corrompre : la mission de '.$this->nom.' est annulée.');
             return;
         }
         Corruption::installer($planete, $this->joueur->id, $genre);
-        $texte = $this->nom.' a corrompu '.$planete->nom.' : '.Corruption::nom($genre).'.';
+        $texte = $this->nom.' a corrompu '.$planete->nomComplet().' : '.Corruption::nom($genre).'.';
         if($genre === Corruption::ENLEVEMENT){
             $rancon = $planete->slot * Corruption::RANCON_PAR_SLOT;
             $this->joueur->crediter($rancon);
@@ -957,17 +957,17 @@ class Perso {
         if(!$this->peutGuerir($planete)){
             return 'Aucune corruption à chasser ici.';
         }
-        return $this->lancerMissionPayee(Corruption::PRIX_GUERISON, self::ACTION_GUERISON, self::ROLE_HEROS, Issue::sure(), null, null, 'chasse la corruption de '.$planete->nom);
+        return $this->lancerMissionPayee(Corruption::PRIX_GUERISON, self::ACTION_GUERISON, self::ROLE_HEROS, Issue::sure(), null, null, 'chasse la corruption de '.$planete->nomComplet());
     }
 
     private function terminerGuerison(): void {
         $planete = $this->sur_planete;
         if(!$this->peutGuerir($planete)){
-            $this->rendreCompte('La corruption de '.$planete->nom.' a déjà disparu.');
+            $this->rendreCompte('La corruption de '.$planete->nomComplet().' a déjà disparu.');
             return;
         }
         Corruption::lever($planete);
-        $this->rendreCompte($this->nom.' a chassé la corruption de '.$planete->nom.'.');
+        $this->rendreCompte($this->nom.' a chassé la corruption de '.$planete->nomComplet().'.');
     }
 
     public function peutChasser(): bool {
@@ -1006,7 +1006,7 @@ class Perso {
             return "Cette planète n'a plus de bouclier.";
         }
         $issue = $this->tirer($this->chanceSabotageBouclier());
-        $depart = 'part saboter le bouclier de '.$planete->nom;
+        $depart = 'part saboter le bouclier de '.$planete->nomComplet();
         return $this->partir(self::ACTION_SABOTAGE_BOUCLIER, self::dureeSabotageBouclier(), $issue, null, null, $depart);
     }
 
@@ -1019,7 +1019,7 @@ class Perso {
         $retrait = max(self::SABOTAGE_BOUCLIER_MINIMUM, intdiv($planete->bouclierMax() * self::SABOTAGE_BOUCLIER_PART_POURCENT, self::MAX_PERCENT));
         $query = "UPDATE planete SET bouclier=GREATEST(0, bouclier-?), defense_maj=COALESCE(defense_maj, ?) WHERE id=?";
         $this->bdd->query($query,$retrait,Tools::now(),$planete->id);
-        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté le bouclier de '.$planete->nom.' : −'.$retrait.' points.', self::ILLUSTRATION_SABOTAGE, $this->joueur->id_camp, idPlanete: $planete->id, idPerso: $this->id);
+        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté le bouclier de '.$planete->nomComplet().' : −'.$retrait.' points.', self::ILLUSTRATION_SABOTAGE, $this->joueur->id_camp, idPlanete: $planete->id, idPerso: $this->id);
     }
 
     public function saboter(string $batiment): ?string {
@@ -1054,11 +1054,11 @@ class Perso {
         $planete = $this->sur_planete;
         $batiment = $this->mission_objet;
         if(!$planete->perdreUnBatiment($batiment)){
-            $this->rendreCompte(Batiment::CATALOGUE[$batiment]['nom'].' a été détruit entre-temps sur '.$planete->nom.'.');
+            $this->rendreCompte(Batiment::CATALOGUE[$batiment]['nom'].' a été détruit entre-temps sur '.$planete->nomComplet().'.');
             return;
         }
         $illustration = $batiment === Batiment::CANON_ORBITAL ? self::ILLUSTRATION_SABOTAGE_CANON : self::ILLUSTRATION_SABOTAGE;
-        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nom.'.', $illustration, $this->joueur->id_camp, idPlanete: $planete->id, idPerso: $this->id);
+        Tools::addInfo('Sabotage réussi', $this->nom.' a saboté : '.Batiment::CATALOGUE[$batiment]['nom'].' détruit sur '.$planete->nomComplet().'.', $illustration, $this->joueur->id_camp, idPlanete: $planete->id, idPerso: $this->id);
     }
 
     private function verifierEspion(string $role): ?string {
@@ -1221,7 +1221,7 @@ class Perso {
             return 'Ce perso ne peut pas monter à bord maintenant.';
         }
         if(!isset(Vaisseau::porteursDePersos($this->sur_planete->id, $this->joueur->id)[$vaisseauId])){
-            return "Ce vaisseau n'est pas en orbite de ".$this->sur_planete->nom.'.';
+            return "Ce vaisseau n'est pas en orbite de ".$this->sur_planete->nomComplet().'.';
         }
         $query = "UPDATE perso SET embarque=1, id_vaisseau=? WHERE id=? AND embarque=0 AND arrivee IS NULL AND action_diplomatie IS NULL";
         $this->bdd->query($query,$vaisseauId,$this->id);
@@ -1341,7 +1341,7 @@ class Perso {
             return 'Une diplomatie est déjà en cours.';
         }
         $depart = $action === self::ACTION_APAISER ? 'part apaiser ' : 'part rallier ';
-        $this->rendreCompte($this->nom.' '.$depart.$this->sur_planete->nom.' : '.Tools::dureeLisible($duree).'.');
+        $this->rendreCompte($this->nom.' '.$depart.$this->sur_planete->nomComplet().' : '.Tools::dureeLisible($duree).'.');
         return null;
     }
 
@@ -1435,10 +1435,10 @@ class Perso {
             return;
         }
         if($evade){
-            $this->rendreCompte($this->nom.' s\'est évadé et rejoint '.$planete->nom.'.');
+            $this->rendreCompte($this->nom.' s\'est évadé et rejoint '.$planete->nomComplet().'.');
             return;
         }
-        $this->rendreCompte($this->nom.' sort de prison et rejoint '.$planete->nom.'.');
+        $this->rendreCompte($this->nom.' sort de prison et rejoint '.$planete->nomComplet().'.');
     }
 
     private function arriver(): void {
@@ -1446,7 +1446,7 @@ class Perso {
         $this->bdd->query($query,$this->id);
         if($this->bdd->lastRowCount === 1){
             $planete = new Planete($this->id_destination);
-            $this->rendreCompte($this->nom.' est arrivé sur '.$planete->nom.'.');
+            $this->rendreCompte($this->nom.' est arrivé sur '.$planete->nomComplet().'.');
             $this->revelerLeSysteme($planete);
         }
     }
@@ -1519,7 +1519,7 @@ class Perso {
         }
         $points = random_int(1, self::APAISEMENT_MAX);
         $this->sur_planete->apaiser($points);
-        $this->rendreCompte($this->nom.' a apaisé '.$this->sur_planete->nom.' : révolte −'.$points.ESPACE_INSECABLE.'%.');
+        $this->rendreCompte($this->nom.' a apaisé '.$this->sur_planete->nomComplet().' : révolte −'.$points.ESPACE_INSECABLE.'%.');
     }
 
     private function terminerConquete(Joueur $joueur): void {
@@ -1529,10 +1529,10 @@ class Perso {
         }
         $planete = $this->sur_planete;
         if(!$planete->gouverner($joueur)){
-            $this->rendreCompte($planete->nom.' a déjà un gouverneur : la diplomatie de '.$this->nom.' est annulée.');
+            $this->rendreCompte($planete->nomComplet().' a déjà un gouverneur : la diplomatie de '.$this->nom.' est annulée.');
             return;
         }
-        Tools::addInfo('Une planète rejoint votre cause', $planete->nom.' rejoint votre camp : vous la gouvernez maintenant.', Planete::ILLUSTRATION_REJOINT, $joueur->id_camp, idPlanete: $planete->id, idPerso: $this->id);
+        Tools::addInfo('Une planète rejoint votre cause', $planete->nomComplet().' rejoint votre camp : vous la gouvernez maintenant.', Planete::ILLUSTRATION_REJOINT, $joueur->id_camp, idPlanete: $planete->id, idPerso: $this->id);
     }
 
     // Unseen, the agent only wasted his time. Seen, he runs, or the guards take him.
@@ -1563,14 +1563,14 @@ class Perso {
     // The governor he betrayed for takes him in; with nobody to do so, he only disappears.
     private function passerALEnnemi(): void {
         $planete = $this->sur_planete;
-        Tools::addInfo('Trahison', $this->nom.' vous a trahi et passe à l\'ennemi sur '.$planete->nom.'.', self::ILLUSTRATION_TRAHISON, $this->joueur->id_camp, idPlanete: $planete->id, idPerso: $this->id);
+        Tools::addInfo('Trahison', $this->nom.' vous a trahi et passe à l\'ennemi sur '.$planete->nomComplet().'.', self::ILLUSTRATION_TRAHISON, $this->joueur->id_camp, idPlanete: $planete->id, idPerso: $this->id);
         if($planete->gouverneur === 0 || $planete->estAmieDe($this->joueur) || (new Joueur($planete->gouverneur))->enTuto()){
             self::tuer($this->id);
             return;
         }
         self::abandonnerLaTraque($this->id);
         $this->bdd->query("UPDATE perso SET id_joueur=?, trahison=0, loyaute=?, poste=NULL WHERE id=?",$planete->gouverneur,self::LOYAUTE_MAX,$this->id);
-        $texte = $this->nom.' trahit '.$this->joueur->nom.' et vous rejoint sur '.$planete->nom.'.';
+        $texte = $this->nom.' trahit '.$this->joueur->nom.' et vous rejoint sur '.$planete->nomComplet().'.';
         Tools::addInfoPour($planete->gouverneur, 'Trahison', $texte, self::ILLUSTRATION_TRAHISON, $planete->id_camp, idPlanete: $planete->id);
     }
 

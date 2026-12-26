@@ -6,9 +6,10 @@ class Affrontement {
     const ESPACE = 'espace';
     const SOL = 'sol';
 
-    // Who gives the orders of a side.
+    // Who gives the orders of a side. On automatic, the AI plays at the pace of the page and the player can take over; alone, it plays at once.
     const ATTENTE = 'attente';
     const JOUEUR = 'joueur';
+    const AUTO = 'auto';
     const IA = 'ia';
 
     // What the end of the battle changes in the game.
@@ -64,8 +65,9 @@ class Affrontement {
 
     // Every battle whose time has come moves on, even when both players have left.
     public static function avancerTout(): void {
-        $query = "SELECT id FROM affrontement WHERE fin IS NULL AND echeance<=?";
-        foreach(MyPDO::getInstance()->query($query,Tools::now()) as $ligne){
+        $query = "SELECT id FROM affrontement WHERE fin IS NULL
+            AND (echeance<=? OR (echeance<=? AND id IN (SELECT id_affrontement FROM affrontement_camp WHERE commande=?)))";
+        foreach(MyPDO::getInstance()->query($query,Tools::now(),Tools::nowPlus(self::SECONDES_PAR_ORDRE),self::AUTO) as $ligne){
             self::avancer((int) $ligne->id);
         }
     }
@@ -79,6 +81,10 @@ class Affrontement {
     }
 
     public static function passerEnAuto(Joueur $joueur, int $id): ?string {
+        return self::commander($joueur, $id, self::AUTO);
+    }
+
+    public static function resoudre(Joueur $joueur, int $id): ?string {
         return self::commander($joueur, $id, self::IA);
     }
 
@@ -127,7 +133,7 @@ class Affrontement {
             'cote' => $cote,
             'commande' => $affrontement->camps[$cote]['commande'],
             'attente' => !$fini && $affrontement->attendUneReponse(),
-            'secondes' => max(0, $affrontement->echeance - time()),
+            'secondes' => $affrontement->secondesRestantes(),
             'fini' => $fini,
             'issue' => $fini ? $combat->issue($cote) : null,
             'tour' => $combat->tour(),
@@ -167,13 +173,17 @@ class Affrontement {
                 return self::MESSAGE_INCONNU;
             }
             $attendait = $affrontement->attendUneReponse();
+            $repris = $affrontement->camps[$cote]['commande'] === self::AUTO && $commande === self::JOUEUR;
             $affrontement->camps[$cote]['commande'] = $commande;
             $affrontement->camps[$cote]['tours_manques'] = 0;
             if($attendait && !$affrontement->attendUneReponse()){
                 $affrontement->commencer(time());
             }
+            elseif($repris){
+                $affrontement->echeance = max($affrontement->echeance, time() + self::SECONDES_PAR_ORDRE);
+            }
             return null;
-        });
+        }, $commande !== self::JOUEUR);
     }
 
     // The order names the turn it answers: a second click, or a page left open, plays nothing.
@@ -192,7 +202,8 @@ class Affrontement {
     }
 
     // Two pages never play the same battle at once. What follows the battle is applied by the one that ends it, out of the lock.
-    private static function sousVerrou(int $id, callable $action): ?string {
+    // Whoever takes over does it before the AI plays one more blow for him.
+    private static function sousVerrou(int $id, callable $action, bool $lIaDAbord = true): ?string {
         $db = MyPDO::getInstance();
         if(!$db->verrouiller(self::VERROU.$id, self::VERROU_SECONDES)){
             return self::MESSAGE_OCCUPE;
@@ -203,7 +214,9 @@ class Affrontement {
             return self::MESSAGE_INCONNU;
         }
         $regarde = $affrontement->estRegarde();
-        $affrontement->laisserJouerLIa();
+        if($lIaDAbord){
+            $affrontement->laisserJouerLIa();
+        }
         $erreur = $affrontement->combat->estFini() ? self::MESSAGE_INCONNU : $action($affrontement);
         $affrontement->laisserJouerLIa();
         $affrontement->enregistrer($regarde);
@@ -242,6 +255,15 @@ class Affrontement {
         return in_array(self::ATTENTE, array_column($this->camps, 'commande'), true);
     }
 
+    // On automatic nobody has to think: the next blow only waits until the page has shown the last ones.
+    private function secondesRestantes(): int {
+        $limite = $this->echeance;
+        if(!$this->combat->estFini() && !$this->attendUneReponse() && $this->camps[$this->combat->coteQuiJoue()]['commande'] === self::AUTO){
+            $limite -= self::SECONDES_PAR_ORDRE;
+        }
+        return max(0, $limite - time());
+    }
+
     // The AI plays until a player has an order to give. A deadline missed while nobody was looking counts from when it passed.
     private function laisserJouerLIa(): void {
         if($this->attendUneReponse()){
@@ -250,17 +272,22 @@ class Affrontement {
             }
             foreach($this->camps as $cote => $camp){
                 if($camp['commande'] === self::ATTENTE){
-                    $this->camps[$cote]['commande'] = self::IA;
+                    $this->camps[$cote]['commande'] = self::AUTO;
                 }
             }
             $this->commencer($this->echeance);
         }
         while(!$this->combat->estFini()){
             $cote = $this->combat->coteQuiJoue();
-            if($this->camps[$cote]['commande'] === self::JOUEUR){
-                if(time() < $this->echeance){
-                    return;
-                }
+            $commande = $this->camps[$cote]['commande'];
+            if($commande === self::JOUEUR && !$this->combat->peutAgir()){
+                $this->jouerPuisAttendre(fn() => $this->combat->jouer(CombatParTours::ATTENTE, null));
+                continue;
+            }
+            if($commande !== self::IA && $this->secondesRestantes() > 0){
+                return;
+            }
+            if($commande === self::JOUEUR){
                 $this->manquerUnTour($cote);
             }
             $this->jouerPuisAttendre(fn() => $this->combat->jouerParIa());
@@ -274,7 +301,7 @@ class Affrontement {
     private function manquerUnTour(string $cote): void {
         $this->camps[$cote]['tours_manques']++;
         if($this->camps[$cote]['tours_manques'] >= self::TOURS_MANQUES_MAXIMUM){
-            $this->camps[$cote]['commande'] = self::IA;
+            $this->camps[$cote]['commande'] = self::AUTO;
         }
         $this->echeance += self::SECONDES_PAR_ORDRE;
     }

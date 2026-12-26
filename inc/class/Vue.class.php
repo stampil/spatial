@@ -220,8 +220,7 @@ class Vue {
         if($rapport['id_planete'] === null){
             return '';
         }
-        $planete = new Planete($rapport['id_planete']);
-        return '<a class="lumiere" href="'.Page::planete($planete->id).'">Voir '.htmlspecialchars($planete->nom).'</a>';
+        return '<a class="lumiere" href="'.Page::planete($rapport['id_planete']).'">Voir la planète</a>';
     }
 
     // The page of the camps opens on their own pictures.
@@ -259,6 +258,11 @@ class Vue {
     }
 
     // The name of a player, a character, a planet or a system: a link to its sheet, then its camp.
+    // On two lines, for the narrow places.
+    public static function nomEtSysteme(Planete $planete): string {
+        return '<span class="nom-et-systeme">'.htmlspecialchars($planete->nom).'<small>'.htmlspecialchars($planete->nomDuSysteme()).'</small></span>';
+    }
+
     public static function nomAvecCamp(string $adresse, string $classe, string $nom, ?int $idCamp): string {
         return '<a href="'.$adresse.'" class="'.$classe.'">'.htmlspecialchars($nom).'</a> '.Camp::libelle($idCamp);
     }
@@ -280,7 +284,7 @@ class Vue {
     }
 
     public static function information(string $texte): string {
-        return '<div class="md3-alert md3-alert--info" role="status">'.htmlspecialchars($texte).'</div>';
+        return '<div class="md3-alert md3-alert--info" role="status">'.Lieu::lier($texte).'</div>';
     }
 
     // The events of a journal day by day, the latest first.
@@ -290,7 +294,7 @@ class Vue {
             $instant = strtotime($evenement->creato);
             $jour = date(self::JOUR_DU_JOURNAL, $instant);
             $heure = '<span class="journal__date">'.date(self::HEURE_DU_JOURNAL, $instant).'</span>';
-            $jours[$jour][] = '<li>'.$heure.'<span>'.htmlspecialchars($evenement->message).'</span></li>';
+            $jours[$jour][] = '<li>'.$heure.'<span>'.Lieu::lier($evenement->message).'</span></li>';
         }
         $html = '';
         foreach($jours as $jour => $lignes){

@@ -134,14 +134,16 @@ class Insigne {
         return $place === self::HEROS ? self::FORMES_DES_HEROS[$idCamp] : $place;
     }
 
+    // Under a blockade, the ships without guns wait on the ground.
     private function flottesConnues(object $planete): array {
         $insignes = array();
+        $autres = $this->flottesDesAutres($planete);
         foreach($this->orbites[$planete->id] ?? array() as $flotte){
-            if($flotte->id_joueur === $this->joueur->id){
+            if($flotte->id_joueur === $this->joueur->id && ((int) $flotte->armes > 0 || count($autres) === 0)){
                 $insignes[] = self::flotte($flotte->nombre, $flotte->id_camp, ' à vous') + array('mienne' => true);
             }
         }
-        return array_merge($insignes, $this->flottesDesAutres($planete));
+        return array_merge($insignes, $autres);
     }
 
     // What the player sees above his own colonies: the warships of the others.

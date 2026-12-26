@@ -17,12 +17,15 @@ class Tactique {
         if($combat->refus(CombatParTours::RELEVE, null) === null && self::releveUtile($combat)){
             return self::ordre(CombatParTours::RELEVE, null);
         }
+        if($combat->refus(CombatParTours::ASSAUT, null) === null){
+            return self::ordre(CombatParTours::ASSAUT, null);
+        }
         $tir = self::tirer($combat, $cote);
         $blesse = self::plusAbime($combat, $id, $cote);
         if($blesse !== null && $combat->refus(CombatParTours::REPARATION, $blesse) === null && $combat->reparationPossible($id, $blesse) > $tir['effet']){
             return self::ordre(CombatParTours::REPARATION, $blesse);
         }
-        return $tir['effet'] > 0 ? self::ordre($tir['ordre'], $tir['cible']) : self::ordre(CombatParTours::DEFENSE, null);
+        return $tir['effet'] > 0 ? self::ordre($tir['ordre'], $tir['cible']) : self::ordre(CombatParTours::ATTENTE, null);
     }
 
     private static function ordre(string $ordre, ?string $cible): array {
@@ -52,7 +55,7 @@ class Tactique {
     }
 
     // Either the one target of the whole fleet, or the one that falls the soonest under these guns.
-    private static function cible(CombatParTours $combat, string $cote, array $tir): string {
+    public static function cible(CombatParTours $combat, string $cote, array $tir): string {
         if($combat->tirGroupe($cote)){
             return $combat->cibleCommune($cote);
         }

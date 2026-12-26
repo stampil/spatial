@@ -25,7 +25,6 @@ window.Sons = (function () {
         EXPLOSION_SOL: 'explosion-sol',
         BATIMENT_RUINE: 'batiment-ruine',
         REPARATION: 'reparation',
-        DEFENSE: 'defense',
         TOUR: 'tour',
         VICTOIRE: 'victoire',
         DEFAITE: 'defaite'

@@ -32,7 +32,7 @@ class Demontage {
             LIMIT " . $nombre;
         $lignes = MyPDO::getInstance()->query($query,$joueur->id,$planete->id,$type);
         if(count($lignes) < $nombre){
-            return 'Pas assez d\'unités au repos sur '.$planete->nom.'.';
+            return 'Pas assez d\'unités au repos sur '.$planete->nomComplet().'.';
         }
         $demontees = 0;
         foreach($lignes as $ligne){

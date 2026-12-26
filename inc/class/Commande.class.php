@@ -62,11 +62,11 @@ class Commande {
         switch($genre){
             case self::PERSO:
                 $idPerso = Perso::recruter($joueur, $planete, $cle);
-                Tools::addMessage(Perso::ROLES[$cle]['nom'].' recruté sur '.$planete->nom.'.', $idPerso);
+                Tools::addMessage(Perso::ROLES[$cle]['nom'].' recruté sur '.$planete->nomComplet().'.', $idPerso);
                 break;
             case self::HEROS:
                 $idPerso = Perso::recruterHeros($joueur, $planete, $cle);
-                Tools::addMessage(Heros::CATALOGUE[$cle]['nom'].' vous rejoint sur '.$planete->nom.'.', $idPerso);
+                Tools::addMessage(Heros::CATALOGUE[$cle]['nom'].' vous rejoint sur '.$planete->nomComplet().'.', $idPerso);
                 break;
             case self::AMELIORATION:
                 Amelioration::terminer($joueur, $cle);

@@ -189,7 +189,7 @@ class Flotte {
         }
         $query = "UPDATE vaisseau e JOIN vaisseau h ON h.id=e.id_hote SET e.id_destination=?, e.depart=?, e.arrivee=? WHERE h.id_flotte=? AND e.arrivee IS NULL";
         $this->bdd->query($query,$destination->id,$heureDepart,$arrivee,$this->id);
-        Tools::addMessagePour($joueur->id, $this->nom.' : départ vers '.$destination->nom.', arrivée dans '.Tools::chrono($duree).'.');
+        Tools::addMessagePour($joueur->id, $this->nom.' : départ vers '.$destination->nomComplet().', arrivée dans '.Tools::chrono($duree).'.');
         return null;
     }
 

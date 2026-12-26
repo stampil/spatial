@@ -12,7 +12,7 @@ $avatar = Vue::avatarPlanete($colonie, isset($herosSurPlanete[$colonie->id]), Vu
 ?>
 <tr>
     <td>
-        <a class="tableau__planete" href="<?= Page::planete($colonie->id) ?>"><?= $avatar.htmlspecialchars($colonie->nom) ?></a>
+        <a class="tableau__planete" href="<?= Page::planete($colonie->id) ?>"><?= $avatar.Vue::nomEtSysteme($colonie) ?></a>
     </td>
     <td class="<?= Vue::classeDuRevenu($revenuColonie) ?>" data-nom="Revenu"><?= Vue::signe($revenuColonie) ?></td>
     <td data-nom="Emplacements"><?= $colonie->batimentsTotal() ?> / <?= $colonie->slot ?></td>

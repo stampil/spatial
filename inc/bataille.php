@@ -15,7 +15,7 @@ $couleur = Insigne::couleurDe($bataille->idCamp);
             </div>
             <div class="fenetre-bataille__recit">
                 <p class="fenetre-bataille__annonce"><?= htmlspecialchars($bataille->annonce) ?></p>
-                <p><?= htmlspecialchars($bataille->recit) ?></p>
+                <p><?= Lieu::lier($bataille->recit) ?></p>
             </div>
         </div>
         <?php foreach($bataille->forces as $cote => $forces){ ?>
@@ -45,7 +45,7 @@ $couleur = Insigne::couleurDe($bataille->idCamp);
         <?php
         if($bataille->enAttente){
             echo Vue::toucheDeBataille(Icone::html(Icone::ATTAQUE), 'Commander', 'fenetre-bataille__touche--forte appel__prendre');
-            echo Vue::toucheDeBataille(Icone::html(Icone::RESOUDRE), 'Auto', 'appel__auto');
+            echo Vue::toucheDeBataille(Icone::html(Icone::RESOUDRE), 'Résoudre', 'appel__resoudre');
         }
         else{
             echo Vue::toucheDeBataille(Icone::html(Icone::VALIDER), 'Fermer', 'fenetre-bataille__touche--forte rapport__fermer');

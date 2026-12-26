@@ -7,7 +7,7 @@ $cible = Page::texteRecu('cible');
 if($action === Station::ACTION_AMELIORER){
     $erreur = Station::ameliorer($Joueur, $planete);
     if($erreur === null){
-        Tools::addMessage('Construction lancée : '.Vaisseau::CATALOGUE[Vaisseau::STATION]['nom'].' sur '.$planete->nom.'.');
+        Tools::addMessage('Construction lancée : '.Vaisseau::CATALOGUE[Vaisseau::STATION]['nom'].' sur '.$planete->nomComplet().'.');
     }
 }
 elseif($action === Station::ACTION_MODULE){

@@ -43,7 +43,7 @@ class Analyse {
         $premiere = self::derniere($joueur->id, $planete->id) === null;
         self::enregistrer($joueur, $planete);
         if($premiere){
-            Journal::ajouter($joueur->id, 'Planète découverte : '.$planete->nom.' (système '.$planete->systeme->nom.'), par '.$par.'.');
+            Journal::ajouter($joueur->id, 'Planète découverte : '.$planete->nomComplet().', par '.$par.'.');
         }
         return $premiere;
     }
