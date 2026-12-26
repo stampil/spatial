@@ -47,6 +47,46 @@ class Depart {
         return null;
     }
 
+    // What can go to a planet from here and there: the fleets at rest, then one scout, which is enough to report on it.
+    public static function vers(Joueur $joueur, Planete $destination): array {
+        $flottes = array();
+        foreach(Flotte::auReposParPlanete($joueur->id) as $idPlanete => $surPlace){
+            foreach($surPlace as $flotte){
+                $flottes[] = array('ordre' => $idPlanete, 'flotte' => $flotte->id);
+            }
+        }
+        $eclaireurs = array();
+        foreach(Vaisseau::posees($joueur->id) as $idPlanete => $nombres){
+            if(isset($nombres[Vaisseau::RECONNAISSANCE])){
+                $eclaireurs[] = array('ordre' => $idPlanete, 'type' => Vaisseau::RECONNAISSANCE);
+            }
+        }
+        $premierEclaireur = array_slice(self::parArrivee($joueur, $destination, $eclaireurs), 0, 1);
+        return array_merge(self::parArrivee($joueur, $destination, $flottes), $premierEclaireur);
+    }
+
+    // The orders that can be given, the first to arrive on top.
+    private static function parArrivee(Joueur $joueur, Planete $destination, array $ordres): array {
+        $envois = array();
+        foreach($ordres as $ordre){
+            $depart = self::lire($joueur, $ordre);
+            $apercu = $depart->apercu($destination);
+            if(!isset($apercu['refus'])){
+                $envois[] = array('ordre' => $ordre, 'depart' => $depart, 'secondes' => $apercu['secondes']);
+            }
+        }
+        usort($envois, fn(array $un, array $deux): int => $un['secondes'] <=> $deux['secondes']);
+        return $envois;
+    }
+
+    public function types(): array {
+        $types = array_keys($this->nombres);
+        foreach($this->flottesDuDepart() as $flotte){
+            $types = array_merge($types, array_keys($flotte->composition()));
+        }
+        return $types;
+    }
+
     private static function duVaisseau(Joueur $joueur, int $planete, int $idVaisseau): ?Depart {
         $query = "SELECT id, type, nom FROM vaisseau WHERE id=? AND id_joueur=? AND nom IS NOT NULL";
         $lignes = MyPDO::getInstance()->query($query,$idVaisseau,$joueur->id);

@@ -766,6 +766,11 @@
     background: var(--md-sys-color-tertiary);
 }
 
+.jauge--inconnue .jauge__piste {
+    border: 1px dashed var(--md-sys-color-outline-variant);
+    background: transparent;
+}
+
 .jauge--progression .jauge__remplissage {
     background: var(--md-sys-color-secondary);
 }

@@ -95,16 +95,12 @@ class Analyse {
         return $analyse;
     }
 
-    // An old report may know nothing of the ground: its force stays unknown.
     public static function forces(array $analyse, ?int $idCamp): array {
-        $espace = Station::force($analyse['station'] ?? 0);
+        $espace = Station::force($analyse['station']);
         foreach($analyse['flotte'] as $type => $nombre){
             if($type !== Vaisseau::STATION){
                 $espace += $nombre * Modele::force($type, $idCamp);
             }
-        }
-        if(!isset($analyse['sol'])){
-            return array('espace' => $espace, 'sol' => null);
         }
         $sol = 0;
         foreach($analyse['sol'] as $type => $nombre){

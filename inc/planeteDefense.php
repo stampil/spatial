@@ -21,9 +21,11 @@ $terrain = Assaut::terrain($planete);
 ?>
 <section class="panneau" id="defense" style="--accent:<?= htmlspecialchars($couleur) ?>">
     <h2 class="panneau__titre"><?= Icone::html(Icone::BOUCLIER) ?>Défense</h2>
-    <?php if($defense === null){ ?>
-    <p class="md3-secondary">Bouclier, canon, garnison, flotte en orbite, bâtiments et gouverneur : inconnus. Envoyez-y un vaisseau de reconnaissance pour relever la fiche complète.</p>
     <?php
+    if($defense === null){
+        echo Vue::jaugeInconnue('Bouclier', Icone::BOUCLIER);
+        echo Vue::jaugeInconnue('Canon', Icone::CANON);
+        echo Vue::jaugeInconnue('Garnison', Icone::PERSOS);
     }
     else{
         require 'inc/jaugesDeDefense.php';

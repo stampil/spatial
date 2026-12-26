@@ -25,10 +25,20 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 
 ## Questions en suspens
 
-- Effacer sur le site en ligne les analyses de planètes écrites avant le 26/12 au matin (ancien format, à refaire en repassant sur place) ? Le code qui les lit
-  encore partirait avec elles.
+Aucune.
 
 ## Choix retenus
+
+### Fenêtre d'une planète à prendre (26/12)
+
+« j'ai cliquer sur planete a conquerir du tuto son nom, et j'ai cette vue de merde c pas comme le jeu d'origine putain » (26/12) : la planète en image, puis « Envoyer »
+avec chaque flotte au repos et un vaisseau de reconnaissance, la durée du trajet sur le bouton ; un clic suffit. Ce qui n'est pas encore relevé s'affiche en jauges
+vides « ? ». Le récit de la planète reste sur sa page complète. Pendant le tutoriel, la flèche montre ce bouton dès que la fenêtre de la cible est ouverte.
+
+### Anciennes analyses de planètes (26/12)
+
+« Oui, efface » ; « le reset devrai le faire ! » ; « quand je clique reset sa doit reset » ; « si le reset le fait, c bon je le fait publie » (26/12) : pas de migration,
+le reset vide les analyses avec le reste. Le jeu ne lit plus que le format actuel des analyses : après la publication, le reset se fait avant de rejouer.
 
 ### Fenêtres sans défilement (26/12)
 

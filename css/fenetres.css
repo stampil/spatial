@@ -78,7 +78,7 @@
 
 .feuille__corps {
     padding: 6px 12px;
-    background: var(--cabine-ecran);
+    background: var(--cabine-fond);
 }
 
 /* The orders on the place itself, beside its name. */
@@ -289,7 +289,8 @@
     columns: 1;
 }
 
-.feuille [data-pages] :is(.catalogue__case, .tuile, .vaisseau-nomme, .action, .ligne-jeu, .ligne-jeu__info, .jauge, .ligne-planete, .transfert__unite, .composition__element, p) {
+.feuille [data-pages] :is(.catalogue__case, .tuile, .vaisseau-nomme, .action, .ligne-jeu, .ligne-jeu__info, .jauge, .ligne-planete, .transfert__unite, .composition__element, .envoi, p),
+.feuille [data-pages="defense"] > .panneau {
     break-inside: avoid;
 }
 
@@ -621,6 +622,47 @@
     display: none;
 }
 
+.feuille .vitre--planete {
+    display: flex;
+    height: 104px;
+    margin: 0 0 8px;
+}
+
+.feuille .vitre--planete .avatar {
+    --taille: 88px;
+}
+
+.envoi {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.envoi + .envoi {
+    margin-top: 6px;
+}
+
+.envoi .md3-button {
+    min-width: 96px;
+    padding: 0 12px;
+}
+
+.envoi .visuel {
+    width: 44px;
+    height: 44px;
+}
+
+.envoi__nom {
+    display: grid;
+    line-height: 17px;
+}
+
+.envoi__nom small {
+    color: var(--cabine-lettre-douce);
+}
+
 .feuille .actions-icones--flotte {
     position: relative;
     display: flex;
@@ -846,8 +888,36 @@
     }
 }
 
+@container fenetre (min-width: 560px) and (max-height: 400px) {
+    .feuille .catalogue__fiche:not([hidden]) {
+        padding: 5px 8px;
+    }
+}
+
+@container fenetre (max-height: 400px) {
+    .feuille .transfert__unites {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+
+    .feuille .transfert__unite {
+        flex-direction: row;
+        padding: 6px;
+        text-align: left;
+    }
+
+    .feuille .transfert__unite .visuel {
+        flex: none;
+        width: 48px;
+        height: 48px;
+    }
+}
+
 /* Too low for the names: the drawings alone, the sheet names the chosen one. */
 @container fenetre (max-width: 559px) and (max-height: 400px) {
+    .feuille .vitre--planete {
+        display: none;
+    }
+
     .md3-page .fenetre-planete > .onglets-fiche--dessins a {
         min-height: 28px;
     }

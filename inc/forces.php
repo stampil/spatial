@@ -5,7 +5,7 @@
             <tr>
                 <td>Défense</td>
                 <td><?= $forces['espace'] ?></td>
-                <td><?= $forces['sol'] ?? 'inconnue' ?></td>
+                <td><?= $forces['sol'] ?></td>
             </tr>
             <?php
             foreach(Flotte::flottesDe($Joueur->id) as $flotteComparee){

@@ -6,8 +6,6 @@ class PlaneteSurLaCarte {
     const PRISE = 'prise';
     const CHANTIER = 'chantier';
     const LIBRE = 'libre';
-    const FAMILLE_INCONNUE = 'inconnue';
-    const NOM_INCONNU = 'Bâtiment';
     const NOM_TERRAIN = 'Défense au sol';
     const RUBRIQUE_BATIMENTS = 'rubrique-batiments';
     const RUBRIQUE_FLOTTES = 'rubrique-flottes';
@@ -128,11 +126,9 @@ class PlaneteSurLaCarte {
             return array();
         }
         $cases = array();
-        foreach($this->analyse['familles'] ?? array() as $famille => $nombre){
+        foreach($this->analyse['familles'] as $famille => $nombre){
             $cases = array_merge($cases, array_fill(0, $nombre, self::caseAnalysee($famille, Batiment::FAMILLES[$famille])));
         }
-        $inconnus = $this->analyse['batiments'] - count($cases);
-        $cases = array_merge($cases, array_fill(0, $inconnus, self::caseAnalysee(self::FAMILLE_INCONNUE, self::NOM_INCONNU)));
         return array_merge($cases, self::casesLibres($this->slot - count($cases), self::RUBRIQUE_DEFENSE));
     }
 
@@ -147,7 +143,7 @@ class PlaneteSurLaCarte {
         if($this->analyse === null || $this->detruite){
             return array();
         }
-        $prises = $this->analyse['terrain'] ?? 0;
+        $prises = $this->analyse['terrain'];
         return array_merge(
             array_fill(0, $prises, self::caseAnalysee(Batiment::AU_SOL, self::NOM_TERRAIN)),
             self::casesLibres(Batiment::EMPLACEMENTS_TERRAIN - $prises, self::RUBRIQUE_DEFENSE)
@@ -212,9 +208,9 @@ class PlaneteSurLaCarte {
         }
         elseif($this->analyse !== null && !$this->detruite){
             $reponses[Insigne::TROUPES] = $this->analyse['troupes'] > 0;
-            $reponses[Insigne::FERMES] = ($this->analyse['fermes'] ?? 0) > 0;
-            $reponses[Insigne::STATION] = ($this->analyse['station'] ?? 0) > 0;
-            $reponses[Insigne::DEFENSES] = ($this->analyse['defenses'] ?? 0) > 0;
+            $reponses[Insigne::FERMES] = $this->analyse['fermes'] > 0;
+            $reponses[Insigne::STATION] = $this->analyse['station'] > 0;
+            $reponses[Insigne::DEFENSES] = $this->analyse['defenses'] > 0;
         }
         return array_keys(array_filter($reponses));
     }

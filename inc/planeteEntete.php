@@ -16,6 +16,9 @@
             </div>
             <?php require 'inc/planetePanneauNom.php'; ?>
             <?php require 'inc/planetePastilles.php'; ?>
+            <?php if(!$planete->detruite){ ?>
+            <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($planete)) ?></p>
+            <?php } ?>
         </div>
     </div>
 </section>

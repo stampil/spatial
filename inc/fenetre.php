@@ -40,7 +40,13 @@ foreach($onglets as $rubrique => list($dessin, $libelle)){
         <?php require 'inc/planeteOperations.php'; ?>
         <div data-pages="defense">
             <?php
+            if(!$proprietaire){
+                echo '<div class="vitre vitre--planete" style="--accent:'.htmlspecialchars($couleur).'" aria-hidden="true">'.Vue::avatarPlanete($planete, false, Vue::AVATAR_GRAND).'</div>';
+            }
             require 'inc/planetePastilles.php';
+            if(!$proprietaire && !$planete->detruite){
+                require 'inc/planeteEnvois.php';
+            }
             require 'inc/planetePanneaux.php';
             ?>
         </div>

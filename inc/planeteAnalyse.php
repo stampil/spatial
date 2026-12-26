@@ -3,7 +3,7 @@ $structures = array(
     quantite('bouclier_planetaire', 'boucliers_planetaires', $analyse['boucliers']),
     quantite('canon_orbital', 'canons_orbitaux', $analyse['canons']),
 );
-if(($analyse['station'] ?? 0) > 0){
+if($analyse['station'] > 0){
     $structures[] = 'station de niveau '.$analyse['station'];
 }
 $orbite = array_filter($analyse['flotte']);

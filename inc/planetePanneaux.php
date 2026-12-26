@@ -9,6 +9,7 @@ if($planete->corruption !== null && ($proprietaire || $planete->corrupteur === $
 if($proprietaire && !$Joueur->enTuto() && QuartierRebelle::estSur($planete)){
     require 'inc/quartierRebelle.php';
 }
-if(!$planete->detruite || $planete->bonus !== null || $zone !== null){
+$gouverneurAdverse = !$planete->detruite && !$proprietaire && !$sembleLibre;
+if($proprietaire || $gouverneurAdverse || $planete->bonus !== null || $zone !== null){
     require 'inc/planeteRecit.php';
 }

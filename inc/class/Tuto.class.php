@@ -9,6 +9,7 @@ class Tuto {
     const DIVISEUR_DUREES_DEMO = 5;
     const ESCORTE = array(Vaisseau::RESTRICTOR, Vaisseau::BOMBARDIER);
     const TROUPES_EMBARQUEES = 3;
+    const CLE_ENVOYER = 'envoyer-';
     const CLE_VOYAGER_FLOTTE = 'voyager-flotte';
     const CLE_FLOTTE = 'flotte-';
     const CLE_PLANETE = 'planete-';
@@ -177,7 +178,7 @@ class Tuto {
             return self::routeDOperation($cible, Combat::ACTION_ENGAGER, 'L\'ennemi tient encore l\'orbite de '.$cible->nomComplet().'. Engagez le combat.');
         }
         $mere = new Planete(Planete::premiereGouvernee($joueur->id));
-        $depart = self::surLaCarte($mere, self::CLE_VOYAGER_FLOTTE.' '.self::CLE_FLOTTE.$mere->id);
+        $depart = self::surLaCarte($mere, self::CLE_ENVOYER.$cible->id.' '.self::CLE_VOYAGER_FLOTTE.' '.self::CLE_FLOTTE.$mere->id);
         $consigne = 'Bienvenue à bord, amiral. Envoyez la flotte prendre '.$cible->nomComplet().' : notre Restrictor empêchera ses défenseurs de fuir.';
         return array(
             self::niveau(Page::CARTE, $depart, $consigne, ordre: false),

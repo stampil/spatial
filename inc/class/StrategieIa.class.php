@@ -294,7 +294,7 @@ class StrategieIa {
         }
         $miennes = $flotte->forces();
         foreach(Analyse::forces($fiche, $cible->id_camp) as $theatre => $force){
-            if($force === null || $miennes[$theatre] === 0 || $miennes[$theatre] * self::PERCENT < $force * self::AVANTAGE_POURCENT){
+            if($miennes[$theatre] === 0 || $miennes[$theatre] * self::PERCENT < $force * self::AVANTAGE_POURCENT){
                 return false;
             }
         }

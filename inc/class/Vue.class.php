@@ -374,6 +374,14 @@ class Vue {
             .'</div>';
     }
 
+    public static function jaugeInconnue(string $nom, string $icone): string {
+        return '<div class="jauge jauge--inconnue">'
+            .'<span class="jauge__nom">'.Icone::html($icone).' '.htmlspecialchars($nom).'</span>'
+            .'<span class="jauge__piste"></span>'
+            .'<span class="jauge__valeur" aria-label="inconnu">?</span>'
+            .'</div>';
+    }
+
     public static function etoiles(string $nom, int $demiEtoiles, int $maximum, string $icone): string {
         $rangee = '';
         for($rang = 1; $rang <= $maximum; $rang++){
@@ -440,11 +448,8 @@ class Vue {
         return '<span data-countdown="'.htmlspecialchars($fin).'"></span>';
     }
 
-    // Green when the fleet is stronger than the defence, red when it is not, plain when the defence is unknown.
-    public static function forceComparee(int $force, ?int $adverse): string {
-        if($adverse === null){
-            return (string) $force;
-        }
+    // Green when the fleet is stronger than the defence, red when it is not.
+    public static function forceComparee(int $force, int $adverse): string {
         return self::pastille((string) $force, $force > $adverse ? self::PASTILLE_OK : self::PASTILLE_ALERTE);
     }
 

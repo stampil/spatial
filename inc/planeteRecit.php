@@ -12,11 +12,8 @@
     if($proprietaire){
         require 'inc/gouverneur.php';
     }
-    if(!$planete->detruite){
-        if(!$proprietaire && !$sembleLibre){
+    if($gouverneurAdverse){
     ?>
     <p>Joueur : <?= $planete->getGouverneurNom() ?></p>
-    <?php } ?>
-    <p class="md3-secondary fiche__description"><?= htmlspecialchars(DescriptionPlanete::texte($planete)) ?></p>
     <?php } ?>
 </section>
