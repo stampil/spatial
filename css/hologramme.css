@@ -262,10 +262,6 @@
     gap: 8px;
 }
 
-.hologramme__camp[hidden] {
-    display: none;
-}
-
 .hologramme h2,
 .information h3 {
     margin: 0 0 14px;
@@ -318,11 +314,6 @@
 .hologramme .lumiere:hover,
 .hologramme .contour:hover {
     filter: brightness(1.18);
-}
-
-.hologramme .lumiere[hidden],
-.hologramme .contour[hidden] {
-    display: none;
 }
 
 .hologramme__actions .md3-text {

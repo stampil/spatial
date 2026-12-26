@@ -13,7 +13,7 @@ $aUnHeros = isset($herosABord[(int) $vaisseau->id]);
 $porteurs = array($vaisseau);
 $balise = $avecCase ? 'label' : 'div';
 $demontable = $avecVoyage && !$aUnHeros && count($aBord) === 0 && !$Joueur->enTuto();
-$lienDuVoyage = Page::lien(Page::CARTE, array('ordre' => $vaisseau->id_planete, 'vaisseau' => $vaisseau->id));
+$ordreDuVoyage = array('ordre' => $vaisseau->id_planete, 'vaisseau' => $vaisseau->id);
 ?>
 <div class="vaisseau-nomme" data-bloc>
     <div class="ligne-jeu">
@@ -24,7 +24,7 @@ $lienDuVoyage = Page::lien(Page::CARTE, array('ordre' => $vaisseau->id_planete, 
                     aria-label="Choisir <?= htmlspecialchars($vaisseau->nom) ?> pour la flotte" />
             </span>
             <?php } ?>
-            <?= Vue::visuelVaisseau($vaisseau->type, $Joueur->id_camp, Vaisseau::sante($vaisseau), 1, $aUnHeros) ?>
+            <span<?= $avecVoyage ? Vue::poignee($ordreDuVoyage) : '' ?>><?= Vue::visuelVaisseau($vaisseau->type, $Joueur->id_camp, Vaisseau::sante($vaisseau), 1, $aUnHeros) ?></span>
             <span>
                 <strong><?= htmlspecialchars($vaisseau->nom) ?></strong>
                 <?php require 'inc/embarques.php'; ?>
@@ -35,7 +35,7 @@ $lienDuVoyage = Page::lien(Page::CARTE, array('ordre' => $vaisseau->id_planete, 
             <?= Vue::basculeDemonter() ?>
             <?php } ?>
             <?php if($avecVoyage){ ?>
-            <?= Vue::lienIcone($lienDuVoyage, Icone::VOYAGER, 'Voyager') ?>
+            <?= Vue::lienIcone(Page::lien(Page::CARTE, $ordreDuVoyage), Icone::VOYAGER, 'Voyager') ?>
             <?php } ?>
             <?= Vue::basculeIcone(Vue::PANNEAU_RENOMMER, Icone::RENOMMER, 'Renommer', false, Vue::BOUTON_TONAL) ?>
         </div>

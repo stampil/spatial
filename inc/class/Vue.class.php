@@ -118,13 +118,18 @@ class Vue {
         return $types;
     }
 
+    // What the player can take and drop on another planet, with the order it stands for.
+    public static function poignee(array $ordre): string {
+        return ' data-glisser="'.$ordre['ordre'].'" data-ordre="'.htmlspecialchars(http_build_query($ordre)).'"';
+    }
+
     // The ships seen through the glass.
-    public static function vitre(array $types, int $idCamp, array $vies): string {
+    public static function vitre(array $types, int $idCamp, array $vies, string $attributs = ''): string {
         $images = '';
         foreach(array_slice(self::duPlusGros($types), 0, self::VITRE_VAISSEAUX) as $type){
             $images .= self::imageVaisseau($type, $idCamp, Vaisseau::estAbime($vies[$type]));
         }
-        return '<div class="vitre" aria-hidden="true">'.$images.'</div>';
+        return '<div class="vitre" aria-hidden="true"'.$attributs.'>'.$images.'</div>';
     }
 
     public static function cheminVaisseau(string $type, int $idCamp, bool $abime = false): string {
@@ -335,9 +340,9 @@ class Vue {
     }
 
     // One thing to pick in a catalogue: the sheet it opens carries the same name.
-    public static function caseDeCatalogue(string $fiche, string $visuel, string $nom, string $mention, int $nombre, bool $verrouillee): string {
+    public static function caseDeCatalogue(string $fiche, string $visuel, string $nom, string $mention, int $nombre, bool $verrouillee, string $attributs = ''): string {
         $compte = $nombre > 0 ? '<span class="catalogue__nombre">×'.$nombre.'</span>' : '';
-        return '<a'.self::classes('catalogue__case', $verrouillee ? 'catalogue__case--verrouillee' : '').' href="#'.$fiche.'" data-rubrique="'.$fiche.'">'
+        return '<a'.self::classes('catalogue__case', $verrouillee ? 'catalogue__case--verrouillee' : '').' href="#'.$fiche.'" data-rubrique="'.$fiche.'"'.$attributs.'>'
             .$visuel.'<span class="catalogue__nom">'.htmlspecialchars($nom).'</span><span class="catalogue__mention">'.$mention.'</span>'.$compte.'</a>';
     }
 

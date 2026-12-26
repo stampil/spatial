@@ -339,6 +339,7 @@ class Joueur {
         foreach(Perso::liste($this) as $ligne){
             (new Perso($ligne->id))->resolve($this);
         }
+        Analyse::actualiserSurPlace($this);
         Affrontement::remettreLesRapports($this);
         // The missions just resolved can end a step: the arrow must not point at them once more.
         $this->load($this->id);

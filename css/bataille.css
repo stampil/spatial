@@ -376,9 +376,9 @@
     height: 57%;
 }
 
-.fenetre-bataille__dessin > * {
-    width: calc(var(--touche) * 0.48) !important;
-    height: calc(var(--touche) * 0.48) !important;
+.fenetre-bataille__dessin > :is(.icone, .embleme) {
+    width: calc(var(--touche) * 0.48);
+    height: calc(var(--touche) * 0.48);
 }
 
 .fenetre-bataille__nom {

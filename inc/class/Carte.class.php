@@ -92,39 +92,6 @@ class Carte {
         return $routes;
     }
 
-    public static function ordreDeLaRequete(Joueur $joueur, array $requete): ?array {
-        if(!isset($requete['ordre'])){
-            return null;
-        }
-        $ordre = array('planete' => (int) $requete['ordre'], 'nombres' => array(), 'flottes' => array(), 'vaisseau' => null, 'libelle' => '');
-        if(isset($requete['vaisseau'])){
-            $query = "SELECT id, type, nom FROM vaisseau WHERE id=? AND id_joueur=? AND nom IS NOT NULL";
-            $lignes = MyPDO::getInstance()->query($query,(int) $requete['vaisseau'],$joueur->id);
-            if(count($lignes) === 0){
-                return null;
-            }
-            $ordre['vaisseau'] = (int) $lignes[0]->id;
-            $ordre['nombres'][$lignes[0]->type] = 1;
-            $ordre['libelle'] = $lignes[0]->nom;
-        }
-        elseif(isset($requete['flotte'])){
-            $flotte = new Flotte((int) $requete['flotte']);
-            if($flotte->id_joueur !== $joueur->id){
-                return null;
-            }
-            $ordre['flottes'] = array($flotte->id);
-            $ordre['libelle'] = $flotte->nom;
-        }
-        elseif(isset($requete['type']) && is_string($requete['type']) && isset(Vaisseau::CATALOGUE[$requete['type']])){
-            $ordre['nombres'][$requete['type']] = max(1, (int) ($requete['nombre'] ?? 1));
-            $ordre['libelle'] = $ordre['nombres'][$requete['type']].' × '.Vaisseau::CATALOGUE[$requete['type']]['nom'];
-        }
-        else{
-            return null;
-        }
-        return $ordre;
-    }
-
     private static function systemeDeBase(Joueur $joueur): ?int {
         $idPlanete = Planete::premiereGouvernee($joueur->id);
         if($idPlanete !== null){

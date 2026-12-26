@@ -220,19 +220,16 @@ class Icone {
         if(!isset(self::DESSINS[$nom])){
             throw new UnexpectedValueException("Icône inconnue : ".$nom);
         }
+        $dimension = $taille === null ? '' : '--icone-taille:'.$taille.'px;';
         $chemin = Vue::DOSSIER_IMAGES.'/'.self::DOSSIER_IMAGES.'/'.$nom.'.'.Vue::EXTENSION_OBJET;
         if(is_file($chemin)){
-            $style = self::dimensions($taille ?? self::VUE).';-webkit-mask-image:url('.$chemin.');mask-image:url('.$chemin.')';
+            $style = $dimension.'-webkit-mask-image:url('.$chemin.');mask-image:url('.$chemin.')';
             return '<span class="icone icone--image" style="'.$style.'" aria-hidden="true"></span>';
         }
-        $style = $taille === null ? '' : ' style="'.self::dimensions($taille).'"';
+        $style = $dimension === '' ? '' : ' style="'.$dimension.'"';
         $cadre = ' width="'.self::VUE.'" height="'.self::VUE.'" viewBox="0 0 '.self::VUE.' '.self::VUE.'"';
         $trait = ' fill="none" stroke="currentColor" stroke-width="'.self::TRAIT.'" stroke-linecap="round" stroke-linejoin="round"';
         return '<svg class="icone"'.$style.$cadre.$trait.' aria-hidden="true">'.self::DESSINS[$nom].'</svg>';
-    }
-
-    private static function dimensions(int $taille): string {
-        return 'width:'.$taille.'px;height:'.$taille.'px';
     }
 
 }

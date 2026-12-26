@@ -91,11 +91,6 @@
     display: block;
 }
 
-.bombardement__bouclier[hidden],
-.bombardement__canon[hidden] {
-    display: none;
-}
-
 .bombardement__defense {
     position: absolute;
     right: 2.5%;

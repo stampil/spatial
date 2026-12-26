@@ -1145,20 +1145,25 @@ class Perso {
         return !Affrontement::enCoursSur($this->sur_planete->id);
     }
 
-    // The map with the ship that carries this perso ready to leave, its whole fleet when it has one.
+    // The map with what carries this perso ready to leave.
     public function lienDuVoyage(): string {
+        return Page::lien(Page::CARTE, $this->ordreDuVoyage());
+    }
+
+    // The ship that carries this perso, its whole fleet when it has one.
+    public function ordreDuVoyage(): array {
         $parametres = array('ordre' => $this->sur_planete->id);
         if($this->id_vaisseau === null){
             // The first on board leave first: enough transports for this one to be among them.
             $rang = array_search($this->id, array_column(self::embarques($this->joueur, $this->sur_planete), 'id'));
             $transports = intdiv($rang, Vaisseau::CAPACITE_TRANSPORT_PERSO) + 1;
-            return Page::lien(Page::CARTE, $parametres + array('type' => Vaisseau::TRANSPORT_PERSO, 'nombre' => $transports));
+            return $parametres + array('type' => Vaisseau::TRANSPORT_PERSO, 'nombre' => $transports);
         }
         $vaisseau = Vaisseau::ligne($this->id_vaisseau);
         if($vaisseau->id_flotte !== null){
-            return Page::lien(Page::CARTE, $parametres + array('flotte' => $vaisseau->id_flotte));
+            return $parametres + array('flotte' => $vaisseau->id_flotte);
         }
-        return Page::lien(Page::CARTE, $parametres + array('vaisseau' => $vaisseau->id));
+        return $parametres + array('vaisseau' => $vaisseau->id);
     }
 
     public function canAct(): bool {
@@ -1186,12 +1191,28 @@ class Perso {
         return $db->lastRowCount;
     }
 
-    public function embarquer(): ?string {
+    // He can be dragged to another planet as long as he is free to leave.
+    public function poignee(): string {
+        if(!$this->canAct() && !$this->peutDescendre()){
+            return '';
+        }
+        return Vue::poignee(array('ordre' => $this->sur_planete->id, 'perso' => $this->id));
+    }
+
+    public function refusDEmbarquer(): ?string {
         if(!$this->canAct()){
             return 'Ce perso ne peut pas embarquer maintenant.';
         }
         if(self::placesLibres($this->joueur, $this->sur_planete) < 1){
             return 'Aucune place libre dans un transport personnel sur cette planète.';
+        }
+        return null;
+    }
+
+    public function embarquer(): ?string {
+        $refus = $this->refusDEmbarquer();
+        if($refus !== null){
+            return $refus;
         }
         $query = "UPDATE perso SET embarque=1 WHERE id=? AND embarque=0 AND arrivee IS NULL AND action_diplomatie IS NULL";
         $this->bdd->query($query,$this->id);

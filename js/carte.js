@@ -6,7 +6,7 @@
         return;
     }
 
-    const JETON = racine.dataset.jeton;
+    const JETON = document.querySelector('main.md3-page').dataset.jeton;
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const ECHELLE_MIN = 0.1;
     const ECHELLE_MAX = 4;
@@ -53,26 +53,25 @@
     const ADRESSE_CARTE = '?p=carte';
     const PARAMETRE_FLECHE = 'fleche';
     const ADRESSE_DEPART = '?p=deplacer';
-    const ADRESSE_FENETRE = 'fenetre.php?planete=';
     const ADRESSE_SECTEUR = 'secteur.php?systeme=';
     const ADRESSE_ORDRE = 'ordre.php';
     const ID_DONNEES = 'carte-donnees';
-    const BLOC_FENETRE = 'fenetre';
     const EVENEMENT_A_RAFRAICHIR = 'page-a-rafraichir';
     const EVENEMENT_ACTION_FAITE = 'action-faite';
     const EVENEMENT_CONTENU_AJOUTE = 'contenu-ajoute';
+    const SELECTEUR_VOYAGER = '.feuille a[href*="ordre="]';
+    const SELECTEUR_VOIR_SUR_LA_CARTE = 'a[href^="?p=carte&systeme="]:not(.lieu)';
+    const PARAMETRE_SYSTEME = 'systeme';
+    const FENETRE_TRAJETS = 'trajets';
     const SYSTEME_INCONNU = 'un secteur inconnu';
     const CLASSE_CACHEE = 'carte__monde--cache';
     const CLASSE_SYSTEME_OUVERT = 'carte--systeme';
-    const CLASSE_FENETRE_OUVERTE = 'carte--fenetre';
     const CLASSE_VOYAGE = 'carte--voyage';
     const CLASSE_FILTRE_ACTIF = 'carte--filtre';
     const CLASSE_RETENU = 'retenu';
     const CLASSE_SYSTEME_INTERDIT = 'carte__systeme--interdit';
     const CLASSE_ASTRE_CHOISI = 'astre--choisi';
-    const CLASSE_ASTRE_VISE = 'astre--vise';
     const CLASSE_ASTRE_MENACE = 'astre--menace';
-    const CLASSE_FANTOME = 'carte__fantome';
     const MESSAGE_ESCADRONS_LOCAUX = 'Sans hyperespace : ces escadrons ne changent de système qu\'à bord d\'un vaisseau.';
     const CLASSE_BANDEAU_ERREUR = 'carte__bandeau--erreur';
     const PREFIXE_TUTO_SYSTEME = 'systeme-';
@@ -109,9 +108,6 @@
     const svgVols = racine.querySelector('.carte__vols');
     const secteur = document.getElementById('carte-secteur');
     const filtres = document.getElementById('carte-filtres');
-    const feuille = document.getElementById('carte-feuille');
-    const feuilleTitre = document.getElementById('carte-feuille-titre');
-    const feuilleCorps = document.getElementById('carte-feuille-corps');
     const bandeau = document.getElementById('carte-bandeau');
     const bandeauTexte = document.getElementById('carte-bandeau-texte');
     const bandeauSuite = document.getElementById('carte-bandeau-suite');
@@ -137,12 +133,11 @@
     let systemeDemande = null;
     let systemeOuvert = null;
     let filtreActif = null;
-    let fenetre = null;
     let ordre = null;
     let envoiEnCours = false;
     let derniereDemande = 0;
     let geste = null;
-    let prise = null;
+    let dernieresDimensions = null;
 
     function lireLesDonnees() {
         DONNEES = JSON.parse(document.getElementById(ID_DONNEES).textContent);
@@ -253,9 +248,11 @@
         placerMarqueurs();
     }
 
+    // The part of the map that the windows leave in sight.
     function taille() {
         const rectangle = svgRacine.getBoundingClientRect();
-        return {largeur: rectangle.width, hauteur: rectangle.height};
+        const bordDesFenetres = window.innerWidth - window.Fenetres.largeurPrise();
+        return {largeur: Math.min(rectangle.width, bordDesFenetres - rectangle.left), hauteur: rectangle.height};
     }
 
     // A tall screen opens the map closer: its systems keep the same share of the glass.
@@ -774,7 +771,6 @@
 
     function montrerLeSecteur(systemeId, html) {
         if (systemeOuvert !== systemeId) {
-            fermerFeuille();
             secteur.scrollTop = 0;
         }
         systemeOuvert = systemeId;
@@ -790,7 +786,7 @@
         }
         agencerLeSecteur();
         appliquerLeFiltre();
-        marquerPlanete(fenetre === null ? null : fenetre.planete.id);
+        marquerPlanetes(window.Fenetres.planetesOuvertes());
         annoncerLeContenu();
     }
 
@@ -861,7 +857,7 @@
 
     function fermerSysteme() {
         systemeDemande = null;
-        fermerFeuille();
+        marquerSelection(ordre ? ordre.systeme : null);
         systemeOuvert = null;
         secteur.hidden = true;
         monde.classList.remove(CLASSE_CACHEE);
@@ -889,7 +885,7 @@
         if (estDestination(planete)) {
             choisirPlanete(planete);
         } else {
-            ouvrirFenetre(planete, rubrique);
+            window.Fenetres.ouvrirPlanete(planete.id, rubrique);
         }
     }
 
@@ -904,7 +900,7 @@
         } else if (astre !== null) {
             toucherPlanete(astre);
         } else if (evenement.target.closest('.secteur__tete') === null) {
-            fermerFeuille();
+            window.Fenetres.fermerTout();
         }
     }
 
@@ -938,84 +934,30 @@
         appliquerLeFiltre();
     }
 
-    // ---- The window of a planet: its buildings, its fleets, its defence and its characters
+    // ---- The windows of the planets, beside the map
 
-    function ouvrirFeuille(titre) {
-        feuilleTitre.textContent = titre;
-        feuilleCorps.replaceChildren();
-        feuilleCorps.dataset.html = '';
-        compteurs.length = 0;
-        feuille.hidden = false;
-        racine.classList.add(CLASSE_FENETRE_OUVERTE);
-        agencerLeSecteur();
+    function suivreLesFenetres() {
+        marquerPlanetes(window.Fenetres.planetesOuvertes());
+        garderLeCentre();
     }
 
-    function fermerFeuille() {
-        feuille.hidden = true;
-        fenetre = null;
-        racine.classList.remove(CLASSE_FENETRE_OUVERTE);
-        marquerSelection(ordre ? ordre.systeme : null);
-        marquerPlanete(null);
-        agencerLeSecteur();
-    }
-
-    // The same window goes from one planet to the next without closing.
-    function ouvrirFenetre(planete, rubrique) {
-        if (fenetre === null || fenetre.planete.id !== planete.id) {
-            ouvrirFeuille(planete.nom);
-        }
-        fenetre = {planete: planete, rubrique: rubrique};
-        marquerPlanete(planete.id);
-        feuille.focus({preventScroll: true});
-        remplirLaFenetre();
-    }
-
-    async function remplirLaFenetre() {
-        const demandee = fenetre;
-        try {
-            const reponse = await window.Requete.lire(ADRESSE_FENETRE + demandee.planete.id);
-            const contenu = await reponse.json();
-            // The player may have closed it or opened another one meanwhile.
-            if (fenetre === demandee) {
-                montrerLaFenetre(contenu);
-            }
-        } catch (erreur) {
-            window.Requete.signalerUnePanne();
-            if (fenetre === demandee) {
-                fermerFeuille();
-            }
-        }
-    }
-
-    function montrerLaFenetre(contenu) {
-        feuilleTitre.textContent = contenu.titre;
-        if (feuilleCorps.dataset.html !== contenu.html) {
-            const defilement = feuilleCorps.scrollTop;
-            feuilleCorps.innerHTML = contenu.html;
-            feuilleCorps.dataset.html = contenu.html;
-            annoncerLeContenu();
-            feuilleCorps.scrollTop = defilement;
-        }
-        const rubrique = fenetre.rubrique === null ? null : window.Rubriques.contenant(document.getElementById(fenetre.rubrique));
-        if (rubrique !== null) {
-            window.Rubriques.montrer(rubrique);
-            if (rubrique.parentElement.dataset.rubriques === BLOC_FENETRE) {
-                feuilleCorps.scrollTop = 0;
-            }
-        }
-        // Once opened, what the player opens in it by himself stays, whatever is refreshed.
-        fenetre.rubrique = null;
-    }
-
-    function marquerPlanete(planeteId) {
+    function marquerPlanetes(identifiants) {
         astres().forEach((astre) => {
-            astre.classList.toggle(CLASSE_ASTRE_CHOISI, Number(astre.dataset.planete) === planeteId);
+            astre.classList.toggle(CLASSE_ASTRE_CHOISI, identifiants.includes(Number(astre.dataset.planete)));
         });
+    }
+
+    function montrerSurLaCarte(evenement) {
+        const lien = evenement.target.closest(SELECTEUR_VOIR_SUR_LA_CARTE);
+        if (lien !== null) {
+            evenement.preventDefault();
+            ouvrirSysteme(Number(new URLSearchParams(lien.search).get(PARAMETRE_SYSTEME)));
+        }
     }
 
     // A link "Voyager" of the window starts its order here: the next planet touched is the destination.
     async function partirDeLaFenetre(evenement) {
-        const lien = evenement.target.closest('a[href*="ordre="]');
+        const lien = evenement.target.closest(SELECTEUR_VOYAGER);
         if (lien === null || lien.getAttribute('aria-disabled') === 'true') {
             return;
         }
@@ -1124,7 +1066,7 @@
         if (envoiEnCours) {
             return;
         }
-        marquerPlanete(planete.id);
+        marquerPlanetes([planete.id]);
         bandeau.classList.remove(CLASSE_BANDEAU_ERREUR);
         bandeauTexte.textContent = ordre.libelle + ' → ' + planete.nom + '…';
         bandeauSuite.hidden = true;
@@ -1155,7 +1097,7 @@
     function commencerOrdre(nouvelOrdre) {
         ordre = nouvelOrdre;
         racine.classList.add(CLASSE_VOYAGE);
-        fermerFeuille();
+        marquerSelection(ordre.systeme);
         bandeauTexte.textContent = ordre.libelle;
         bandeauSuite.hidden = false;
         bandeau.classList.remove(CLASSE_BANDEAU_ERREUR);
@@ -1172,7 +1114,8 @@
         calqueApercu.replaceChildren();
         racine.classList.remove(CLASSE_VOYAGE);
         bandeau.hidden = true;
-        fermerFeuille();
+        marquerSelection(null);
+        marquerPlanetes(window.Fenetres.planetesOuvertes());
         marquerSystemesInterdits();
         history.replaceState(null, '', ADRESSE_CARTE);
     }
@@ -1231,6 +1174,7 @@
         if (total === 0) {
             return;
         }
+        window.Fenetres.fermerTout();
         commencerOrdre({
             planete: demande.planete,
             systeme: stock ? stock.systeme : flottes[0].systeme,
@@ -1284,10 +1228,8 @@
     }
 
     function ouvrirTrajets() {
-        fenetre = null;
-        marquerPlanete(null);
-        ouvrirFeuille('Flottes en route');
-        DONNEES.enRoute.forEach((trajet) => {
+        compteurs.length = 0;
+        const lignes = DONNEES.enRoute.map((trajet) => {
             const description = document.createElement('div');
             description.append(
                 creer('strong', '', trajet.libelle),
@@ -1297,9 +1239,10 @@
             const duree = creer('span', 'carte__valeur', '');
             const ligne = creer('div', 'md3-row carte__ligne', '');
             ligne.append(description, duree);
-            feuilleCorps.append(ligne);
             compteurs.push({fin: trajet.arrivee, noeud: duree});
+            return ligne;
         });
+        window.Fenetres.ouvrirListe(FENETRE_TRAJETS, 'Flottes en route', lignes);
         majCompteurs();
     }
 
@@ -1344,86 +1287,26 @@
         setTimeout(demanderLesAutres, INTERVALLE_DES_AUTRES);
     }
 
-    // ---- A fleet dragged from its planet to another one leaves at once
+    // ---- All that stands above a planet, dragged by its icon to another one, leaves at once
 
-    function prendreLaFlotte(evenement) {
-        const insigne = evenement.target.closest('[data-glisser]');
-        if (insigne === null || prise !== null || ordre !== null || evenement.button !== 0) {
-            return;
-        }
-        prise = {insigne: insigne, pointeur: evenement.pointerId, x: evenement.clientX, y: evenement.clientY, fantome: null};
-        document.addEventListener('pointermove', tirerLaFlotte);
-        document.addEventListener('pointerup', poserLaFlotte);
-        document.addEventListener('pointercancel', lacherLaFlotte);
-    }
-
-    function astreSous(evenement) {
-        const element = document.elementFromPoint(evenement.clientX, evenement.clientY);
-        const astre = element === null ? null : element.closest('.astre');
-        return astre === null || astre.contains(prise.insigne) ? null : astre;
-    }
-
-    function tirerLaFlotte(evenement) {
-        if (evenement.pointerId !== prise.pointeur) {
-            return;
-        }
-        if (prise.fantome === null) {
-            if (Math.hypot(evenement.clientX - prise.x, evenement.clientY - prise.y) <= SEUIL_GLISSER) {
-                return;
-            }
-            prise.fantome = prise.insigne.cloneNode(true);
-            prise.fantome.className = CLASSE_FANTOME;
-            document.body.append(prise.fantome);
-        }
-        prise.fantome.style.left = evenement.clientX + 'px';
-        prise.fantome.style.top = evenement.clientY + 'px';
-        const vise = astreSous(evenement);
-        astres().forEach((astre) => {
-            astre.classList.toggle(CLASSE_ASTRE_VISE, astre === vise);
-        });
-    }
-
-    // On a planet, the fleet leaves; anywhere else it stays in hand, to go and look for another system.
-    function poserLaFlotte(evenement) {
-        if (evenement.pointerId !== prise.pointeur) {
-            return;
-        }
-        const glissee = prise.fantome !== null;
-        const vise = astreSous(evenement);
-        const depart = Number(prise.insigne.dataset.glisser);
-        lacherLaFlotte();
-        if (!glissee) {
-            return;
-        }
-        ignorerLeProchainClic();
-        const envoi = toutEnvoyer(depart, vise !== null);
+    // Anywhere else it stays in hand, to go and look for another system.
+    function poserLaFlotte(insigne, cible) {
+        const visee = cible === null ? null : planeteDe(cible);
+        const envoi = toutEnvoyer(Number(insigne.dataset.glisser), visee !== null && astreDe(visee.id) !== undefined);
         if (envoi === null) {
             return;
         }
+        if (visee === null) {
+            window.Fenetres.fermerTout();
+        }
         commencerOrdre(envoi);
-        if (vise !== null) {
-            choisirPlanete(planeteDe(vise));
+        if (visee !== null) {
+            choisirPlanete(visee);
         }
     }
 
-    function lacherLaFlotte() {
-        document.removeEventListener('pointermove', tirerLaFlotte);
-        document.removeEventListener('pointerup', poserLaFlotte);
-        document.removeEventListener('pointercancel', lacherLaFlotte);
-        if (prise.fantome !== null) {
-            prise.fantome.remove();
-        }
-        prise = null;
-        astres().forEach((astre) => {
-            astre.classList.remove(CLASSE_ASTRE_VISE);
-        });
-    }
-
-    // The browser sends a click after the drag when it ends where it began.
-    function ignorerLeProchainClic() {
-        const ignorer = (evenement) => evenement.stopPropagation();
-        document.addEventListener('click', ignorer, {capture: true, once: true});
-        setTimeout(() => document.removeEventListener('click', ignorer, {capture: true}), 0);
+    function nommerLaVisee(insigne, cible, dire) {
+        dire(cible.dataset.nom, false);
     }
 
     // ---- The gestures: one finger drags the map, two fingers zoom, a tap opens what is under it
@@ -1511,7 +1394,7 @@
         if (noeudSysteme !== null) {
             toucherSysteme(Number(noeudSysteme.dataset.systeme));
         } else {
-            fermerFeuille();
+            window.Fenetres.fermerTout();
         }
     }
 
@@ -1527,7 +1410,7 @@
         svgRacine.addEventListener('pointerup', leverDoigt);
         svgRacine.addEventListener('pointercancel', leverDoigt);
         svgRacine.addEventListener('wheel', tournerLaMolette, {passive: false});
-        secteur.addEventListener('pointerdown', prendreLaFlotte);
+        window.Glisser.confier({selecteur: '[data-glisser]', libre: () => ordre === null, survoler: nommerLaVisee, poser: poserLaFlotte});
         secteur.addEventListener('click', toucherLeSecteur);
         secteur.addEventListener('scroll', releverLesPlanetes, {passive: true});
         secteur.addEventListener('pointerover', (evenement) => {
@@ -1565,25 +1448,21 @@
         if (evenement.key !== TOUCHE_ECHAP) {
             return;
         }
-        if (!feuille.hidden) {
-            fermerFeuille();
-        } else if (ordre !== null) {
+        if (ordre !== null) {
             annulerOrdre();
         } else if (systemeOuvert !== null) {
             fermerSysteme();
         }
     }
 
-    function garderLeCentreAuRedimensionnement() {
-        let precedentes = taille();
-        window.addEventListener('resize', () => {
-            const dimensions = taille();
-            vue.x += (dimensions.largeur - precedentes.largeur) / 2;
-            vue.y += (dimensions.hauteur - precedentes.hauteur) / 2;
-            precedentes = dimensions;
-            appliquerVue();
-            agencerLeSecteur();
-        });
+    // The middle of the map stays in the middle of what is left in sight.
+    function garderLeCentre() {
+        const dimensions = taille();
+        vue.x += (dimensions.largeur - dernieresDimensions.largeur) / 2;
+        vue.y += (dimensions.hauteur - dernieresDimensions.hauteur) / 2;
+        dernieresDimensions = dimensions;
+        appliquerVue();
+        agencerLeSecteur();
     }
 
     function brancherLesCommandes() {
@@ -1591,15 +1470,17 @@
         document.getElementById('carte-zoom-avant').addEventListener('click', () => zoomerAuCentre(PAS_ZOOM));
         document.getElementById('carte-zoom-arriere').addEventListener('click', () => zoomerAuCentre(1 / PAS_ZOOM));
         document.getElementById('carte-base').addEventListener('click', revenirALaBase);
-        document.getElementById('carte-fermer').addEventListener('click', fermerFeuille);
         document.getElementById('carte-annuler').addEventListener('click', annulerOrdre);
         filtres.addEventListener('click', choisirLeFiltre);
-        feuilleCorps.addEventListener('click', partirDeLaFenetre);
+        document.addEventListener('click', partirDeLaFenetre);
+        document.addEventListener('click', montrerSurLaCarte);
         boutonTrajets.addEventListener('click', ouvrirTrajets);
         boutonRetour.addEventListener('click', fermerSysteme);
         document.addEventListener('keydown', reculer);
         document.addEventListener('page-rafraichie', toutRedessiner);
-        garderLeCentreAuRedimensionnement();
+        dernieresDimensions = taille();
+        window.addEventListener('resize', garderLeCentre);
+        document.addEventListener('fenetres-changees', suivreLesFenetres);
     }
 
     // ---- The map when it appears, and each time the server has news
@@ -1630,9 +1511,6 @@
         dessinerLaGalaxie();
         marquerSystemesInterdits();
         appliquerVue();
-        if (fenetre !== null) {
-            remplirLaFenetre();
-        }
         if (systemeOuvert !== null) {
             ouvrirSysteme(systemeOuvert);
         } else if (DONNEES.suivreLesVoyages && ordre === null) {

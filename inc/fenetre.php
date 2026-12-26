@@ -28,7 +28,7 @@ foreach($onglets as $rubrique => list($dessin, $libelle)){
     $libelles[$rubrique] = Insigne::duFiltre($dessin, $Joueur->id_camp).'<span>'.$libelle.'</span>';
 }
 ?>
-<div class="fenetre-planete" data-rubriques="fenetre">
+<div class="fenetre-planete" data-rubriques="fenetre-<?= $planete->id ?>">
     <div class="fenetre-planete__tete" data-bloc>
         <div class="fenetre-planete__etat">
             <?php require 'inc/planetePastilles.php'; ?>

@@ -7,7 +7,10 @@ $santeDeLaPile = array('vie' => $vieMaximale - (int) $usure->degats, 'maximum' =
 $munitions = Vue::charge('Munitions', Vaisseau::munitionsDeLaPile($type, $nombre, $usure));
 $nomDeLaPile = $infos['nom'].($munitions === '' ? '' : '<br>'.$munitions);
 $demontable = !$Joueur->enTuto();
-$visuelPile = Vue::visuelVaisseau($type, $Joueur->id_camp, $santeDeLaPile, $nombre);
+// Fighters sent one at a time would each fight alone on arrival.
+$nombrePropose = in_array($type, Combat::LEGERS, true) ? $nombre : 1;
+$poignee = Vue::poignee(array('ordre' => $planete->id, 'type' => $type, 'nombre' => $nombrePropose));
+$visuelPile = '<span'.$poignee.'>'.Vue::visuelVaisseau($type, $Joueur->id_camp, $santeDeLaPile, $nombre).'</span>';
 ?>
 <div class="hors-creation" data-bloc>
 <?php
@@ -34,8 +37,6 @@ if($type === Vaisseau::RECONNAISSANCE){
 <?php
 }
 else{
-    // Fighters sent one at a time would each fight alone on arrival.
-    $nombrePropose = in_array($type, Combat::LEGERS, true) ? $nombre : 1;
 ?>
 <form class="ligne-jeu" method="GET" action="index.php">
     <input type="hidden" name="p" value="<?= Page::CARTE ?>" />

@@ -232,6 +232,10 @@ $(function () {
         faireDisparaitre($('<div class="md3-alert md3-alert--error" role="alert"></div>').text(texte).appendTo(conteneur));
     }
 
+    function annoncerUnEchec(cause) {
+        afficherErreur('Action non confirmée (' + cause + ') : vérifiez le résultat avant de recommencer.');
+    }
+
     function occuperFormulaire(formulaire, principal) {
         formulaire.dataset.occupe = '1';
         $(formulaire).data('principal', principal);
@@ -257,7 +261,7 @@ $(function () {
         } catch (erreur) {
             window.Requete.signalerUnePanne();
             libererFormulaire(formulaire);
-            afficherErreur('Action non confirmée (' + erreur.message + ') : vérifiez le résultat avant de recommencer.');
+            annoncerUnEchec(erreur.message);
             return;
         }
         const cause = await rafraichirApresAction();
@@ -456,5 +460,6 @@ $(function () {
     });
     document.addEventListener('page-a-rafraichir', () => rafraichir());
     document.addEventListener('action-faite', () => rafraichirApresAction());
+    document.addEventListener('action-echouee', (evenement) => annoncerUnEchec(evenement.detail));
     initialiserPage();
 });

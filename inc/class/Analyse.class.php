@@ -73,6 +73,16 @@ class Analyse {
         }
     }
 
+    // Whoever is there sees the planet as it is: his report is always the one of the moment.
+    public static function actualiserSurPlace(Joueur $joueur): void {
+        $query = "SELECT id FROM planete WHERE gouverneur<>? AND detruite=0 AND (
+            id IN (SELECT id_planete FROM vaisseau WHERE id_joueur=? AND arrivee IS NULL)
+            OR id IN (SELECT sur_planete FROM perso WHERE id_joueur=? AND " . Perso::A_TERRE . "))";
+        foreach(MyPDO::getInstance()->query($query,$joueur->id,$joueur->id,$joueur->id,Tools::now()) as $ligne){
+            self::enregistrer($joueur, new Planete((int) $ligne->id));
+        }
+    }
+
     public static function derniere(int $joueurId, int $planeteId): ?array {
         $query = "SELECT donnees, analyse_le FROM analyse_planete WHERE id_joueur=? AND id_planete=?";
         $ligne = MyPDO::getInstance()->query($query,$joueurId,$planeteId)[0] ?? null;

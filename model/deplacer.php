@@ -1,15 +1,18 @@
 <?php
 Page::exigerJeton();
-$depart = new Planete(Page::entierRecu('depart'));
 $nombres = Page::listeRecue('nombre');
 
-if(Page::texteRecu('destination') === Vaisseau::DESTINATION_EXPLORATION){
+if(isset($_POST['ordre'])){
+    $envoi = Depart::lire($Joueur, $_POST);
+    $message = $envoi === null ? Depart::DEJA_PARTI : $envoi->lancer(new Planete(Page::entierRecu('destination')));
+}
+elseif(Page::texteRecu('destination') === Vaisseau::DESTINATION_EXPLORATION){
     $nombre = (int) giveInputString($nombres, Vaisseau::RECONNAISSANCE);
     $retour = Tools::chrono(Vaisseau::dureeExpedition());
     $risque = Vaisseau::EXPLORATION_PERTE_POURCENT.ESPACE_INSECABLE.'%';
     $annonce = $nombre.' × '.Vaisseau::CATALOGUE[Vaisseau::RECONNAISSANCE]['nom'].' : départ vers l\'inconnu';
-    $erreur = Vaisseau::explorer($Joueur, $depart, $nombre);
-    Tools::addMessage($erreur ?? $annonce.', retour dans '.$retour.' (risque de ne pas revenir : '.$risque.').');
+    $message = Vaisseau::explorer($Joueur, new Planete(Page::entierRecu('depart')), $nombre)
+        ?? $annonce.', retour dans '.$retour.' (risque de ne pas revenir : '.$risque.').';
 }
 else{
     $choix = array();
@@ -21,9 +24,7 @@ else{
         array_push($flottes, new Flotte((int) $flotteId));
     }
     $vaisseaux = array_map(intval(...), Page::listeRecue('vaisseau'));
-    $erreur = Vaisseau::ordonner($Joueur, $depart, new Planete(Page::entierRecu('destination')), $choix, $flottes, $vaisseaux);
-    if($erreur !== null){
-        Tools::addMessage($erreur);
-    }
+    $depart = new Planete(Page::entierRecu('depart'));
+    $message = Vaisseau::ordonner($Joueur, $depart, new Planete(Page::entierRecu('destination')), $choix, $flottes, $vaisseaux);
 }
-Page::aller(Page::lien(Page::FLOTTES));
+Page::terminerAction($message, Page::lien(Page::FLOTTES));

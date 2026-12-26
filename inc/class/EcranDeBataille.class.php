@@ -103,16 +103,14 @@ class EcranDeBataille {
         $recit = array();
         $dejaPerdues = array();
         foreach($rapport['etapes'] as $etape){
-            $notes = $etape['notes'] ?? array($etape['texte']);
-            if(isset($etape['notes'])){
-                foreach($etape['pertes'] as $cote => $pertes){
-                    $chutes = self::nouvellesPertes($rapport['combat']['noms'], $pertes, $dejaPerdues[$cote] ?? array());
-                    if($chutes !== ''){
-                        $notes[] = $rapport['combat']['camps'][$cote]['nom'].' : '.$chutes;
-                    }
+            $notes = $etape['notes'];
+            foreach($etape['pertes'] as $cote => $pertes){
+                $chutes = self::nouvellesPertes($rapport['combat']['noms'], $pertes, $dejaPerdues[$cote] ?? array());
+                if($chutes !== ''){
+                    $notes[] = $rapport['combat']['camps'][$cote]['nom'].' : '.$chutes;
                 }
-                $dejaPerdues = $etape['pertes'];
             }
+            $dejaPerdues = $etape['pertes'];
             if(count($notes) > 0){
                 $recit[] = array('phase' => $etape['phase'], 'notes' => $notes);
             }

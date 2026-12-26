@@ -519,7 +519,7 @@ class Combat {
             $morts = array_merge($morts, $coup['morts']);
             $pertes[$type] += $detruits;
             $etat = self::etat(self::seulementLourds($flotte));
-            $etape = self::etapeDeFrappe($nombres[$type], $type, $degats, $defense, $riposte, $detruits, $scripte, $etat, $pertes);
+            $etape = self::etapeDeFrappe($nombres[$type], $type, $degats, $defense, $riposte, $etat, $pertes);
             $etape['frappe'] = array(
                 'type' => $type,
                 'cible' => $cible,
@@ -1188,16 +1188,15 @@ class Combat {
         return $lourds;
     }
 
-    private static function etapeDeFrappe(int $nombre, string $type, int $degats, array $defense, int $riposte, int $detruits, bool $scripte, array $etat, array $pertes): array {
+    private static function etapeDeFrappe(int $nombre, string $type, int $degats, array $defense, int $riposte, array $etat, array $pertes): array {
         $nom = Vaisseau::CATALOGUE[$type]['nom'];
-        $texte = $nombre.' × '.$nom.' : '.$degats.' de dégâts';
+        $notes = array($nombre.' × '.$nom.' : '.$degats.' de dégâts');
         if($riposte > 0){
-            $bilan = $scripte ? 'aucun vaisseau détruit' : 'pertes : '.$detruits.' × '.$nom;
-            $texte .= ' ; riposte du canon : '.$riposte.' de dégâts, '.$bilan;
+            $notes[] = 'Riposte du canon : '.$riposte.' de dégâts';
         }
         return array(
             'phase' => 'Frappe : '.$nom,
-            'texte' => $texte,
+            'notes' => $notes,
             'valeurs' => $defense,
             'etat' => array(self::ATTAQUANT => $etat),
             'pertes' => array(self::ATTAQUANT => $pertes),

@@ -121,6 +121,18 @@ class Route {
         return $voisins;
     }
 
+    // The neighbours that the player has discovered.
+    public static function voisinsConnus(Joueur $joueur, int $idSysteme): array {
+        $connus = array();
+        foreach(self::voisins($idSysteme) as $idVoisin){
+            $voisin = new Systeme($idVoisin);
+            if($voisin->estConnuDe($joueur->id)){
+                $connus[] = $voisin;
+            }
+        }
+        return $connus;
+    }
+
     public static function tenues(Joueur $joueur): array {
         $gouvernes = "(SELECT id_systeme FROM planete WHERE gouverneur=?)";
         $query = "SELECT id_systeme_a, id_systeme_b FROM route WHERE id_systeme_a IN $gouvernes AND id_systeme_b IN $gouvernes";

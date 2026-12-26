@@ -1,13 +1,7 @@
 <?php
 $idCamp = $systeme->getIdCampPour($Joueur);
 $renommable = $systeme->peutEtreRenommePar($Joueur);
-$voisins = array();
-foreach(Route::voisins($systeme->id) as $idVoisin){
-    $voisin = new Systeme($idVoisin);
-    if($voisin->estConnuDe($Joueur->id)){
-        $voisins[] = $voisin;
-    }
-}
+$voisins = Route::voisinsConnus($Joueur, $systeme->id);
 // From the top of the system to its bottom, then from left to right, as they stand around their star.
 usort($planetes, fn(PlaneteSurLaCarte $premiere, PlaneteSurLaCarte $seconde): int => array($premiere->y, $premiere->x) <=> array($seconde->y, $seconde->x));
 ?>

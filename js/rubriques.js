@@ -9,6 +9,7 @@ window.Rubriques = (function () {
     const SELECTEUR_PANNEAU = '.panneau';
     const SELECTEUR_ATELIER = '.atelier';
     const SELECTEUR_FICHE_OUVERTE = SELECTEUR_FICHE + ':not([hidden])';
+    const SELECTEUR_FENETRE = '.feuille';
     const ATTRIBUT_ACTIF = 'aria-current';
     const CLE_MEMOIRE = 'rubrique-';
 
@@ -78,8 +79,10 @@ window.Rubriques = (function () {
         return trouvee;
     }
 
-    function designeeParLAdresse(adresse) {
-        return contenant(document.getElementById(decodeURIComponent(adresse.slice(1))));
+    // Two windows may hold the same names: a link opens what stands in its own window.
+    function designeeParLAdresse(adresse, racine = document) {
+        const nom = decodeURIComponent(adresse.slice(1));
+        return nom === '' ? null : contenant(racine.querySelector('#' + CSS.escape(nom)));
     }
 
     function initialiser() {
@@ -112,7 +115,7 @@ window.Rubriques = (function () {
             amener(choisie);
             return;
         }
-        const rubrique = designeeParLAdresse(ancre.hash);
+        const rubrique = designeeParLAdresse(ancre.hash, ancre.closest(SELECTEUR_FENETRE) || document);
         if (rubrique !== null) {
             montrer(rubrique);
         }

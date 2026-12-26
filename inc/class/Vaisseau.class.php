@@ -631,13 +631,7 @@ class Vaisseau {
 
     public static function ordonner(Joueur $joueur, Planete $depart, Planete $destination, array $nombres, array $flottes, array $vaisseaux): ?string {
         $nombres = array_filter($nombres, fn($nombre) => $nombre > 0);
-        $refus = self::refusDeDestination($joueur, $depart, $destination);
-        if($refus === null){
-            $refus = self::refusDesTypes($nombres, $joueur->id_camp, $depart, $destination);
-        }
-        if($refus === null){
-            $refus = self::refusDesFlottes($joueur, $depart, $flottes);
-        }
+        $refus = self::refus($joueur, $depart, $destination, $nombres, $flottes);
         if($refus !== null){
             return $refus;
         }
@@ -656,7 +650,7 @@ class Vaisseau {
     }
 
     // What leaves on one order arrives together, at the pace of the slowest.
-    private static function dureeDuGroupe(Joueur $joueur, Planete $depart, Planete $destination, array $nombres, array $nommes, array $flottes): int {
+    public static function dureeDuGroupe(Joueur $joueur, Planete $depart, Planete $destination, array $nombres, array $nommes, array $flottes): int {
         $types = array_merge(array_keys($nombres), array_column($nommes, 'type'));
         foreach($flottes as $flotte){
             $types = array_merge($types, array_keys($flotte->composition()));
@@ -706,6 +700,13 @@ class Vaisseau {
             $parPlanete[$ligne->id_destination][] = $ligne->id;
         }
         return $parPlanete;
+    }
+
+    // Why these units cannot make the trip, null when they can.
+    public static function refus(Joueur $joueur, Planete $depart, Planete $destination, array $nombres, array $flottes): ?string {
+        return self::refusDeDestination($joueur, $depart, $destination)
+            ?? self::refusDesTypes($nombres, $joueur->id_camp, $depart, $destination)
+            ?? self::refusDesFlottes($joueur, $depart, $flottes);
     }
 
     private static function refusDeDestination(Joueur $joueur, Planete $depart, Planete $destination): ?string {

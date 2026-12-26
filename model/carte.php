@@ -1,9 +1,9 @@
 <?php
 $donnees = Carte::donnees($Joueur);
 $donnees['focus'] = Carte::focus($Joueur, $_GET);
-$donnees['ordre'] = Carte::ordreDeLaRequete($Joueur, $_GET);
+$donnees['ordre'] = Depart::lire($Joueur, $_GET);
 ?>
-<div class="carte" id="carte" data-jeton="<?= htmlspecialchars($_SESSION[CSRF_KEY]) ?>">
+<div class="carte" id="carte">
     <?= Vue::fond('carte') ?>
     <svg class="carte__svg" role="group" aria-label="<?= CARTE_TITRE ?>"></svg>
     <div class="secteur" id="carte-secteur" hidden></div>
@@ -38,12 +38,5 @@ $donnees['ordre'] = Carte::ordreDeLaRequete($Joueur, $_GET);
         <span class="carte__bandeau-suite" id="carte-bandeau-suite">· destination ?</span>
         <?= Vue::commandeIcone(Icone::FERMER, 'Annuler', Vue::BOUTON_TONAL, ' id="carte-annuler"') ?>
     </div>
-    <aside class="carte__feuille" id="carte-feuille" hidden role="dialog" tabindex="-1" aria-labelledby="carte-feuille-titre">
-        <header class="carte__feuille-tete">
-            <h2 id="carte-feuille-titre"></h2>
-            <button type="button" class="carte__fermer" id="carte-fermer" aria-label="Fermer">&times;</button>
-        </header>
-        <div class="carte__feuille-corps" id="carte-feuille-corps"></div>
-    </aside>
 </div>
 <script type="application/json" id="carte-donnees"><?= Tools::jsonDePage($donnees) ?></script>

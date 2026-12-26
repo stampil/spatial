@@ -2,11 +2,12 @@
 
 ## À faire
 
-### Planètes et systèmes cliquables, en fenêtres (26/12)
+### Fenêtres de planète sans défilement (26/12)
 
-« chaque info planete ou systeme doit etre clickable et afficher un popin d'action 2 popin peuvnet avoir le drag and drop comme le materoiaux d'origine ! »
-(26/12) : un nom de planète ou de système, où qu'il soit écrit, ouvre sur place sa fenêtre d'ordres, sans quitter la page. Deux fenêtres peuvent rester
-ouvertes côte à côte, et on glisse une flotte, des vaisseaux, des troupes ou un perso de l'une à l'autre pour les y envoyer.
+« j'aime pa sc vue ou faut scroller tu a literallement acces a tout les creen du materiaux d'origine pourtan ! » : dans les fenêtres d'une planète, rien ne défile,
+à une ou deux fenêtres ouvertes, du téléphone au très grand écran. Comme dans l'original : une grille d'icônes, et la fiche du choix avec son ordre toujours dessous.
+« cherche sur le net sur des site non officiel les cpature steam n'est pas exuahstif, a mins que tu peut aller aussi sur la partie cmomunautaiere / forum du
+jeu » (26/12) : la disposition se reprend sur les captures des joueurs, des guides et des sites de fans, pas seulement sur celles de la boutique.
 
 ### Deuxième étape de l'interface (26/12)
 
@@ -31,9 +32,16 @@ Construction des vaisseaux : manuel d'Empire at War (pdfcoffee.com), questions f
 
 ## Questions en suspens
 
-Aucune.
+- Effacer sur le site en ligne les analyses de planètes écrites avant le 26/12 au matin (ancien format, à refaire en repassant sur place) ? Le code qui les lit
+  encore partirait avec elles.
 
 ## Choix retenus
+
+### Planètes et systèmes cliquables, en fenêtres (26/12)
+
+« chaque info planete ou systeme doit etre clickable et afficher un popin d'action 2 popin peuvnet avoir le drag and drop comme le materoiaux d'origine ! »
+(26/12) : un nom de planète ou de système, où qu'il soit écrit, ouvre sur place sa fenêtre d'ordres, sans quitter la page. Deux fenêtres peuvent rester
+ouvertes côte à côte, et on glisse une flotte, des vaisseaux, des troupes ou un perso de l'une à l'autre pour les y envoyer.
 
 ### Bataille, orbites et noms des lieux (26/12)
 
@@ -45,6 +53,12 @@ interdit de la mee raison, c combat et resolution auto, pas de cohabitation » (
 de guerre se battent d'office. Des vaisseaux sans armes et sans escorte se replient, chacun avec un risque d'être abattu (5 % par vaisseau ennemi, 2 % par
 escadron) ; sous un puits de gravité ou sans refuge, tous sont perdus. Un joueur protégé garde la place, l'autre repart. Chez soi, sous blocus, les vaisseaux
 sans armes attendent au sol. Le raid furtif des rebelles reste possible. La défense d'une planète neutre ne repousse pas tant que l'orbite est tenue.
+
+« tu me vire toutes tes autres rustine, tu me fait du code propre » (26/12) : plus aucun code pour les anciennes batailles, plus de style forcé pour
+contrer une taille d'icône écrite en dur, plus de règle d'affichage en double.
+
+« pkoi 4 vaisseau c koisa bordel » puis « le fait d'etre present reactualise a 0 l'analyse hein ! » (26/12) : tant que le joueur a un vaisseau ou un perso sur une
+planète, son analyse est refaite à chaque actualisation. La carte, la fenêtre de la planète et l'ordinateur lisent l'état du moment, jamais un ancien relevé.
 
 « fait une sorte de ration peut etre 3 taille differente pour vaisseau leger moyen et gros, mais la les chasseur sont trop gros par raaport au autre » (26/12) :
 en bataille, trois tailles dessinées : escadrons, corvettes à bombardiers, gros vaisseaux.

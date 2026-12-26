@@ -173,10 +173,9 @@
     align-items: center;
 }
 
-/* Icone writes its size on the element. */
 .onglet__indicateur .icone {
-    width: var(--icone) !important;
-    height: var(--icone) !important;
+    width: var(--icone);
+    height: var(--icone);
 }
 
 .onglet--carte {

@@ -350,8 +350,8 @@ body {
 .icone {
     display: inline-block;
     flex: none;
-    width: 24px;
-    height: 24px;
+    width: var(--icone-taille, 24px);
+    height: var(--icone-taille, 24px);
     vertical-align: middle;
 }
 

@@ -75,39 +75,7 @@ abstract class CombatParTours {
 
     // The state is a plain array: what a page has left is taken up again by the next one.
     public function __construct(array $etat) {
-        // A battle opened before the waves: those who wait form a last one.
-        $etat += array('releve' => 0);
-        foreach($etat['camps'] as $cote => $camp){
-            if(!isset($camp['vague'])){
-                $attente = $camp['reserves'] ?? array();
-                $etat['camps'][$cote]['vague'] = 1;
-                $etat['camps'][$cote]['appels'] = 0;
-                $etat['camps'][$cote]['reserves'] = count($attente) > 0 ? array($attente) : array();
-            }
-        }
         $this->etat = $etat;
-        $this->armerLesAnciens();
-    }
-
-    // A battle opened before the ammunition was counted goes on with a full load, one opened before the relief with everybody on the line.
-    private function armerLesAnciens(): void {
-        foreach($this->etat['combattants'] as $id => $combattant){
-            $this->etat['combattants'][$id] += array('entree' => 0);
-            if(isset($combattant['reparations'])){
-                continue;
-            }
-            $this->etat['combattants'][$id]['reparations'] = $this->reparationsMax($combattant['type']);
-            foreach($combattant['unites'] as $rang => $unite){
-                $this->etat['combattants'][$id]['unites'][$rang]['munitions'] = static::munitionsMax($unite['type']);
-            }
-        }
-        foreach($this->etat['camps'] as $cote => $camp){
-            foreach($camp['reserves'] as $vague => $unites){
-                foreach($unites as $rang => $unite){
-                    $this->etat['camps'][$cote]['reserves'][$vague][$rang]['munitions'] ??= static::munitionsMax($unite['type']);
-                }
-            }
-        }
     }
 
     abstract protected function jouerLesPouvoirs(): void;
@@ -1059,7 +1027,7 @@ abstract class CombatParTours {
             $etat[$cote] = $this->etatDuCote($cote);
             $pertes[$cote] = $this->etat['camps'][$cote]['pertes'];
         }
-        $this->etat['etapes'][] = array('phase' => $phase, 'texte' => $phase, 'notes' => $this->etat['notes'], 'valeurs' => array(), 'etat' => $etat, 'pertes' => $pertes);
+        $this->etat['etapes'][] = array('phase' => $phase, 'notes' => $this->etat['notes'], 'valeurs' => array(), 'etat' => $etat, 'pertes' => $pertes);
         $this->etat['notes'] = array();
     }
 

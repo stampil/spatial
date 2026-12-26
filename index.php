@@ -79,6 +79,7 @@ elseif($flecheDemandee){
         <link rel="stylesheet" href="<?= Vue::ressource('css/scene.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/bombardement.css') ?>" type="text/css">
         <link rel="stylesheet" href="<?= Vue::ressource('css/bataille.css') ?>" type="text/css">
+        <link rel="stylesheet" href="<?= Vue::ressource('css/fenetres.css') ?>" type="text/css">
         <?php } ?>
         <?php if(is_file($feuilleDeLaPage)){ ?>
         <link rel="stylesheet" href="<?= Vue::ressource($feuilleDeLaPage) ?>" type="text/css">
@@ -101,6 +102,8 @@ elseif($flecheDemandee){
         <script src="<?= Vue::ressource('js/rubriques.js') ?>" defer></script>
         <?php if($pageAffichee !== Page::COMBAT){ ?>
         <script src="<?= Vue::ressource('js/appel.js') ?>" defer></script>
+        <script src="<?= Vue::ressource('js/glisser.js') ?>" defer></script>
+        <script src="<?= Vue::ressource('js/fenetres.js') ?>" defer></script>
         <?php } ?>
         <?php if($guide || $flecheDemandee){ ?>
         <script src="<?= Vue::ressource('js/tuto.js') ?>" defer></script>
@@ -129,7 +132,7 @@ elseif($flecheDemandee){
     <?php if(isset($Joueur)){ ?>
     <div id="consignes"><?php if($guide){ require 'inc/tuto.php'; } ?></div>
     <?php } ?>
-    <main class="md3-page" data-heure="<?= Tools::now() ?>"<?= $attributsFleche ?>>
+    <main class="md3-page" data-heure="<?= Tools::now() ?>" data-jeton="<?= htmlspecialchars($_SESSION[CSRF_KEY]) ?>"<?= $attributsFleche ?>>
     <?php
     $messages = Tools::takeMessages();
     if(count($messages) > 0){

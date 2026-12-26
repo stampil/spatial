@@ -10,9 +10,12 @@
     background: none;
 }
 
+.jeu > .md3-page > .combat {
+    flex: 1;
+}
+
 .combat {
     position: relative;
-    flex: 1 !important;
     margin: 0;
     overflow: hidden;
     background: url('../img/combat/espace.jpg') center / cover;
@@ -276,10 +279,6 @@
     text-shadow: 0 0 6px #000, 0 0 3px #000;
 }
 
-.combat__vague[hidden] {
-    display: none;
-}
-
 .combat__vague--adverse {
     right: 4%;
     left: auto;
@@ -359,10 +358,6 @@
     text-shadow: 0 0 8px #000, 0 0 3px #000;
     white-space: nowrap;
     transform: translateX(-50%);
-}
-
-.combat__viseur[hidden] {
-    display: none;
 }
 
 .combat__annuler {

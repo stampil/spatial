@@ -1,0 +1,480 @@
+/* The windows of the planets and systems stand over the right of any page, inside the glass of the bridge. */
+.jeu {
+    /* The raised centre of the console comes 3.3 vh above the edge of the glass, and its counters down over the top. */
+    --filtres-bas: calc(3.3vh + 6px);
+    --encoche: 4.4vh;
+    --marge-cote: max(12px, 2.8vw);
+    --feuilles-ecart: 12px;
+    --fenetre-largeur: clamp(760px, 41vw, 1160px);
+    --fenetres-place: var(--fenetre-largeur);
+}
+
+.jeu--deux-fenetres {
+    --fenetre-largeur: clamp(400px, 31vw, 1000px);
+    --fenetres-place: calc(2 * var(--fenetre-largeur) + var(--feuilles-ecart));
+}
+
+.feuilles {
+    position: fixed;
+    top: calc(var(--bord-haut) + var(--encoche));
+    right: calc(var(--bord-cote) + var(--marge-cote));
+    bottom: calc(var(--bord-bas) + var(--filtres-bas));
+    z-index: var(--plan-menu);
+    display: flex;
+    flex-direction: row-reverse;
+    gap: var(--feuilles-ecart);
+    pointer-events: none;
+}
+
+.feuille {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: var(--fenetre-largeur);
+    border-style: solid;
+    border-width: 52px 14px 14px;
+    border-image: var(--cabine-fenetre) 104 56 28 56 / 52px 28px 14px 28px stretch;
+    pointer-events: auto;
+}
+
+.feuille:focus {
+    outline: none;
+}
+
+.feuille__tete {
+    position: absolute;
+    top: -52px;
+    right: 0;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 52px;
+}
+
+.cabine .feuille__titre {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: #fff;
+    font: 700 25px/1.2 var(--cabine-titre);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.feuille__fermer {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    background: transparent;
+    color: var(--cabine-clair);
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.feuille__corps {
+    flex: 1;
+    min-height: 0;
+    padding: 0 12px 12px;
+    background: var(--cabine-ecran);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    container: fenetre / inline-size;
+}
+
+/* ---- What can be taken, where it can be dropped */
+
+[data-glisser] {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+}
+
+/* Six dots: this can be grabbed. */
+[data-ordre] {
+    position: relative;
+}
+
+[data-ordre]::before {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    z-index: 1;
+    width: 9px;
+    height: 14px;
+    background: radial-gradient(circle, var(--cabine-clair) 1.4px, transparent 1.7px) 0 0 / 4.5px 4.67px;
+    content: '';
+    pointer-events: none;
+}
+
+.fantome {
+    position: fixed;
+    z-index: var(--plan-rapport);
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    font-size: 26px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.fantome svg {
+    display: block;
+    width: 1.9em;
+    height: 1.6em;
+    fill: var(--camp);
+    filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000);
+}
+
+.fantome__texte:not(:empty) {
+    max-width: 300px;
+    padding: 6px 10px;
+    border: 1px solid var(--cabine-signal);
+    background: var(--cabine-ecran);
+    color: var(--cabine-clair);
+    font: 600 16px/1.25 var(--cabine-titre);
+    text-align: center;
+}
+
+.fantome__texte--refus:not(:empty) {
+    border-color: var(--cabine-alerte);
+    color: var(--cabine-alerte);
+}
+
+.glisser,
+.glisser * {
+    cursor: grabbing;
+}
+
+.feuille.visee .feuille__corps,
+.ligne-planete.visee {
+    outline: 2px solid var(--cabine-signal);
+    outline-offset: -2px;
+}
+
+/* ---- The window of a system: one line per planet */
+
+.ligne-planete {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 6px 8px;
+    border-top: 1px solid var(--cabine-filet);
+    color: inherit;
+    text-decoration: none;
+}
+
+.ligne-planete:is(:hover, :focus-visible) {
+    background: var(--md-sys-color-secondary-container);
+}
+
+.ligne-planete__globe {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: center / cover;
+}
+
+.ligne-planete__nom {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--camp) 78%, #fff);
+    font: 700 18px/1.2 var(--cabine-titre);
+    text-overflow: ellipsis;
+}
+
+.ligne-planete__nom small {
+    display: block;
+    color: var(--cabine-lettre-douce);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ligne-planete__insigne {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font: 700 15px/1 var(--cabine-titre);
+}
+
+.ligne-planete__dessin {
+    width: 26px;
+    height: 22px;
+    fill: var(--camp);
+}
+
+.fenetre-planete__voisins {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    padding: 12px 8px 0;
+}
+
+/* ---- The window of a planet */
+
+.filtre__dessin {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+.fenetre-planete .filtre__dessin {
+    width: 22px;
+    height: 22px;
+}
+
+.fenetre-planete__tete {
+    padding: 10px 0;
+}
+
+.fenetre-planete__etat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.fenetre-planete__etat .pastilles {
+    flex: 1;
+    margin: 0;
+}
+
+.fenetre-planete__etat .actions-icones {
+    flex-wrap: nowrap;
+}
+
+/* The same drawings as around the planet. */
+.fenetre-planete > .onglets-fiche--dessins {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0;
+    padding: 0;
+}
+
+.fenetre-planete > .onglets-fiche--dessins a {
+    justify-content: center;
+    min-width: 0;
+    padding: 0 6px;
+}
+
+.fenetre-planete .panneau {
+    margin: 0 0 12px;
+}
+
+/* A choice of one is no choice. */
+.fenetre-planete > .onglets-fiche:has(> :only-child) {
+    display: none;
+}
+
+.fenetre-planete .catalogue__case .avatar {
+    width: 44px;
+    height: 44px;
+}
+
+/* A window is as narrow as a phone: the order goes under the picture and its text. */
+.fenetre-planete .catalogue__fiche {
+    bottom: -12px;
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.fenetre-planete .catalogue__ordres {
+    grid-column: 1 / -1;
+}
+
+/* With room, the whole choice stays in sight beside the order: nothing covers it. */
+@container fenetre (max-width: 559px) {
+    .fenetre-planete > .onglets-fiche--dessins a {
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 3px;
+        min-height: 52px;
+        padding: 0 2px;
+        font-size: 15px;
+    }
+}
+
+@container fenetre (min-width: 560px) {
+    .fenetre-planete__tete {
+        padding: 4px 0;
+    }
+
+    .fenetre-planete .base__plan {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    .md3-page .fenetre-planete .base__plan .catalogue__case {
+        grid-template-rows: auto auto;
+        grid-template-columns: 38px minmax(0, 1fr);
+        justify-items: start;
+        gap: 0 10px;
+        padding: 4px 8px;
+        text-align: left;
+    }
+
+    .fenetre-planete .base__plan .avatar,
+    .fenetre-planete .base__plan .visuel {
+        grid-row: 1 / -1;
+        width: 38px;
+        height: 38px;
+    }
+
+    .fenetre-planete .atelier {
+        margin-top: 6px;
+    }
+
+    .fenetre-planete .catalogue:has(> .catalogue__fiche) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(210px, 26cqi, 320px);
+        align-items: start;
+        gap: 14px;
+    }
+
+    .fenetre-planete .catalogue__choix {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+        margin-bottom: 8px;
+    }
+
+    .fenetre-planete .catalogue__cases {
+        grid-template-columns: repeat(auto-fill, minmax(clamp(66px, 10cqi, 116px), 1fr));
+    }
+
+    .md3-page .fenetre-planete .catalogue__case {
+        padding-inline: 0;
+    }
+
+    .fenetre-planete .catalogue__fiche {
+        position: sticky;
+        top: 58px;
+        bottom: auto;
+        align-items: start;
+        gap: 8px 10px;
+        margin-top: 0;
+        padding: 10px;
+        border: 1px solid var(--cabine-signal);
+    }
+
+    .fenetre-planete .catalogue__fiche .visuel {
+        width: 56px;
+        height: 56px;
+    }
+
+    .fenetre-planete > .onglets-fiche--dessins {
+        margin-bottom: 4px;
+    }
+
+    .fenetre-planete .panneau {
+        padding: 8px;
+    }
+
+    .fenetre-planete .catalogue__ordres .action {
+        flex-wrap: wrap;
+        justify-content: stretch;
+    }
+
+    .fenetre-planete .catalogue__ordres .curseur {
+        flex-basis: 100%;
+    }
+
+    .fenetre-planete .catalogue__ordres .md3-button {
+        flex: 1;
+    }
+}
+
+@container fenetre (min-width: 1000px) {
+    .md3-page .fenetre-planete .catalogue__choix .catalogue__case {
+        grid-template-rows: 54px 34px 18px;
+        font-size: 14px;
+        line-height: 17px;
+    }
+
+    .fenetre-planete .catalogue__choix :is(.avatar, .visuel) {
+        width: 54px;
+        height: 54px;
+    }
+}
+
+.en-orbite {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.en-orbite__dessin {
+    flex: none;
+    width: 28px;
+    height: 24px;
+    fill: var(--camp);
+}
+
+@media (max-width: 1500px) {
+    .jeu:not(.jeu--deux-fenetres) {
+        --fenetre-largeur: 49.5vw;
+    }
+}
+
+/* On a phone the windows cover the page; of two, the one behind keeps its title, to come back to it or to drop on it. */
+@media (max-width: 799px) {
+    .jeu {
+        --filtres-bas: calc(var(--guide-place, 0px) + 6px);
+        --marge-cote: 6px;
+    }
+
+    .feuilles {
+        top: calc(var(--fenetre-haut) + 4px);
+        right: var(--marge-cote);
+        bottom: calc(var(--console) + var(--guide-place, 0px) + 4px);
+        left: var(--marge-cote);
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .feuille {
+        flex: 1;
+        order: 1;
+        min-height: 0;
+        width: auto;
+        border-width: 48px 8px 8px;
+        border-image-width: 48px 16px 8px 16px;
+    }
+
+    .feuille--derriere {
+        flex: none;
+        order: 0;
+    }
+
+    .feuille--derriere .feuille__corps {
+        display: none;
+    }
+
+    .feuille--derriere.visee {
+        outline: 2px solid var(--cabine-signal);
+    }
+
+    /* The sound button keeps its corner. */
+    .feuille__tete {
+        top: -48px;
+        right: 42px;
+        height: 48px;
+    }
+
+    .jeu--deux-fenetres .feuille:not(.feuille--derriere) .feuille__tete {
+        right: 0;
+    }
+
+    .feuille__corps {
+        padding: 0 8px 8px;
+    }
+}
